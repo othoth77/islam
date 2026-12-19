@@ -21,6 +21,8 @@ These are working audits, not legal opinions and not scholarly reviews. Citation
 | [sections-audit.md](sections-audit.md) | Fiqh, tafsir, aqeedah texts, seerah, history, tarajim: attribution, editions, defects |
 | [aqeedah-pages-review.md](aqeedah-pages-review.md) | Claim-by-claim review of the project's aqeedah overview pages |
 | [research-backlog-agent.md](research-backlog-agent.md) | Candidate works with OpenITI identifiers and rights flags |
+| [independent-review-round1.md](independent-review-round1.md), [independent-review.md](independent-review.md), [independent-review-round3.md](independent-review-round3.md) | Independent reviews: round 1 REQUEST CHANGES; round 2 and round 3 (owner's quarantine decision) APPROVE WITH CONDITIONS, conditions addressed in addenda |
+| [local-ci-evidence.txt](local-ci-evidence.txt) | Output of every check and the release gate on commit 0ed692b, plus the GitHub Actions billing-lock message |
 
 ## What was changed as a result
 
