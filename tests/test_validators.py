@@ -1,0 +1,350 @@
+"""Negative and positive tests for the repository validators.
+
+Each test builds a small throw-away copy of the relevant part of the repository,
+optionally damages it, and runs the real script against it with ISLAM_ROOT set.
+A validator that does not fail on damage is itself a failure.
+Run: python3 -m unittest discover -s tests
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / "scripts"
+
+
+def run(script: str, root: Path) -> subprocess.CompletedProcess:
+    env = dict(os.environ, ISLAM_ROOT=str(root))
+    return subprocess.run([sys.executable, str(SCRIPTS / script)], env=env,
+                          capture_output=True, text=True)
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+class QuranValidatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.base = Path(tempfile.mkdtemp(prefix="islam-quran-"))
+        shutil.copytree(REPO / "quran", cls.base / "quran")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.base, ignore_errors=True)
+
+    def copy(self) -> Path:
+        d = Path(tempfile.mkdtemp(prefix="islam-q-"))
+        shutil.copytree(self.base / "quran", d / "quran")
+        self.addCleanup(shutil.rmtree, d, True)
+        return d
+
+    def test_pristine_passes(self):
+        r = run("validate_quran.py", self.base)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("6236 ayat", r.stdout)
+
+    def test_one_character_change_fails(self):
+        d = self.copy()
+        f = d / "quran/surahs/002.md"
+        t = f.read_text(encoding="utf-8")
+        i = t.index('<a id="ayah-2-255"></a>') + len('<a id="ayah-2-255"></a>')
+        f.write_text(t[:i] + t[i + 1:], encoding="utf-8")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("2:255", r.stdout)
+
+    def test_diacritic_change_in_full_file_fails(self):
+        d = self.copy()
+        f = d / "quran/quran-full.md"
+        t = f.read_text(encoding="utf-8")
+        i = t.index('<a id="ayah-112-1"></a>')
+        j = t.index("َ", i)  # first fatha after the anchor
+        f.write_text(t[:j] + "ُ" + t[j + 1:], encoding="utf-8")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("112:1", r.stdout)
+
+    def test_missing_ayah_fails(self):
+        d = self.copy()
+        f = d / "quran/surahs/108.md"
+        lines = [ln for ln in f.read_text(encoding="utf-8").splitlines()
+                 if not ln.startswith('<a id="ayah-108-3"></a>')]
+        f.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("missing ayah 108:3", r.stdout)
+
+    def test_duplicate_ayah_fails(self):
+        d = self.copy()
+        f = d / "quran/surahs/112.md"
+        t = f.read_text(encoding="utf-8")
+        line = next(ln for ln in t.splitlines() if ln.startswith('<a id="ayah-112-2"></a>'))
+        f.write_text(t + "\n" + line + "\n", encoding="utf-8")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("duplicate ayah id 112:2", r.stdout)
+
+    def test_altered_copyright_block_fails(self):
+        d = self.copy()
+        f = d / "quran/surahs/001.md"
+        t = f.read_text(encoding="utf-8")
+        f.write_text(t.replace("Creative Commons Attribution 3.0", "Public Domain", 1), encoding="utf-8")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("copyright block", r.stdout)
+
+    def test_modified_source_fails_lock(self):
+        d = self.copy()
+        f = d / "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml"
+        f.write_bytes(f.read_bytes() + b"\n")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("source modified", r.stdout)
+
+    def _fails(self, d: Path, needle: str):
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(needle, r.stdout)
+
+    def test_added_line_fails(self):
+        d = self.copy()
+        f = d / "quran/surahs/103.md"
+        f.write_text(f.read_text(encoding="utf-8") + "\nوَٱلۡعَصۡرِ\n", encoding="utf-8")
+        self._fails(d, "differs from generator output")
+
+    def test_altered_basmala_fails(self):
+        d = self.copy()
+        f = d / "quran/surahs/002.md"
+        t = f.read_text(encoding="utf-8")
+        i = t.index('<p class="basmala">') + len('<p class="basmala">')
+        f.write_text(t[:i] + t[i + 1:], encoding="utf-8")
+        self._fails(d, "differs from generator output")
+
+    def test_edited_structure_metadata_fails(self):
+        d = self.copy()
+        f = d / "quran/metadata/structure.json"
+        f.write_text(f.read_text(encoding="utf-8").replace('"juzs"', '"juz"', 1), encoding="utf-8")
+        self._fails(d, "structure.json differs")
+
+    def test_extra_copy_fails(self):
+        d = self.copy()
+        shutil.copy(d / "quran/surahs/002.md", d / "quran/surahs/002-alt.md")
+        self._fails(d, "unexpected file under quran/: quran/surahs/002-alt.md")
+
+    def test_text_in_not_imported_riwaya_fails(self):
+        d = self.copy()
+        (d / "quran/riwayat/warsh/surahs").mkdir()
+        (d / "quran/riwayat/warsh/surahs/001.md").write_text("x\n", encoding="utf-8")
+        self._fails(d, "unexpected file under quran/: quran/riwayat/warsh/surahs/001.md")
+
+    def test_build_refuses_changed_source(self):
+        d = self.copy()
+        shutil.copytree(SCRIPTS, d / "scripts")
+        f = d / "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml"
+        f.write_bytes(f.read_bytes().replace(b'<aya index="1" text="', b'<aya index="1" text=" ', 1))
+        r = subprocess.run([sys.executable, str(d / "scripts/build_quran.py")],
+                           env=dict(os.environ, ISLAM_ROOT=str(d)), capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("REFUSED", r.stdout + r.stderr)
+        self._fails(d, "source modified")
+
+    def test_build_is_deterministic(self):
+        d = self.copy()
+        shutil.copytree(SCRIPTS, d / "scripts")
+        before = {p: sha(p) for p in sorted((d / "quran").rglob("*")) if p.is_file()}
+        env = dict(os.environ, ISLAM_ROOT=str(d))
+        for _ in range(2):
+            subprocess.run([sys.executable, str(d / "scripts/build_quran.py")], env=env,
+                           check=True, capture_output=True)
+            after = {p: sha(p) for p in sorted((d / "quran").rglob("*")) if p.is_file()}
+            self.assertEqual(before, after, "build_quran.py output differs from the committed files")
+
+
+def entry(**over) -> dict:
+    e = {
+        "id": "w1", "title_ar": "كتاب", "title_en": "Book", "author": "A (d. 300 AH)",
+        "category": "fiqh", "work_type": "original", "source_name": "Upstream",
+        "source_url": "https://example.org/w1", "license": "CC BY-NC-SA 4.0",
+        "redistribution": "allowed-noncommercial", "publication": "published",
+        "dimensions": {"provenance": "pinned", "licence": "assessed-pending-legal-review",
+                       "integrity": "upstream-hash-verified", "human_comparison": "not-done",
+                       "scholarly_review": "not-done"},
+        "licence_evidence": {"basis": "test", "evidence_urls": ["https://example.org/licence"],
+                             "legal_review": "not-done"},
+        "provenance_detail": {"upstream_id": "U1", "pinned_commit": "a" * 40,
+                              "pinned_url": "https://example.org/" + "a" * 40 + "/w1",
+                              "upstream_sha256": "0" * 64},
+        "paths": ["fiqh/w1"],
+    }
+    e.update(over)
+    return e
+
+
+class SourceRegisterTests(unittest.TestCase):
+    def make(self, entries, files=None) -> Path:
+        d = Path(tempfile.mkdtemp(prefix="islam-src-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        files = {"fiqh/w1/vol-01.md": "نص\n"} if files is None else files
+        for rel, txt in files.items():
+            (d / rel).parent.mkdir(parents=True, exist_ok=True)
+            (d / rel).write_text(txt, encoding="utf-8")
+        for e in entries:
+            if e.get("publication") == "published" and "sha256" not in e:
+                e["sha256"] = {rel: sha(d / rel) for rel in files if rel.startswith(e["paths"][0])}
+        (d / "sources").mkdir(exist_ok=True)
+        (d / "sources/source-register.json").write_text(
+            json.dumps({"schema_version": 2, "works": entries}), encoding="utf-8")
+        return d
+
+    def assertFails(self, d: Path, needle: str):
+        r = run("check_sources.py", d)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(needle, r.stdout)
+
+    def test_valid_published_passes(self):
+        r = run("check_sources.py", self.make([entry()]))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_published_with_uncertain_licence_fails(self):
+        self.assertFails(self.make([entry(redistribution="uncertain")]), "published but redistribution")
+
+    def test_published_without_evidence_urls_fails(self):
+        e = entry()
+        e["licence_evidence"]["evidence_urls"] = []
+        self.assertFails(self.make([e]), "evidence_urls is empty")
+
+    def test_published_unpinned_fails(self):
+        e = entry()
+        e["dimensions"]["provenance"] = "documented"
+        self.assertFails(self.make([e]), "must be pinned")
+
+    def test_pinned_url_without_commit_fails(self):
+        e = entry()
+        e["provenance_detail"]["pinned_url"] = "https://example.org/master/w1"
+        self.assertFails(self.make([e]), "does not contain pinned_commit")
+
+    def test_quarantined_with_files_in_tree_fails(self):
+        e = entry(publication="quarantined",
+                  quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
+        self.assertFails(self.make([e]), "files are present in the tree")
+
+    def test_quarantined_without_evidence_fails(self):
+        e = entry(publication="quarantined", provenance_detail={},
+                  quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
+        self.assertFails(self.make([e], files={}), "upstream evidence")
+
+    def test_valid_quarantine_passes(self):
+        e = entry(publication="quarantined", redistribution="uncertain",
+                  quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
+        e["dimensions"]["licence"] = "uncertain"
+        r = run("check_sources.py", self.make([e], files={}))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_review_done_without_record_fails(self):
+        e = entry()
+        e["dimensions"]["scholarly_review"] = "done"
+        self.assertFails(self.make([e]), "no review record")
+
+    def test_unknown_dimension_value_fails(self):
+        e = entry()
+        e["dimensions"]["integrity"] = "VERIFIED"
+        self.assertFails(self.make([e]), "dimension integrity")
+
+    def test_unregistered_file_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "hadith/stray.md": "y\n"})
+        self.assertFails(d, "unregistered content file: hadith/stray.md")
+
+    def test_silent_edit_fails(self):
+        d = self.make([entry()])
+        (d / "fiqh/w1/vol-01.md").write_text("نص معدل\n", encoding="utf-8")
+        self.assertFails(d, "sha256 mismatch")
+
+    def test_duplicate_upstream_fails(self):
+        a, b = entry(), entry(id="w2", paths=["fiqh/w2"])
+        files = {"fiqh/w1/vol-01.md": "a\n", "fiqh/w2/vol-01.md": "b\n"}
+        self.assertFails(self.make([a, b], files=files), "duplicate upstream_id")
+
+    def test_missing_legal_review_field_fails(self):
+        e = entry()
+        del e["licence_evidence"]["legal_review"]
+        self.assertFails(self.make([e]), "legal_review")
+
+
+class DuplicateAndMarkdownTests(unittest.TestCase):
+    def tmp(self) -> Path:
+        d = Path(tempfile.mkdtemp(prefix="islam-md-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        return d
+
+    def test_identical_files_fail(self):
+        d = self.tmp()
+        for rel in ("hadith/a/vol-01.md", "tafsir/b/vol-01.md"):
+            (d / rel).parent.mkdir(parents=True)
+            (d / rel).write_text("same\n", encoding="utf-8")
+        r = run("check_duplicates.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("identical files", r.stdout)
+
+    def test_broken_link_fails(self):
+        d = self.tmp()
+        (d / "a.md").write_text("[x](missing.md)\n", encoding="utf-8")
+        r = run("validate_markdown.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("broken link", r.stdout)
+
+    def test_missing_ayah_anchor_fails(self):
+        d = self.tmp()
+        (d / "t.md").write_text('<a id="ayah-1-1"></a>x\n', encoding="utf-8")
+        (d / "a.md").write_text("[x](t.md#ayah-1-2)\n", encoding="utf-8")
+        r = run("validate_markdown.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("missing anchor", r.stdout)
+
+    def test_invalid_utf8_fails(self):
+        d = self.tmp()
+        (d / "a.md").write_bytes(b"\xff\xfe bad")
+        r = run("validate_markdown.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not valid UTF-8", r.stdout)
+
+    def test_unbalanced_fence_fails(self):
+        d = self.tmp()
+        (d / "a.md").write_text("```\ncode\n", encoding="utf-8")
+        r = run("validate_markdown.py", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("unbalanced code fence", r.stdout)
+
+
+class RepositoryStateTests(unittest.TestCase):
+    """The committed register must describe the committed tree."""
+
+    def test_register_is_schema_2(self):
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["schema_version"], 2)
+
+    def test_no_single_verified_label(self):
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        for w in reg["works"]:
+            self.assertFalse("status" in w, f"{w['id']}: legacy single status label")
+            for v in w["dimensions"].values():
+                self.assertNotRegex(v, re.compile(r"^verified$", re.I))
+
+    def test_content_status_lists_every_work(self):
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        cs = (REPO / "CONTENT_STATUS.md").read_text(encoding="utf-8")
+        for w in reg["works"]:
+            self.assertIn(f"`{w['id']}`", cs)
+
+
+if __name__ == "__main__":
+    unittest.main()

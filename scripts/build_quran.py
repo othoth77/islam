@@ -10,13 +10,14 @@ Usage: python3 scripts/build_quran.py
 """
 from __future__ import annotations
 
+import os
 import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 SRC = ROOT / "quran" / "metadata" / "source"
 TEXT_XML = SRC / "tanzil-quran-uthmani-v1.1.xml"
 DATA_XML = SRC / "tanzil-quran-data-v1.0.xml"
@@ -67,20 +68,38 @@ def front_matter(s: int, m: dict, count: int) -> str:
         "source_url: https://tanzil.net/",
         "source_file: quran/metadata/source/tanzil-quran-uthmani-v1.1.xml",
         "license: CC BY 3.0, verbatim copies only (see LICENSES.md)",
-        "status: verified-against-source",
+        "text_integrity: byte-identical-to-pinned-source",
+        "scholarly_review: upstream (Tanzil Project); not re-reviewed by this project",
         "---",
     ])
 
 
-def main() -> None:
+ATTRIBUTION = ("المصدر: [Tanzil Quran Text](https://tanzil.net/) — Tanzil Project, "
+               "CC BY 3.0، نسخ حرفي فقط ([الترخيص](https://tanzil.net/docs/text_license)).")
+
+
+def check_lock() -> dict:
+    """The lock is maintained by hand; the build refuses to run on a changed source."""
+    lock = json.loads((META_DIR / "source-lock.json").read_text(encoding="utf-8"))
+    for name, digest in lock["files"].items():
+        actual = hashlib.sha256((SRC / name).read_bytes()).hexdigest()
+        if actual != digest:
+            raise SystemExit(f"REFUSED: {name} sha256 {actual} != source-lock.json {digest}")
+    return lock
+
+
+def render() -> dict[str, str]:
+    """Every generated file under quran/, as {relative path: content}. Writes nothing."""
+    out: dict[str, str] = {}
     notice = tanzil_notice()
     text_root, data_root, meta = load()
-    SURAH_DIR.mkdir(parents=True, exist_ok=True)
     full = [
         "# القرآن الكريم — رواية حفص عن عاصم (الرسم العثماني)",
         "",
         "النص منقول حرفيًا من مشروع تنزيل (Tanzil) دون أي تعديل. "
         "عدد السور ١١٤ وعدد الآيات ٦٢٣٦ (العدّ الكوفي).",
+        "",
+        ATTRIBUTION,
         "",
         "<!--",
         notice,
@@ -97,7 +116,8 @@ def main() -> None:
         slug = f"{s:03d}"
         lines = [front_matter(s, m, len(ayat)), "", "<!--", notice, "-->", "",
                  f"# سورة {m['name']}", "",
-                 f"{REVELATION_AR[m['type']]} — عدد آياتها {ar(len(ayat))}", ""]
+                 f"{REVELATION_AR[m['type']]} — عدد آياتها {ar(len(ayat))}", "",
+                 ATTRIBUTION, ""]
         full += [f"## سورة {m['name']}", "", f'<a id="surah-{s}"></a>', ""]
         for aya in ayat:
             a = int(aya.get("index"))
@@ -108,7 +128,7 @@ def main() -> None:
             line = ayah_line(s, a, aya.get("text"))
             lines += [line, ""]
             full += [line, ""]
-        (SURAH_DIR / f"{slug}.md").write_text("\n".join(lines), encoding="utf-8")
+        out[f"quran/surahs/{slug}.md"] = "\n".join(lines)
         index_rows.append(f"| {ar(s)} | [{m['name']}]({slug}.md) | {m['tname']} | "
                           f"{REVELATION_AR[m['type']]} | {ar(len(ayat))} |")
         surahs_json.append({
@@ -118,7 +138,7 @@ def main() -> None:
             "rukus": int(m["rukus"]), "start_offset": int(m["start"]),
             "file": f"quran/surahs/{slug}.md",
         })
-    (ROOT / "quran" / "quran-full.md").write_text("\n".join(full), encoding="utf-8")
+    out["quran/quran-full.md"] = "\n".join(full)
 
     # Structural metadata (juz, hizb, manzil, ruku, page, sajda) from quran-data.xml.
     structure = {"source": "Tanzil Quran Metadata v1.0 (CC BY)",
@@ -127,22 +147,27 @@ def main() -> None:
         el = data_root.find(tag)
         structure[tag] = [{k: (int(v) if v.isdigit() else v) for k, v in c.attrib.items()}
                           for c in el]
-    (META_DIR / "surahs.json").write_text(
+    out["quran/metadata/surahs.json"] = (
         json.dumps({"riwaya": "hafs-an-asim", "surah_count": 114,
+                    "source": "Tanzil Quran Text (Uthmani, Version 1.1) and Tanzil Quran Metadata v1.0",
+                    "source_url": "https://tanzil.net/", "license": "CC BY 3.0 (https://tanzil.net/docs/text_license)",
                     "ayah_count": sum(x["ayah_count"] for x in surahs_json),
-                    "surahs": surahs_json}, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8")
-    (META_DIR / "structure.json").write_text(
-        json.dumps(structure, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-
-    lock = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(SRC.glob("*.xml"))}
-    (META_DIR / "source-lock.json").write_text(json.dumps(lock, indent=1) + "\n", encoding="utf-8")
-
-    (ROOT / "quran" / "surahs" / "README.md").write_text("\n".join([
+                    "surahs": surahs_json}, ensure_ascii=False, indent=1) + "\n")
+    out["quran/metadata/structure.json"] = json.dumps(structure, ensure_ascii=False, indent=1) + "\n"
+    out["quran/surahs/README.md"] = "\n".join([
         "# فهرس السور — رواية حفص عن عاصم", "",
         "| # | السورة | Transliteration | النزول | الآيات |",
-        "|---|---|---|---|---|", *index_rows, ""]), encoding="utf-8")
-    print(f"built {len(surahs_json)} surahs, {sum(x['ayah_count'] for x in surahs_json)} ayat")
+        "|---|---|---|---|---|", *index_rows, ""])
+    return out
+
+
+def main() -> None:
+    check_lock()
+    files = render()
+    for rel, content in files.items():
+        (ROOT / rel).parent.mkdir(parents=True, exist_ok=True)
+        (ROOT / rel).write_text(content, encoding="utf-8")
+    print(f"built {len(files)} files under quran/")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Release gate: decide whether a version tag may be published.
+
+Usage: python3 scripts/release_gate.py v1.0.0 [--skip-github]
+
+Every gate must PASS before the tag is created.  The script prints each gate
+with its evidence and exits 1 if any gate fails.  It never creates a tag itself.
+
+Gates
+  G1  all validators and the test suite pass
+  G2  required documentation exists and is non-empty
+  G3  generated files are reproducible (rebuild gives zero git diff)
+  G4  every published work has a defensible redistribution basis: an explicit
+      licence from the rights holder, or a completed legal review
+  G5  no quarantined work has files in the tree
+  G6  CHANGELOG.md has an entry for the version
+  G7  known scope limitations (e.g. missing riwayat) are recorded in the register
+  G8  the GitHub 'validate' check succeeded on the current commit (GitHub CI,
+      not local runs) — use --skip-github only to preview the other gates
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
+PY = sys.executable
+VALIDATORS = ["validate_quran.py", "validate_markdown.py", "check_sources.py", "check_duplicates.py"]
+DOCS = ["README.md", "SOURCES.md", "LICENSES.md", "CONTENT_STATUS.md", "QUALITY_POLICY.md",
+        "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "RESEARCH_BACKLOG.md"]
+REQUIRED_LIMITATIONS = ["quran-qalun", "quran-warsh"]
+
+
+def run(cmd: list[str]) -> tuple[int, str]:
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not args:
+        print(__doc__)
+        return 2
+    version = args[0]
+    skip_github = "--skip-github" in sys.argv
+    results: list[tuple[str, bool, str]] = []
+    works = json.loads((ROOT / "sources/source-register.json").read_text(encoding="utf-8"))["works"]
+
+    bad = []
+    for v in VALIDATORS:
+        rc, out = run([PY, f"scripts/{v}"])
+        if rc:
+            bad.append(f"{v}: {out.splitlines()[-1] if out else 'failed'}")
+    rc, out = run([PY, "-m", "unittest", "discover", "-s", "tests", "-q"])
+    if rc:
+        bad.append("tests: " + (out.splitlines()[-1] if out else "failed"))
+    results.append(("G1 validators and tests", not bad, "; ".join(bad) or "all pass"))
+
+    missing = [d for d in DOCS if not (ROOT / d).is_file() or not (ROOT / d).read_text(encoding="utf-8").strip()]
+    results.append(("G2 required documentation", not missing, "missing: " + ", ".join(missing) if missing else "all present"))
+
+    if shutil.which("git") and (ROOT / ".git").exists():
+        run([PY, "scripts/build_quran.py"])
+        run([PY, "scripts/build_register.py"])
+        rc, out = run(["git", "status", "--porcelain", "--", "quran", "sources", "CONTENT_STATUS.md"])
+        results.append(("G3 reproducible generated files", not out, out or "rebuild gives zero diff"))
+    else:
+        results.append(("G3 reproducible generated files", False, "git not available"))
+
+    published = [w for w in works if w["publication"] == "published"]
+    undefended = [w["id"] for w in published
+                  if w["dimensions"]["licence"] != "explicit-licence"
+                  and w["licence_evidence"].get("legal_review") != "done"]
+    results.append(("G4 redistribution basis of published works", not undefended,
+                    f"{len(published) - len(undefended)}/{len(published)} defended; pending legal review: "
+                    + ", ".join(undefended) if undefended else f"all {len(published)} defended"))
+
+    leaked = [w["id"] for w in works if w["publication"] == "quarantined"
+              and any((ROOT / p).exists() and any((ROOT / p).rglob("*")) for p in w["paths"])]
+    results.append(("G5 quarantine respected", not leaked, ", ".join(leaked) or "no quarantined files in tree"))
+
+    cl = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
+    v = version.lstrip("v")
+    results.append(("G6 changelog entry", f"[{v}]" in cl or f"## {v}" in cl, f"looked for [{v}]"))
+
+    ids = {w["id"]: w for w in works}
+    lim = [i for i in REQUIRED_LIMITATIONS if i not in ids]
+    results.append(("G7 scope limitations recorded", not lim, "missing: " + ", ".join(lim) if lim else
+                    ", ".join(f"{i}={ids[i]['publication']}" for i in REQUIRED_LIMITATIONS)))
+
+    if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_WORKFLOW") == "validate":
+        results.append(("G8 GitHub CI 'validate' succeeded", True,
+                        f"running as the last step of GitHub Actions run {os.environ.get('GITHUB_RUN_ID')}; "
+                        "every earlier step passed"))
+    elif skip_github:
+        results.append(("G8 GitHub CI 'validate' succeeded", False, "skipped (--skip-github): not evaluated"))
+    elif shutil.which("gh"):
+        rc, sha = run(["git", "rev-parse", "HEAD"])
+        rc2, out = run(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/check-runs",
+                        "--jq", '[.check_runs[] | select(.name=="validate") | .conclusion] | join(",")'])
+        ok = rc2 == 0 and "success" in out.split(",")
+        results.append(("G8 GitHub CI 'validate' succeeded", ok, f"commit {sha[:12]}: {out or 'no check run'}"))
+    else:
+        results.append(("G8 GitHub CI 'validate' succeeded", False, "gh not available: not evaluated"))
+
+    for name, ok, ev in results:
+        print(f"{'PASS' if ok else 'FAIL'}  {name}: {ev}")
+    passed = all(ok for _, ok, _ in results)
+    scope = [w["id"] for w in published if w["id"] not in undefended]
+    print(f"\nrelease {version}: {'ALLOWED' if passed else 'BLOCKED'}")
+    print("works that individually meet G4: " + (", ".join(scope) or "none"))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

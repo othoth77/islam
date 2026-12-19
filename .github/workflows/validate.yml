@@ -3,6 +3,7 @@ name: validate
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -26,5 +27,20 @@ jobs:
           git diff --exit-code -- quran/
       - name: Markdown syntax and internal links
         run: python3 scripts/validate_markdown.py
-      - name: Source attribution and licence compliance
+      - name: Register, bibliography and CONTENT_STATUS.md are reproducible
+        run: |
+          python3 scripts/build_register.py
+          git diff --exit-code -- sources/ CONTENT_STATUS.md
+      - name: Source attribution, licence evidence and publication rules
         run: python3 scripts/check_sources.py
+      - name: No duplicate copies
+        run: python3 scripts/check_duplicates.py
+      - name: Validator test suite (tamper and negative tests)
+        run: python3 -m unittest discover -s tests -v
+      - name: Release gate preview (informational on branches, enforced on tags)
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            python3 scripts/release_gate.py "${GITHUB_REF#refs/tags/}"
+          else
+            python3 scripts/release_gate.py v1.0.0 --skip-github || true
+          fi

@@ -1,86 +1,189 @@
 #!/usr/bin/env python3
-"""Check source attribution and licence compliance against sources/source-register.json.
+"""Check source attribution, licence evidence and publication rules (register schema 2).
 
-  * every register entry has the required fields and allowed values
-  * imported works have a redistributable licence, an existing path, and
-    files whose sha256 matches the register (detects silent edits)
-  * every content file in the library is covered by exactly one register entry
-    (no unattributed text)
-Exit code 1 on any failure.
+What this script can and cannot do
+----------------------------------
+It checks that the *recorded* evidence is complete and internally consistent and
+that the files in the tree are exactly the files the register describes.  It
+cannot determine who owns the rights in a text: licence fields are human
+assessments, and ``legal_review`` says whether a qualified person reviewed them.
+
+Rules enforced (exit code 1 on any violation):
+  * every entry has the required fields and allowed values, including the five
+    separate status dimensions (provenance, licence, integrity,
+    human_comparison, scholarly_review) and a publication state;
+  * a ``published`` work must have pinned provenance, licence evidence URLs, a
+    redistributable licence, machine-verified integrity and existing files whose
+    sha256 matches the register;
+  * a ``quarantined`` work must have no files in the tree, but must keep its
+    evidence: upstream URL pinned to a commit, upstream sha256, reason, the
+    action required to lift the quarantine and the command that reproduces it;
+  * ``human_comparison`` / ``scholarly_review`` may only be ``done`` or
+    ``partial`` when a review record file exists (no silent upgrades);
+  * pinned URLs contain the 40-hex commit they claim;
+  * every content file is covered by exactly one entry (no unattributed text);
+  * no two entries share an id, upstream identifier or destination.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 REGISTER = ROOT / "sources" / "source-register.json"
 CONTENT_DIRS = ["quran", "aqeedah", "fiqh", "hadith", "tafsir", "seerah",
                 "islamic-history", "scholars", "glossary"]
+NAV_NAMES = {"README.md"}  # project-written navigation pages, no third-party text
+
 REQUIRED = ["id", "title_ar", "title_en", "author", "category", "work_type",
-            "source_name", "source_url", "license", "redistribution", "status", "paths"]
-STATUS = {"imported-verified", "imported-pending-review", "editorial", "not-imported"}
-REDIST_OK = {"allowed", "allowed-verbatim", "allowed-noncommercial"}
-REDIST = REDIST_OK | {"not-allowed", "unknown"}
+            "source_name", "source_url", "license", "redistribution",
+            "publication", "dimensions", "licence_evidence", "paths"]
+PUBLICATION = {"published", "quarantined", "not-imported", "editorial"}
 WORK_TYPES = {"original", "translation", "commentary", "edition", "dataset", "editorial"}
-# Project-written navigation files; they carry no third-party text.
-NAV_NAMES = {"README.md"}
+REDIST_OK = {"allowed", "allowed-verbatim", "allowed-noncommercial"}
+REDIST = REDIST_OK | {"not-allowed", "uncertain", "unknown"}
+DIMENSIONS = {
+    "provenance": {"pinned", "documented", "unpinned", "unknown", "not-applicable"},
+    "licence": {"explicit-licence", "assessed-pending-legal-review", "uncertain",
+                "restricted", "unknown", "project-own"},
+    "integrity": {"byte-identical-to-pinned-source", "upstream-hash-verified",
+                  "not-checked", "not-applicable"},
+    "human_comparison": {"not-done", "partial", "done", "not-applicable"},
+    "scholarly_review": {"not-done", "partial", "done", "upstream-only"},
+}
+LEGAL_REVIEW = {"not-done", "done"}
+SHA40 = re.compile(r"[0-9a-f]{40}")
 
 
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def files_under(rel: str) -> list[Path]:
+    p = ROOT / rel
+    if p.is_file():
+        return [p]
+    return sorted(x for x in p.rglob("*") if x.is_file()) if p.exists() else []
+
+
+def check_entry(e: dict, errors: list[str]) -> None:
+    eid = e.get("id", "?")
+
+    def err(m: str) -> None:
+        errors.append(f"{eid}: {m}")
+
+    for k in REQUIRED:
+        if k not in e or e[k] in ("", None):
+            err(f"missing field '{k}'")
+    pub = e.get("publication")
+    if pub not in PUBLICATION:
+        err(f"bad publication state {pub!r}")
+    if e.get("redistribution") not in REDIST:
+        err(f"bad redistribution {e.get('redistribution')!r}")
+    if e.get("work_type") not in WORK_TYPES:
+        err(f"bad work_type {e.get('work_type')!r}")
+    dims = e.get("dimensions") or {}
+    for d, allowed in DIMENSIONS.items():
+        if dims.get(d) not in allowed:
+            err(f"dimension {d}={dims.get(d)!r} not in {sorted(allowed)}")
+    for d in ("human_comparison", "scholarly_review"):
+        if dims.get(d) in {"done", "partial"}:
+            rec = (e.get("review_records") or {}).get(d)
+            if not rec or not (ROOT / rec).is_file():
+                err(f"{d}={dims.get(d)} but no review record file in review_records.{d}")
+    ev = e.get("licence_evidence") or {}
+    if ev.get("legal_review") not in LEGAL_REVIEW:
+        err(f"licence_evidence.legal_review={ev.get('legal_review')!r} not in {sorted(LEGAL_REVIEW)}")
+    if not ev.get("basis"):
+        err("licence_evidence.basis is empty")
+    prov = e.get("provenance_detail") or {}
+    if prov.get("pinned_url"):
+        commit = prov.get("pinned_commit") or ""
+        if not SHA40.fullmatch(commit):
+            err("provenance_detail.pinned_commit is not a 40-hex commit")
+        elif commit not in prov["pinned_url"]:
+            err("provenance_detail.pinned_url does not contain pinned_commit")
+    if dims.get("provenance") == "pinned" and not (prov.get("pinned_url") or prov.get("pinned_sha256")):
+        err("provenance=pinned but neither pinned_url nor pinned_sha256 is recorded")
+
+    if pub == "published":
+        if e.get("redistribution") not in REDIST_OK:
+            err(f"published but redistribution is {e.get('redistribution')}")
+        if not ev.get("evidence_urls"):
+            err("published but licence_evidence.evidence_urls is empty")
+        if dims.get("licence") not in {"explicit-licence", "assessed-pending-legal-review"}:
+            err(f"published but licence dimension is {dims.get('licence')}")
+        if dims.get("provenance") != "pinned":
+            err(f"published but provenance is {dims.get('provenance')} (must be pinned)")
+        if dims.get("integrity") not in {"byte-identical-to-pinned-source", "upstream-hash-verified"}:
+            err(f"published but integrity is {dims.get('integrity')}")
+        if not e.get("sha256"):
+            err("published but no per-file sha256 recorded")
+    if pub == "quarantined":
+        q = e.get("quarantine") or {}
+        for k in ("reason", "required_action", "reproduce"):
+            if not q.get(k):
+                err(f"quarantined but quarantine.{k} is empty")
+        if not prov.get("pinned_url") or not prov.get("upstream_sha256"):
+            err("quarantined but upstream evidence (pinned_url, upstream_sha256) is missing")
+        for rel in e.get("paths", []):
+            if files_under(rel):
+                err(f"quarantined but files are present in the tree under {rel}")
+        if e.get("sha256"):
+            err("quarantined entries must not list in-tree sha256 values")
+
+
 def main() -> int:
     errors: list[str] = []
     reg = json.loads(REGISTER.read_text(encoding="utf-8"))
-    entries = reg["works"]
-    ids = set()
+    if reg.get("schema_version") != 2:
+        errors.append(f"register schema_version must be 2, got {reg.get('schema_version')}")
+    entries = reg.get("works", [])
+    seen: dict[str, set] = {"id": set(), "upstream_id": set(), "paths": set()}
     covered: dict[Path, str] = {}
-    imported = 0
+    counts: dict[str, int] = {}
     for e in entries:
         eid = e.get("id", "?")
-        for k in REQUIRED:
-            if k not in e or e[k] in ("", None):
-                errors.append(f"{eid}: missing field '{k}'")
-        if eid in ids:
-            errors.append(f"{eid}: duplicate id")
-        ids.add(eid)
-        if e.get("status") not in STATUS:
-            errors.append(f"{eid}: bad status {e.get('status')}")
-        if e.get("redistribution") not in REDIST:
-            errors.append(f"{eid}: bad redistribution {e.get('redistribution')}")
-        if e.get("work_type") not in WORK_TYPES:
-            errors.append(f"{eid}: bad work_type {e.get('work_type')}")
-        if e.get("status") == "not-imported":
-            continue
-        if e.get("status") != "editorial":
-            imported += 1
-            if e.get("redistribution") not in REDIST_OK:
-                errors.append(f"{eid}: imported but redistribution is {e.get('redistribution')}")
-        for rel in e.get("paths", []):
-            p = ROOT / rel
-            if not p.exists():
-                errors.append(f"{eid}: path does not exist: {rel}")
+        check_entry(e, errors)
+        pub = e.get("publication", "?")
+        counts[pub] = counts.get(pub, 0) + 1
+        keys = {"id": eid,
+                "upstream_id": (e.get("provenance_detail") or {}).get("upstream_id"),
+                "paths": tuple(e.get("paths", [])) or None}
+        for key, val in keys.items():
+            if val is None:
                 continue
-            files = [p] if p.is_file() else [x for x in p.rglob("*") if x.is_file()]
-            for f in files:
-                if f in covered and covered[f] != eid:
-                    errors.append(f"{f.relative_to(ROOT)}: claimed by {covered[f]} and {eid}")
-                covered[f] = eid
-        for rel, digest in e.get("sha256", {}).items():
+            if val in seen[key]:
+                errors.append(f"{eid}: duplicate {key} {val}")
+            seen[key].add(val)
+        if pub in {"published", "editorial"}:
+            for rel in e.get("paths", []):
+                fs = files_under(rel)
+                if not fs:
+                    errors.append(f"{eid}: path missing or empty: {rel}")
+                for f in fs:
+                    if f in covered and covered[f] != eid:
+                        errors.append(f"{f.relative_to(ROOT)}: claimed by {covered[f]} and {eid}")
+                    covered[f] = eid
+        for rel, digest in (e.get("sha256") or {}).items():
             p = ROOT / rel
-            if not p.exists() or sha(p) != digest:
+            if not p.is_file() or sha(p) != digest:
                 errors.append(f"{eid}: sha256 mismatch or missing file {rel}")
     for d in CONTENT_DIRS:
-        for f in (ROOT / d).rglob("*"):
+        base = ROOT / d
+        if not base.exists():
+            continue
+        for f in base.rglob("*"):
             if f.is_file() and f.name not in NAV_NAMES and f not in covered:
                 errors.append(f"unregistered content file: {f.relative_to(ROOT)}")
     for e in errors:
         print("ERROR:", e)
-    print(f"check_sources: {len(entries)} register entries, {imported} imported works, "
+    summary = ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))
+    print(f"check_sources: {len(entries)} register entries ({summary}), "
           f"{len(covered)} files covered, {len(errors)} error(s)")
     return 1 if errors else 0
 

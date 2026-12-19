@@ -19,6 +19,7 @@ Each volume (from the page markers) becomes vol-NN.md.
 """
 from __future__ import annotations
 
+import os
 import hashlib
 import json
 import re
@@ -26,7 +27,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 WORKS = ROOT / "sources" / "openiti-works.json"
 LICENSE_LINE = "CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md"
 
@@ -40,8 +41,8 @@ JK_HEAD_RE = re.compile(r"^# (\|+)\s*(.*)$")
 def inline(text: str, state: dict) -> str:
     def page(m):
         v, p = int(m[1]), int(m[2])
-        if v == 0 and p == 0:
-            return ""
+        if v == 0:
+            return ""  # V00 = no volume information in the source
         if v:
             state["vol"] = v
         return f" [ج {v} ص {p}] "
@@ -73,8 +74,8 @@ def convert(raw: str):
             para.append(line[2:])
             continue
         flush()
-        if not line.strip():
-            continue
+        if not line.strip() or line.strip() == "#":
+            continue  # bare '#' lines are empty paragraph markers, not headings
         m = HEAD_RE.match(line)
         if m:
             marks, title = m[1], m[2]
@@ -114,9 +115,14 @@ def front(w: dict, vol: int, nvols: int) -> str:
         f"volumes_in_source: {nvols}",
         f"edition: \"{w['edition']}\"",
         f"source: OpenITI {w['openiti_version']}",
-        f"source_url: {w['source_url']}",
+        f"source_url: {w['pinned_url']}",
         f"license: {LICENSE_LINE}",
-        "status: imported-pending-review",
+        "publication: published",
+        "provenance: pinned",
+        "licence_status: assessed-pending-legal-review",
+        "integrity: upstream-hash-verified",
+        "human_comparison: not-done",
+        "scholarly_review: not-done",
         "---",
         "",
         "> نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. "
@@ -127,9 +133,29 @@ def front(w: dict, vol: int, nvols: int) -> str:
 
 
 def main() -> int:
-    src_dir = Path(sys.argv[1])
+    """Usage: import_openiti.py SRC_DIR [--only ID ...] [--include-quarantined]
+
+    Works whose publication decision in sources/rights-assessments.json is
+    'quarantined' are skipped unless --include-quarantined is given (for local
+    review only: quarantined text must not be committed).
+    """
+    argv = sys.argv[1:]
+    if not argv:
+        print(main.__doc__)
+        return 2
+    src_dir = Path(argv[0])
+    only = set(argv[argv.index("--only") + 1:]) - {"--include-quarantined"} if "--only" in argv else None
+    include_q = "--include-quarantined" in argv
+    assess_file = ROOT / "sources" / "rights-assessments.json"
+    assess = json.loads(assess_file.read_text(encoding="utf-8"))["works"] if assess_file.exists() else {}
     works = json.loads(WORKS.read_text(encoding="utf-8"))
     for w in works:
+        w = {**w, "pinned_url": assess.get(w["id"], {}).get("pinned_url", w["source_url"])}
+        if only is not None and w["id"] not in only:
+            continue
+        if assess.get(w["id"], {}).get("publication") == "quarantined" and not include_q:
+            print(f"skipped {w['id']}: quarantined (see CONTENT_STATUS.md)")
+            continue
         src = src_dir / w["openiti_file"]
         data = src.read_bytes()
         if hashlib.sha256(data).hexdigest() != w["upstream_sha256"]:
@@ -153,10 +179,13 @@ def main() -> int:
             f"- **المؤلف:** {w['author_ar']} (ت {w['author_death_ah']} هـ)",
             f"- **الطبعة المعتمدة في المصدر:** {w['edition'] or 'غير مذكورة'}",
             f"- **المصدر:** OpenITI `{w['openiti_version']}` ({'نسخة أساسية' if w['openiti_status'] == 'pri' else 'نسخة ثانوية'})",
-            f"- **رابط المصدر:** {w['source_url']}",
+            f"- **رابط المصدر (مثبّت على إيداع):** {w['pinned_url']}",
             f"- **بصمة ملف المصدر (sha256):** `{w['upstream_sha256']}`",
             f"- **الترخيص:** {LICENSE_LINE}",
-            "- **الحالة:** مستورد — بانتظار المراجعة البشرية (لم يُقابل بالطبعة المطبوعة)", "",
+            *([f"- **ملاحظة في النسبة / Attribution note:** {w['attribution_note']}"] if w.get("attribution_note") else []),
+            "- **الحالة:** منشور؛ المصدر مثبّت؛ الترخيص مُقيَّم بانتظار مراجعة قانونية؛ "
+            "لم يُقابل بالطبعة المطبوعة؛ لم يُراجع علميًا. التفاصيل في [CONTENT_STATUS.md]("
+            f"{'../' * len(w['dest'].split('/'))}CONTENT_STATUS.md).", "",
             "| المجلد | الملف | الحجم |", "|---|---|---|",
             *[f"| {v} | [{n}]({n}) | {s // 1024} KB |" for n, v, s in files], "",
         ]
