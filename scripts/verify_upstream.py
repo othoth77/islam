@@ -110,6 +110,8 @@ def main() -> int:
                         errors.append(f"{w['id']} (quarantined): pinned upstream file no longer matches recorded sha256")
                 except Exception as exc:  # noqa: BLE001
                     errors.append(f"{w['id']} (quarantined): download failed: {exc}")
+            if not ok and offline:
+                errors.append(f"{w['id']} (quarantined): pinned evidence not verifiable (offline, not in cache)")
             evidence_ok += ok
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

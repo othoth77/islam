@@ -475,6 +475,28 @@ class RepositoryStateTests(unittest.TestCase):
             for p in w["paths"]:
                 self.assertFalse((REPO / p).exists(), f"{w['id']}: {p} still in tree")
 
+    def test_section_indexes_match_register(self):
+        """Hand edits to generated section READMEs (e.g. marking a work as published) must fail."""
+        sys.path.insert(0, str(SCRIPTS))
+        try:
+            import build_register
+        finally:
+            sys.path.pop(0)
+        expected = build_register.section_indexes(build_register.build_works())
+        self.assertGreater(len(expected), 5)
+        for rel, text in expected.items():
+            self.assertEqual((REPO / rel).read_text(encoding="utf-8"), text, f"{rel} differs from the register")
+
+    def test_last_published_fingerprints_kept(self):
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        q = [w for w in reg["works"] if w["publication"] == "quarantined"]
+        total = 0
+        for w in q:
+            lp = w.get("last_published")
+            self.assertTrue(lp and re.fullmatch(r"[0-9a-f]{40}", lp["commit"]) and lp["sha256"], w["id"])
+            total += len(lp["sha256"])
+        self.assertEqual(total, 113 + 53)
+
     def test_content_status_lists_every_work(self):
         reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
         cs = (REPO / "CONTENT_STATUS.md").read_text(encoding="utf-8")

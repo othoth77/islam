@@ -131,6 +131,8 @@ def openiti_entries(assess: dict) -> list[dict]:
         if pub == "published":
             e["sha256"] = hashes([w["dest"]])
         else:
+            if a.get("last_published"):
+                e["last_published"] = a["last_published"]
             e["quarantine"] = {
                 "reason": a["quarantine_reason"],
                 "required_action": a["required_action"],
@@ -291,12 +293,13 @@ def section_indexes(works: list[dict]) -> dict[str, str]:
         L = [f"# {title}", "", "> مولّد آليًا من سجل المصادر — لا يُحرَّر يدويًا.", ""]
         if intro:
             L += [intro, ""]
-        if any(w["publication"] == "quarantined" for w in rows):
-            L += ["**كل الأعمال في هذا القسم محجوزة مؤقتًا** بقرار من مالك المستودع (2026-12-19) إلى حين مراجعة "
-                  "قانونية لسلسلة الحقوق. نصوصها غير منشورة هنا؛ بيانات المصدر والبصمات والأدلة محفوظة في "
-                  f"[سجل المصادر]({up}sources/source-register.json)، والسبب والإجراء المطلوب لكل عمل في "
-                  f"[CONTENT_STATUS.md]({up}CONTENT_STATUS.md)." if all(w["publication"] == "quarantined" for w in rows)
-                  else f"بعض الأعمال محجوزة؛ انظر [CONTENT_STATUS.md]({up}CONTENT_STATUS.md).", ""]
+        if rows and all(w["publication"] == "quarantined" for w in rows):
+            L += ["**كل الأعمال في هذا القسم محجوزة** ونصوصها غير منشورة هنا: بعضها بقرار مؤقت من مالك المستودع "
+                  "(2026-12-19) إلى حين مراجعة قانونية لسلسلة الحقوق، وبعضها لأسباب وجدها التدقيق. السبب والإجراء "
+                  f"المطلوب لكل عمل في [CONTENT_STATUS.md]({up}CONTENT_STATUS.md)؛ ومصدره المثبّت وبصمة ملف المصدر "
+                  f"وبصمات ملفاته عند آخر نشر محفوظة في [سجل المصادر]({up}sources/source-register.json).", ""]
+        elif any(w["publication"] == "quarantined" for w in rows):
+            L += [f"بعض الأعمال محجوزة؛ انظر [CONTENT_STATUS.md]({up}CONTENT_STATUS.md).", ""]
         L += ["| العمل | المؤلف | الطبعة في المصدر | النشر |", "|---|---|---|---|"]
         for w in rows:
             rel = w["paths"][0][len(sec) + 1:]
@@ -308,9 +311,13 @@ def section_indexes(works: list[dict]) -> dict[str, str]:
     return out
 
 
-def main() -> None:
+def build_works() -> list[dict]:
     assess = load("sources/rights-assessments.json")["works"]
-    works = [quran_entry(), *openiti_entries(assess), editorial_entry(), *not_imported_entries()]
+    return [quran_entry(), *openiti_entries(assess), editorial_entry(), *not_imported_entries()]
+
+
+def main() -> None:
+    works = build_works()
     reg = {"schema_version": 2, "generated_by": "scripts/build_register.py",
            "note": "Licence fields are assessments (OpenITI works: AI-agent audit of 2026-12-19, not yet "
                    "reviewed by a person); legal_review records whether a qualified person reviewed them. "

@@ -27,10 +27,11 @@ jobs:
           git diff --exit-code -- quran/
       - name: Markdown syntax and internal links
         run: python3 scripts/validate_markdown.py
-      - name: Register, bibliography and CONTENT_STATUS.md are reproducible
+      - name: Register, bibliography, CONTENT_STATUS.md and section indexes are reproducible (whole tree)
         run: |
           python3 scripts/build_register.py
-          git diff --exit-code -- sources/ CONTENT_STATUS.md
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
       - name: Source attribution, licence evidence and publication rules
         run: python3 scripts/check_sources.py
       - name: No duplicate copies

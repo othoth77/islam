@@ -67,7 +67,7 @@ def main() -> int:
     if shutil.which("git") and (ROOT / ".git").exists():
         run([PY, "scripts/build_quran.py"])
         run([PY, "scripts/build_register.py"])
-        rc, out = run(["git", "status", "--porcelain", "--", "quran", "sources", "CONTENT_STATUS.md"])
+        rc, out = run(["git", "status", "--porcelain"])  # whole tree: generated indexes included
         results.append(("G3 reproducible generated files", not out, out or "rebuild gives zero diff"))
     else:
         results.append(("G3 reproducible generated files", False, "git not available"))

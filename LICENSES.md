@@ -43,7 +43,8 @@ annotation process." ([openiti.org/documentation](https://openiti.org/documentat
 * Quarantined text remains in this repository's **git history**: in commit `b76253b` on `main` and in earlier
   commits of the `v1-trust-audit` branch. The owner decided on 2026-12-19 not to rewrite history for now;
   removing it would require rewriting `main`.
-* Rights holders with concerns can open an issue; the affected text will be removed promptly.
+* Rights holders with concerns can open an issue. Text in the current tree will be removed promptly; removal
+  from git history requires the owner to rewrite history, which has not been done (decision of 2026-12-19).
 
 **Non-commercial.** Everything taken from OpenITI may be used for non-commercial purposes only.
 

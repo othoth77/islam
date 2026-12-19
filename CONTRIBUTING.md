@@ -20,7 +20,7 @@ Only with a valid licence or written permission (Qalun and Warsh need the King F
 ```bash
 python3 scripts/validate_quran.py
 python3 scripts/validate_markdown.py
-python3 scripts/build_register.py && git diff --exit-code -- sources/ CONTENT_STATUS.md
+python3 scripts/build_register.py && git diff --exit-code   # register, CONTENT_STATUS, section indexes
 python3 scripts/check_sources.py
 python3 scripts/check_duplicates.py
 python3 -m unittest discover -s tests
