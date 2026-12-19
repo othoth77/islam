@@ -1,4 +1,12 @@
 {
- "tanzil-quran-data-v1.0.xml": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
- "tanzil-quran-uthmani-v1.1.xml": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"
+ "note": "Maintained by hand. build_quran.py and validate_quran.py refuse to run if a source file differs. Change only when deliberately upgrading the Tanzil source, after review.",
+ "files": {
+  "tanzil-quran-data-v1.0.xml": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+  "tanzil-quran-uthmani-v1.1.xml": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"
+ },
+ "download": {
+  "tanzil-quran-uthmani-v1.1.xml": "https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&alef=true&tatweel=true&quranType=uthmani&outType=xml&agree=true",
+  "tanzil-quran-data-v1.0.xml": "https://tanzil.net/res/text/metadata/quran-data.xml"
+ },
+ "download_note": "The Tanzil download form's default options (marks, sajdah, alef, tatweel = true) are required; the URL without them returns a different file. Verified byte-identical to tanzil.net on 2026-12-19."
 }
