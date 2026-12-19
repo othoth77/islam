@@ -12,7 +12,8 @@
   "openiti_status": "pri",
   "edition": "د. فوقية حسين محمود :: القاهرة :: 1397 :: دار الأنصار",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
-  "upstream_sha256": "b2f3dd954f20820207037cce870d4ed9ee40da22c1031391cbd54f6d86ffdcfa"
+  "upstream_sha256": "b2f3dd954f20820207037cce870d4ed9ee40da22c1031391cbd54f6d86ffdcfa",
+  "attribution_note": "Recensions of al-Ibana differ; this file follows Fawqiyya Husayn Mahmud's edition, some of whose readings are disputed. The work's date within al-Ash'ari's career is also debated."
  },
  {
   "id": "lumat-itiqad",
@@ -40,7 +41,7 @@
   "openiti_version": "0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
   "openiti_file": "0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
   "openiti_status": "pri",
-  "edition": "دار فرانز شتايز، بمدينة فيسبادن (ألمانيا)",
+  "edition": "تحقيق هلموت ريتر، فيسبادن: دار فرانز شتاينر (حسب ترويسة الملف؛ بيانات OpenITI تذكر طبعة أخرى — تعارض غير محسوم)",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
   "upstream_sha256": "f4db8d33b4a7f81f5bc67415d2c252eb3fb07877400d62a8e57149c0d0c09758"
  },
@@ -95,7 +96,7 @@
   "category": "fiqh-hanbali",
   "title_en": "Zad al-Mustaqni'",
   "title_ar": "زاد المستقنع في اختصار المقنع",
-  "author_ar": "أبو النجا الحنبلي",
+  "author_ar": "شرف الدين موسى بن أحمد الحجاوي، أبو النجا",
   "author_death_ah": 968,
   "openiti_version": "0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
   "openiti_file": "0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
@@ -125,14 +126,15 @@
   "category": "fiqh-maliki",
   "title_en": "al-Mudawwana al-Kubra",
   "title_ar": "المدونة الكبرى",
-  "author_ar": "مالك",
+  "author_ar": "سحنون بن سعيد التنوخي، عن عبد الرحمن بن القاسم عن مالك بن أنس",
   "author_death_ah": 240,
   "openiti_version": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
   "openiti_file": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
   "openiti_status": "pri",
   "edition": "بيروت :: دار صادر",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0250AH/master/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
-  "upstream_sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309"
+  "upstream_sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309",
+  "attribution_note": "Compiled by Sahnun (d. 240) from Ibn al-Qasim's answers on Malik's doctrine; earlier metadata wrongly credited Malik (d. 179). The dating and redaction of the Mudawwana are discussed in scholarship (e.g. N. Calder 1993 vs. manuscript-based critiques)."
  },
  {
   "id": "mukhtasar-khalil",
@@ -147,7 +149,8 @@
   "openiti_status": "pri",
   "edition": "أحمد علي حركات :: بيروت :: 1415 :: دار الفكر",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0775AH/master/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
-  "upstream_sha256": "73ec6ef16bcf755e8849477ebd024ddd5d42983a19519c15c63f6bf4ff0ddfd8"
+  "upstream_sha256": "73ec6ef16bcf755e8849477ebd024ddd5d42983a19519c15c63f6bf4ff0ddfd8",
+  "attribution_note": "Khalil b. Ishaq's death year is given as 767 or 776 AH in the sources."
  },
  {
   "id": "risala-ibn-abi-zayd",
@@ -155,7 +158,7 @@
   "category": "fiqh-maliki",
   "title_en": "al-Risala (Ibn Abi Zayd al-Qayrawani)",
   "title_ar": "رسالة ابن أبي زيد القيرواني",
-  "author_ar": "القيرواني",
+  "author_ar": "ابن أبي زيد القيرواني، عبد الله بن عبد الرحمن",
   "author_death_ah": 386,
   "openiti_version": "0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
   "openiti_file": "0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
@@ -170,14 +173,15 @@
   "category": "fiqh-shafii",
   "title_en": "al-Ghaya wa-l-Taqrib (Matn Abi Shuja')",
   "title_ar": "متن أبي شجاع المسمى الغاية والتقريب",
-  "author_ar": "أحمد بن الحسين بن أحمد، أبو شجاع، شهاب الدين أبو الطيب الأصفهاني (المتوفى: 593هـ)",
+  "author_ar": "أبو شجاع أحمد بن الحسين الأصفهاني (ت 593 هـ على المشهور، والأرجح بعد 500 هـ)",
   "author_death_ah": 593,
   "openiti_version": "0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
   "openiti_file": "0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
   "openiti_status": "pri",
   "edition": "عالم الكتب",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0600AH/master/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
-  "upstream_sha256": "0b017da519d8fd3fef69c6fa2e5c7035f3813923212ff1c60fb4e2c9a92c3280"
+  "upstream_sha256": "0b017da519d8fd3fef69c6fa2e5c7035f3813923212ff1c60fb4e2c9a92c3280",
+  "attribution_note": "The death date 593 AH (given by OpenITI and repeated in later reference works) is doubtful: al-Silafi met Abu Shuja' in 500 AH; several researchers give 'after 500'. Not resolved here."
  },
  {
   "id": "sunan-abi-dawud",
@@ -229,13 +233,13 @@
   "dest": "hadith/muslim",
   "category": "hadith",
   "title_en": "Sahih Muslim",
-  "title_ar": "صحيح",
+  "title_ar": "صحيح مسلم",
   "author_ar": "مسلم",
   "author_death_ah": 261,
   "openiti_version": "0261Muslim.Sahih.Shamela0001727-ara1",
   "openiti_file": "0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
   "openiti_status": "pri",
-  "edition": "http://www.worldcat.org/oclc/1158880746",
+  "edition": "http://www.worldcat.org/oclc/1158880746 :: تحقيق محمد فؤاد عبد الباقي",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
   "upstream_sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e"
  },
@@ -250,7 +254,7 @@
   "openiti_version": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1",
   "openiti_file": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
   "openiti_status": "sec",
-  "edition": "http://www.worldcat.org/oclc/1103834751 :: 1406 هـ - 1985 م :: دار إحياء التراث العربي، بيروت - لبنان",
+  "edition": "http://www.worldcat.org/oclc/1103834751 :: 1406 هـ - 1985 م :: دار إحياء التراث العربي، بيروت - لبنان :: تحقيق محمد فؤاد عبد الباقي (رواية يحيى بن يحيى الليثي)",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0200AH/master/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
   "upstream_sha256": "1402840d20bf094e127d75450d0e77df82ca2f056c9c426300f6758a3ca1d3fb"
  },
@@ -259,7 +263,7 @@
   "dest": "hadith/nasai",
   "category": "hadith",
   "title_en": "Sunan al-Nasa'i (al-Mujtaba)",
-  "title_ar": "سنن",
+  "title_ar": "المجتبى من السنن (سنن النسائي)",
   "author_ar": "النسائي",
   "author_death_ah": 303,
   "openiti_version": "0303Nasai.SunanSughra.JK000130-ara1",
@@ -274,7 +278,7 @@
   "dest": "hadith/tirmidhi",
   "category": "hadith",
   "title_en": "Jami' al-Tirmidhi",
-  "title_ar": "سنن",
+  "title_ar": "الجامع (سنن الترمذي)",
   "author_ar": "محمد بن عيسى أبو عيسى الترمذي السلمي",
   "author_death_ah": 279,
   "openiti_version": "0279Tirmidhi.Sunan.JK000140-ara1",
@@ -325,7 +329,7 @@
   "openiti_version": "0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1",
   "openiti_file": "0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
   "openiti_status": "pri",
-  "edition": "http://www.worldcat.org/oclc/4770165184 :: مجموعة من المحققين بإشراف الشي",
+  "edition": "مجموعة من المحققين بإشراف الشيخ شعيب الأرناؤوط :: مؤسسة الرسالة :: http://www.worldcat.org/oclc/4770165184",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0750AH/master/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
   "upstream_sha256": "7ae7f691ffe236f5b888f5dfdf18becd9e5ea17ab6b5851528db5efd333886c0"
  },
@@ -342,7 +346,8 @@
   "openiti_status": "pri",
   "edition": "مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي :: شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
-  "upstream_sha256": "8e0d274c7bf5433d0c160aceca7e446f545be02a054035239b2dd349b5c399cd"
+  "upstream_sha256": "8e0d274c7bf5433d0c160aceca7e446f545be02a054035239b2dd349b5c399cd",
+  "attribution_note": "Ibn Hisham's recension of Ibn Ishaq's (d. 150/151) Sira; Ibn Hisham's death is given as 213 or 218 AH."
  },
  {
   "id": "tafsir-ibn-kathir",
@@ -365,14 +370,15 @@
   "category": "tafsir",
   "title_en": "Tafsir al-Jalalayn",
   "title_ar": "تفسير الجلالين",
-  "author_ar": "جلال الدين السيوطي",
+  "author_ar": "جلال الدين المحلي (ت 864 هـ) وجلال الدين السيوطي (ت 911 هـ)",
   "author_death_ah": 911,
   "openiti_version": "0911Suyuti.TafsirJalalayn.JK000818-ara1",
   "openiti_file": "0911Suyuti.TafsirJalalayn.JK000818-ara1",
   "openiti_status": "pri",
   "edition": "القاهرة :: دار الحديث",
   "source_url": "https://raw.githubusercontent.com/OpenITI/0925AH/master/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
-  "upstream_sha256": "f23592020416ed1e75dd4024654a0c139be5386bfde35bbaf6369a9a4aefe8d5"
+  "upstream_sha256": "f23592020416ed1e75dd4024654a0c139be5386bfde35bbaf6369a9a4aefe8d5",
+  "attribution_note": "Begun by al-Mahalli (d. 864) and completed by al-Suyuti (d. 911); al-Suyuti's own closing note in the text says he completed al-Mahalli's tafsir (dated 870)."
  },
  {
   "id": "tafsir-qurtubi",

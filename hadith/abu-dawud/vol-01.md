@@ -8,9 +8,14 @@ volume: 1
 volumes_in_source: 4
 edition: "محمد محيي الدين عبد الحميد :: - :: دار الفكر"
 source: OpenITI 0275AbuDawudSijistani.Sunan.JK000142-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
@@ -1085,8 +1090,6 @@ status: imported-pending-review
 390 حدثنا موسى بن إسماعيل قال ثنا حماد عن حميد عن أنس عن النبي صلى الله عليه وسلم * بمثله بسم الله الرحمن الرحيم
 
 ### 1 ( 2 كتاب الصلاة [390] )
-
-#
 
 ### 1 ( 1 باب )
 

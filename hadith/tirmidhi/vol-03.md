@@ -1,6 +1,6 @@
 ---
 work_id: jami-tirmidhi
-title_ar: سنن
+title_ar: الجامع (سنن الترمذي)
 title_en: "Jami' al-Tirmidhi"
 author_ar: محمد بن عيسى أبو عيسى الترمذي السلمي
 author_death_ah: 279
@@ -8,9 +8,14 @@ volume: 3
 volumes_in_source: 5
 edition: "https://search.worldcat.org/title/627685109 :: أحمد محمد شاكر وآخرون :: بيروت :: - :: دار إحياء التراث العربي"
 source: OpenITI 0279Tirmidhi.Sunan.JK000140-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0300AH/master/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed
+source_url: https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
@@ -2402,8 +2407,6 @@ status: imported-pending-review
 
 ( ثم قالت والله لو حضرتك ما دفنت إلا حيث مت ولو شهدتك ما زرتك [1053] )
 
-#
-
 ### ( 61 باب ما جاء في كراهية زيارة القبور للنساء )
 
 #### 1056
@@ -2899,8 +2902,6 @@ status: imported-pending-review
 حدثنا محمود بن غيلان حدثنا زيد بن الحباب حدثنا سفيان عن منصور عن إبراهيم عن علقمة عن بن مسعود * أنه سئل عن رجل تزوج امرأة ولم يفرض لها صداقا ولم يدخل بها حتى مات فقال بن مسعود لها مثل صداق نسائها لا وكس ولا شطط وعليها العدة ولها الميراث فقام معقل بن سنان الأشجعي فقال قضى رسول الله صلى الله عليه وسلم في بروع بنت واشق امرأة منا مثل الذي قضيت ففرح بها بن مسعود قال وفي الباب عن الجراح حدثنا الحسن بن علي الخلال حدثنا يزيد بن هارون وعبد الرزاق كلاهما عن سفيان عن منصور نحوه [ج 3 ص 450] قال أبو عيسى حديث بن مسعود حديث حسن صحيح وقد روى عنه من غير وجه والعمل على هذا عند بعض أهل العلم من أصحاب النبي صلى الله عليه وسلم وغيرهم وبه يقول الثوري وأحمد وإسحاق وقال بعض أهل العلم من أصحاب النبي صلى الله عليه وسلم منهم علي بن أبي طالب وزيد بن ثابت وبن عباس وبن عمر إذا تزوج الرجل المرأة ولم يدخل بها ولم يفرض لها صداقا حتى مات قالوا لها الميراث ولا صداق لها وعليها العدة وهو قول الشافعي قال لو ثبت حديث بروع بنت واشق لكانت الحجة فيما روى عن النبي صلى الله عليه وسلم وروى عن الشافعي أنه رجع بمصر بعد عن هذا القول وقال بحديث بروع بنت واشق [ج 3 ص 451]
 
 ## ( 10 كتاب الرضاع )
-
-#
 
 ### ( 1 باب ما جاء يحرم من الرضاع ما يحرم من النسب )
 

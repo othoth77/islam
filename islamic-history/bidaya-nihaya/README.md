@@ -4,10 +4,10 @@
 - **المؤلف:** ابن كثير (ت 774 هـ)
 - **الطبعة المعتمدة في المصدر:** http://www.worldcat.org/oclc/4770896261 :: عبد الله بن عبد المحسن التركي :: 1424هـ / 2003م :: دار هجر للطباعة والنشر والتوزيع والإعلان
 - **المصدر:** OpenITI `0774IbnKathir.Bidaya.Shamela0004445-ara1` (نسخة أساسية)
-- **رابط المصدر:** https://raw.githubusercontent.com/OpenITI/0775AH/master/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed
+- **رابط المصدر (مثبّت على إيداع):** https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed
 - **بصمة ملف المصدر (sha256):** `d18964b68dad9f78c64292b829adddcf9db5081858b2b68dedadd1ed1c9d6a50`
 - **الترخيص:** CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-- **الحالة:** مستورد — بانتظار المراجعة البشرية (لم يُقابل بالطبعة المطبوعة)
+- **الحالة:** منشور؛ المصدر مثبّت؛ الترخيص مُقيَّم بانتظار مراجعة قانونية؛ لم يُقابل بالطبعة المطبوعة؛ لم يُراجع علميًا. التفاصيل في [CONTENT_STATUS.md](../../CONTENT_STATUS.md).
 
 | المجلد | الملف | الحجم |
 |---|---|---|
@@ -22,12 +22,12 @@
 | 9 | [vol-09.md](vol-09.md) | 1161 KB |
 | 10 | [vol-10.md](vol-10.md) | 1047 KB |
 | 11 | [vol-11.md](vol-11.md) | 1167 KB |
-| 12 | [vol-12.md](vol-12.md) | 1095 KB |
+| 12 | [vol-12.md](vol-12.md) | 1096 KB |
 | 13 | [vol-13.md](vol-13.md) | 1001 KB |
 | 14 | [vol-14.md](vol-14.md) | 1135 KB |
 | 15 | [vol-15.md](vol-15.md) | 1162 KB |
-| 16 | [vol-16.md](vol-16.md) | 1174 KB |
-| 17 | [vol-17.md](vol-17.md) | 1194 KB |
+| 16 | [vol-16.md](vol-16.md) | 1175 KB |
+| 17 | [vol-17.md](vol-17.md) | 1195 KB |
 | 18 | [vol-18.md](vol-18.md) | 1210 KB |
 | 19 | [vol-19.md](vol-19.md) | 858 KB |
 | 20 | [vol-20.md](vol-20.md) | 691 KB |

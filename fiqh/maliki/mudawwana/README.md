@@ -1,13 +1,14 @@
 # المدونة الكبرى
 
 - **العنوان (لاتيني):** al-Mudawwana al-Kubra
-- **المؤلف:** مالك (ت 240 هـ)
+- **المؤلف:** سحنون بن سعيد التنوخي، عن عبد الرحمن بن القاسم عن مالك بن أنس (ت 240 هـ)
 - **الطبعة المعتمدة في المصدر:** بيروت :: دار صادر
 - **المصدر:** OpenITI `0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1` (نسخة أساسية)
-- **رابط المصدر:** https://raw.githubusercontent.com/OpenITI/0250AH/master/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1
+- **رابط المصدر (مثبّت على إيداع):** https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1
 - **بصمة ملف المصدر (sha256):** `9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309`
 - **الترخيص:** CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-- **الحالة:** مستورد — بانتظار المراجعة البشرية (لم يُقابل بالطبعة المطبوعة)
+- **ملاحظة في النسبة / Attribution note:** Compiled by Sahnun (d. 240) from Ibn al-Qasim's answers on Malik's doctrine; earlier metadata wrongly credited Malik (d. 179). The dating and redaction of the Mudawwana are discussed in scholarship (e.g. N. Calder 1993 vs. manuscript-based critiques).
+- **الحالة:** منشور؛ المصدر مثبّت؛ الترخيص مُقيَّم بانتظار مراجعة قانونية؛ لم يُقابل بالطبعة المطبوعة؛ لم يُراجع علميًا. التفاصيل في [CONTENT_STATUS.md](../../../CONTENT_STATUS.md).
 
 | المجلد | الملف | الحجم |
 |---|---|---|

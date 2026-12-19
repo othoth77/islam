@@ -4,25 +4,31 @@
 
 مكتبة مفتوحة منظمة وقابلة للبحث لنصوص أهل السنة والجماعة باللغة العربية بصيغة Markdown، يتصدرها القرآن الكريم بأعلى درجات الضبط.
 
-## المحتوى
+## المحتوى — Contents
 
-| القسم | المحتوى | الحالة |
+| القسم | المنشور | ملاحظة |
 |---|---|---|
-| [القرآن الكريم](quran/README.md) | رواية حفص كاملة (١١٤ سورة، ٦٢٣٦ آية)، ملف لكل سورة + ملف كامل + بيانات وصفية | ✅ متحقق منه آليًا مقابل Tanzil |
-| [العقيدة](aqeedah/introduction.md) | الطحاوية، الإبانة، مقالات الإسلاميين، لمعة الاعتقاد + صفحات تعريفية | ⏳ بانتظار المراجعة |
-| [الفقه](fiqh/README.md) | المالكي (الرسالة، مختصر خليل، المدونة، الدر الثمين)، الحنفي، الشافعي، الحنبلي | ⏳ بانتظار المراجعة |
-| [الحديث](hadith/README.md) | البخاري، مسلم، أبو داود، الترمذي، النسائي، ابن ماجه، الموطأ | ⏳ بانتظار المراجعة (بدون أحكام) |
-| [التفسير](tafsir/README.md) | الطبري، ابن كثير، القرطبي، الجلالين | ⏳ بانتظار المراجعة |
-| [السيرة](seerah/README.md) | سيرة ابن هشام | ⏳ بانتظار المراجعة |
-| [التاريخ](islamic-history/README.md) | تاريخ الطبري، البداية والنهاية | ⏳ بانتظار المراجعة |
-| [التراجم](scholars/README.md) | سير أعلام النبلاء | ⏳ بانتظار المراجعة |
+| [القرآن الكريم](quran/README.md) | رواية حفص كاملة (١١٤ سورة، ٦٢٣٦ آية) + ملف كامل + بيانات وصفية | مطابق بايتيًا لنص Tanzil المثبّت ويُفحص آليًا. **قالون وورش غير متوفرتين** (تحتاجان إذن مجمع الملك فهد) |
+| [العقيدة](aqeedah/introduction.md) | الطحاوية، الإبانة، مقالات الإسلاميين، لمعة الاعتقاد + صفحات تعريفية | لم يُقابل بالمطبوع؛ لم يُراجع علميًا |
+| [الفقه](fiqh/README.md) | المالكي (الرسالة، مختصر خليل، المدونة، الدر الثمين)، الحنفي (القدوري)، الشافعي (أبو شجاع)، الحنبلي (زاد المستقنع) | «عمدة الفقه» محجوز |
+| [الحديث](hadith/README.md) | البخاري، مسلم، أبو داود، الترمذي، النسائي، ابن ماجه، الموطأ | بلا أحكام المحققين المعاصرين؛ أحكام المؤلفين أنفسهم جزء من المتن |
+| [التفسير](tafsir/README.md) | ابن كثير، الجلالين | الطبري والقرطبي محجوزان؛ السعدي غير مستورد |
+| [السيرة](seerah/README.md) | سيرة ابن هشام | |
+| [التاريخ](islamic-history/README.md) | تاريخ الطبري، البداية والنهاية | |
+| [التراجم](scholars/README.md) | سير أعلام النبلاء | |
 
-## مستويات الثقة
+## حالة كل عمل — Status of every work
 
-- **`imported-verified`** — نص مطابق حرفيًا لمصدره، يُفحص آليًا في كل تعديل (القرآن).
-- **`imported-pending-review`** — نص منقول آليًا من مدونة [OpenITI](https://openiti.org/)، لم يُقابل بعد بالطبعة المطبوعة. يُرجع إلى الطبعة عند الاستشهاد.
-- **`editorial`** — صفحات تعريفية كتبها المشروع، لا تُنسب إلى أي عالم.
-- **`not-imported`** — عمل بُحث عنه ولم يُستورد (سبب قانوني أو عدم توفر نسخة موثوقة). انظر [SOURCES.md](SOURCES.md).
+لا توجد علامة واحدة اسمها «موثَّق». لكل عمل خمسة أبعاد مستقلة: **المصدر** (مثبّت على إيداع وبصمة)،
+**الترخيص** (صريح، أو مُقيَّم بانتظار مراجعة قانونية)، **سلامة النص** (فحص آلي)، **المقابلة بالطبعة المطبوعة**،
+و**المراجعة العلمية** — إضافة إلى حالة النشر: منشور، محجوز، غير مستورد، تحريري.
+
+There is no single "verified" label. Every work has five independent dimensions and a publication state:
+see **[CONTENT_STATUS.md](CONTENT_STATUS.md)** (generated from the register) and the rules in
+[QUALITY_POLICY.md](QUALITY_POLICY.md). In short: the Hafs Quran is published under an explicit licence and is
+byte-identical to its source; 24 classical works from OpenITI are published under a project assessment that is
+**not legal clearance**, have not been compared with printed editions by a person, and have not been reviewed
+by a scholar; 3 works are quarantined; 6 are not imported.
 
 ## المصادر والتراخيص
 
@@ -31,9 +37,12 @@
 ## الفحص الآلي
 
 ```bash
-python3 scripts/validate_quran.py     # بنية القرآن ونصه مقابل المصدر
+python3 scripts/validate_quran.py     # بنية القرآن ونصه مقابل المصدر، وكل ملف مولد بايتًا ببايت
 python3 scripts/validate_markdown.py  # صحة Markdown والروابط الداخلية
-python3 scripts/check_sources.py      # النسبة والتراخيص وبصمات الملفات
+python3 scripts/check_sources.py      # الأدلة، قواعد النشر والحجز، بصمات الملفات
+python3 scripts/check_duplicates.py   # لا نسخ مكررة
+python3 -m unittest discover -s tests # اختبارات العبث: كل فاحص يجب أن يفشل عند التلاعب
+python3 scripts/release_gate.py v1.0.0 --skip-github  # معاينة بوابات الإصدار
 ```
 
-تعمل هذه الفحوص في GitHub Actions مع كل دفع وطلب دمج. انظر [CONTRIBUTING.md](CONTRIBUTING.md).
+هذه الفحوص معرّفة في GitHub Actions (`validate`، فحص إلزامي على `main`). **ملاحظة:** حتى 2026-12-19 لا يعمل GitHub Actions على هذا الحساب بسبب قفل في الفوترة؛ لم تُسجَّل أي نتيجة ناجحة على GitHub، والنتائج المحلية لا تحل محلها. انظر [CONTRIBUTING.md](CONTRIBUTING.md) و[ROADMAP.md](ROADMAP.md).

@@ -8,9 +8,14 @@ volume: 1
 volumes_in_source: 1
 edition: "كامل محمد محمد عويضة :: الأولى، 1418ه - 1997م :: دار الكتب العلمية"
 source: OpenITI 0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0450AH/master/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

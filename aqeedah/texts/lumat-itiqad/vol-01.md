@@ -8,9 +8,14 @@ volume: 1
 volumes_in_source: 1
 edition: "بدر بن عبد الله البدر :: الكويت :: 1406 :: الدار السلفية"
 source: OpenITI 0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

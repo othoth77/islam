@@ -2,15 +2,20 @@
 work_id: tafsir-jalalayn
 title_ar: تفسير الجلالين
 title_en: "Tafsir al-Jalalayn"
-author_ar: جلال الدين السيوطي
+author_ar: جلال الدين المحلي (ت 864 هـ) وجلال الدين السيوطي (ت 911 هـ)
 author_death_ah: 911
 volume: 1
 volumes_in_source: 1
 edition: "القاهرة :: دار الحديث"
 source: OpenITI 0911Suyuti.TafsirJalalayn.JK000818-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0925AH/master/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

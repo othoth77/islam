@@ -1,6 +1,7 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "generated_by": "scripts/build_register.py",
+ "note": "Licence fields are human assessments; legal_review records whether a qualified person reviewed them. No script can establish legal ownership.",
  "works": [
   {
    "id": "quran-hafs-uthmani",
@@ -11,138 +12,169 @@
    "work_type": "edition",
    "source_name": "Tanzil Quran Text (Uthmani, Version 1.1) + Tanzil Quran Metadata v1.0",
    "source_url": "https://tanzil.net/download/",
-   "edition": "Tanzil Uthmani v1.1 (verified by Tanzil Project; based on the Madina Mushaf text)",
+   "edition": "Tanzil Uthmani v1.1 (verified by the Tanzil Project; Madina Mushaf text)",
    "license": "CC BY 3.0 — verbatim copies only, changing the text is not allowed",
    "license_url": "https://tanzil.net/docs/text_license",
    "redistribution": "allowed-verbatim",
-   "status": "imported-verified",
-   "verification": "scripts/validate_quran.py: every ayah byte-identical to the pinned Tanzil XML; 114 surahs / 6236 ayat",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "explicit-licence",
+    "integrity": "byte-identical-to-pinned-source",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "upstream-only"
+   },
+   "licence_evidence": {
+    "basis": "Explicit licence from the publisher of the digital text (Tanzil Project): CC BY 3.0, verbatim copying permitted with the copyright block and a link to tanzil.net.",
+    "evidence_urls": [
+     "https://tanzil.net/docs/text_license",
+     "https://tanzil.net/download/"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "tanzil-uthmani-1.1",
+    "pinned_sha256": {
+     "note": "Maintained by hand. build_quran.py and validate_quran.py refuse to run if a source file differs. Change only when deliberately upgrading the Tanzil source, after review.",
+     "files": {
+      "tanzil-quran-data-v1.0.xml": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+      "tanzil-quran-uthmani-v1.1.xml": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"
+     },
+     "download": {
+      "tanzil-quran-uthmani-v1.1.xml": "https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&alef=true&tatweel=true&quranType=uthmani&outType=xml&agree=true",
+      "tanzil-quran-data-v1.0.xml": "https://tanzil.net/res/text/metadata/quran-data.xml"
+     },
+     "download_note": "The Tanzil download form's default options (marks, sajdah, alef, tatweel = true) are required; the URL without them returns a different file. Verified byte-identical to tanzil.net on 2026-12-19."
+    }
+   },
+   "verification": "scripts/validate_quran.py: every ayah byte-identical to the pinned Tanzil XML; 114 surahs / 6236 ayat; complete copyright block in every derived file",
    "paths": [
     "quran/surahs",
     "quran/quran-full.md",
     "quran/metadata"
    ],
    "sha256": {
-    "quran/surahs/001.md": "6cd26b9bab6dff1322d7e07c4fd706a23053b99f1b4d001250228f91c57297a4",
-    "quran/surahs/002.md": "eb710976b5ddb9d78706225fde60da7d15776b1a8f85e20dae80e7fffa0a551d",
-    "quran/surahs/003.md": "da41e725eccef42fa20ba0ee5f238cccebe83efec124bf8dc83cf9986bd91375",
-    "quran/surahs/004.md": "eedaf8eb2c8108c3a8d39ca16b9013464e82e9d4dd9e4e7405298ee198ce9508",
-    "quran/surahs/005.md": "43c1e29eeaf95c44ce9c932f469cc6fef2026bc15b4e36b50513aac68561e902",
-    "quran/surahs/006.md": "221e57714cb61172bec1be36885efc6aaa17795a637c6572872e6acbe53a97ca",
-    "quran/surahs/007.md": "d29dedce4cf859f349a73f48bff99ab10fd43febcc52088a1717b10fb6459e4f",
-    "quran/surahs/008.md": "5b950e16338ca8cab768d59b3efbaa537cd4604843e7c91fc65bd9e173fef7a4",
-    "quran/surahs/009.md": "eee42000c5262e0abccef9d6a2a11c6cb6f6058c10daf04fb5a1039b734bc59a",
-    "quran/surahs/010.md": "e28657e300350513d5e1a1d2b28934598aceedd80073a0f4f0c7458a88baa040",
-    "quran/surahs/011.md": "c577416e9fd14a680a772c6e3988e872138d566ffdc0cf710bbd79cb4f2ef7ad",
-    "quran/surahs/012.md": "6a5611b4127eb5ef9392d35c298fad9c97533f2615d4be683a511c2a2f135c0e",
-    "quran/surahs/013.md": "ed186bd950330b769adad80c88175101a0fdbb9d4f105d7b287ab347ccf5e0dc",
-    "quran/surahs/014.md": "f116cec940a4a6ac754c2e6df8ab1d2283cbc82b4658ae9aa544c81a3fb01c27",
-    "quran/surahs/015.md": "22a1b07d9b6361be2b5bdfcd01ffd209e58b2413b6034a4f9f268dc13ae67e6a",
-    "quran/surahs/016.md": "a0eb173824be753c212a82ca62f630be9eafa97230fe3612c37c40ed4c360398",
-    "quran/surahs/017.md": "4018c3ed8c1818846120e0b6fad9e01512598f1d67a61ab94ee4b8f99d9ea383",
-    "quran/surahs/018.md": "92ebd119f7aa5f6072f14e68d0890ff4a6a095b16fa08b3cf91598e1ad26c4af",
-    "quran/surahs/019.md": "04f435c6cfe9707bb18d5038819a4f3d33e10f42552d769795f9f2cad3f83c54",
-    "quran/surahs/020.md": "3fc942fbc886f2c041106552433b5c17fe7d0829fd1bab5ab3a5d20aa9729280",
-    "quran/surahs/021.md": "733a754cfb7009b5388fa95bc9046d6a70cceecd6b08e9a839486ba916b4e239",
-    "quran/surahs/022.md": "741a7d1d2424e4e804a3f42e5d6453c55bf236d10e9384b1406a5d4a3d84da93",
-    "quran/surahs/023.md": "ad0a818b2d4c019fb0c29105833901062058ccd2dacbb0e2106a23ce0b732503",
-    "quran/surahs/024.md": "9636ffcd6f6423b2f4d2ef47f6fc089db3128ccee9c915af26403a94e7f065fe",
-    "quran/surahs/025.md": "405dd696e9739200e0f6a76c19c205eaf71a981a31d8eb45c3abcbf325ba526f",
-    "quran/surahs/026.md": "afa05c81c72a3ac084ab3d7f2387d906c473caac62d0c7592ed3c87c260ab794",
-    "quran/surahs/027.md": "6e7ce1a60d05856cfd305c92455f3e40914e855ead33599b4b477befd2bd71a0",
-    "quran/surahs/028.md": "ab62c4c1bc81a61b27ed030173cc540dc30c1c7396cba891ee4bdb2e28688b3d",
-    "quran/surahs/029.md": "a593ccfc376e5a0ba0b4ec0abaca9b73914b1d7c95a7eb9d03f091d47c9cb184",
-    "quran/surahs/030.md": "7ec902b500ccbb045c72ed69b60a4e9cea2237fb176524da56f1f5bf52b23538",
-    "quran/surahs/031.md": "b91a18616b7576bd975189b67dc40b9771599f899576b3090eca0a478b125d4d",
-    "quran/surahs/032.md": "9416d7c8427c35b6658b6b2002d5cd5aff7232f8fb5701babd4e3ef260c30d0e",
-    "quran/surahs/033.md": "60f39d80c82db1874c763cdb6e54d33ba0e4714d388a588344c8c78e29bcaa00",
-    "quran/surahs/034.md": "a8878a7bd8773c4509c719e364ed09f6dcadf538389b9da6c95583885c42cb29",
-    "quran/surahs/035.md": "9561182cf4f33afb32c6390bdc079dfb9cef92b4335c0a5273120aa1e38b44cb",
-    "quran/surahs/036.md": "8830fbf789a35a131070c87f90c9a06db01c53ade55297facc87854ea8f1b0c6",
-    "quran/surahs/037.md": "34b5c81184555b8b20496dfaca483dc086f35e52b88a0f23275facd0f5803499",
-    "quran/surahs/038.md": "fc9d8e8fcd71d0b04f948df78dc3ba2e3572416677706d0fe1873377e64f094a",
-    "quran/surahs/039.md": "1d5bd8dd0ee2559fda6d627cf6775241f2f933997be96d375a733ad1803e76de",
-    "quran/surahs/040.md": "1b78c8a05bc137521dd9c0b3d08ae4be316ecaa67dab54ec3540db5351338866",
-    "quran/surahs/041.md": "c79ebe30387fc8fbbf2efce911105569940347bec8a065d94a12396a942ce743",
-    "quran/surahs/042.md": "2228e1b66932a9d5dc7ac8f9d36e6a01bda94391bd9e1deb066ac339c734865f",
-    "quran/surahs/043.md": "bf051528d74569ad86a9ae0e4f940901807ec7bfc78926a05f914427b72e7c58",
-    "quran/surahs/044.md": "3864666b8e4437bfd2b2ce299fa06f45f6b9b16277501034a58dd0e868210b5f",
-    "quran/surahs/045.md": "88e42ad424cf09171d51ae10a64e6da5483fdca4c323daf844a82c2de63e17f9",
-    "quran/surahs/046.md": "51f3d400f8309f712c0da237a38a13b9efeccf52e51fc09df4beb8a5950d4fdb",
-    "quran/surahs/047.md": "835a409d7a24e558b88c91fb64dd5905147362996a181c4e9b761998bba75e8a",
-    "quran/surahs/048.md": "0d09292f8b23d36cdf4fe0408bc63f84fc39749983e8d56b4e2319da5259d844",
-    "quran/surahs/049.md": "99ff24cf034f2cb887b89d96fdd7532d30579cc96ca08388999ca5e1b4d763b1",
-    "quran/surahs/050.md": "35523887a3dbb665dbbf16fa822b6e9a845582f7a966d53229570f2d0a4e1572",
-    "quran/surahs/051.md": "042b07b3592f0294f62e341da7840e03ac302b14b6d3a9fc23a37fa6b26e9b49",
-    "quran/surahs/052.md": "1946a2d3ffbcac68e6b6dc117b5091d996c1818aede612f428a67b5848e932da",
-    "quran/surahs/053.md": "ce673c4955368aef05e56848a7273e826e9f19359fc5f9bc5c3cef3df0510895",
-    "quran/surahs/054.md": "a4c91792820895f436611de1bd362ea5437e1de8a80018ae48f9e7bfa2bebbcc",
-    "quran/surahs/055.md": "7a81d6dc812116df6c04a2cdefe1af1522970f31a2ae9d499d3fdd28a1fd89a4",
-    "quran/surahs/056.md": "a2ce9dc93972afacc338923a63ce7c7b6c22fddcbff937d7b83511bb91e3e046",
-    "quran/surahs/057.md": "bdbc047cb654b5fe2165ae326338b36a5640c7a2af809ec246b3748dd1c064ee",
-    "quran/surahs/058.md": "b8c4bbadade383ad860119ed9b7356d6b5f2635aee2d324bd029aa901ecd2f02",
-    "quran/surahs/059.md": "51aa7679ab4ca927dbc1543a033d18583717b1631a7b915db4975681868db21e",
-    "quran/surahs/060.md": "6b071b41c4dd30feae553e792a016c00c84f841813c53638557f3e1e0ae0bf67",
-    "quran/surahs/061.md": "4e62f21e6b092ce9d94fd8ea8ed2bafb736ea810ac0d741d52b7eade0afd2ed2",
-    "quran/surahs/062.md": "33fdf6ad58d7cc52d3e1f6d5ed57498afe2ac7ffa998abc952004910c9153b6c",
-    "quran/surahs/063.md": "777c06edbfc446b3509e2b534d135b2d1eea9a5b46309f27a33cbc22508d4ace",
-    "quran/surahs/064.md": "b80c4f9fb61a302a9c88fe449d06e5397f2f5585a0a995b67c60231eb346b70b",
-    "quran/surahs/065.md": "0f4c1dfbad32c6b29f549a9572caf5d600013ca2897930f01d54ac4a8fb57dea",
-    "quran/surahs/066.md": "cea88a9936af31af059045e3a466ac3da3066f90b42004371247ed06b03ae885",
-    "quran/surahs/067.md": "7e8897509c41979b92180c1a26e6fbf70c8984f22b0bab350173c63a5b63ada3",
-    "quran/surahs/068.md": "defe8abfcd1ab5ba523c4b241e3c12f0e2aad0982a8a9e3676463f59f637cae5",
-    "quran/surahs/069.md": "17e3e7c5c2d8d2e1edeae7d4346c22332c437bdbc28033ba9660a0c14d76c310",
-    "quran/surahs/070.md": "7b35d8d746561f0098c9e56d720aefb5a7d45d0cd72d0c4c13a5ad692e228a9a",
-    "quran/surahs/071.md": "05f37cf411c08c07e7b9701de021d379b14e31f20537e25d00c4edc2330bc658",
-    "quran/surahs/072.md": "62471af71a79d562764c38057987d95b2c89c1afa184ca91a410043924800a52",
-    "quran/surahs/073.md": "c999683dd051488665166dea87b5134619a8fa6ad0349ae97c8c3cafe4f02900",
-    "quran/surahs/074.md": "fccce72d9f2ea99c58ecb304bcf19cf80b5ba71823dbc33d6c649f86c5558c87",
-    "quran/surahs/075.md": "747a02087724a218c5e78885e1d089c333c32a532cee1e467ad5491c1f205543",
-    "quran/surahs/076.md": "ece93e7fb854b1ba93c8c6753fbc3b7dd11d25278a7a10aa3a86219addeef721",
-    "quran/surahs/077.md": "c36b0a470c8b7a9127afe6517db1aba3679341513828f69002eafddfa014c43d",
-    "quran/surahs/078.md": "9c84d3b843d74fb4dbe5efd6cae337300b89d779232cf6c2fac167b8c36c0555",
-    "quran/surahs/079.md": "5ad935df13bcd7e7584bbc352f43edd0146c4689c6b18ec3989c4240c7511d0e",
-    "quran/surahs/080.md": "40c5a218deab29e2711b7a4b62b6c8fde65ac66620101ab004d430f185845bcc",
-    "quran/surahs/081.md": "c5292a26fb1963a80beb772155285f6b457f05c4e720acccfdbc197f5d184253",
-    "quran/surahs/082.md": "1425e2acb9c1a95b0f0e274912b01dec1a038f0d151556eba33769fab4676ff1",
-    "quran/surahs/083.md": "a3078bd87e9b172905b5ee04a30fb7bd2c527e668b5eb38bc442120804a60561",
-    "quran/surahs/084.md": "2d3c27efc3b282468b321ac4bac822b60cb1cba22bce289e7fa4141aa2121e51",
-    "quran/surahs/085.md": "93fe6fe3a8972d2a4f2e18600d3836d0cf8d4c6b33e5ec96550fddcb62fc3ce6",
-    "quran/surahs/086.md": "be1723e2419369f5c755449bfe3feb6807ea3ea1bb5f4814202347c7279fe12e",
-    "quran/surahs/087.md": "0d129464bdd7a1c7a9d2a4ecb0f4064d4b98e3f18bfa5edad2c16e4fc867d95d",
-    "quran/surahs/088.md": "1bdd87ea21c2d38759bf5c4550b8aee86dc3d90850dd8236e7132e1d60b05d79",
-    "quran/surahs/089.md": "74ed73dbf752bde2236cbff9713cd3b16b246d2f82416aaeba65437f7ec99bfd",
-    "quran/surahs/090.md": "9d3260b33771672c4554f06e4e0e7b86e270294d8fbe79065cb27afd951fd57b",
-    "quran/surahs/091.md": "03e8e1e374c6eaa00ae373a67d5bf2fb39ce3dc5320d27e4bb08d9b7a91e7a65",
-    "quran/surahs/092.md": "fe9753450b83e2ccdb94d3dd9403e0fa396c32a9fc06ec87f9e665b2c294a1fb",
-    "quran/surahs/093.md": "14ff144bce48949b814a2808d165406cc61da457a7295ef367ec37a9934a131f",
-    "quran/surahs/094.md": "41df2b6807d82ea947e0fddaec52c20cc40d90314cfcef37580e6ff9d7594541",
-    "quran/surahs/095.md": "354f441c2f6c6710368bc9a8345b08048840b02b8fe1b53077dd9bd464a5696a",
-    "quran/surahs/096.md": "494eee61d087d1ac15995899d43beb80dd53e1f3218c38a160a906e29ac42414",
-    "quran/surahs/097.md": "6e58b46af4dc58ab62a54824a444d5784e6ad737938aba4d4b4f4eab61f1a817",
-    "quran/surahs/098.md": "e1095deb3f9926530bd21fde88b9d2d333f441ed76b024a8606155e9508ce555",
-    "quran/surahs/099.md": "254a5a7ec999e12f62eef8085b7420bab097b0d941b29396e43cf4d7817c10fb",
-    "quran/surahs/100.md": "aaaf253afc22442106e7e96a4bda856f7c32d7d5ed33eaebf211bbb4528ff4ca",
-    "quran/surahs/101.md": "5c6d61b4051ac4e545583bcc078e515494018e4cf8441ddb69dad7d684db6f72",
-    "quran/surahs/102.md": "bc9837a90532290120d2e73338484f8d3339b9f6cbfd518c9600d5e1a977e12b",
-    "quran/surahs/103.md": "1e12202d932f14b24efed5112e2a5c5ab6fa54713cc465d799dbe58860575268",
-    "quran/surahs/104.md": "09e75e2dad2e6a9f2746f11826a3466e1a80d03f9a4956a33c8f4f354f04b255",
-    "quran/surahs/105.md": "c26b223326de96b9fad6441f06cd6d312479e7d33687d997b2d0c024144b228e",
-    "quran/surahs/106.md": "b5c1dcfbbcd739ca19c0ff3fe4a5c985124aefa867a62f5e57d318ed7b84256c",
-    "quran/surahs/107.md": "b3b2fad622459515d97d6f3445ec920fa7384ba1829e93ea81220f29bbd6f34e",
-    "quran/surahs/108.md": "d9b390bf28a263e8fd0d11a303b3f8c276e084ee98d7399ed9b10e67f2dd91de",
-    "quran/surahs/109.md": "1f0490f0cee7c8af4ba0180a29c17a1f231d4381a1dc01b07d2159c6c2faec5d",
-    "quran/surahs/110.md": "f903eb5f1bd042633107a76de2c21518bec938a1524d2bece750c48b014ba3e2",
-    "quran/surahs/111.md": "dc280bfab113bfa07e34377362d37c75adcbd09f99be2ff67a8f02ba352e2da0",
-    "quran/surahs/112.md": "937a57cec6c351c6fc19ca704e6bfec504b7e50c7ef73b2aabbb84e096372e32",
-    "quran/surahs/113.md": "bb4eb2d8a65c8f4bf6ef9e660bf001cfd5e427e7a14925b991d4a893ad91c65d",
-    "quran/surahs/114.md": "ca11e2d6e9b3c7daa27303157a7974126442bd7c3282550741fa32cd77ee1784",
-    "quran/quran-full.md": "ac9053e541b2355a02e952432df0cb1da014103eba3f69b40dd413160d2838b0",
+    "quran/surahs/001.md": "d421db69f8b6e71a0133fc85f3d57ce8e5057878b9ba6959284bfbb0cc99fcc7",
+    "quran/surahs/002.md": "da8ed36ecf4dab46d6446a486c360f5cc26e2f7e08bb27f8ba278e78f3966bd0",
+    "quran/surahs/003.md": "05201a5faebd87fbad11543e1541659442f286cc04dedaca3d7bc9ed26ca214b",
+    "quran/surahs/004.md": "81a1ecab46546a5c4d2aba56a1ce158f229e667c9ad9e9fec05e189a4eb745d9",
+    "quran/surahs/005.md": "e86bc116bd3b9d2ac1d04ed87ef69100d9415929d213ac1f3e9739b6d62cd1d4",
+    "quran/surahs/006.md": "96e59397c2ec1b690841a4d5c944aec87617fcab3c3b4ef1e9b24cbba8e2025d",
+    "quran/surahs/007.md": "bc3c0a148cd3e3bbf22236485767dd402ff90d6ec51d9eda051dfca81abaccce",
+    "quran/surahs/008.md": "fdfd6659a85aa87dbc9f13689b48b32de2dfc320dc8cec016feaf3563f07fc16",
+    "quran/surahs/009.md": "5b50b702c51e8b023e75bd376f51e2d22e112f346b8b0697da659998d08b19a7",
+    "quran/surahs/010.md": "b87ec8a5eaf25be20499e08e6e379dbf3e788cb911229aef2962883d20956733",
+    "quran/surahs/011.md": "ccb403a5d0fd8dc4226b4cea2f785e19b68394c58abf2dc13f24c1c46b82230f",
+    "quran/surahs/012.md": "dcfeb170e4e497169574a18dc884426f077b7609197f983d76f696853475bc97",
+    "quran/surahs/013.md": "f775f226d75d9b55ad634a7a78b7c24415bc26938c4f6d41835e0298c8225409",
+    "quran/surahs/014.md": "5e94034022c3b596356c74f4ff503a36a2a9ec2285be46f0db6e7af04d55ad25",
+    "quran/surahs/015.md": "0edf22fb88f14dccdab583c462f89135e282505a931cfda0cbcdd928d311b718",
+    "quran/surahs/016.md": "d4c8b02f23a295c44979c1a994f7e2086129a8d7cd0187112c0c5fba65321357",
+    "quran/surahs/017.md": "69a4d5d70c6a3e3f5b6ab6ebca3deee50547f690b375f7dc30b52f3c100f5153",
+    "quran/surahs/018.md": "7047962a24ac9941522a0c45ddf2f11967f449c7dfc90673fca489eaac8fd585",
+    "quran/surahs/019.md": "c934eb87392e0e7222cb72d5880b7c443e90364a9c02ad4a61f7ac77b132eb81",
+    "quran/surahs/020.md": "d555734736ef402b2fc67b1f62883977d353bda4ac55dc2bc3fe1e47bc17ebe9",
+    "quran/surahs/021.md": "17217ec984722ef3364518b8802b8f498d6ad5c7bb9a1430363050392053acd0",
+    "quran/surahs/022.md": "3c9815ed929bfa030353627cd42c0abdd370abffdd4be862f9c0ea55b9259b6b",
+    "quran/surahs/023.md": "33bc28cab66f42042131135a1805b1127e94fcb7f281557913239c052931532a",
+    "quran/surahs/024.md": "dd41576b638564aac3fa6a382acdfcb8302eb49be10ac0242233d28a00501b45",
+    "quran/surahs/025.md": "45e7486eeb5562dbf6aeb5191d3aa198f7425aa2285fbcbf63a89cb7558b7f45",
+    "quran/surahs/026.md": "82b206c35d10a20d391dc31a8d28f6f63e0e06a8d74257d34b090b7e23230f4b",
+    "quran/surahs/027.md": "b7dbdcd4863f4a78b2a37f69c993d4aef324787625ebba6e493b9c7b09237a59",
+    "quran/surahs/028.md": "a5226f68f13641fe8ed5a5e46e324b57d3d87908eec250b6f7d04007489b636c",
+    "quran/surahs/029.md": "6d58eab3b8fd86d1b16647d7fe0d2988c76d05d62a40c745417819daf1fb9e90",
+    "quran/surahs/030.md": "ba220988984764aa447b89b8748a32504f86d69db4d442936d3407ea96af8fef",
+    "quran/surahs/031.md": "1580eaeebeb25744322fdfea2381b612372c1a032376ffacd3ade137d702dbf7",
+    "quran/surahs/032.md": "4a2301e16c5f688c3bc4c43d1f7566a188579131d1c0f91aceaa7bc9ed11881c",
+    "quran/surahs/033.md": "97155d6b1d56a5a1c8e431bc9d5593ea9a06c31e086d2f682ca10adda025e60a",
+    "quran/surahs/034.md": "5aff423dc0f3cc2577678cc16aeb21efa382ea352c72cfa9ef6b7946a30d89da",
+    "quran/surahs/035.md": "48a181db2a81f05a25649300912f2e1e47d131d5a9e5a52b930e4c9fd7bde8d5",
+    "quran/surahs/036.md": "911540790f8c2cf094688dbd0c32489f4e61af232a46274218a9bda1612fc047",
+    "quran/surahs/037.md": "9488c3d3fffdf625d12a176471e7ef6edfb96a6bbd008fe8f3ce73043750246a",
+    "quran/surahs/038.md": "39070585c2787454070892093e4b2173073c7db32497924d84e59f0540fd2b5d",
+    "quran/surahs/039.md": "3826e4315e29082d6be6550e45fc73f3b17ca6d39b4266a6a2d68972e7d9a2e7",
+    "quran/surahs/040.md": "1076b8ebd205828b21ac5e721af8ac50bf4a21ac9316692b71dc79edf4d36144",
+    "quran/surahs/041.md": "5f83dee3b32da85a514a8db4ea8634aec767945c2636e2eee23b11517a4d8918",
+    "quran/surahs/042.md": "ebc8300d982c5f203a81cca65110510fd99c423f2ac34138e19cec29962342b4",
+    "quran/surahs/043.md": "36fd222d8bc71f5ed9c4ae24d3f7a12c84c5898bf66c0bcf9ca0187a94606164",
+    "quran/surahs/044.md": "82df7448ba917ab518092c5015a2e9bd825c17c738af4e312c03398e690a22cb",
+    "quran/surahs/045.md": "b2027f59824619faaa383231c6234143ef3cddc6f26f9a598460502d98ec8c6e",
+    "quran/surahs/046.md": "cc2c8e873a4c5c38b2dd4bcb2c6521029c2f2d430118cb1f44ef03cc1aaadef0",
+    "quran/surahs/047.md": "4492a3d42cc89f97eef483b6647dec9eeab7ffe8c4e8c0a92c5c90413a0eff85",
+    "quran/surahs/048.md": "c6a6a06707edd082026bcf2dc7e8c7c7e5b6cacc52517458e60aa09c4f68bcec",
+    "quran/surahs/049.md": "f88509a2f85230e2875ce407d68744860cc209871b0b8fd65bd1658c7403a14c",
+    "quran/surahs/050.md": "c0ad0a00efb563406dda702c33024cb47e07b7cd679cb9722fda62680e9f641b",
+    "quran/surahs/051.md": "06b1432d264c16a756282b2b0061a90e815e469a9f5b7912fae86a9a5090207a",
+    "quran/surahs/052.md": "941b65ae3aa3643fac0227497a6891b0730112a02e38ca3ee6ecb081cfe3234a",
+    "quran/surahs/053.md": "d2a3735e06a123c1b4083b732cac165f6a1f8e59c68de53e743dcfc8e6c3578e",
+    "quran/surahs/054.md": "52453c31898a172f7fd9d844bccd071be0c945fedb0332860bfb1ac1e62c8280",
+    "quran/surahs/055.md": "128a05131b547364e8b5574dfb8a4ea2bfc046ed00190c4087b756ccba8364ac",
+    "quran/surahs/056.md": "6333bc920b92e403b4c7e2f57f447959c05499bdb2550fb65a4083db5b0650a9",
+    "quran/surahs/057.md": "225a12d80c17fbe7a72fac7386856d483b7fbdc3819a79a78c0416028b1900da",
+    "quran/surahs/058.md": "b8f068e6f1b606ade6f79cc258c67e34d2e06c0c7dece53e4faa8cbb385eb5ae",
+    "quran/surahs/059.md": "8b388f3d3c8d5da61dc8424ffaca1a0ae2a81da1ad50ea917c5051793210e0a1",
+    "quran/surahs/060.md": "e005a3df55f611803e1fccf3d62a0bf8ffdaa575a9f08906b80ad8df9dd5715d",
+    "quran/surahs/061.md": "650831509f83368bc53546948408487488859deacebdae81fe82848faf0134bc",
+    "quran/surahs/062.md": "a77c9ad4d98aee1f18218e986a2a31b3fbbd507df54fa716c0aa83bb34f14f26",
+    "quran/surahs/063.md": "615ae4e7cd5bcb51447dcd393ed00f0edab96b020b65a49c5534723275d469be",
+    "quran/surahs/064.md": "6271d65d0197624a08deb5bc4dbf2df85539c9aacf3c60128e179c7d012021d0",
+    "quran/surahs/065.md": "3fc7fdac35f412a64e5c563f2e4e048ecb12e21d636ab035d50a8a8cd3bb8794",
+    "quran/surahs/066.md": "f6b7089daac325b9b135ffd6a64e815cd19b9bd42aabe50df0e0f298bd6eb8bd",
+    "quran/surahs/067.md": "55ad3a6b57f029b514532a5d972b2f312c16702a78b27f6dac92d2b7f76d184a",
+    "quran/surahs/068.md": "6dcd1b3e7f2b5dbec7d858db8ef50e0dd6766453090d1dd3ace2e4b2fab61843",
+    "quran/surahs/069.md": "713e37721fb0bcbb40c0bb49fd69c3a8df6bfee0ca9c0abf128ca1f522e744e2",
+    "quran/surahs/070.md": "79f96d7c3f3b3063472e4b9356edf785900f23b2ac7c7db1dc08425bd269ac06",
+    "quran/surahs/071.md": "f93aa88206075f71731c90469a7ab12f90b5f7332f3ab14cfad4976bd89e9e98",
+    "quran/surahs/072.md": "0fa7dd98212e4840db306d3b47f506c2c4fd82854bbfe27e42aa4d2482b89365",
+    "quran/surahs/073.md": "1689f5f299be43b09cd0d380f2f93b03ce921378ee33017cd6a343b56f713e63",
+    "quran/surahs/074.md": "243155fdf73995a2a9418429e391120ef0792b464266a73a8d0b2760df72ad99",
+    "quran/surahs/075.md": "f19bdc184ac1ac5beb8b374aa66814b81a527019c76b379c0cb75b4b65905fe0",
+    "quran/surahs/076.md": "058f791f6f5696249327aede48d9a9d2e60659c6b744501674e17ab47473c1db",
+    "quran/surahs/077.md": "363a51e17ea382cc26e40264ac3ed606ad50caead85887aa4c21e2df5f7e16ba",
+    "quran/surahs/078.md": "17dbcaeb6f089faf40855f7187943b76d7ba649b81f0a79012c826f543a16cae",
+    "quran/surahs/079.md": "72e9187f1e38ba7155e70e9fe30dfffbc6603c3e2cc7c3805e962f9a618e1f53",
+    "quran/surahs/080.md": "2a17f6f852228ee5bda449b946948e965a3f3f4a3f75ace70a50512dfbfaf9f9",
+    "quran/surahs/081.md": "983ed3f7e6744fc738898bb34ab3a1302fe5043d116c7fd3ba56ad6f48df0c74",
+    "quran/surahs/082.md": "b43f6a1a9dfc8157b4d9f995e995b8065df49c3b715c3dae755c4da516495b63",
+    "quran/surahs/083.md": "bc1935dafd895206971c5ad609077bbe25dec4d3b41e76ef167d9f844f605c45",
+    "quran/surahs/084.md": "f2acdd2f7c26993d7252e97343bc25dfab402ba950c41850991c1ca605c1a479",
+    "quran/surahs/085.md": "9c6d80df7a00728785ddb0db1188b1553aadf644c33513a62f2ba4ec9421f4e7",
+    "quran/surahs/086.md": "dbf6711e489f8387600c92247df93dcf6396b437d933b5f4b160d7a36ecfe547",
+    "quran/surahs/087.md": "c00ad60de0c80ae24ef71f22f99bc75ab44f03d7b98c212349d0c0a5e5fce362",
+    "quran/surahs/088.md": "632656809ae04b765ee31a988574ce5a6560eb7153d50cbc47e904c0ba5fd6c9",
+    "quran/surahs/089.md": "2ecac60aa066b64e2066fa0fbf161250b4c0b12d295ec14c19b89dd144fe093f",
+    "quran/surahs/090.md": "3415b22640486ff7b0b336bbcd8d4a52db8ea4bdb293556ae5107bfd6577528e",
+    "quran/surahs/091.md": "6e628c2d135a2d41bcd8537d2694e0ca559a744b956ae149b4bcfe5ab70c09bd",
+    "quran/surahs/092.md": "2d41e2c11ad1f1a1e2205edf595cf8234f14e2210337b079af0150652817c3c2",
+    "quran/surahs/093.md": "023727e48ef5187afc8c31729165f6964e6270a8391b95639cc650aa5c0b471a",
+    "quran/surahs/094.md": "c5a677d01187ef133804daa813094d787baf2be1538f845f1bd44402d5e5b6ce",
+    "quran/surahs/095.md": "ce45355417b8f79a856bf1c007990a70ce3fac834f408c48d0f77e398de9c850",
+    "quran/surahs/096.md": "caa60370d2e26a44697a708f5ebdf161e291dd4268c85bf0941e2565e4264f79",
+    "quran/surahs/097.md": "d280218753eca34645635def4a53de465742fa32566664e99c16c39feb2d6b1d",
+    "quran/surahs/098.md": "739f35aee2438647c17637f390a3e01c70394f6f312d814a90693ad0f1bd9703",
+    "quran/surahs/099.md": "8bdc0f54f9965f16f608a36b036236a85f5b72bae041b42cbac191933f85644c",
+    "quran/surahs/100.md": "375e34313b8e9169d09933d6cac471774af6693674c91748e728c1928936faf3",
+    "quran/surahs/101.md": "73be03543b384c96b4a976c553e45f913d4a02bb21f475d50612c6df99f02bd2",
+    "quran/surahs/102.md": "e558c06e6a233e91f81f448019e915443ae6a4a7a4f064d0c2a083550d15a3a8",
+    "quran/surahs/103.md": "219cb8819309e9557068ca241ec20ceb52975183d945b39e32395a486a42dd7c",
+    "quran/surahs/104.md": "440223a6720d3867c1facd2f57ec4c9b9a6f0b61ab2a7aaad82438daa31f5d37",
+    "quran/surahs/105.md": "a236076a64a6d557fd8ea7e5183bec69610f7a4194e07c4d75bbaaf84376a3b9",
+    "quran/surahs/106.md": "edce9f2422b047faa92fb970f36e0f9afae246708ea38afafd3634d24201d96e",
+    "quran/surahs/107.md": "dcfa51c375a918d23ca421cdc48c0e1cd3ade463fab406996f396e47ec61c8d3",
+    "quran/surahs/108.md": "df70bd16b81a96ab44f7568102824579431175cd8d7cb62db405d62f2b921a80",
+    "quran/surahs/109.md": "13a8c780464e84ae1f7beaeab458de83e02b7f1572a2027c09e0545168ba7150",
+    "quran/surahs/110.md": "5013b2758b0aea2d6af02f9de180168b527b0ec8d8123775d3d7638f66a33c2f",
+    "quran/surahs/111.md": "19fb820fa55607571a84a6c90e45ca01cb0239468c5382b00ee35b5d5cf1eae2",
+    "quran/surahs/112.md": "0a3e6266dc859860a5e529bdf34b9bb3e5811752f72684cb793d75ebd14a61a9",
+    "quran/surahs/113.md": "415f5b2548dd527100e3f1fbe2db1779d16d1475d131d5bf146eecc221d2f8b2",
+    "quran/surahs/114.md": "b2e2fd0b7cdde5c526662d48c67520d19a0d13e6f8f828db6e8804128bc96bc5",
+    "quran/quran-full.md": "0d5762f314769d37f4826acf7ed0f535f4467f79c7d3ebc00d9805b40c660876",
     "quran/metadata/source/tanzil-quran-data-v1.0.xml": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
     "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417",
-    "quran/metadata/source-lock.json": "4ca0fa32bc2a826b0bd54b11e7fabc66df21815abe7bde8129d815b69f755d21",
+    "quran/metadata/source-lock.json": "1092a26b61e917d9abd56370c5580af8978c37a6045708f497da1c23fdce2f3e",
     "quran/metadata/structure.json": "9a0374bf21661709190db5ac8f6b9db5e786d8c630f66cc513053a28f1a41b44",
-    "quran/metadata/surahs.json": "7cc282eb2a95e08512ad123046e16290c6040da9a11c9be61220cf8c5d0b4e95"
+    "quran/metadata/surahs.json": "aa8d8a2525069e8b7624c0d87acc90352a25a50658796491d58589ad53fa4413"
    }
   },
   {
@@ -155,19 +187,49 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0324Ashcari.Ibana.JK000342-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
-   "upstream_sha256": "b2f3dd954f20820207037cce870d4ed9ee40da22c1031391cbd54f6d86ffdcfa",
    "edition": "د. فوقية حسين محمود :: القاهرة :: 1397 :: دار الأنصار",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Single contested recension (Fawqiyya Husayn Mahmud): some passages are disputed in the literature; see the work README."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0324Ashcari.Ibana.JK000342-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Fawqiyya Husayn Mahmud (د. فوقية حسين محمود)",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
+    "upstream_sha256": "b2f3dd954f20820207037cce870d4ed9ee40da22c1031391cbd54f6d86ffdcfa",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob f1ff766b1abc847b2072a650d374a54fb0a680a0)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "aqeedah/texts/ibana"
    ],
    "sha256": {
-    "aqeedah/texts/ibana/vol-01.md": "3d6d9c32545893a83715cf348957dd0b9aed6746fef9d19fca009b78b414bdf4"
+    "aqeedah/texts/ibana/vol-01.md": "548febe0ce86aae9d7b6c4043147973f293cfcda36b9de10a1a6c58db32cc327"
    }
   },
   {
@@ -180,19 +242,49 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
-   "upstream_sha256": "89f70204e5603f51b031cb7c31a2520aa9fb9eecec0326bff6c1444f56b32c59",
    "edition": "بدر بن عبد الله البدر :: الكويت :: 1406 :: الدار السلفية",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "'حديث صحيح' at L193/L209 read as the author's own words; not checked against a print."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Badr b. Abd Allah al-Badr",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 620 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Text contains '( N )' footnote markers (58) with bodies removed, editor paragraph numbers ('# 1', '# 2') and Qur'an references (e.g. 'الشورى 11'). Two inline phrases 'حديث صحيح' (L193, L209) sit in the body before markers; they are read here as part of Ibn Qudama's matn (commonly printed so) - NOT verified against the print.",
+    "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+    "upstream_sha256": "89f70204e5603f51b031cb7c31a2520aa9fb9eecec0326bff6c1444f56b32c59",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 923af680f82963fec7d42ce30d56ddf40d1d9c31)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "aqeedah/texts/lumat-itiqad"
    ],
    "sha256": {
-    "aqeedah/texts/lumat-itiqad/vol-01.md": "8cd6d93accf3f792c830f7a4c9e684f865ae1b071ae78a62ad8f5f182b6bbc7c"
+    "aqeedah/texts/lumat-itiqad/vol-01.md": "fb69455aac49ffbc1524ab7fa21ce8aa3ac02a6bbf9c8acdc390287da09543ba"
    }
   },
   {
@@ -205,19 +297,49 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
-   "upstream_sha256": "f4db8d33b4a7f81f5bc67415d2c252eb3fb07877400d62a8e57149c0d0c09758",
-   "edition": "دار فرانز شتايز، بمدينة فيسبادن (ألمانيا)",
-   "license": "CC BY-NC-SA 4.0",
+   "edition": "تحقيق هلموت ريتر، فيسبادن: دار فرانز شتاينر (حسب ترويسة الملف؛ بيانات OpenITI تذكر طبعة أخرى — تعارض غير محسوم)",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Edition conflict: file header names Franz Steiner, Wiesbaden (Ritter); OpenITI yml names a different edition."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "not stated in upstream metadata (Franz Steiner, Wiesbaden 3rd ed. 1980 is commonly the Hellmut Ritter edition - attribution NOT verified from the file)",
+    "editor_death": "Hellmut Ritter d. 1971 (en.wikipedia) - only relevant if the Ritter attribution is confirmed",
+    "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. No footnotes, markers or editor intro detected.",
+    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+    "upstream_sha256": "f4db8d33b4a7f81f5bc67415d2c252eb3fb07877400d62a8e57149c0d0c09758",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob aab7a0578be67a2f92c872b99f705ada697f1c39)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "aqeedah/texts/maqalat-islamiyyin"
    ],
    "sha256": {
-    "aqeedah/texts/maqalat-islamiyyin/vol-01.md": "f9c95a829b87e84c8b5a5a8534db4605e8e577cee3ec70c4840311aaf0d526d6"
+    "aqeedah/texts/maqalat-islamiyyin/vol-01.md": "0672582ecdef77f33ce3ca888f32d28bf5500b824d85526e1bce128177198afe"
    }
   },
   {
@@ -230,19 +352,49 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0321Tahawi.MatnCaqida.JK000126-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
-   "upstream_sha256": "e5ed82ab9cbcd22cc6f1b7a5c7dab52b6521f6a3955551100afde32a8e237633",
    "edition": "محمد ناصر الدين الألباني :: بيروت :: 1398هـ - 1978م :: المكتب الإسلامي",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Edition by al-Albani (d. 1999): only the matn is present; no notes detected."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0321Tahawi.MatnCaqida.JK000126-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Muhammad Nasir al-Din al-Albani",
+    "editor_death": "1999 (1420 AH) - en.wikipedia; OpenITI author URI 1420MuhammadNasirDinAlbani",
+    "modern_editorial_material": "Author d. 321 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Editor is al-Albani (d. 1999), but only his paragraph numbering ('# 1'...) remains; no notes/takhrij detected.",
+    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
+    "upstream_sha256": "e5ed82ab9cbcd22cc6f1b7a5c7dab52b6521f6a3955551100afde32a8e237633",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 802014164422903f08566ca079fbe16c69355249)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "aqeedah/texts/tahawiyya"
    ],
    "sha256": {
-    "aqeedah/texts/tahawiyya/vol-01.md": "90aad0b962482d2206d1795143b4515ea007c1d8a3835c4f67feaf9946b5caf5"
+    "aqeedah/texts/tahawiyya/vol-01.md": "05bd5021f13eb46db349910fe12f2f5bde101e904725df95ebd1875bff42f1c0"
    }
   },
   {
@@ -255,19 +407,47 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0450AH/master/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
-   "upstream_sha256": "263bf89306d88233e8c38cfd238bbc2047ef61cf1d4b8a9ac74a80a87aaa93e8",
    "edition": "كامل محمد محمد عويضة :: الأولى، 1418ه - 1997م :: دار الكتب العلمية",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+    "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+    "editor": "Kamil Muhammad Muhammad Uwayda",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 428 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "81d1d9e0f0af42a822f0136fe4f49776471ef702",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+    "upstream_sha256": "263bf89306d88233e8c38cfd238bbc2047ef61cf1d4b8a9ac74a80a87aaa93e8",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob fa3e710a0014abf26a8d13c93aa1aae9fc9c7183)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/hanafi/mukhtasar-quduri"
    ],
    "sha256": {
-    "fiqh/hanafi/mukhtasar-quduri/vol-01.md": "e7f55477f0f8ca92daace26feae6c911ee01607c6fbd12e1ee2ac31e19e257d2"
+    "fiqh/hanafi/mukhtasar-quduri/vol-01.md": "8bf29126b4119bd319e6d5d9ad8f75f49423e6e26f6221a3843d45a6823f4787"
    }
   },
   {
@@ -280,44 +460,102 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
-   "upstream_sha256": "d5cc33fea961ea7e3aeccc23f09c5d7968649fc1e4f15d55287a791add8e9c36",
    "edition": "عبد الله سفر العبدلي , محمد دغيليب العتيبي :: الطائف :: مكتبة الطرفين",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "uncertain",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "No publishable basis under QUALITY_POLICY.md §2: Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Abd Allah Safar al-Abdali; Muhammad Dughaylib al-Utaybi",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 620 AH, but the upstream file carries modern editorial takhrij/grading inline: ~93 '+ رواه/أخرجه ...' insertions after hadith quotations, including references to al-Albani's gradings (a 20th-c. scholar). Modern editorial takhrij present -> quarantine under project rule.",
+    "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+    "upstream_sha256": "d5cc33fea961ea7e3aeccc23f09c5d7968649fc1e4f15d55287a791add8e9c36",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c0c0a29f6702c82b0402c4b4f9e96edea4280ca8)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/hanbali/umdat-fiqh"
    ],
-   "sha256": {
-    "fiqh/hanbali/umdat-fiqh/vol-01.md": "dba3e1ec6be7daa3358d71c1f213cda351aabfe86c213b99f60ea2d391478a1d"
+   "quarantine": {
+    "reason": "Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
+    "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1> --only umdat-fiqh --include-quarantined  (sha256-checked)"
    }
   },
   {
    "id": "zad-mustaqni",
    "title_ar": "زاد المستقنع في اختصار المقنع",
    "title_en": "Zad al-Mustaqni'",
-   "author": "أبو النجا الحنبلي (d. 968 AH)",
+   "author": "شرف الدين موسى بن أحمد الحجاوي، أبو النجا (d. 968 AH)",
    "author_death_ah": 968,
    "category": "fiqh-hanbali",
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0975AH/master/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
-   "upstream_sha256": "c82ddb7c7a8645f981b5062d42c12e56971be0f431992b78f6adf0d1a4347640",
    "edition": "علي محمد عبد العزيز الهندي :: مكة المكرمة :: مكتبة النهضة الحديثة",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Ali Muhammad Abd al-Aziz al-Hindi",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 968 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "1611f33ac8e7ca840ec45b16e4a4d29540608006",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+    "upstream_sha256": "c82ddb7c7a8645f981b5062d42c12e56971be0f431992b78f6adf0d1a4347640",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c1640322f5e092c9c9a805e60303dd18501dfc30)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/hanbali/zad-mustaqni"
    ],
    "sha256": {
-    "fiqh/hanbali/zad-mustaqni/vol-01.md": "5cbf4f6f7a20f853c22ace976971a9f0cb276e3ce700090ecc02f1e136f0c537"
+    "fiqh/hanbali/zad-mustaqni/vol-01.md": "854029cd409bedf7b4111198ff166dd356fbe42a528eb09305474618c6ab893d"
    }
   },
   {
@@ -330,59 +568,115 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/1075AH/master/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
-   "upstream_sha256": "d4322bdd070b1f403564d3e621cd0f36b0f0f7ce55095df9afe543ac131fa137",
    "edition": "عبد الله المنشاوي :: 1429ه - 2008م :: دار الحديث القاهرة",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+    "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+    "editor": "Abd Allah al-Minshawi",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 1072 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Author d. 1072 AH. 'المحقق' hits are honorifics in the author's own text; no editor intro/footnotes found.",
+    "pinned_commit": "1eec876787aa024009457a74bc0a6c674590976a",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+    "upstream_sha256": "d4322bdd070b1f403564d3e621cd0f36b0f0f7ce55095df9afe543ac131fa137",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 9f81088a7ecd97020af45df420e3af145225e64f)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/maliki/durr-thamin"
    ],
    "sha256": {
-    "fiqh/maliki/durr-thamin/vol-01.md": "1c1b0d2ac9e65f3fdc763906de050832480f4e963edbac563c48be2dd329f659"
+    "fiqh/maliki/durr-thamin/vol-01.md": "6357fabb3d7d75f2ae5c1d93258201bafa86d3fab5c12a9f2b786637a1892791"
    }
   },
   {
    "id": "mudawwana",
    "title_ar": "المدونة الكبرى",
    "title_en": "al-Mudawwana al-Kubra",
-   "author": "مالك (d. 240 AH)",
+   "author": "سحنون بن سعيد التنوخي، عن عبد الرحمن بن القاسم عن مالك بن أنس (d. 240 AH)",
    "author_death_ah": 240,
    "category": "fiqh-maliki",
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0250AH/master/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
-   "upstream_sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309",
    "edition": "بيروت :: دار صادر",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "none stated",
+    "editor_death": "n/a",
+    "modern_editorial_material": "Author d. 240 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+    "upstream_sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 1c95dae727be8cedf410119c7768fad25c50a94b)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/maliki/mudawwana"
    ],
    "sha256": {
-    "fiqh/maliki/mudawwana/vol-01.md": "573efaa3bd405ab1e0ef41683536ac844379e333ff998b5f0aad59ec1355956b",
-    "fiqh/maliki/mudawwana/vol-02.md": "15945b5e9601770b229cbacae1b67370b40e22b65c49d46610442c24540a64b3",
-    "fiqh/maliki/mudawwana/vol-03.md": "813389487bdde877a57048e6c04bd7c15c6ece7ba4151d078e2de84455fd6bb6",
-    "fiqh/maliki/mudawwana/vol-04.md": "6a8ebc9f5a26404e308fd6719267c23276aac23ca77a5bfbfd297712f2b76a98",
-    "fiqh/maliki/mudawwana/vol-05.md": "062535be3282e00fe0a7b2c59ebd3a18114f6bd6f69d344990c3f0e5e9b42f1c",
-    "fiqh/maliki/mudawwana/vol-06.md": "82fac6726983a8b8bfef596bdcaaee07e1e27481d9abcf402fe9a106b95da9d0",
-    "fiqh/maliki/mudawwana/vol-07.md": "3246f4069da7af43bac15eb8e939938d620efdb7654b86963f60f06b5b6fb1b7",
-    "fiqh/maliki/mudawwana/vol-08.md": "1497af14a8106feb1f66d0137c8d2fd77413936f61c62ae67dceea3d3c37bc71",
-    "fiqh/maliki/mudawwana/vol-09.md": "b659f15ded04f77474b23af13ad4a86a9da75396891c0091c6d3ccf523108707",
-    "fiqh/maliki/mudawwana/vol-10.md": "d43c0f2406c33b6babf6c5fa157b8930f26b8b20b97072b7a9ac76d4e2e7f880",
-    "fiqh/maliki/mudawwana/vol-11.md": "c4c31de85dd02f1c1e4798d7806d7450dc9629a842242afec9e8553e22af0f74",
-    "fiqh/maliki/mudawwana/vol-12.md": "e99db56726fc8400d2128dd868c58ad1e769fe4e7fa4f45f9846c43b3cda6895",
-    "fiqh/maliki/mudawwana/vol-13.md": "b78746258ef8aef877e35286cc525ad8f7d4c6755bdbb6b9399fbcf1415810e9",
-    "fiqh/maliki/mudawwana/vol-14.md": "2d08263cd50dc08277aeb2c507cfb5824e66c8c469167f558ec88ab68ba41604",
-    "fiqh/maliki/mudawwana/vol-15.md": "6faac60e8da26ab2e4666dcd10a8bb160f6444af0cc174027108a744b7281869",
-    "fiqh/maliki/mudawwana/vol-16.md": "f131397611330ec4c767463c32e04ff185f5623ef071d9d4435541e37940b554"
+    "fiqh/maliki/mudawwana/vol-01.md": "f15967ad61ae8bd11531ed1532145e1d9ad00fdf5ea18f5c627279013ced2a56",
+    "fiqh/maliki/mudawwana/vol-02.md": "e01e18243f9f87916b59b5c7f0797b7c581ed96f18f8e6e95ec8a28bfdf304cc",
+    "fiqh/maliki/mudawwana/vol-03.md": "a999f2abf96d9517c6aee4b01b7f4746418a6695dce1d75693dfe8e3bad021a2",
+    "fiqh/maliki/mudawwana/vol-04.md": "812f34aecc1b863b8780b5a825a6448123badd0739825191268baa65eb7d9c11",
+    "fiqh/maliki/mudawwana/vol-05.md": "1c3e80e907c69d9e835571cffb03b042ad635d8d910011103970677c9df2e8d7",
+    "fiqh/maliki/mudawwana/vol-06.md": "05f106cb5727452eccdc1f70428a11f4982c9a32226ab8d3479a0a88ca1463f6",
+    "fiqh/maliki/mudawwana/vol-07.md": "362c72b5dd886083873f0b69f961efb13c6759dd272d1e9c9c80bce4b4a42585",
+    "fiqh/maliki/mudawwana/vol-08.md": "f6ec6435388fe2d9436c0d0d1ef522e6788b1fa1b4a1f830cd49f3db5df08a37",
+    "fiqh/maliki/mudawwana/vol-09.md": "80f85c410d555a16acc7b47632b89637aeb60aef95882fbaee75d240e8f2fa3d",
+    "fiqh/maliki/mudawwana/vol-10.md": "688f5b2eadfff01337d91340edf9032ad0d5a662b5c2e06ac91366ebab19dc8d",
+    "fiqh/maliki/mudawwana/vol-11.md": "a8c466e4994a43989092182a12a97a24b968126a1363665a9a57183dc792538e",
+    "fiqh/maliki/mudawwana/vol-12.md": "e335a5335347fb1682c5ba3d39b07796a0c340649ab94f4c3a09a7c933b6ef9c",
+    "fiqh/maliki/mudawwana/vol-13.md": "11b19bc81052c6241bb2e1c735348291005aed169d15260c89619bba49f8ee50",
+    "fiqh/maliki/mudawwana/vol-14.md": "36a94350ff531e8ed1245a20223fe2fa935c0ddd8369c1fd9a8fee2b88a9f65e",
+    "fiqh/maliki/mudawwana/vol-15.md": "501d6183b463cd58b80a2658cc77fbce254afdd1d7477895f722361f92e96fd8",
+    "fiqh/maliki/mudawwana/vol-16.md": "1ce11669a2c4d0996e3e5d091dbd8f4edb5472c7fb2c3724f2de5c0854588cde"
    }
   },
   {
@@ -395,69 +689,153 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0775AH/master/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
-   "upstream_sha256": "73ec6ef16bcf755e8849477ebd024ddd5d42983a19519c15c63f6bf4ff0ddfd8",
    "edition": "أحمد علي حركات :: بيروت :: 1415 :: دار الفكر",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Ahmad Ali Harakat",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 767 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+    "upstream_sha256": "73ec6ef16bcf755e8849477ebd024ddd5d42983a19519c15c63f6bf4ff0ddfd8",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob d02e2a16b1b9df21dd157d05ce2b074d9db37a10)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/maliki/mukhtasar-khalil"
    ],
    "sha256": {
-    "fiqh/maliki/mukhtasar-khalil/vol-01.md": "da0b05e9549a5fd127fe889cbe174099a8f0f2b045cd9da305de0e09fb8c4c84"
+    "fiqh/maliki/mukhtasar-khalil/vol-01.md": "a3541aa5a8c5aa86d88e787d9a2f2a8df83e9bc28e8bb538b0d64f2cfb5dc7b3"
    }
   },
   {
    "id": "risala-ibn-abi-zayd",
    "title_ar": "رسالة ابن أبي زيد القيرواني",
    "title_en": "al-Risala (Ibn Abi Zayd al-Qayrawani)",
-   "author": "القيرواني (d. 386 AH)",
+   "author": "ابن أبي زيد القيرواني، عبد الله بن عبد الرحمن (d. 386 AH)",
    "author_death_ah": 386,
    "category": "fiqh-maliki",
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0386IbnAbiZaydQayrawani.Risala.JK000171-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0400AH/master/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
-   "upstream_sha256": "ad0697bbdb24f2a84891fc43a0bac56c785f5f6e2da8961038e11b511c9bf7ca",
    "edition": "بيروت :: دار الفكر",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "none stated",
+    "editor_death": "n/a",
+    "modern_editorial_material": "Author d. 386 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "02600631553b1f5b9ba6c7d61cc679cbf45062b5",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+    "upstream_sha256": "ad0697bbdb24f2a84891fc43a0bac56c785f5f6e2da8961038e11b511c9bf7ca",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob edf722c6da29e573c3ca4cfd5d532239f317dc34)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/maliki/risala"
    ],
    "sha256": {
-    "fiqh/maliki/risala/vol-01.md": "edaadb34be165b07e37fc927365be76ba8dc61b17d00280c2fac1bbe9431a4f0"
+    "fiqh/maliki/risala/vol-01.md": "c85d0bb3c71b91641d53f7fe1f869e11ee0e2cf6722cace74ad36f602a70a6fe"
    }
   },
   {
    "id": "matn-abi-shuja",
    "title_ar": "متن أبي شجاع المسمى الغاية والتقريب",
    "title_en": "al-Ghaya wa-l-Taqrib (Matn Abi Shuja')",
-   "author": "أحمد بن الحسين بن أحمد، أبو شجاع، شهاب الدين أبو الطيب الأصفهاني (المتوفى: 593هـ) (d. 593 AH)",
+   "author": "أبو شجاع أحمد بن الحسين الأصفهاني (ت 593 هـ على المشهور، والأرجح بعد 500 هـ) (d. 593 AH)",
    "author_death_ah": 593,
    "category": "fiqh-shafii",
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0600AH/master/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
-   "upstream_sha256": "0b017da519d8fd3fef69c6fa2e5c7035f3813923212ff1c60fb4e2c9a92c3280",
    "edition": "عالم الكتب",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "none stated",
+    "editor_death": "n/a",
+    "modern_editorial_material": "Author d. 593 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "4b35be9a084664c6bd32afea224b76d10159cf2f",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+    "upstream_sha256": "0b017da519d8fd3fef69c6fa2e5c7035f3813923212ff1c60fb4e2c9a92c3280",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd732f0b3795d1c43734e7509cad9050635d6183)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/shafii/matn-abi-shuja"
    ],
    "sha256": {
-    "fiqh/shafii/matn-abi-shuja/vol-01.md": "a9a6d683c018308006ecb2df6c9680badb9c3bd0c4d7a349411df839e8c6a435"
+    "fiqh/shafii/matn-abi-shuja/vol-01.md": "61bef5839bd7eb52653589a4672d5e7b2986cf4feb72ef1b12aab3bd8a1f90a9"
    }
   },
   {
@@ -470,22 +848,50 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0275AbuDawudSijistani.Sunan.JK000142-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
-   "upstream_sha256": "94d6fe547384efd2f8b369879775f617cb6283053482dc672ff04fbb5454292e",
    "edition": "محمد محيي الدين عبد الحميد :: - :: دار الفكر",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0275AbuDawudSijistani.Sunan.JK000142-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Muhammad Muhyi al-Din Abd al-Hamid",
+    "editor_death": "1972 (25 Dhu al-Qa'da 1392 AH) - ar.wikipedia",
+    "modern_editorial_material": "Author d. 275 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers at hadith ends carry the hadith number (cross-reference numbers), no bodies; no al-Albani grading found.",
+    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
+    "upstream_sha256": "94d6fe547384efd2f8b369879775f617cb6283053482dc672ff04fbb5454292e",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob a3f54c9912a04665a295a6dbb94003d90ad72a23)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/abu-dawud"
    ],
    "sha256": {
-    "hadith/abu-dawud/vol-01.md": "e18fb009c544878ca8c294dd3893556cc4d13af80e0e88a335b901cecb317563",
-    "hadith/abu-dawud/vol-02.md": "ae500fe6e87709197e144d3cce4a2638cd577c65a2c355b1a54cec65c52c3984",
-    "hadith/abu-dawud/vol-03.md": "948cab6a29f5e78cc55aa2dc4a6191da5517e188b5bb845946fa3044ec66298d",
-    "hadith/abu-dawud/vol-04.md": "b006774b0eafef153c57facd7bf23b4f9bc739a99d424a63d25536c1a15bce39"
+    "hadith/abu-dawud/vol-01.md": "13a36ac8a9641b3b81db73150336a005685cd7fc08bd9425e1149bbf6f42f9bf",
+    "hadith/abu-dawud/vol-02.md": "33a269019d5eb1c94b9e1a96602610889d6a012380b4d36b2c19f18c7687081c",
+    "hadith/abu-dawud/vol-03.md": "9327ae56dfaff0dac68a28778f406d3fbe96438c79482a7a94716f109f9ad923",
+    "hadith/abu-dawud/vol-04.md": "091d54057d221d4642375c9331a43a18f5b25c3c77824d95d1a81c47cdee6877"
    }
   },
   {
@@ -498,24 +904,52 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0256Bukhari.Sahih.JK000110-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
-   "upstream_sha256": "69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7",
    "edition": "http://www.worldcat.org/oclc/54146380 :: د. مصطفى ديب البغا :: بيروت :: 1407 - 1987 :: دار ابن كثير , اليمامة",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0256Bukhari.Sahih.JK000110-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Mustafa Dib al-Bugha",
+    "editor_death": "unknown (not verified; believed living - unverified)",
+    "modern_editorial_material": "Author d. 256 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 4,657 '\\ 1 \\' footnote-marker remnants, no bodies; yml: 'All paratextual elements ... removed (OpenITI Clean operation, 2023)'.",
+    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
+    "upstream_sha256": "69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 945cd388b14ad8235e429bf66369a84847e56e0c)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/bukhari"
    ],
    "sha256": {
-    "hadith/bukhari/vol-01.md": "6271ba51239ec43e4183a6cb7dc4f5446a4139ee3225c16ca2a47bd92fd0f589",
-    "hadith/bukhari/vol-02.md": "eb3456023e5c9e146b4090ce2ace1d51ec6fc1cb7b3c73dbab7ee74eba0e3b25",
-    "hadith/bukhari/vol-03.md": "b83652add88276bc3485393403d3f45a4d2a24d6f5e4cf7076f62a2f0b52b1e5",
-    "hadith/bukhari/vol-04.md": "f8e56e4a9e1b789f9a30d2e31b41f3c9d408a867b3fe0248cdb7ee5e30f28cca",
-    "hadith/bukhari/vol-05.md": "1f654762b488f3a816762576426e5cc907a4174a90abe80f210b80297e45df0d",
-    "hadith/bukhari/vol-06.md": "979b989185d28c5bf297e88fd1b6083e29d47b16f671f6f756e216aa712c3019"
+    "hadith/bukhari/vol-01.md": "3ef2dd825ac8590de8f6960d3d2bbcf7254ecbf6628bba7bafcb6fd3f6f049f8",
+    "hadith/bukhari/vol-02.md": "7e872856ea62f35dc29edcbca5aa4f56777ddb9e357576aab8c1b4b307b643ff",
+    "hadith/bukhari/vol-03.md": "cd32c1ab3f415c123b0fe9479ea25b9d3df4df638a9cbfc288ac09839f8f4759",
+    "hadith/bukhari/vol-04.md": "f881e3fdb0d22abd7dd8219bd3e3a4dd44aa0f5881ec33a20b6109d5f472912b",
+    "hadith/bukhari/vol-05.md": "97d07cb38f4206eab736406d66d158365971ea51d30c87ee1f95b951241c5c5a",
+    "hadith/bukhari/vol-06.md": "566924dccaf2f0d9f8983d4e27d1aae921e3d48eaf21509bce8efd25c37bb790"
    }
   },
   {
@@ -528,25 +962,53 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0273IbnMaja.Sunan.JK000141-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
-   "upstream_sha256": "657694d7a863460a53339a429399b54ad0a7c4c564e53e50d847aaab401290f2",
    "edition": "محمد فؤاد عبد الباقي :: بيروت :: - :: دار الفكر",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0273IbnMaja.Sunan.JK000141-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Muhammad Fu'ad Abd al-Baqi",
+    "editor_death": "1968 (en.wikipedia; some Arabic sources give 1967)",
+    "modern_editorial_material": "Author d. 273 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers carry hadith numbers; no Abd al-Baqi notes or zawa'id notes found.",
+    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
+    "upstream_sha256": "657694d7a863460a53339a429399b54ad0a7c4c564e53e50d847aaab401290f2",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 632ef8cce8b0868c213ea8e6930b724bae271f00)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/ibn-majah"
    ],
    "sha256": {
-    "hadith/ibn-majah/vol-01.md": "6b997da05b12c80c832703865977ac2b3e577dd4c5c378a0bfbc5e4364c489d9",
-    "hadith/ibn-majah/vol-02.md": "98ff62b512d3167fe24515fc980b06598f5a48bd0420f9e23ca51290d77b81d9"
+    "hadith/ibn-majah/vol-01.md": "fcda6bc7c69d6a009ffa9340a45240ceccab713ef3b1cd93282a53c9a2112d84",
+    "hadith/ibn-majah/vol-02.md": "cc002abbcf849e8acb38730553cd668339c221bb72feb9233a4094030368f031"
    }
   },
   {
    "id": "sahih-muslim",
-   "title_ar": "صحيح",
+   "title_ar": "صحيح مسلم",
    "title_en": "Sahih Muslim",
    "author": "مسلم (d. 261 AH)",
    "author_death_ah": 261,
@@ -554,22 +1016,50 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0261Muslim.Sahih.Shamela0001727-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
-   "upstream_sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
-   "edition": "http://www.worldcat.org/oclc/1158880746",
-   "license": "CC BY-NC-SA 4.0",
+   "edition": "http://www.worldcat.org/oclc/1158880746 :: تحقيق محمد فؤاد عبد الباقي",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0261Muslim.Sahih.Shamela0001727-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "not named in #META# header; yml 80#VERS#BASED names a PDF 'فؤاد-عبدالباقي-ط-1-دار-احياء-التراث-العربي' (Muhammad Fu'ad Abd al-Baqi edition)",
+    "editor_death": "1968 (en.wikipedia) if Abd al-Baqi",
+    "modern_editorial_material": "Author d. 261 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+    "upstream_sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 2c050c9b1285e9d053eab62ed57de9783ecbaad2)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/muslim"
    ],
    "sha256": {
-    "hadith/muslim/vol-01.md": "efafa0f785be2129fa806fbceb0cd269d14623f9ec1ffbc249e56cf65263b70f",
-    "hadith/muslim/vol-02.md": "7ab8a9329742ef7371516b251efdb5d03bd85af2b0da76fa80a4331fa3da7190",
-    "hadith/muslim/vol-03.md": "d8fc606909e23644a760058d756789582f852fab487aae1d1122dfe612f0255e",
-    "hadith/muslim/vol-04.md": "e137ff9912b9c31360c325d64797f0fc9e39c368b258629311d580c5f89f06e2"
+    "hadith/muslim/vol-01.md": "0fe3b186f1d7de0f5fc622126a24e878397d1286f0d0be83cde8e8c41b741fd9",
+    "hadith/muslim/vol-02.md": "0fe01f2d61df6b27ca0942fee9b35872e71e4105b6bf2a8ce6a2714ddba0e4cf",
+    "hadith/muslim/vol-03.md": "00e1999825af2014b47bf0ed6911b838252560a3c33a621deaa2c590dd65ba1f",
+    "hadith/muslim/vol-04.md": "36a9098fab85a7cfaf048b3fc86bdea456a7b65df2e71c2e22ce717b58c64bdb"
    }
   },
   {
@@ -582,25 +1072,55 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0179MalikIbnAnas.Muwatta.Shamela0001699-ara1 (sec)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0200AH/master/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
-   "upstream_sha256": "1402840d20bf094e127d75450d0e77df82ca2f056c9c426300f6758a3ca1d3fb",
-   "edition": "http://www.worldcat.org/oclc/1103834751 :: 1406 هـ - 1985 م :: دار إحياء التراث العربي، بيروت - لبنان",
-   "license": "CC BY-NC-SA 4.0",
+   "edition": "http://www.worldcat.org/oclc/1103834751 :: 1406 هـ - 1985 م :: دار إحياء التراث العربي، بيروت - لبنان :: تحقيق محمد فؤاد عبد الباقي (رواية يحيى بن يحيى الليثي)",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Upstream yml not marked as cleaned; no editorial text detected."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "not named in upstream metadata (Dar Ihya al-Turath 1985 printing; editor attribution not verified)",
+    "editor_death": "unknown",
+    "modern_editorial_material": "Author d. 179 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml is NOT flagged CLEANED_VERSION; nevertheless no footnote bodies, intro, or takhrij detected; '[ص: N]' page refs and Qur'an refs only.",
+    "pinned_commit": "62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+    "upstream_sha256": "1402840d20bf094e127d75450d0e77df82ca2f056c9c426300f6758a3ca1d3fb",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/muwatta-malik"
    ],
    "sha256": {
-    "hadith/muwatta-malik/vol-01.md": "2e682890dc8d70e49eaa7612fc3e1ab76fc2db72b011e6ce5622a3bae0614b7e",
-    "hadith/muwatta-malik/vol-02.md": "083eebdf0b696e10bc899770ee978b6d7fada27c6b04c94d87e1ffb3f329ef1a"
+    "hadith/muwatta-malik/vol-01.md": "8db6b4b75350187c475e2c07610b21f3409e05e846acdec62d65258caa15ada3",
+    "hadith/muwatta-malik/vol-02.md": "ce6cd0f453fc1d7fc9cde02b91ac22a63e7c32ab54ae5124b3d1b435b1d1a701"
    }
   },
   {
    "id": "sunan-nasai",
-   "title_ar": "سنن",
+   "title_ar": "المجتبى من السنن (سنن النسائي)",
    "title_en": "Sunan al-Nasa'i (al-Mujtaba)",
    "author": "النسائي (d. 303 AH)",
    "author_death_ah": 303,
@@ -608,31 +1128,59 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0303Nasai.SunanSughra.JK000130-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
-   "upstream_sha256": "5afdd931303a85babd351afd72063cad455327b13263f16c5de2f6df5f30a4d1",
    "edition": "http://www.worldcat.org/oclc/957290738 :: عبدالفتاح أبو غدة :: حلب :: 1406 - 1986 :: مكتب المطبوعات الإسلامية",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0303Nasai.SunanSughra.JK000130-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Abd al-Fattah Abu Ghudda",
+    "editor_death": "1997 (16 Feb 1997) - en.wikipedia",
+    "modern_editorial_material": "Author d. 303 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: Suyuti sharh and Sindi marginal notes 'are not included in the digitized version'. 'قال الشيخ ...' lines belong to the transmitted text.",
+    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
+    "upstream_sha256": "5afdd931303a85babd351afd72063cad455327b13263f16c5de2f6df5f30a4d1",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob e6dc196e67a44d0432f4912632cdbfd0bf38d203)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/nasai"
    ],
    "sha256": {
-    "hadith/nasai/vol-01.md": "f77e7a6c0f4aa85ae39fb7a43299d9a70d76db20a5fc6c9db0723d9e6750fad5",
-    "hadith/nasai/vol-02.md": "d1948a4c42e6993c9156fbcae1d2da6ce70bf1ce596924c8a249036086046b20",
-    "hadith/nasai/vol-03.md": "9e30b8b29dbdb50c0e85aa2183a60cb8d076f1ec28ea194660551cfcfdfd8376",
-    "hadith/nasai/vol-04.md": "f22a5fc2417fd55a47b53feb419508fbaf7ba5d4ddbe79af4e936fd47679aa76",
-    "hadith/nasai/vol-05.md": "58768f438e8ec91135be26c5d106815c4a7f8ae4825c8c9c1645c004a48ed593",
-    "hadith/nasai/vol-06.md": "f244f16b28a8bb1afcdb7b8d5b726623a562d84356ab8dea1ade6a64eaed3cda",
-    "hadith/nasai/vol-07.md": "6f1af2c73e4cb4ec9c4d3e21a10f2a2820abec8aa5d719a115be4bc3ff4f1b6d",
-    "hadith/nasai/vol-08.md": "3a3e1b43e225a693937e2fcdf5bd655d3a57e76ba3e2e2e9b3306a4cfc712622"
+    "hadith/nasai/vol-01.md": "f828e817c500970c54751465ae65d120572f0cce8a982227cffa35dcde55ae0d",
+    "hadith/nasai/vol-02.md": "2f1240b78f834c5e8182b8307645b189420512718cb1ce08e5b49702c95eec46",
+    "hadith/nasai/vol-03.md": "277588b8f71eab68762f4dcc9154a3407aab3f16f6d5abc1a7b1e0933ebdd4b1",
+    "hadith/nasai/vol-04.md": "9be10100d04de7a450435314bd60b59cafa04175d49ac69459f24fcbc72727a3",
+    "hadith/nasai/vol-05.md": "05c975b67309a4353332b12ae196caf2a8c68e4e49f9a77a8b4ad11028a8b5ca",
+    "hadith/nasai/vol-06.md": "8a2d10d39a07873c7b9e86595c203955ffb701dd1849f8820caff1a450447aca",
+    "hadith/nasai/vol-07.md": "c36129ad2d82183751fba0883a9678bb4a0e8c94bf042f2e1a3c3e5779ab1c95",
+    "hadith/nasai/vol-08.md": "cd7401e3a5d19bb09c17434f8d59e99dce012f2fcd44ddd6dd72f2d1eb7f26f8"
    }
   },
   {
    "id": "jami-tirmidhi",
-   "title_ar": "سنن",
+   "title_ar": "الجامع (سنن الترمذي)",
    "title_en": "Jami' al-Tirmidhi",
    "author": "محمد بن عيسى أبو عيسى الترمذي السلمي (d. 279 AH)",
    "author_death_ah": 279,
@@ -640,23 +1188,53 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0279Tirmidhi.Sunan.JK000140-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0300AH/master/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
-   "upstream_sha256": "5bc99d3d942ceaa729a83c11389016d940ae11fb0b641a4e012c743f9e44b647",
    "edition": "https://search.worldcat.org/title/627685109 :: أحمد محمد شاكر وآخرون :: بيروت :: - :: دار إحياء التراث العربي",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "The pre-clean source was al-Albani's graded edition; the pinned file contains no 'الألباني'. Al-Tirmidhi's own verdicts are original text."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0279Tirmidhi.Sunan.JK000140-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "Ahmad Muhammad Shakir and others (وآخرون)",
+    "editor_death": "Shakir 1958 (en.wikipedia list of contemporary Islamic scholars: 1892-1958); co-editors not identified",
+    "modern_editorial_material": "Author d. 279 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml's pre-clean link points to 1420MuhammadNasirDinAlbani.SahihWaDacifSunanTirmidhi.JK000140 (i.e. the pre-clean source carried al-Albani's gradings); the pinned cleaned file contains no 'الألباني' and no grading lines beyond al-Tirmidhi's own 'قال أبو عيسى ...'. '[N]' cross-ref numbers (1,588) only.",
+    "pinned_commit": "2559a70673678bc9b91e2b8dba1d942981ddae3a",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
+    "upstream_sha256": "5bc99d3d942ceaa729a83c11389016d940ae11fb0b641a4e012c743f9e44b647",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 6b4d4ed60c31557c046788d2801b3848d2be11f8)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "hadith/tirmidhi"
    ],
    "sha256": {
-    "hadith/tirmidhi/vol-01.md": "8ac4dc2f7bca086049595184f2b0393f617827131baeaffa652c2738389a9aa9",
-    "hadith/tirmidhi/vol-02.md": "a9452c694992b4fdef0241bf219e1187161332fd4c84a2bf53609f76b840e4bb",
-    "hadith/tirmidhi/vol-03.md": "3e5224aad6725e38a52aa12dfe17f9035b1853a4d9edb4566eeee777a3e96bd3",
-    "hadith/tirmidhi/vol-04.md": "cfd7b27c660d53a8776e81eb132ad35f0e3c4fde944db915ead1ab4003911dd6",
-    "hadith/tirmidhi/vol-05.md": "d1540bf1c5e6681ef93e40debc65f5980d4272fb0dba3a86f3daf9806f5fcf27"
+    "hadith/tirmidhi/vol-01.md": "393cdda1c33493c26e914b9b96b09ee8fad7db7adaf0befcff1293dc9cbe1e56",
+    "hadith/tirmidhi/vol-02.md": "eec187441ef3cc2b367b8a672c1264b2838f363dec0e5b30ed723f74aae55857",
+    "hadith/tirmidhi/vol-03.md": "94978a1f7c57e613246162fae9dd324425549467d49439c81bdee2b92f704f99",
+    "hadith/tirmidhi/vol-04.md": "a426bb2b33392d6e90ef36de16dbe1c76b273613bd5115921b844045d6dfc544",
+    "hadith/tirmidhi/vol-05.md": "81d10838918a05220beadf80fce6ab37c74501cc13763a1ea550154db5b4e381"
    }
   },
   {
@@ -669,38 +1247,68 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0774IbnKathir.Bidaya.Shamela0004445-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0775AH/master/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
-   "upstream_sha256": "d18964b68dad9f78c64292b829adddcf9db5081858b2b68dedadd1ed1c9d6a50",
    "edition": "http://www.worldcat.org/oclc/4770896261 :: عبد الله بن عبد المحسن التركي :: 1424هـ / 2003م :: دار هجر للطباعة والنشر والتوزيع والإعلان",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Upstream yml still carries the EDITORIAL_SECTIONS issue tag."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0774IbnKathir.Bidaya.Shamela0004445-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+    "editor_death": "unknown (not verified; believed living - unverified)",
+    "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml issues still list EDITORIAL_SECTIONS alongside CLEANED_VERSION; scan found no editor intro, index or footnote bodies; 3,259 bracketed insertions are mostly section headings ('[من توفي فيها من الأعيان]').",
+    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
+    "upstream_sha256": "d18964b68dad9f78c64292b829adddcf9db5081858b2b68dedadd1ed1c9d6a50",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c7acabdaba396d3c49e757960e7661b59101e51d)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "islamic-history/bidaya-nihaya"
    ],
    "sha256": {
-    "islamic-history/bidaya-nihaya/vol-01.md": "94f124fe2124c85616289ea2f579da4a935b6104b0801bd4d5f3315d67d8d27e",
-    "islamic-history/bidaya-nihaya/vol-02.md": "13f4c0c6e890d9c64e4faee9ce64890969c94c8f4fbaf39c0e799a237887ad6b",
-    "islamic-history/bidaya-nihaya/vol-03.md": "8f697a6640b7401f051814cb2846fd3c1f63f286cb2c9089e6358bff98e62784",
-    "islamic-history/bidaya-nihaya/vol-04.md": "c7619fb1ac9b36a63d5a2109c135113724f2b16a423c7df1bca635cdf75d5fc0",
-    "islamic-history/bidaya-nihaya/vol-05.md": "c1bd58b1d2740f1dde6bd328e847e50fe2839e416a215551b5535d8a0c31b0c2",
-    "islamic-history/bidaya-nihaya/vol-06.md": "f8cf62fa7e84af6e5db08acbf9ca1cbe1b62d35006c748fb7e32e3e60929474e",
-    "islamic-history/bidaya-nihaya/vol-07.md": "b3a6c09c8f163dd47a82ed7dde5d32861173f270c20a5bc53dcbca6952e515be",
-    "islamic-history/bidaya-nihaya/vol-08.md": "f4ed1a1beb3bf4a03a436d696b5be8914ed0667c00fea4f9dacf49dbf99d9824",
-    "islamic-history/bidaya-nihaya/vol-09.md": "d682038000660fefed925e4c09b99f13e8fcfa52b3b353a0eb2d6248f46bd9b7",
-    "islamic-history/bidaya-nihaya/vol-10.md": "f1ddbf4cf1d49c499d168b04c91dd68f3234142679aaab65eed98e9b9ce9d333",
-    "islamic-history/bidaya-nihaya/vol-11.md": "5ab9cfe52e7aa2817aab089a77ee8c0d14bd7d9936eea93cab32b0448fa69525",
-    "islamic-history/bidaya-nihaya/vol-12.md": "d9f8d77e4ba1e751bc7f251260927f28412e5ca648db5532c06c79155c4446f4",
-    "islamic-history/bidaya-nihaya/vol-13.md": "1a8360f0c14b0d12e2982090ef160c2d221f275d0b79087e3a10298ef2aa06ac",
-    "islamic-history/bidaya-nihaya/vol-14.md": "d9a6fd271644f97fb0378499e8fecf5ea38fcbc33c07d371ed33877a2e6b924d",
-    "islamic-history/bidaya-nihaya/vol-15.md": "61876c95afe798b7e8f455c12ab49b764372ca95d255293a4ea40c32e3ddffd9",
-    "islamic-history/bidaya-nihaya/vol-16.md": "af43c99b1e8bda50156c7cf86e8323d6decdd9c23619d875f86507d92d34821f",
-    "islamic-history/bidaya-nihaya/vol-17.md": "90d41147bed190fee8740a40ac2efc754e8c8293e9487c9307347a4043321041",
-    "islamic-history/bidaya-nihaya/vol-18.md": "88e9134e94231d22e06ed531a42ea6510225a49ac4eb1f3ff2ab6778a7dce7be",
-    "islamic-history/bidaya-nihaya/vol-19.md": "fc6f79a9eb77de8a4f961a8ee95a0706edb8cf8439e4d36acb87b592de909e6f",
-    "islamic-history/bidaya-nihaya/vol-20.md": "3940fd74fbcece7e3b25e0551192a4911af8b653df1c7fbf2e7fe258770e3723"
+    "islamic-history/bidaya-nihaya/vol-01.md": "9e4e2710fdf7fb999f525d7114b2ee4b02994acd58246334760788693c6878a5",
+    "islamic-history/bidaya-nihaya/vol-02.md": "64a707a4f0584ada3040b3454f260066ba9f7ae17a3abb82a9866f45f6bbb842",
+    "islamic-history/bidaya-nihaya/vol-03.md": "a7e28656737084dca7771b7f47f5586850da676f134fd98100522d936fa819cc",
+    "islamic-history/bidaya-nihaya/vol-04.md": "482eb87ee43768e9c6a6344854e8d57fd4b38cf6a9778c79857fc01588088fde",
+    "islamic-history/bidaya-nihaya/vol-05.md": "8980c418aac30c929fa5f923fd3b83d29c1bf9e5fbde8993885b22bdf6295e70",
+    "islamic-history/bidaya-nihaya/vol-06.md": "b5713c8b31a2e4af2243957e0bdf1ab2b2780bc5a926e7d12ce854e3f4c212b9",
+    "islamic-history/bidaya-nihaya/vol-07.md": "02e070acb8d145c1576831089eb4606de2204a67672ac6bb2a621fc1c73f7b68",
+    "islamic-history/bidaya-nihaya/vol-08.md": "90328d8a7a60ef4f89a85373c78a539b3edd3ab903bebdacb0a56980f38054b0",
+    "islamic-history/bidaya-nihaya/vol-09.md": "08fb2b3a8b66163362df04429a52ab44f510383f880420082e3ea527b5b9b684",
+    "islamic-history/bidaya-nihaya/vol-10.md": "ad61863208836cf9e28365aa56f4d7421399707334aca88e04022669f746c82b",
+    "islamic-history/bidaya-nihaya/vol-11.md": "984aacafaecf789f4986f348e0eb259a5a347e90dc94ead4aa469ea5be293a73",
+    "islamic-history/bidaya-nihaya/vol-12.md": "eb72d91b357d5cad935680cdb2945d7306c381b4618fd12f24f03566b4aa5d11",
+    "islamic-history/bidaya-nihaya/vol-13.md": "2816c3b056e9d241bece436eb2d52bfe917e8573e83b6c9d69ee1a1d4937b3b7",
+    "islamic-history/bidaya-nihaya/vol-14.md": "2aefd2b5c6fc7a243d0d88115f66b0868f9e0bdc2c7b8ea85ec43ffce85be189",
+    "islamic-history/bidaya-nihaya/vol-15.md": "25972764062400c623b28b80cbee4fbf89b59bb0fe5eacabd134762c1f40f4ed",
+    "islamic-history/bidaya-nihaya/vol-16.md": "5c01efe90552ceb6d911daf84f57a9d0d820507de30face3245078b370ee0d4d",
+    "islamic-history/bidaya-nihaya/vol-17.md": "1dd56a8da6cc3131bc3d0bb126e5d6246b0b648475459c203a59ecd7bb9af567",
+    "islamic-history/bidaya-nihaya/vol-18.md": "36f65e2615f092acf129b8022809eded28d44fd7bd332894b6ef9bc56753451c",
+    "islamic-history/bidaya-nihaya/vol-19.md": "7c64dfe8967f23d799c67f0a8ecd3a923f4e566c7b3d28e6d8a1d48626ad81c0",
+    "islamic-history/bidaya-nihaya/vol-20.md": "0e8721bd1e0475928bb1a16cdbc9634528a84fd4e4849e6518652c060c55d989"
    }
   },
   {
@@ -713,28 +1321,56 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0310Tabari.Tarikh.Shamela0009783BK1-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
-   "upstream_sha256": "bcf92c29492a25317b64b3af7df00e498a3d6e5fefadff490c01c6e7690c92fd",
    "edition": "http://www.worldcat.org/oclc/934442375 :: دار التراث - بيروت",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0310Tabari.Tarikh.Shamela0009783BK1-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "not named in upstream metadata (Dar al-Turath, Beirut, 2nd ed. 1387 AH; yml says pagination matches Cairo Dar al-Ma'arif edition)",
+    "editor_death": "unknown (editor not identified from file)",
+    "modern_editorial_material": "Author d. 310 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml documents annotator-added headings in [] (e.g. '[أخبار متفرقة]'); no footnote bodies found.",
+    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
+    "upstream_sha256": "bcf92c29492a25317b64b3af7df00e498a3d6e5fefadff490c01c6e7690c92fd",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 56d60662d6c56b96513a749aef69e6d324906e80)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "islamic-history/tarikh-tabari"
    ],
    "sha256": {
-    "islamic-history/tarikh-tabari/vol-01.md": "93937f45d5657ea58d832ca9879b17ca2ceaa5719c7182c71f1b97b5a27eaf08",
-    "islamic-history/tarikh-tabari/vol-02.md": "39bc39224e87ec0bf8cbf2a0817eef61726c2bc7b63d2c66e1ae230be8ca7b9f",
-    "islamic-history/tarikh-tabari/vol-03.md": "4a41a25513cffc608f3afefe5a148f813ccf57238b2f99d3b242c8cbea511770",
-    "islamic-history/tarikh-tabari/vol-04.md": "2fd15368f2673a0a9c93b97db4fff289ddce11cfc63bdf105fe7c038d8e093d3",
-    "islamic-history/tarikh-tabari/vol-05.md": "90072a47d529f5f909162ab4a20c61bc3ded79c65589d67cef29f2e0c1d3d981",
-    "islamic-history/tarikh-tabari/vol-06.md": "67f8f96c9b3359337b916237af1920d1daa219f884446b60b5df6905b2b70a19",
-    "islamic-history/tarikh-tabari/vol-07.md": "82e615f3082cbc4bdac5b18cd4ecf77bd014cbd8025cd41f1b8259b442b1a976",
-    "islamic-history/tarikh-tabari/vol-08.md": "e2d3c0d8cb9aa118514f7282332c6a8c9c74c99bc05ff5c7703e8ca7601d5264",
-    "islamic-history/tarikh-tabari/vol-09.md": "b78a0c7617a7e469a1f68eaa6145c9225eba094769f0422bd8e4efcd08ff3f4b",
-    "islamic-history/tarikh-tabari/vol-10.md": "3c76841b5a2b8cd6a7a0a4a15c2bcab837d4c9e16943bb42b2e690c02a207f51"
+    "islamic-history/tarikh-tabari/vol-01.md": "6d623f73def1826b1284454a86d824ead2b3f4c30cfdf9ea21dc8414ced677ab",
+    "islamic-history/tarikh-tabari/vol-02.md": "e4e78447e03d25eb873de35e1096fd065e60cf12e54f2a9e0cec176a513a55bb",
+    "islamic-history/tarikh-tabari/vol-03.md": "ddf8d90721e7f76a81d0751cb29e0160da7d0dff5c4bdff59ef45076418bc237",
+    "islamic-history/tarikh-tabari/vol-04.md": "48d4775405288bfdfc410a74799f6fdc77ddb4cc3b4610db677537829319dbb6",
+    "islamic-history/tarikh-tabari/vol-05.md": "90a2e2563ef007ef1467bc43a94bba34a8a1c04bf2e52e18dcf2a5c2de503d7f",
+    "islamic-history/tarikh-tabari/vol-06.md": "f153da305f181226c427bf377fc8f3c2bb940ff482367253f72cdc031939e511",
+    "islamic-history/tarikh-tabari/vol-07.md": "bd3f2567ccee2e0faffa3f8b140120579d432fa85dd191c3803671fc85adc952",
+    "islamic-history/tarikh-tabari/vol-08.md": "763acedf8a75689ed5127d222c7724726e483709454f02314c982ba7e3aa2832",
+    "islamic-history/tarikh-tabari/vol-09.md": "bfafc4271277aad64dab8ba8a0b1c72a4b2eeb5befe741e8f8e4d00c40aaa948",
+    "islamic-history/tarikh-tabari/vol-10.md": "f6bb6667e72188c52c1cd321d6c33b869fc3af0ed1dc995c6ba470f96f8b216b"
    }
   },
   {
@@ -747,41 +1383,71 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0750AH/master/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
-   "upstream_sha256": "7ae7f691ffe236f5b888f5dfdf18becd9e5ea17ab6b5851528db5efd333886c0",
-   "edition": "http://www.worldcat.org/oclc/4770165184 :: مجموعة من المحققين بإشراف الشي",
-   "license": "CC BY-NC-SA 4.0",
+   "edition": "مجموعة من المحققين بإشراف الشيخ شعيب الأرناؤوط :: مؤسسة الرسالة :: http://www.worldcat.org/oclc/4770165184",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "22 bracketed insertions; vol-01 opens with sira and caliphate sections whose page numbering duplicates vol 1 (origin unconfirmed)."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "group of muhaqqiqun supervised by Shu'ayb al-Arna'ut",
+    "editor_death": "al-Arna'ut d. 2016 (27 Oct 2016) - en.wikipedia; other team members not identified",
+    "modern_editorial_material": "Author d. 748 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 30k '(N)' markers, bodies removed; 22 bracketed insertions (e.g. L34502 '[عمرو بن عوف] (1)'); first volumes '[السيرة النبوية]' have bracketed headings.",
+    "pinned_commit": "9168f4a124537948de88cba6adfacf560bc35d35",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
+    "upstream_sha256": "7ae7f691ffe236f5b888f5dfdf18becd9e5ea17ab6b5851528db5efd333886c0",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 325f1b50ab557975b08ab291957dd3a8757f3cb4)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "scholars/siyar-alam-nubala"
    ],
    "sha256": {
-    "scholars/siyar-alam-nubala/vol-01.md": "5183c7ae0c44c81f2cddc5fe573b79040092a2ca939302c4754687593ec98f61",
-    "scholars/siyar-alam-nubala/vol-02.md": "fddc228cce6d8699f720f247a55a21e3ef226f264b9d4169b469c03b38c5a1b2",
-    "scholars/siyar-alam-nubala/vol-03.md": "a0fe27f8650da689e98d8d968735ad3f2d3bcc6b1055c98782a3cec70109c2f3",
-    "scholars/siyar-alam-nubala/vol-04.md": "8b2980c675f0c9b5d94682fb018e736b8cb639ebb527d54d8e81d32c5f4106a0",
-    "scholars/siyar-alam-nubala/vol-05.md": "f92f29e8cddbeea786e758f1b599c5dd87fe615c25d9d2ab96a7d02d65589fbe",
-    "scholars/siyar-alam-nubala/vol-06.md": "842defd23db10446578e4e05795dc4109397cc2d07b0885ad9de363369976177",
-    "scholars/siyar-alam-nubala/vol-07.md": "b29262d2c04e59124ce3a288980e24ece1559cd395869d95e2b7443acc9bf578",
-    "scholars/siyar-alam-nubala/vol-08.md": "04f8fdbdbc332ff415c5dff056efa8d5697980f55ee562632723c72b8f2c7649",
-    "scholars/siyar-alam-nubala/vol-09.md": "775c8689a5a63dd4e27e24a6b3a1a1e9f77381fcd35e7e91a66740b36a0bc756",
-    "scholars/siyar-alam-nubala/vol-10.md": "eb24678a945148df1a65a6f7c52ac510f8adfa3bbee49c299062f50292bf1060",
-    "scholars/siyar-alam-nubala/vol-11.md": "024a707129c61c07b6c26d48d43922e39865f03c05b2fd1f6c962a465c0691ac",
-    "scholars/siyar-alam-nubala/vol-12.md": "d84fe78f2ad363330c0e66838517f873ffb66f0ee76bf0dbcb98bbb2b5cc9666",
-    "scholars/siyar-alam-nubala/vol-13.md": "a3f6913c6c51efa9e5ecb0e24e3109e3561714e24f6f75f5351175f671e1f9c0",
-    "scholars/siyar-alam-nubala/vol-14.md": "037dc838cfdd9344b86dcf2c4b1356845c1ecc660e67d8c4744c129ad08c55c8",
-    "scholars/siyar-alam-nubala/vol-15.md": "881206b1eeb328631a424451563bda58bdebd7ab45507f6bb107c1df78ea8cf7",
-    "scholars/siyar-alam-nubala/vol-16.md": "34555b9643d9e226aa66c3b35786797494af83935a79cc1c5d32c2a1b930f67a",
-    "scholars/siyar-alam-nubala/vol-17.md": "7bcb3d5156bb3e4e62e3db4199ba6ab347da3b66ab4c7f9b85f216057d5b449c",
-    "scholars/siyar-alam-nubala/vol-18.md": "bd6199965355c9d34b6b0cfde179e94de059ba9f1567728504f6678e9d164156",
-    "scholars/siyar-alam-nubala/vol-19.md": "0dc704783f2dc8d0c808968e41d0bf8b6f5f8ddc1600079342f842a09299799d",
-    "scholars/siyar-alam-nubala/vol-20.md": "d06cde67f7670208693504c8d3e1e3c68bff35fe3c3d7c09007a26f78b0560da",
-    "scholars/siyar-alam-nubala/vol-21.md": "ac48ae7cd95b80ec46f4b94d52f8bd9d0501cde9cc746a20e35b5f7f30783d9b",
-    "scholars/siyar-alam-nubala/vol-22.md": "fe8e812e8d49cf769a526fbf99581a457b0a59626b1e51973a530c3a36f3ff6b",
-    "scholars/siyar-alam-nubala/vol-23.md": "c341d58b5a7834bfb96d86930354baa065c22c1caae3ab974853f9424c2d7bb2"
+    "scholars/siyar-alam-nubala/vol-01.md": "f537f722a2293ac420d9036f3773db5d824d33576d22586c1186fbdb42b6a168",
+    "scholars/siyar-alam-nubala/vol-02.md": "5a95e4d3263bc13d9939353fadf69b67c20fdcd222b29cd2e4a77f1e54972fa6",
+    "scholars/siyar-alam-nubala/vol-03.md": "e7400062a050186b6eeb91bde54d27877aaa5210c7cbd9d5dd088fcab4f0978a",
+    "scholars/siyar-alam-nubala/vol-04.md": "ed0998a1eae0383318fa2f1588a43f11fea66dce433b7329bb8751ce30bed7a6",
+    "scholars/siyar-alam-nubala/vol-05.md": "ec592603d1164e61e88a38762aa88b35ef052a12bca65997fde83323fb256df5",
+    "scholars/siyar-alam-nubala/vol-06.md": "f0717b79702ad92f812f1f0c2204b5f2f35f93eed8f2a22ecf145d87eb133525",
+    "scholars/siyar-alam-nubala/vol-07.md": "8b6f9a739e49f7fce7a95523c101a1b91d8ea0e45a9e765ac351d9505dcaba12",
+    "scholars/siyar-alam-nubala/vol-08.md": "d959b67e5533bf9fc9b45e38ff06351bbe857904d0f268dbdf81e80791e0863d",
+    "scholars/siyar-alam-nubala/vol-09.md": "c3272e5d002ba5a508af13a32f3bf36a6df3966becb1d9584a7d7638b6348956",
+    "scholars/siyar-alam-nubala/vol-10.md": "3f5aecf7826882a235fdb1df8176b13c5c536b77df133088d58d0e9069adf983",
+    "scholars/siyar-alam-nubala/vol-11.md": "9e5b32236a6feec2e9cbd2b1f3dfbc996451208eca41fd01422b89b2d288bf40",
+    "scholars/siyar-alam-nubala/vol-12.md": "662377774efb697541f1e753661938669276cf357269ae4903cb0466e0d37ed7",
+    "scholars/siyar-alam-nubala/vol-13.md": "03e0c85f7d7756af4f1ffb8a33d9b0d3627f8d3c8f5542e2b27c70f283b28cba",
+    "scholars/siyar-alam-nubala/vol-14.md": "bfa573ce3113bfaa0e65b9fd4c19a07bc2dfc4c1fc17384ad4788fc439979cf9",
+    "scholars/siyar-alam-nubala/vol-15.md": "c941e09f4e5f894f58d56f363a83850eabd715ddf08939b8f5322a05f0793ba3",
+    "scholars/siyar-alam-nubala/vol-16.md": "b67a6ab0db02ea11388300a381179db88517f7eb0e1532b2acaf0e6dba06ff53",
+    "scholars/siyar-alam-nubala/vol-17.md": "891301a65996b3d531a2e063d17186be4a43e0c4727226e05df5bd1f0a02a597",
+    "scholars/siyar-alam-nubala/vol-18.md": "aade7b8978993b13cd8322a33794992b42376d9c880c1da88cf970ad60f3e06e",
+    "scholars/siyar-alam-nubala/vol-19.md": "0dcb5ffc2a5c65c23a0a5b27a5e886ff04e95c924ee94769741a185488043747",
+    "scholars/siyar-alam-nubala/vol-20.md": "088a02639c0c50557d00c86bd50c89a73f5ba2646511f76cc46893720e8ed4fa",
+    "scholars/siyar-alam-nubala/vol-21.md": "205c2da40b97d06a84450cb696d5797cacf317081fbed272a3bea04308e5fbbb",
+    "scholars/siyar-alam-nubala/vol-22.md": "7a79a51c23397b95d90ad5cd67771b1d2adb3aef71d92212ff44453a65f05400",
+    "scholars/siyar-alam-nubala/vol-23.md": "89ed604f89f6be2ff8669c640256f4eef3a6c0bbe91db6cf0d76446d274ecafa"
    }
   },
   {
@@ -794,20 +1460,48 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
-   "upstream_sha256": "8e0d274c7bf5433d0c160aceca7e446f545be02a054035239b2dd349b5c399cd",
    "edition": "مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي :: شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "Mustafa al-Saqqa, Ibrahim al-Abyari, Abd al-Hafiz Shalabi",
+    "editor_death": "not verified",
+    "modern_editorial_material": "Author d. 213 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: 'footnote markers removed, one footnote also removed'. '[N]' number lines (191) remain.",
+    "pinned_commit": "5556c9e17fe4e08ab1aa55effb323126c2e38a2f",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
+    "upstream_sha256": "8e0d274c7bf5433d0c160aceca7e446f545be02a054035239b2dd349b5c399cd",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd56bd3ac0fcf69f74bdce8034fb60865698c85d)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "seerah/sirat-ibn-hisham"
    ],
    "sha256": {
-    "seerah/sirat-ibn-hisham/vol-01.md": "95fa87681999cd1443071d3a3e45a0b737a784f2540a75c8e3bac33b1f700f85",
-    "seerah/sirat-ibn-hisham/vol-02.md": "5d377791a3fe95c83002f4cd4c1095bc10afe44a5ad5fef237740ab231a7c688"
+    "seerah/sirat-ibn-hisham/vol-01.md": "075e1d3aab00c164befbaf651dc8ff91930c9431f696affbdf5b1ce68c721680",
+    "seerah/sirat-ibn-hisham/vol-02.md": "bf7704df360d7cedb456e55b71a2869b627d7a380e37cb7a568164ad9f49bd74"
    }
   },
   {
@@ -820,51 +1514,109 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0774IbnKathir.TafsirQuran.Shamela0008473-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0775AH/master/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
-   "upstream_sha256": "669ff708771b355da390ccf976cce974514b34101e91b0a02ddea8298faa6e89",
    "edition": "http://www.worldcat.org/oclc/4770153667 :: سامي بن محمد سلامة :: دار طيبة للنشر والتوزيع",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "About 3,488 bracketed words look like the editor's textual restorations from other manuscripts; not treated as substantive editorial text, but flagged for human review."
+    ]
+   },
+   "provenance_detail": {
+    "upstream_id": "0774IbnKathir.TafsirQuran.Shamela0008473-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "Sami b. Muhammad Salama",
+    "editor_death": "unknown (not verified)",
+    "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 38,716 '(N)' footnote markers remain with bodies removed; ~3,488 bracketed words (e.g. L324 '[عن الأعرج] (3)') look like editor's textual restorations from other MSS - not intro/footnote/takhrij, but flagged as residual editorial emendation.",
+    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
+    "upstream_sha256": "669ff708771b355da390ccf976cce974514b34101e91b0a02ddea8298faa6e89",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob aaf0b1d08189eb55f65fe695aa163ccc5c5334ae)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "tafsir/ibn-kathir"
    ],
    "sha256": {
-    "tafsir/ibn-kathir/vol-01.md": "c9d43dc2cd3dbc4158028e82d2b3e307c9d39f740771acab8f74218e20b35aa9",
-    "tafsir/ibn-kathir/vol-02.md": "279fe874ee123579b5caf548ad5a776a074afe80e6b92e87f1e8f2b294f716a5",
-    "tafsir/ibn-kathir/vol-03.md": "6660db50c7d56ce8f47d923cc596686acbae1fa8a29e9726d121e3f7b6d6244b",
-    "tafsir/ibn-kathir/vol-04.md": "967639ff0e74b30b2a7f8b97aa5b3a92e4ddb550709788911411ad95b7f2643e",
-    "tafsir/ibn-kathir/vol-05.md": "d554abdd98eca3aa2fd7e3ea27248d68d02508f5c641664eab38e92efbfe18a7",
-    "tafsir/ibn-kathir/vol-06.md": "492080a8e1266d2f77603732f9d9735a41e5e702c1dd82f3a96a04fe765dee20",
-    "tafsir/ibn-kathir/vol-07.md": "ebdb68265036b64235cabdd5615c2e68b1f30115a4e730734c299a6af058e3c8",
-    "tafsir/ibn-kathir/vol-08.md": "0b25d54b5bd7b5bdcdb2b685152d6281c8c44fbe9f027ba97385e3c8e73b901c"
+    "tafsir/ibn-kathir/vol-01.md": "06a286bf772c8f27e2d1f6b69693fec4abeab28479199492afff030a10d9a840",
+    "tafsir/ibn-kathir/vol-02.md": "e113baa0fa8bcb12cba8f6c1fac4345e8662c6ddc044de86ba29937e7e43aae8",
+    "tafsir/ibn-kathir/vol-03.md": "6ee521abadf07e7f25fe99e91f1b88cafc9b5959089b99bb46160af7755c7273",
+    "tafsir/ibn-kathir/vol-04.md": "b5491a3dd61585a78d97f6718e79462517430f44e4e1907fdaef1c3f9c510038",
+    "tafsir/ibn-kathir/vol-05.md": "66b4a30ba1147f714e815ca98160704fb85c6b8c001dcb5f1ab3c896182edee0",
+    "tafsir/ibn-kathir/vol-06.md": "0a3efa0291cadd60874b10b49eb7eb5316c37e2d029bf4f0a3bbf1509ca17a08",
+    "tafsir/ibn-kathir/vol-07.md": "45b632a345075e42a96f0bb605c571ab895c1ff2d466a16f7b64da96994a3143",
+    "tafsir/ibn-kathir/vol-08.md": "3d26b96b2f8097fcb7497a1d9512525e604ef13fc5df6fda99e701e726ff1029"
    }
   },
   {
    "id": "tafsir-jalalayn",
    "title_ar": "تفسير الجلالين",
    "title_en": "Tafsir al-Jalalayn",
-   "author": "جلال الدين السيوطي (d. 911 AH)",
+   "author": "جلال الدين المحلي (ت 864 هـ) وجلال الدين السيوطي (ت 911 هـ) (d. 911 AH)",
    "author_death_ah": 911,
    "category": "tafsir",
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0911Suyuti.TafsirJalalayn.JK000818-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0925AH/master/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
-   "upstream_sha256": "f23592020416ed1e75dd4024654a0c139be5386bfde35bbaf6369a9a4aefe8d5",
    "edition": "القاهرة :: دار الحديث",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "publication": "published",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "assessed-pending-legal-review",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0911Suyuti.TafsirJalalayn.JK000818-ara1",
+    "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+    "editor": "none stated",
+    "editor_death": "n/a",
+    "modern_editorial_material": "Author d. 911 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Closing colophon by al-Tukhi (pre-modern) present; no modern notes.",
+    "pinned_commit": "1af1961d06deb944620134cbc808005cf0667d76",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
+    "upstream_sha256": "f23592020416ed1e75dd4024654a0c139be5386bfde35bbaf6369a9a4aefe8d5",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 151a47183e57e30c66213d30570482a864472ed2)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "tafsir/jalalayn"
    ],
    "sha256": {
-    "tafsir/jalalayn/vol-01.md": "c6e437d251fe597eda2682cab7f8d53c864dd4a5b549d924a63ae009e3e65428"
+    "tafsir/jalalayn/vol-01.md": "6821b2891607f59df44d034737ea9a460ba2b19ac5e21d75d4717e92ef1a41b5"
    }
   },
   {
@@ -877,38 +1629,49 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1 (sec)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0675AH/master/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
-   "upstream_sha256": "3cb3fde1518e096da7c54d2e4bbfc9b91ae99a6adeb8a0983f112e7e7c18a9a1",
    "edition": "أحمد البردوني وإبراهيم أطفيش :: دار الكتب المصرية - القاهرة",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "uncertain",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "No publishable basis under QUALITY_POLICY.md §2: Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "Ahmad Abd al-Alim al-Barduni and Ibrahim Atfayyish",
+    "editor_death": "Atfayyish 1965 (1385 AH) - ar.wikipedia; al-Barduni not verified",
+    "modern_editorial_material": "Author d. 671 AH, but upstream file (NOT flagged CLEANED_VERSION in its yml; yml is an unfilled template) opens with the edition title card, the 2nd-edition preface by the corrector Ahmad Abd al-Alim al-Barduni (signed, dated 1372 AH/1952) describing the edition's own marginal notes, and an editorial biography of al-Qurtubi with its own footnote marker. Modern editorial introduction present -> quarantine. ~17k «N» footnote markers remain; no footnote bodies detected.",
+    "pinned_commit": "d98a982f2be9b26ad8cc8300ca774363aaadb4e4",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+    "upstream_sha256": "3cb3fde1518e096da7c54d2e4bbfc9b91ae99a6adeb8a0983f112e7e7c18a9a1",
+    "corpus_release": "matches RELEASE v2025.1.9 (identical git blob fcd005efb21845f8a05e7d8c3b64f524e8b9e5b4)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "tafsir/qurtubi"
    ],
-   "sha256": {
-    "tafsir/qurtubi/vol-01.md": "dd64fc6c0263d7c2d54c6d0773b18974e1be7c4374aa2c7c14a5adfabb50e309",
-    "tafsir/qurtubi/vol-02.md": "232fd1f0f5d66bacde1537f026cebee8442c19f99d70ee548e667f37d6b973c4",
-    "tafsir/qurtubi/vol-03.md": "de773ec86c2f41b96b0d8b2584f258c90900f2e70d80aff0db166dedb91d6498",
-    "tafsir/qurtubi/vol-04.md": "3a9f76316d44af5985de6ca989525409cf3c1c1d6f2d80ec8d9d1bd189d5c94f",
-    "tafsir/qurtubi/vol-05.md": "ddddd31559bef7e9ac3d035ef641be31e9ae1f24b1fa8600050e481dfed5c471",
-    "tafsir/qurtubi/vol-06.md": "9e89649c494083f26ce2d76f5789f76bcef0df9c29054bb9ad7906eb94d922d4",
-    "tafsir/qurtubi/vol-07.md": "f3398d000f941278da962a53c35dd51d0813f40411d4c4a6ec248fe1548191a2",
-    "tafsir/qurtubi/vol-08.md": "59cef7181e249081c7d84ca87877149aee9a1c95e3c85dfe0f32fb4f5108b5bb",
-    "tafsir/qurtubi/vol-09.md": "70daac69db0cdc71384efa96352ccd44bdfcd2f961238ee3ac7761ad26dab1aa",
-    "tafsir/qurtubi/vol-10.md": "80c40ee7858d675591724c3b75340cb234ac5d976d6865b7fbbe955f01806ba1",
-    "tafsir/qurtubi/vol-11.md": "7ad398fbd4c4070be05ec2a8cd4017566d8161c54b15cbe60ac9d25d0c941088",
-    "tafsir/qurtubi/vol-12.md": "ac60addd5779f01e1621ef2a67bdcd0d141ad414f38911e4405b0c3c6b3fac04",
-    "tafsir/qurtubi/vol-13.md": "1ddcc9ae76c00e8e5bbf3f75a04bb9ea50711b597d757a857fc7e435130a491b",
-    "tafsir/qurtubi/vol-14.md": "ca8bc4e01e0d8b22990e18c61b4d75bf19679deee0fbe3dc7f6f67ef31f62444",
-    "tafsir/qurtubi/vol-15.md": "fd044d4311e6cd40dcde5e97be23c8989da8245e8ef11a95def3ebaca4363cb3",
-    "tafsir/qurtubi/vol-16.md": "e9d4402de41cc09957f15fc39ce990270abb5d011533a429257f33f0020497bc",
-    "tafsir/qurtubi/vol-17.md": "f132b7cb88eb4a7b68ded6b0bb3cb59c94eaf2d4858927c17910eb1eb67f4549",
-    "tafsir/qurtubi/vol-18.md": "3f3f6d111676256f7bf26d3b117b950fb62cbc42caa922bd063a8a9b5e66998e",
-    "tafsir/qurtubi/vol-19.md": "cf03d06d55e483554f2958e677a895ae67f2e4d5a4272a2dfbdfc5578ca9bccb",
-    "tafsir/qurtubi/vol-20.md": "33e8679a5a5af969ab18611bb752f3aa5ce2892ddde2795d384d3e7815543266"
+   "quarantine": {
+    "reason": "Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
+    "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1> --only tafsir-qurtubi --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -921,42 +1684,49 @@
    "work_type": "original",
    "source_name": "OpenITI corpus, version 0310Tabari.JamicBayan.Shamela0007798-ara1 (pri)",
    "source_url": "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.inProgress",
-   "upstream_sha256": "08cdc59a09334f4f48ad75b59730da0f7da93b4571a6794fa75612bedd03e739",
    "edition": "الدكتور عبد الله بن عبد المحسن التركي :: دار هجر للطباعة والنشر والتوزيع والإعلان",
-   "license": "CC BY-NC-SA 4.0",
+   "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "status": "imported-pending-review",
-   "verification": "machine conversion of OpenITI markup (scripts/import_openiti.py); text not collated against the printed edition",
-   "notes": "OpenITI texts derive from digital libraries (Shamela, JK, altafsir.com); OpenITI's 2023 Clean operation removed editors' paratext. Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
+   "dimensions": {
+    "provenance": "pinned",
+    "licence": "uncertain",
+    "integrity": "upstream-hash-verified",
+    "human_comparison": "not-done",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "No publishable basis under QUALITY_POLICY.md §2: Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
+    "evidence_urls": [
+     "https://openiti.org/docs/Terms%20of%20Use.html",
+     "https://openiti.org/documentation/",
+     "https://doi.org/10.5281/zenodo.3082463",
+     "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "provenance_detail": {
+    "upstream_id": "0310Tabari.JamicBayan.Shamela0007798-ara1",
+    "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+    "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+    "editor_death": "unknown (not verified; believed living - unverified)",
+    "modern_editorial_material": "Provenance inconsistent in the manifest: source_url points to the .inProgress file (master sha256 0b717bcc..., matching none of its 10 history commits for the recorded hash), whereas the recorded upstream_sha256 matches openiti_file '.mARkdownSimple', pinned at b775434 (2023-08-30, the commit tagged 'pre-clean'; this file never received the 2023 Clean operation and is not included in RELEASE v2025.1.9, which carries the .inProgress instead). Recorded sha256 does not match the declared source_url -> quarantine until the manifest is corrected. Content scan of the hashed file: no editor intro or footnote bodies detected, but it contains ~1,760 '[+البحر ...]' metre labels (editorial annotations).",
+    "pinned_commit": "b775434ba806e40da6091e676e4df1f3dfff0573",
+    "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple",
+    "upstream_sha256": "08cdc59a09334f4f48ad75b59730da0f7da93b4571a6794fa75612bedd03e739",
+    "corpus_release": "NOT in RELEASE v2025.1.9 as this file (release folder holds .inProgress blob 31c51cc95fa8cb694aea204566633fa5b64783b9)",
+    "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
+   },
+   "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "tafsir/tabari"
    ],
-   "sha256": {
-    "tafsir/tabari/vol-01.md": "9a801dc4cb92355e7ddb2733cfd11ddf6c6306f99957dae12d23a01529810dfd",
-    "tafsir/tabari/vol-02.md": "ac424935d4dd2a77f60d0034124b70437b3e7c34198f90e53715c67a1683e30c",
-    "tafsir/tabari/vol-03.md": "7f309529a28aa23c7bc075a3a8d803dc923cd5ae3da6759eb7f19c20460b910c",
-    "tafsir/tabari/vol-04.md": "ae3e664801c9fb592ae22291cb20779762bc14f2c0eab3df0aaef1c60837c0b3",
-    "tafsir/tabari/vol-05.md": "fd0170db2a13707b0f27697047cffcd13e80799c1e10c5ce3ef3e53a0be72efd",
-    "tafsir/tabari/vol-06.md": "8994201fe04f700700d0afa73fbfbba024b5bc82e88cf03e1e27b890f593d174",
-    "tafsir/tabari/vol-07.md": "50d56e933b14d0f7ad14661faf72d223b297f4c61e8d5240deea4fe2bd95dd57",
-    "tafsir/tabari/vol-08.md": "9a2d43b04f8b45fec794077a3566ecb0d0de9fba7055a69cefb2da0828e4b761",
-    "tafsir/tabari/vol-09.md": "f93210c7f593d94288b498aebf2c1434f8c3389a311cf185156ca232a74d90b9",
-    "tafsir/tabari/vol-10.md": "58da37ace7c0aed3d999a308dc3e081967def869a8089c6d46101e65ff595149",
-    "tafsir/tabari/vol-11.md": "947740c3fd5574e4677566f8d942cd3245458b8815db54ec889e620930b485fe",
-    "tafsir/tabari/vol-12.md": "aed99da1c33c333f69fcb62355172313df46d8eb60043c03c94bd917950c32e4",
-    "tafsir/tabari/vol-13.md": "153ca5a2b95738cfc4d269e5582b85ddd04b2ecb5973bba53b20083eae35baef",
-    "tafsir/tabari/vol-14.md": "cee9900f6cf3f8d3f019bbc86f4b0c372e8a4b51910a0a6770929e9a12853fed",
-    "tafsir/tabari/vol-15.md": "f896c3351f74772d5c010f5f501330016641876d5921430f815f7026cefd082c",
-    "tafsir/tabari/vol-16.md": "cf0bfa6c186fa82dda84530115c536069b6b646393d3ee6cb7067501bd6a0c39",
-    "tafsir/tabari/vol-17.md": "be535b8f8166a35c52cc064e1739cf8dff6f7fd58608c2a946573f5898d43da2",
-    "tafsir/tabari/vol-18.md": "b9a258cf687b31364a60df5897a09bad3a8b5157a7b2cbc2137391b5c3192c48",
-    "tafsir/tabari/vol-19.md": "48c4e596d528f1aa797107838dae32fcae01b0eba883f25ba015e48feac43466",
-    "tafsir/tabari/vol-20.md": "8bb68e78eac3dc25b41fee6ca4d68b9ae18a9cbe80dbc65276ef223008fd947d",
-    "tafsir/tabari/vol-21.md": "c1b953400781c15a9c9907b6b5c11f93a45141928b01491c1b886d17d7398c34",
-    "tafsir/tabari/vol-22.md": "4db5c037551a6ee6d60627a614610f98af95c6eaf65503cc75ff838f0c19df07",
-    "tafsir/tabari/vol-23.md": "03a0668b7a12209987d756701a626a7a6cef2f334293fcfd5ffcdfe2fbab9fc8",
-    "tafsir/tabari/vol-24.md": "ffbaa4499c6703fe91eb8f48ca94d2cfbf2d9e38c41f6c85d345281d0a6fd2c6"
+   "quarantine": {
+    "reason": "Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
+    "required_action": "Re-import from the cleaned '.inProgress' file in release v2025.1.9 (or later), pin it, and re-assess for editorial material.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple> --only tafsir-tabari --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -970,8 +1740,23 @@
    "source_url": "https://github.com/othoth77/islam",
    "license": "CC BY-SA 4.0",
    "redistribution": "allowed",
-   "status": "editorial",
-   "notes": "Orientation only; attributes nothing to any scholar. Pending scholarly review.",
+   "publication": "editorial",
+   "dimensions": {
+    "provenance": "not-applicable",
+    "licence": "project-own",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "Written by repository contributors and licensed CC BY-SA 4.0.",
+    "evidence_urls": [
+     "https://creativecommons.org/licenses/by-sa/4.0/"
+    ],
+    "legal_review": "not-done",
+    "concerns": []
+   },
+   "notes": "Orientation only; attributes nothing to any scholar beyond well-established facts. Pending scholarly review.",
    "paths": [
     "aqeedah/introduction.md",
     "aqeedah/sunni-aqeedah.md",
@@ -988,12 +1773,29 @@
    "author": "—",
    "category": "quran",
    "work_type": "original",
-   "source_name": "KFGQPC Qalun 3.0",
-   "source_url": "https://qurancomplex.gov.sa/fonts",
-   "license": "all rights reserved; font licence forbids modification",
+   "source_name": "KFGQPC Qalun text (King Fahd Glorious Quran Printing Complex)",
+   "source_url": "https://qurancomplex.gov.sa/",
+   "license": "all rights reserved; no redistribution licence found",
    "redistribution": "not-allowed",
-   "status": "not-imported",
-   "notes": "Needs written permission from KFGQPC (see quran/riwayat/qalun/README.md)",
+   "publication": "not-imported",
+   "dimensions": {
+    "provenance": "documented",
+    "licence": "restricted",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "all rights reserved; no redistribution licence found",
+    "evidence_urls": [
+     "https://qurancomplex.gov.sa/"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Written permission from KFGQPC required (draft request: quran/riwayat/qalun/README.md)."
+    ]
+   },
+   "notes": "Written permission from KFGQPC required (draft request: quran/riwayat/qalun/README.md).",
    "paths": []
   },
   {
@@ -1003,12 +1805,29 @@
    "author": "—",
    "category": "quran",
    "work_type": "original",
-   "source_name": "KFGQPC Warsh 3.0",
-   "source_url": "https://qurancomplex.gov.sa/fonts",
-   "license": "all rights reserved; font licence forbids modification",
+   "source_name": "KFGQPC Warsh text (King Fahd Glorious Quran Printing Complex)",
+   "source_url": "https://qurancomplex.gov.sa/",
+   "license": "all rights reserved; no redistribution licence found",
    "redistribution": "not-allowed",
-   "status": "not-imported",
-   "notes": "Needs written permission from KFGQPC (see quran/riwayat/warsh/README.md)",
+   "publication": "not-imported",
+   "dimensions": {
+    "provenance": "documented",
+    "licence": "restricted",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "all rights reserved; no redistribution licence found",
+    "evidence_urls": [
+     "https://qurancomplex.gov.sa/"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Written permission from KFGQPC required (draft request: quran/riwayat/warsh/README.md)."
+    ]
+   },
+   "notes": "Written permission from KFGQPC required (draft request: quran/riwayat/warsh/README.md).",
    "paths": []
   },
   {
@@ -1018,27 +1837,61 @@
    "author": "عبد الرحمن السعدي (d. 1376 AH / 1956 CE)",
    "category": "tafsir",
    "work_type": "original",
-   "source_name": "OpenITI Tafsir10098 (scraped from altafsir.com)",
+   "source_name": "OpenITI (scraped from altafsir.com)",
    "source_url": "https://github.com/OpenITI/1400AH",
-   "license": "uncertain: author d. 1956; possible US copyright restoration (URAA); altafsir.com copyright",
-   "redistribution": "unknown",
-   "status": "not-imported",
-   "notes": "Excluded pending legal review",
+   "license": "author d. 1956: possibly in copyright in the US (URAA restoration); altafsir.com terms",
+   "redistribution": "uncertain",
+   "publication": "not-imported",
+   "dimensions": {
+    "provenance": "documented",
+    "licence": "uncertain",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "author d. 1956: possibly in copyright in the US (URAA restoration); altafsir.com terms",
+    "evidence_urls": [
+     "https://github.com/OpenITI/1400AH"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Legal review required before any import."
+    ]
+   },
+   "notes": "Legal review required before any import.",
    "paths": []
   },
   {
    "id": "hadith-gradings",
    "title_ar": "أحكام المحدثين على الأحاديث",
-   "title_en": "Hadith authenticity gradings (al-Albani, al-Arna'ut, etc.)",
+   "title_en": "Hadith authenticity gradings (modern scholars)",
    "author": "various modern scholars",
    "category": "hadith",
    "work_type": "original",
-   "source_name": "fawazahmed0/hadith-api (text and grades copied from sunnah.com / al-maktaba.org)",
-   "source_url": "https://github.com/fawazahmed0/hadith-api",
-   "license": "sunnah.com terms forbid mass reproduction; gradings come from copyrighted modern works",
+   "source_name": "no legally reusable dataset identified",
+   "source_url": "https://github.com/othoth77/islam/blob/main/RESEARCH_BACKLOG.md",
+   "license": "gradings come from copyrighted modern works; common datasets copy sunnah.com, whose terms forbid this",
    "redistribution": "not-allowed",
-   "status": "not-imported",
-   "notes": "Needs permission from sunnah.com or the grading publishers",
+   "publication": "not-imported",
+   "dimensions": {
+    "provenance": "documented",
+    "licence": "restricted",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "gradings come from copyrighted modern works; common datasets copy sunnah.com, whose terms forbid this",
+    "evidence_urls": [
+     "https://github.com/othoth77/islam/blob/main/RESEARCH_BACKLOG.md"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Permission from a grading publisher or an openly licensed dataset required."
+    ]
+   },
+   "notes": "Permission from a grading publisher or an openly licensed dataset required.",
    "paths": []
   },
   {
@@ -1048,12 +1901,29 @@
    "author": "نجم الدين عمر النسفي (d. 537 AH)",
    "category": "aqeedah",
    "work_type": "original",
-   "source_name": "not found in OpenITI or Arabic Wikisource",
+   "source_name": "no redistributable machine-readable source found",
    "source_url": "https://github.com/OpenITI",
    "license": "n/a",
    "redistribution": "unknown",
-   "status": "not-imported",
-   "notes": "No machine-readable redistributable source found",
+   "publication": "not-imported",
+   "dimensions": {
+    "provenance": "unknown",
+    "licence": "unknown",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "n/a",
+    "evidence_urls": [
+     "https://github.com/OpenITI"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Find a source with a licence and pinned provenance."
+    ]
+   },
+   "notes": "Find a source with a licence and pinned provenance.",
    "paths": []
   },
   {
@@ -1063,12 +1933,29 @@
    "author": "عبد الواحد بن عاشر (d. 1040 AH)",
    "category": "fiqh-maliki",
    "work_type": "original",
-   "source_name": "only embedded in Mayyara's commentary (fiqh/maliki/durr-thamin)",
+   "source_name": "only embedded in Mayyara's commentary",
    "source_url": "https://github.com/OpenITI/1075AH",
    "license": "n/a",
    "redistribution": "unknown",
-   "status": "not-imported",
-   "notes": "Standalone matn not found; would need extraction + human review",
+   "publication": "not-imported",
+   "dimensions": {
+    "provenance": "unknown",
+    "licence": "unknown",
+    "integrity": "not-applicable",
+    "human_comparison": "not-applicable",
+    "scholarly_review": "not-done"
+   },
+   "licence_evidence": {
+    "basis": "n/a",
+    "evidence_urls": [
+     "https://github.com/OpenITI/1075AH"
+    ],
+    "legal_review": "not-done",
+    "concerns": [
+     "Standalone matn not found; extraction would need human review."
+    ]
+   },
+   "notes": "Standalone matn not found; extraction would need human review.",
    "paths": []
   }
  ]

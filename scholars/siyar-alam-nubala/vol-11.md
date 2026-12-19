@@ -6,11 +6,16 @@ author_ar: الذهبي
 author_death_ah: 748
 volume: 11
 volumes_in_source: 23
-edition: "http://www.worldcat.org/oclc/4770165184 :: مجموعة من المحققين بإشراف الشي"
+edition: "مجموعة من المحققين بإشراف الشيخ شعيب الأرناؤوط :: مؤسسة الرسالة :: http://www.worldcat.org/oclc/4770165184"
 source: OpenITI 0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0750AH/master/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown
+source_url: https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

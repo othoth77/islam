@@ -1,13 +1,13 @@
 # المصادر — Sources
 
-Full machine-readable register: [sources/source-register.json](sources/source-register.json). Human-readable list: [sources/bibliography.md](sources/bibliography.md). OpenITI file list with upstream URLs and sha256: [sources/openiti-works.json](sources/openiti-works.json).
+Full machine-readable register: [sources/source-register.json](sources/source-register.json). Human-readable list: [sources/bibliography.md](sources/bibliography.md). OpenITI file list with upstream URLs and sha256: [sources/openiti-works.json](sources/openiti-works.json). Per-work assessment (pinned commit, editorial material, publication decision): [sources/rights-assessments.json](sources/rights-assessments.json). Status matrix: [CONTENT_STATUS.md](CONTENT_STATUS.md).
 
 ## Sources used
 
 | Source | Used for | Why chosen |
 |---|---|---|
-| [Tanzil Project](https://tanzil.net/) — Uthmani text v1.1, metadata v1.0 | Quran (Hafs) | Specialist-verified, continuously monitored, explicit redistribution licence (CC BY 3.0, verbatim). |
-| [OpenITI](https://openiti.org/) corpus, GitHub master as of 2026-12-19 (release 2025.1.9 licence) | All classical texts | The only source found that covers every requested work with an explicit licence from its publisher (CC BY-NC-SA 4.0). Primary (`pri`) versions preferred; secondary used for Muwatta (Yahya riwaya, ed. Fu'ad 'Abd al-Baqi) and al-Qurtubi (ed. al-Barduni/Atfayyish, complete, instead of the incomplete altafsir.com scrape). |
+| [Tanzil Project](https://tanzil.net/) — Uthmani text v1.1, metadata v1.0 | Quran (Hafs) | Specialist-verified, continuously monitored, explicit redistribution licence (CC BY 3.0, verbatim). Byte-identical to what tanzil.net serves with the download form's default options (marks, sajdah, alef, tatweel = true), recorded in `quran/metadata/source-lock.json`. |
+| [OpenITI](https://openiti.org/) corpus | All classical texts | The only source found that covers every requested work with an explicit licence from its publisher (CC BY-NC-SA 4.0). Each file is pinned to an upstream commit; all 24 published files are byte-identical (same git blob) to the files in OpenITI release v2025.1.9 (GitHub `OpenITI/RELEASE` tag v2025.1.9; the Zenodo archive itself was not downloaded) — see the provenance audit. Primary (`pri`) versions preferred; secondary used for the Muwatta (Yahya riwaya, ed. Fu'ad 'Abd al-Baqi). |
 
 ## Researched and rejected
 
@@ -21,10 +21,14 @@ Full machine-readable register: [sources/source-register.json](sources/source-re
 | Tanzil `ar.jalalayn` | Tanzil translation terms: non-commercial; duplicate of the OpenITI Jalalayn. |
 | OpenITI Tafsir al-Sa'di (Tafsir10098) | Author d. 1956; copyright status in the US uncertain; scraped from altafsir.com. |
 
+## Quarantined after the 2026-12-19 audit
+
+'Umdat al-Fiqh (modern takhrij inline), Tafsir al-Qurtubi (modern editorial introduction), Tafsir al-Tabari (pre-clean file, provenance inconsistent). Reasons and required actions: [CONTENT_STATUS.md](CONTENT_STATUS.md).
+
 ## OCR
 
 No OCR was performed: every imported text already existed as digital text (Tanzil, OpenITI). No PDF was converted, so there is no OCR quality report. OpenITI texts are typed transcriptions, not OCR (`uncorrected_OCR = False` in OpenITI metadata).
 
 ## Missing works
 
-al-'Aqa'id al-Nasafiyya (no source found), standalone Matn Ibn 'Ashir (only inside Mayyara's commentary), Qalun and Warsh Quran, Tafsir al-Sa'di, hadith gradings.
+al-'Aqa'id al-Nasafiyya (no source found), standalone Matn Ibn 'Ashir (only inside Mayyara's commentary), Qalun and Warsh Quran (permission needed), Tafsir al-Sa'di (legal review needed), hadith gradings (no licensed dataset), plus the three quarantined works. Candidates for later releases: [RESEARCH_BACKLOG.md](RESEARCH_BACKLOG.md).

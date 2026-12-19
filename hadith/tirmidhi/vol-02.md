@@ -1,6 +1,6 @@
 ---
 work_id: jami-tirmidhi
-title_ar: سنن
+title_ar: الجامع (سنن الترمذي)
 title_en: "Jami' al-Tirmidhi"
 author_ar: محمد بن عيسى أبو عيسى الترمذي السلمي
 author_death_ah: 279
@@ -8,9 +8,14 @@ volume: 2
 volumes_in_source: 5
 edition: "https://search.worldcat.org/title/627685109 :: أحمد محمد شاكر وآخرون :: بيروت :: - :: دار إحياء التراث العربي"
 source: OpenITI 0279Tirmidhi.Sunan.JK000140-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0300AH/master/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed
+source_url: https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
@@ -1191,8 +1196,6 @@ status: imported-pending-review
 حدثنا إسحاق بن منصور أخبرنا عبد الله بن نمير عن عبيد الله بن عمر عن نافع عن بن عمر عن النبي صلى الله عليه وسلم قال * صلوا في بيوتكم ولا تتخذوها قبورا قال أبو عيسى هذا حديث حسن صحيح [449] [ج 2 ص 313]
 
 ## ( 3 أبواب الوتر )
-
-#
 
 ### ( 332 باب ما جاء في فضل الوتر )
 

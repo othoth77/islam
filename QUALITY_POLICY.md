@@ -1,0 +1,98 @@
+# سياسة الجودة والنشر — Quality and publication policy
+
+هذه السياسة تحدد متى يُنشر نص في هذا المستودع، وكيف تُسجَّل حالته، ومتى يُسمح بإصدار نسخة.
+This policy defines when a text may be published in this repository, how its status is recorded,
+and when a release may be tagged. It is a project policy, **not legal advice**.
+
+## 1. Five separate status dimensions — خمسة أبعاد مستقلة
+
+Every entry in `sources/source-register.json` carries five dimensions and a publication state.
+They are never merged into a single "verified" label.
+
+| Dimension | Values | Who may set it |
+|---|---|---|
+| **Provenance** — المصدر | `pinned` (upstream file identified by commit + sha256), `documented`, `unpinned`, `unknown` | maintainer, with evidence in the register |
+| **Licence** — الترخيص | `explicit-licence`, `assessed-pending-legal-review`, `uncertain`, `restricted`, `unknown`, `project-own` | maintainer; `legal_review: done` only after a qualified person reviewed it |
+| **Integrity** — سلامة النص | `byte-identical-to-pinned-source`, `upstream-hash-verified`, `not-checked` | scripts only |
+| **Human comparison** — المقابلة بالطبعة | `not-done`, `partial`, `done` | a person, with a review record file |
+| **Scholarly review** — المراجعة العلمية | `not-done`, `partial`, `done`, `upstream-only` | a qualified scholar, with a review record file |
+
+`check_sources.py` rejects `partial`/`done` for human comparison or scholarly review unless
+`review_records.<dimension>` points to an existing file describing who reviewed what, when,
+against which edition.
+
+## 2. Publication rule — قاعدة النشر
+
+A work is **published** (its text is in the tree) only if **all** of these hold:
+
+1. Provenance is `pinned`: exact upstream file, commit and sha256 recorded.
+2. Integrity is machine-checked (`byte-identical-to-pinned-source` or `upstream-hash-verified`).
+3. Licence is either
+   * `explicit-licence`: the publisher of the digital text grants redistribution in writing
+     (e.g. Tanzil for the Hafs Quran), or
+   * `assessed-pending-legal-review`: the project assessment below finds a basis, and the work is
+     clearly labelled as not legally reviewed.
+4. Licence evidence URLs are recorded.
+
+### Project assessment for OpenITI texts
+
+OpenITI releases its corpus under CC BY-NC-SA 4.0. That licence covers OpenITI's own work;
+it does not by itself settle rights in modern material that may sit inside a digitised edition.
+A work from OpenITI passes the project assessment only if:
+
+* the author died before 1900 CE (the original text is old enough to be out of copyright
+  everywhere), **and**
+* the pinned upstream file contains **no substantive modern editorial text**: no editor's
+  introduction, no footnote bodies, no modern grading or *takhrij*. Bare text, section headings,
+  page markers and number references are not treated as substantive editorial text.
+
+Anything else is **quarantined**: its text is removed from the tree, and its evidence stays in the
+register (pinned URL, sha256, reason, required action, reproduce command). Quarantine is lifted
+only by a recorded legal review or written permission, never by a script.
+
+The non-commercial (NC) condition of OpenITI's licence applies to everything taken from it.
+
+## 3. Hard rules — قواعد لا استثناء فيها
+
+* Never change Quran text. Derived Quran files must be byte-identical to the pinned source and
+  carry the complete Tanzil copyright block.
+* Never invent a missing passage, a hadith grade, an attribution or a completion figure.
+* Keep an author's own judgements (e.g. al-Tirmidhi's *hasan sahih*) as part of the text. Modern
+  gradings are editorial material: import them only with their own licence and attribution.
+* OCR output is never labelled as verified. Any OCR import needs a quality report (engine, sample
+  error rate, reviewer).
+* Do not disable or weaken a failing check to get a green build.
+* No secrets, tokens or personal data in the repository.
+
+## 4. Automated checks — الفحوص الآلية
+
+| Script | Blocks on |
+|---|---|
+| `scripts/validate_quran.py` | changed source (sha256 lock), wrong counts, missing/duplicate/unexpected ayah IDs, any text difference, altered copyright block |
+| `scripts/build_quran.py` + `git diff` | non-reproducible Quran files |
+| `scripts/build_register.py` + `git diff` | register, bibliography or CONTENT_STATUS.md edited by hand or out of date |
+| `scripts/check_sources.py` | missing fields or evidence, publication rule violations, quarantined text in tree, unrecorded review upgrades, sha256 mismatch, unregistered files, duplicate upstream |
+| `scripts/check_duplicates.py` | byte-identical content files, duplicate work definitions |
+| `scripts/validate_markdown.py` | invalid UTF-8, NUL/U+FFFD, unclosed front matter, unbalanced fences, broken internal links and anchors |
+| `tests/` | a validator that fails to detect a tampered copy |
+
+These scripts check recorded evidence and text integrity. They cannot establish who owns the
+rights in a text.
+
+## 5. Release gates — بوابات الإصدار
+
+`python3 scripts/release_gate.py vX.Y.Z` must print `ALLOWED` before a tag is created:
+
+| Gate | Condition |
+|---|---|
+| G1 | every validator and the test suite pass |
+| G2 | README, SOURCES, LICENSES, CONTENT_STATUS, QUALITY_POLICY, CONTRIBUTING, CHANGELOG, ROADMAP, RESEARCH_BACKLOG exist |
+| G3 | rebuilding generated files gives a zero diff |
+| G4 | every published work has an explicit licence **or** a completed legal review |
+| G5 | no quarantined text in the tree |
+| G6 | CHANGELOG has an entry for the version |
+| G7 | known scope limitations (Qalun, Warsh) are recorded |
+| G8 | the GitHub `validate` check succeeded (local runs do not count) |
+
+If only some works meet G4, the release must be named and described as a limited release
+covering only those works.

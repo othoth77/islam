@@ -2,15 +2,20 @@
 work_id: matn-abi-shuja
 title_ar: متن أبي شجاع المسمى الغاية والتقريب
 title_en: "al-Ghaya wa-l-Taqrib (Matn Abi Shuja')"
-author_ar: أحمد بن الحسين بن أحمد، أبو شجاع، شهاب الدين أبو الطيب الأصفهاني (المتوفى: 593هـ)
+author_ar: أبو شجاع أحمد بن الحسين الأصفهاني (ت 593 هـ على المشهور، والأرجح بعد 500 هـ)
 author_death_ah: 593
 volume: 1
 volumes_in_source: 1
 edition: "عالم الكتب"
 source: OpenITI 0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0600AH/master/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

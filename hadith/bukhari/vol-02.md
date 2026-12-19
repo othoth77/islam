@@ -8,9 +8,14 @@ volume: 2
 volumes_in_source: 6
 edition: "http://www.worldcat.org/oclc/54146380 :: د. مصطفى ديب البغا :: بيروت :: 1407 - 1987 :: دار ابن كثير , اليمامة"
 source: OpenITI 0256Bukhari.Sahih.JK000110-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed
+source_url: https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
@@ -403,8 +408,6 @@ status: imported-pending-review
 1431 حدثنا إبراهيم بن المنذر حدثنا الوليد حدثنا أبو عمرو الأوزاعي حدثني إسحاق بن عبد الله بن أبي طلحة حدثني أنس بن مالك رضي الله عنه قال * غدوت إلى رسول الله صلى الله عليه وسلم بعبد الله بن أبي طلحة ليحنكه فوافيته في يده الميسم يسم إبل الصدقة [ج 2 ص 546] بسم الله الرحمن الرحيم
 
 ## ( 31 أبواب صدقة الفطر )
-
-#
 
 ### ( 1 باب فرض صدقة الفطر ورأى أبو العالية وعطاء وبن سيرين صدقة الفطر
 

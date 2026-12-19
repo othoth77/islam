@@ -1,0 +1,41 @@
+# V1 trust audit — 2026-12-19
+
+Evidence collected for [Issue #1](https://github.com/othoth77/islam/issues/1). Four independent audits
+were run by separate AI agents with no write access to the repository; their reports are kept here
+unchanged except that local file paths were replaced by `<repo>` / `<scratch>`. An independent review
+of the resulting changes is in [independent-review.md](independent-review.md).
+
+These are working audits, not legal opinions and not scholarly reviews. Citations marked
+"unverified" in them have not been checked.
+
+| File | Scope |
+|---|---|
+| [openiti-provenance-memo.md](openiti-provenance-memo.md) | OpenITI licence and terms (quoted), method, per-work classification |
+| [openiti-provenance-works.json](openiti-provenance-works.json) | Per work: pinned commit and URL, sha256 match, release match, editor, editorial material found, classification |
+| [quran-audit.md](quran-audit.md) | Independent Hafs integrity audit, copyright block, tampering tests |
+| [check_quran_independent.py](check_quran_independent.py) | The independent checker used for that audit |
+| [riwayat-research.md](riwayat-research.md) | Qalun and Warsh sources and licences |
+| [kfgqpc-permission-request.md](kfgqpc-permission-request.md) | Draft permission request to the King Fahd Complex (Arabic and English), not sent |
+| [hadith-audit.md](hadith-audit.md) | Seven hadith collections: metadata, headings, numbering, gradings, defects |
+| [grading-datasets.md](grading-datasets.md) | Hadith grading datasets and their licences |
+| [sections-audit.md](sections-audit.md) | Fiqh, tafsir, aqeedah texts, seerah, history, tarajim: attribution, editions, defects |
+| [aqeedah-pages-review.md](aqeedah-pages-review.md) | Claim-by-claim review of the project's aqeedah overview pages |
+| [research-backlog-agent.md](research-backlog-agent.md) | Candidate works with OpenITI identifiers and rights flags |
+
+## What was changed as a result
+
+- Register schema 2 with five status dimensions; per-work assessments in `sources/rights-assessments.json`.
+- Quarantined (text removed from the tree, evidence kept): `umdat-fiqh`, `tafsir-qurtubi`, `tafsir-tabari`.
+- Attribution fixes: al-Mudawwana (Sahnun, not Malik), Tafsir al-Jalalayn (al-Mahalli and al-Suyuti),
+  Abu Shuja' death date flagged, al-Ibana recension note, Maqalat edition, truncated titles and editions.
+- Converter: bare `#` lines and `[ج 0 …]` markers dropped; no text lines changed.
+- Quran: hand-maintained source lock (the build refuses a changed source), byte-for-byte comparison of
+  every generated file, allow-list of files under `quran/`, visible Tanzil attribution, download options recorded.
+
+## Findings not yet acted on
+
+- Footnote-number markers whose footnote text was removed upstream remain in several works.
+- Tafsir al-Jalalayn contains about 6,400 lines of web-layout residue (`> >`); Zad al-Mustaqni' lost most
+  chapter headings; Tarikh al-Tabari has three markup leftovers; some hadith headings are malformed upstream.
+- Aqeedah overview pages: wording suggestions (neutral voice, Imam Ahmad's place, scope of "Ahl al-Sunna").
+- EI2 and other citations in the agent reports are unverified.

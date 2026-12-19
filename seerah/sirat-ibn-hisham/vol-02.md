@@ -8,9 +8,14 @@ volume: 2
 volumes_in_source: 2
 edition: "مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي :: شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر"
 source: OpenITI 0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed
+source_url: https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
@@ -2089,8 +2094,6 @@ status: imported-pending-review
 ومر به ركب من عبد القيس، فقال: أين تريدون؟ قالوا: نريد المدينة؟
 
 قال: ولم؟ قالوا: نريد الميرة، قال: فهل أنتم مبلغون عني محمدا رسالة أرسلكم بها إليه، وأحمل لكم هذه غدا زبيبا بعكاظ إذا وافيتموها؟ قالوا نعم، قال: فإذا وافيتموه فأخبروه أنا قد أجمعنا السير إليه وإلى أصحابه لنستأصل بقيتهم، فمر الركب برسول الله صلى الله عليه وسلم وهو بحمراء الأسد، فأخبروه بالذي قال أبو سفيان، فقال: حسبنا الله ونعم الوكيل، [ج 2 ص 103]
-
-#
 
 ### (كف صفوان لأبي سفيان عن معاودة الكرة) :
 

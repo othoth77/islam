@@ -2,15 +2,20 @@
 work_id: zad-mustaqni
 title_ar: زاد المستقنع في اختصار المقنع
 title_en: "Zad al-Mustaqni'"
-author_ar: أبو النجا الحنبلي
+author_ar: شرف الدين موسى بن أحمد الحجاوي، أبو النجا
 author_death_ah: 968
 volume: 1
 volumes_in_source: 1
 edition: "علي محمد عبد العزيز الهندي :: مكة المكرمة :: مكتبة النهضة الحديثة"
 source: OpenITI 0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0975AH/master/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

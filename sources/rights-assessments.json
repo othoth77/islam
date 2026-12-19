@@ -1,0 +1,434 @@
+{
+ "note": "Human assessments per work (agent audit 2026-12-19, see audits/2026-12-19/). Not legal clearance: legal_review is not-done for every work.",
+ "works": {
+  "ibana-ashari": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob f1ff766b1abc847b2072a650d374a54fb0a680a0)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Fawqiyya Husayn Mahmud (د. فوقية حسين محمود)",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "Single contested recension (Fawqiyya Husayn Mahmud): some passages are disputed in the literature; see the work README."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1"
+   ],
+   "publication": "published"
+  },
+  "lumat-itiqad": {
+   "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 923af680f82963fec7d42ce30d56ddf40d1d9c31)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Badr b. Abd Allah al-Badr",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 620 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Text contains '( N )' footnote markers (58) with bodies removed, editor paragraph numbers ('# 1', '# 2') and Qur'an references (e.g. 'الشورى 11'). Two inline phrases 'حديث صحيح' (L193, L209) sit in the body before markers; they are read here as part of Ibn Qudama's matn (commonly printed so) - NOT verified against the print.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "'حديث صحيح' at L193/L209 read as the author's own words; not checked against a print."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1"
+   ],
+   "publication": "published"
+  },
+  "maqalat-islamiyyin": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob aab7a0578be67a2f92c872b99f705ada697f1c39)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not stated in upstream metadata (Franz Steiner, Wiesbaden 3rd ed. 1980 is commonly the Hellmut Ritter edition - attribution NOT verified from the file)",
+   "editor_death": "Hellmut Ritter d. 1971 (en.wikipedia) - only relevant if the Ritter attribution is confirmed",
+   "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. No footnotes, markers or editor intro detected.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "Edition conflict: file header names Franz Steiner, Wiesbaden (Ritter); OpenITI yml names a different edition."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1"
+   ],
+   "publication": "published"
+  },
+  "aqida-tahawiyya": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 802014164422903f08566ca079fbe16c69355249)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Muhammad Nasir al-Din al-Albani",
+   "editor_death": "1999 (1420 AH) - en.wikipedia; OpenITI author URI 1420MuhammadNasirDinAlbani",
+   "modern_editorial_material": "Author d. 321 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Editor is al-Albani (d. 1999), but only his paragraph numbering ('# 1'...) remains; no notes/takhrij detected.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "Edition by al-Albani (d. 1999): only the matn is present; no notes detected."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1"
+   ],
+   "publication": "published"
+  },
+  "mukhtasar-quduri": {
+   "pinned_commit": "81d1d9e0f0af42a822f0136fe4f49776471ef702",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob fa3e710a0014abf26a8d13c93aa1aae9fc9c7183)",
+   "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+   "editor": "Kamil Muhammad Muhammad Uwayda",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 428 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1"
+   ],
+   "publication": "published"
+  },
+  "umdat-fiqh": {
+   "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c0c0a29f6702c82b0402c4b4f9e96edea4280ca8)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Abd Allah Safar al-Abdali; Muhammad Dughaylib al-Utaybi",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 620 AH, but the upstream file carries modern editorial takhrij/grading inline: ~93 '+ رواه/أخرجه ...' insertions after hadith quotations, including references to al-Albani's gradings (a 20th-c. scholar). Modern editorial takhrij present -> quarantine under project rule.",
+   "basis": "No publishable basis under QUALITY_POLICY.md §2: Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
+   "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import."
+  },
+  "zad-mustaqni": {
+   "pinned_commit": "1611f33ac8e7ca840ec45b16e4a4d29540608006",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c1640322f5e092c9c9a805e60303dd18501dfc30)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Ali Muhammad Abd al-Aziz al-Hindi",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 968 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1"
+   ],
+   "publication": "published"
+  },
+  "durr-thamin-mayyara": {
+   "pinned_commit": "1eec876787aa024009457a74bc0a6c674590976a",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 9f81088a7ecd97020af45df420e3af145225e64f)",
+   "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+   "editor": "Abd Allah al-Minshawi",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 1072 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Author d. 1072 AH. 'المحقق' hits are honorifics in the author's own text; no editor intro/footnotes found.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1"
+   ],
+   "publication": "published"
+  },
+  "mudawwana": {
+   "pinned_commit": "0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 1c95dae727be8cedf410119c7768fad25c50a94b)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 240 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1"
+   ],
+   "publication": "published"
+  },
+  "mukhtasar-khalil": {
+   "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob d02e2a16b1b9df21dd157d05ce2b074d9db37a10)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Ahmad Ali Harakat",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 767 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1"
+   ],
+   "publication": "published"
+  },
+  "risala-ibn-abi-zayd": {
+   "pinned_commit": "02600631553b1f5b9ba6c7d61cc679cbf45062b5",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob edf722c6da29e573c3ca4cfd5d532239f317dc34)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 386 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1"
+   ],
+   "publication": "published"
+  },
+  "matn-abi-shuja": {
+   "pinned_commit": "4b35be9a084664c6bd32afea224b76d10159cf2f",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd732f0b3795d1c43734e7509cad9050635d6183)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 593 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1"
+   ],
+   "publication": "published"
+  },
+  "sunan-abi-dawud": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob a3f54c9912a04665a295a6dbb94003d90ad72a23)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Muhammad Muhyi al-Din Abd al-Hamid",
+   "editor_death": "1972 (25 Dhu al-Qa'da 1392 AH) - ar.wikipedia",
+   "modern_editorial_material": "Author d. 275 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers at hadith ends carry the hadith number (cross-reference numbers), no bodies; no al-Albani grading found.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1"
+   ],
+   "publication": "published"
+  },
+  "sahih-bukhari": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 945cd388b14ad8235e429bf66369a84847e56e0c)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Mustafa Dib al-Bugha",
+   "editor_death": "unknown (not verified; believed living - unverified)",
+   "modern_editorial_material": "Author d. 256 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 4,657 '\\ 1 \\' footnote-marker remnants, no bodies; yml: 'All paratextual elements ... removed (OpenITI Clean operation, 2023)'.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed"
+   ],
+   "publication": "published"
+  },
+  "sunan-ibn-majah": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 632ef8cce8b0868c213ea8e6930b724bae271f00)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Muhammad Fu'ad Abd al-Baqi",
+   "editor_death": "1968 (en.wikipedia; some Arabic sources give 1967)",
+   "modern_editorial_material": "Author d. 273 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers carry hadith numbers; no Abd al-Baqi notes or zawa'id notes found.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1"
+   ],
+   "publication": "published"
+  },
+  "sahih-muslim": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 2c050c9b1285e9d053eab62ed57de9783ecbaad2)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not named in #META# header; yml 80#VERS#BASED names a PDF 'فؤاد-عبدالباقي-ط-1-دار-احياء-التراث-العربي' (Muhammad Fu'ad Abd al-Baqi edition)",
+   "editor_death": "1968 (en.wikipedia) if Abd al-Baqi",
+   "modern_editorial_material": "Author d. 261 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
+   ],
+   "publication": "published"
+  },
+  "muwatta-malik": {
+   "pinned_commit": "62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not named in upstream metadata (Dar Ihya al-Turath 1985 printing; editor attribution not verified)",
+   "editor_death": "unknown",
+   "modern_editorial_material": "Author d. 179 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml is NOT flagged CLEANED_VERSION; nevertheless no footnote bodies, intro, or takhrij detected; '[ص: N]' page refs and Qur'an refs only.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "Upstream yml not marked as cleaned; no editorial text detected."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed"
+   ],
+   "publication": "published"
+  },
+  "sunan-nasai": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob e6dc196e67a44d0432f4912632cdbfd0bf38d203)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Abd al-Fattah Abu Ghudda",
+   "editor_death": "1997 (16 Feb 1997) - en.wikipedia",
+   "modern_editorial_material": "Author d. 303 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: Suyuti sharh and Sindi marginal notes 'are not included in the digitized version'. 'قال الشيخ ...' lines belong to the transmitted text.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown"
+   ],
+   "publication": "published"
+  },
+  "jami-tirmidhi": {
+   "pinned_commit": "2559a70673678bc9b91e2b8dba1d942981ddae3a",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 6b4d4ed60c31557c046788d2801b3848d2be11f8)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Ahmad Muhammad Shakir and others (وآخرون)",
+   "editor_death": "Shakir 1958 (en.wikipedia list of contemporary Islamic scholars: 1892-1958); co-editors not identified",
+   "modern_editorial_material": "Author d. 279 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml's pre-clean link points to 1420MuhammadNasirDinAlbani.SahihWaDacifSunanTirmidhi.JK000140 (i.e. the pre-clean source carried al-Albani's gradings); the pinned cleaned file contains no 'الألباني' and no grading lines beyond al-Tirmidhi's own 'قال أبو عيسى ...'. '[N]' cross-ref numbers (1,588) only.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "The pre-clean source was al-Albani's graded edition; the pinned file contains no 'الألباني'. Al-Tirmidhi's own verdicts are original text."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed"
+   ],
+   "publication": "published"
+  },
+  "bidaya-nihaya": {
+   "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c7acabdaba396d3c49e757960e7661b59101e51d)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+   "editor_death": "unknown (not verified; believed living - unverified)",
+   "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml issues still list EDITORIAL_SECTIONS alongside CLEANED_VERSION; scan found no editor intro, index or footnote bodies; 3,259 bracketed insertions are mostly section headings ('[من توفي فيها من الأعيان]').",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "Upstream yml still carries the EDITORIAL_SECTIONS issue tag."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed"
+   ],
+   "publication": "published"
+  },
+  "tarikh-tabari": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 56d60662d6c56b96513a749aef69e6d324906e80)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not named in upstream metadata (Dar al-Turath, Beirut, 2nd ed. 1387 AH; yml says pagination matches Cairo Dar al-Ma'arif edition)",
+   "editor_death": "unknown (editor not identified from file)",
+   "modern_editorial_material": "Author d. 310 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml documents annotator-added headings in [] (e.g. '[أخبار متفرقة]'); no footnote bodies found.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
+   ],
+   "publication": "published"
+  },
+  "siyar-alam-nubala": {
+   "pinned_commit": "9168f4a124537948de88cba6adfacf560bc35d35",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 325f1b50ab557975b08ab291957dd3a8757f3cb4)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "group of muhaqqiqun supervised by Shu'ayb al-Arna'ut",
+   "editor_death": "al-Arna'ut d. 2016 (27 Oct 2016) - en.wikipedia; other team members not identified",
+   "modern_editorial_material": "Author d. 748 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 30k '(N)' markers, bodies removed; 22 bracketed insertions (e.g. L34502 '[عمرو بن عوف] (1)'); first volumes '[السيرة النبوية]' have bracketed headings.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "22 bracketed insertions; vol-01 opens with sira and caliphate sections whose page numbering duplicates vol 1 (origin unconfirmed)."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown"
+   ],
+   "publication": "published"
+  },
+  "sirat-ibn-hisham": {
+   "pinned_commit": "5556c9e17fe4e08ab1aa55effb323126c2e38a2f",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd56bd3ac0fcf69f74bdce8034fb60865698c85d)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Mustafa al-Saqqa, Ibrahim al-Abyari, Abd al-Hafiz Shalabi",
+   "editor_death": "not verified",
+   "modern_editorial_material": "Author d. 213 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: 'footnote markers removed, one footnote also removed'. '[N]' number lines (191) remain.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed"
+   ],
+   "publication": "published"
+  },
+  "tafsir-ibn-kathir": {
+   "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob aaf0b1d08189eb55f65fe695aa163ccc5c5334ae)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Sami b. Muhammad Salama",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 38,716 '(N)' footnote markers remain with bodies removed; ~3,488 bracketed words (e.g. L324 '[عن الأعرج] (3)') look like editor's textual restorations from other MSS - not intro/footnote/takhrij, but flagged as residual editorial emendation.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [
+    "About 3,488 bracketed words look like the editor's textual restorations from other manuscripts; not treated as substantive editorial text, but flagged for human review."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown"
+   ],
+   "publication": "published"
+  },
+  "tafsir-jalalayn": {
+   "pinned_commit": "1af1961d06deb944620134cbc808005cf0667d76",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 151a47183e57e30c66213d30570482a864472ed2)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 911 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Closing colophon by al-Tukhi (pre-modern) present; no modern notes.",
+   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1"
+   ],
+   "publication": "published"
+  },
+  "tafsir-qurtubi": {
+   "pinned_commit": "d98a982f2be9b26ad8cc8300ca774363aaadb4e4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob fcd005efb21845f8a05e7d8c3b64f524e8b9e5b4)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Ahmad Abd al-Alim al-Barduni and Ibrahim Atfayyish",
+   "editor_death": "Atfayyish 1965 (1385 AH) - ar.wikipedia; al-Barduni not verified",
+   "modern_editorial_material": "Author d. 671 AH, but upstream file (NOT flagged CLEANED_VERSION in its yml; yml is an unfilled template) opens with the edition title card, the 2nd-edition preface by the corrector Ahmad Abd al-Alim al-Barduni (signed, dated 1372 AH/1952) describing the edition's own marginal notes, and an editorial biography of al-Qurtubi with its own footnote marker. Modern editorial introduction present -> quarantine. ~17k «N» footnote markers remain; no footnote bodies detected.",
+   "basis": "No publishable basis under QUALITY_POLICY.md §2: Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
+   "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import."
+  },
+  "tafsir-tabari": {
+   "pinned_commit": "b775434ba806e40da6091e676e4df1f3dfff0573",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple",
+   "corpus_release": "NOT in RELEASE v2025.1.9 as this file (release folder holds .inProgress blob 31c51cc95fa8cb694aea204566633fa5b64783b9)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+   "editor_death": "unknown (not verified; believed living - unverified)",
+   "modern_editorial_material": "Provenance inconsistent in the manifest: source_url points to the .inProgress file (master sha256 0b717bcc..., matching none of its 10 history commits for the recorded hash), whereas the recorded upstream_sha256 matches openiti_file '.mARkdownSimple', pinned at b775434 (2023-08-30, the commit tagged 'pre-clean'; this file never received the 2023 Clean operation and is not included in RELEASE v2025.1.9, which carries the .inProgress instead). Recorded sha256 does not match the declared source_url -> quarantine until the manifest is corrected. Content scan of the hashed file: no editor intro or footnote bodies detected, but it contains ~1,760 '[+البحر ...]' metre labels (editorial annotations).",
+   "basis": "No publishable basis under QUALITY_POLICY.md §2: Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
+   "required_action": "Re-import from the cleaned '.inProgress' file in release v2025.1.9 (or later), pin it, and re-assess for editorial material."
+  }
+ }
+}

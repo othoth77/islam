@@ -1,16 +1,21 @@
 ---
 work_id: sahih-muslim
-title_ar: صحيح
+title_ar: صحيح مسلم
 title_en: "Sahih Muslim"
 author_ar: مسلم
 author_death_ah: 261
 volume: 1
 volumes_in_source: 4
-edition: "http://www.worldcat.org/oclc/1158880746"
+edition: "http://www.worldcat.org/oclc/1158880746 :: تحقيق محمد فؤاد عبد الباقي"
 source: OpenITI 0261Muslim.Sahih.Shamela0001727-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0275AH/master/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown
+source_url: https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
@@ -63,8 +68,6 @@ status: imported-pending-review
 #### وحدثنا أبو بكر بن أبي شيبة، حدثنا غندر، عن شعبة، ح وحدثنا محمد بن
 
 المثنى، وابن بشار، قالا: حدثنا محمد بن جعفر، حدثنا شعبة، عن منصور، عن ربعي بن حراش، أنه سمع عليا رضي الله عنه يخطب، قال: قال رسول الله صلى الله عليه وسلم: «لا تكذبوا علي، فإنه من يكذب علي يلج النار»
-
-[ج 0 ص 10]
 
 #### وحدثني زهير بن حرب، حدثنا إسماعيل يعني ابن علية، عن عبد العزيز بن
 

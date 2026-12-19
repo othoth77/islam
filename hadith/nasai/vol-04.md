@@ -1,6 +1,6 @@
 ---
 work_id: sunan-nasai
-title_ar: سنن
+title_ar: المجتبى من السنن (سنن النسائي)
 title_en: "Sunan al-Nasa'i (al-Mujtaba)"
 author_ar: النسائي
 author_death_ah: 303
@@ -8,9 +8,14 @@ volume: 4
 volumes_in_source: 8
 edition: "http://www.worldcat.org/oclc/957290738 :: عبدالفتاح أبو غدة :: حلب :: 1406 - 1986 :: مكتب المطبوعات الإسلامية"
 source: OpenITI 0303Nasai.SunanSughra.JK000130-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown
+source_url: https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.

@@ -6,11 +6,16 @@ author_ar: أبو الحسن علي بن إسماعيل بن إسحاق بن س�
 author_death_ah: 324
 volume: 1
 volumes_in_source: 1
-edition: "دار فرانز شتايز، بمدينة فيسبادن (ألمانيا)"
+edition: "تحقيق هلموت ريتر، فيسبادن: دار فرانز شتاينر (حسب ترويسة الملف؛ بيانات OpenITI تذكر طبعة أخرى — تعارض غير محسوم)"
 source: OpenITI 0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1
-source_url: https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1
+source_url: https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1
 license: CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md
-status: imported-pending-review
+publication: published
+provenance: pinned
+licence_status: assessed-pending-legal-review
+integrity: upstream-hash-verified
+human_comparison: not-done
+scholarly_review: not-done
 ---
 
 > نص منقول آليًا من مدونة OpenITI دون تصحيح بشري في هذا المستودع. قد يختلف عن الطبعة المطبوعة؛ يُرجع إلى الطبعة عند الاستشهاد. أرقام [ج ص] تشير إلى صفحات الطبعة المذكورة.
