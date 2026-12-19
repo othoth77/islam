@@ -4,6 +4,9 @@
 
 Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR description for the gate output).
 
+**Owner decision (2026-12-19):** every classical work is temporarily quarantined pending a legal review.
+Only the Hafs Quran and the project's own pages are published. Git history is not rewritten for now.
+
 **Status model**
 - Register schema 2: five separate dimensions (provenance, licence, integrity, human comparison, scholarly
   review) plus publication state; the single `imported-verified` label is removed.
@@ -14,8 +17,11 @@ Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR descrip
 **Content**
 - Quarantined (text removed from the tree, evidence kept): 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari,
   Tafsir Ibn Kathir (after independent review).
-- All 23 published OpenITI works pinned to upstream commits (byte-identical to release v2025.1.9) and re-derivable
-  byte-for-byte from them (`scripts/verify_upstream.py`).
+- All 23 OpenITI works that passed the assessment were pinned to upstream commits (byte-identical to release
+  v2025.1.9) and re-derivable byte-for-byte from them (`scripts/verify_upstream.py`), then quarantined by the
+  owner's decision: their texts are removed from the tree; register entries, pinned URLs, sha256 values and
+  the prior assessment are kept.
+- Section indexes (`hadith/README.md` etc.) are now generated from the register.
 - Attribution fixes: al-Mudawwana (Sahnun from Ibn al-Qasim, not Malik), Tafsir al-Jalalayn (al-Mahalli and
   al-Suyuti), notes on Abu Shuja', Khalil, Ibn Hisham, al-Ibana; Maqalat and Siyar editions; full titles
   for Muslim, al-Tirmidhi, al-Nasa'i.
@@ -26,7 +32,7 @@ Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR descrip
 **Checks**
 - Quran: hand-maintained source lock (build refuses a changed source; download options recorded),
   byte-for-byte comparison of every generated file, allow-list of files, full copyright-block check.
-- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 49-case
+- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 51-case
   tamper/negative test suite; `check_sources.py` also enforces a top-level allow-list, size caps, front-matter
   agreement with the register and a clearance-wording lint; riwaya text requires an explicit licence.
 - `.github/CODEOWNERS` for sources, Quran metadata, scripts, tests and workflows.

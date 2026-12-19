@@ -52,6 +52,9 @@ only by a recorded legal review or written permission, never by a script.
 
 The non-commercial (NC) condition of OpenITI's licence applies to everything taken from it.
 
+**Current state (owner decision 2026-12-19):** no classical work is published, whatever its assessment, until
+its legal review is recorded. Only the Hafs Quran (explicit licence) is published.
+
 ## 3. Hard rules — قواعد لا استثناء فيها
 
 * Never change Quran text. Derived Quran files must be byte-identical to the pinned source and

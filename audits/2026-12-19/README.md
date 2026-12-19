@@ -36,6 +36,11 @@ These are working audits, not legal opinions and not scholarly reviews. Citation
 - Quran: hand-maintained source lock (the build refuses a changed source), byte-for-byte comparison of
   every generated file, allow-list of files under `quran/`, visible Tanzil attribution, download options recorded.
 
+## Owner decision after the audit
+
+On 2026-12-19 the owner quarantined all remaining classical works (23) pending a legal review. Only the Hafs
+Quran is published. Their evidence stays in the register. Review of that change: [independent-review-round3.md](independent-review-round3.md).
+
 ## Findings not yet acted on
 
 - Footnote-number markers whose footnote text was removed upstream remain in several works.

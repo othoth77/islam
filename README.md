@@ -6,33 +6,36 @@
 
 ## المحتوى — Contents
 
-| القسم | المنشور | ملاحظة |
-|---|---|---|
-| [القرآن الكريم](quran/README.md) | رواية حفص كاملة (١١٤ سورة، ٦٢٣٦ آية) + ملف كامل + بيانات وصفية | مطابق بايتيًا لنص Tanzil المثبّت ويُفحص آليًا. **قالون وورش غير متوفرتين** (تحتاجان إذن مجمع الملك فهد) |
-| [العقيدة](aqeedah/introduction.md) | الطحاوية، الإبانة، مقالات الإسلاميين، لمعة الاعتقاد + صفحات تعريفية | لم يُقابل بالمطبوع؛ لم يُراجع علميًا |
-| [الفقه](fiqh/README.md) | المالكي (الرسالة، مختصر خليل، المدونة، الدر الثمين)، الحنفي (القدوري)، الشافعي (أبو شجاع)، الحنبلي (زاد المستقنع) | «عمدة الفقه» محجوز |
-| [الحديث](hadith/README.md) | البخاري، مسلم، أبو داود، الترمذي، النسائي، ابن ماجه، الموطأ | بلا أحكام المحققين المعاصرين؛ أحكام المؤلفين أنفسهم جزء من المتن |
-| [التفسير](tafsir/README.md) | الجلالين | الطبري والقرطبي وابن كثير محجوزة؛ السعدي غير مستورد |
-| [السيرة](seerah/README.md) | سيرة ابن هشام | |
-| [التاريخ](islamic-history/README.md) | تاريخ الطبري، البداية والنهاية | |
-| [التراجم](scholars/README.md) | سير أعلام النبلاء | |
+**المنشور حاليًا: القرآن الكريم برواية حفص فقط، مع صفحات المشروع ووثائقه.**
+الأعمال الكلاسيكية الـ27 كلها **محجوزة** (نصوصها غير منشورة): 23 منها بقرار مؤقت من مالك المستودع (2026-12-19)
+إلى حين مراجعة قانونية لسلسلة الحقوق، و4 لأسباب وجدها التدقيق. بياناتها ومصادرها المثبّتة وبصماتها وأدلتها محفوظة في
+[سجل المصادر](sources/source-register.json)، ويمكن إعادة استيراد أي منها حرفيًا من مصدره المثبّت بعد رفع الحجز.
+
+| القسم | الحالة |
+|---|---|
+| [القرآن الكريم](quran/README.md) | **منشور**: رواية حفص كاملة (١١٤ سورة، ٦٢٣٦ آية) + ملف كامل + بيانات وصفية، مطابق بايتيًا لنص Tanzil المثبّت. **قالون وورش غير متوفرتين** (تحتاجان إذن مجمع الملك فهد) |
+| [العقيدة](aqeedah/introduction.md) | صفحات تعريفية من تحرير المشروع (بانتظار مراجعة علمية)؛ [المتون](aqeedah/texts/README.md) محجوزة |
+| [الفقه](fiqh/README.md) | محجوز: المالكي (الرسالة، مختصر خليل، المدونة، الدر الثمين)، الحنفي، الشافعي، الحنبلي |
+| [الحديث](hadith/README.md) | محجوز: الكتب الستة والموطأ |
+| [التفسير](tafsir/README.md) | محجوز: الطبري، ابن كثير، القرطبي، الجلالين؛ السعدي غير مستورد |
+| [السيرة](seerah/README.md) · [التاريخ](islamic-history/README.md) · [التراجم](scholars/README.md) | محجوز |
 
 ## حالة كل عمل — Status of every work
 
 لا توجد علامة واحدة اسمها «موثَّق». لكل عمل خمسة أبعاد مستقلة: **المصدر** (مثبّت على إيداع وبصمة)،
-**الترخيص** (صريح، أو مُقيَّم بانتظار مراجعة قانونية)، **سلامة النص** (فحص آلي)، **المقابلة بالطبعة المطبوعة**،
-و**المراجعة العلمية** — إضافة إلى حالة النشر: منشور، محجوز، غير مستورد، تحريري.
+**الترخيص**، **سلامة النص** (فحص آلي)، **المقابلة بالطبعة المطبوعة**، و**المراجعة العلمية** — إضافة إلى حالة النشر:
+منشور، محجوز، غير مستورد، تحريري.
 
 There is no single "verified" label. Every work has five independent dimensions and a publication state:
 see **[CONTENT_STATUS.md](CONTENT_STATUS.md)** (generated from the register) and the rules in
-[QUALITY_POLICY.md](QUALITY_POLICY.md). In short: the Hafs Quran is published under an explicit licence and is
-byte-identical to its source; 23 classical works from OpenITI are published under a project assessment (made by AI agents, not yet
-reviewed by a person) that is **not legal clearance**; they have not been compared with printed editions by a
-person and have not been reviewed by a scholar; 4 works are quarantined; 6 are not imported.
+[QUALITY_POLICY.md](QUALITY_POLICY.md). In short: only the Hafs Quran is published, under an explicit licence, and is
+byte-identical to its source. All 27 classical works are quarantined: 23 by the owner's temporary decision of
+2026-12-19 pending a legal review, 4 because the audit found modern editorial material or inconsistent provenance.
+Their evidence is kept and each can be re-imported verbatim from its pinned upstream file. 6 works are not imported.
 
 ## المصادر والتراخيص
 
-المستودع **متعدد التراخيص**: القرآن (Tanzil، CC BY 3.0 نسخ حرفي فقط)، نصوص OpenITI (CC BY-NC-SA 4.0 — غير تجاري)، الشيفرة (MIT). التفاصيل في [LICENSES.md](LICENSES.md)، وكل عمل مسجل في [sources/source-register.json](sources/source-register.json) و[sources/bibliography.md](sources/bibliography.md).
+المستودع **متعدد التراخيص**: القرآن (Tanzil، CC BY 3.0 نسخ حرفي فقط)، صفحات المشروع (CC BY-SA 4.0)، الشيفرة (MIT). لا يحتوي الفرع الحالي على نصوص OpenITI؛ ما زالت موجودة في تاريخ Git (انظر LICENSES.md). التفاصيل في [LICENSES.md](LICENSES.md)، وكل عمل مسجل في [sources/source-register.json](sources/source-register.json) و[sources/bibliography.md](sources/bibliography.md).
 
 ## الفحص الآلي
 

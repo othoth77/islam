@@ -190,17 +190,17 @@
    "edition": "د. فوقية حسين محمود :: القاهرة :: 1397 :: دار الأنصار",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -211,7 +211,8 @@
     "concerns": [
      "Single contested recension (Fawqiyya Husayn Mahmud): some passages are disputed in the literature; see the work README."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0324Ashcari.Ibana.JK000342-ara1",
@@ -225,12 +226,15 @@
     "corpus_release": "matches RELEASE v2025.1.9 (identical git blob f1ff766b1abc847b2072a650d374a54fb0a680a0)",
     "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
    },
+   "attribution_note": "Recensions of al-Ibana differ; this file follows Fawqiyya Husayn Mahmud's edition, some of whose readings are disputed. The work's date within al-Ash'ari's career is also debated.",
    "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "aqeedah/texts/ibana"
    ],
-   "sha256": {
-    "aqeedah/texts/ibana/vol-01.md": "548febe0ce86aae9d7b6c4043147973f293cfcda36b9de10a1a6c58db32cc327"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0324Ashcari.Ibana.JK000342-ara1> --only ibana-ashari --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -246,17 +250,17 @@
    "edition": "بدر بن عبد الله البدر :: الكويت :: 1406 :: الدار السلفية",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -267,7 +271,8 @@
     "concerns": [
      "'حديث صحيح' at L193/L209 read as the author's own words; not checked against a print."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
@@ -285,8 +290,10 @@
    "paths": [
     "aqeedah/texts/lumat-itiqad"
    ],
-   "sha256": {
-    "aqeedah/texts/lumat-itiqad/vol-01.md": "fb69455aac49ffbc1524ab7fa21ce8aa3ac02a6bbf9c8acdc390287da09543ba"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1> --only lumat-itiqad --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -302,17 +309,17 @@
    "edition": "تحقيق هلموت ريتر، فيسبادن: دار فرانز شتاينر (حسب ترويسة الملف؛ بيانات OpenITI تذكر طبعة أخرى — تعارض غير محسوم)",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -323,7 +330,8 @@
     "concerns": [
      "Edition conflict: file header names Franz Steiner, Wiesbaden (Ritter); OpenITI yml names a different edition."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
@@ -341,8 +349,10 @@
    "paths": [
     "aqeedah/texts/maqalat-islamiyyin"
    ],
-   "sha256": {
-    "aqeedah/texts/maqalat-islamiyyin/vol-01.md": "0672582ecdef77f33ce3ca888f32d28bf5500b824d85526e1bce128177198afe"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1> --only maqalat-islamiyyin --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -358,17 +368,17 @@
    "edition": "محمد ناصر الدين الألباني :: بيروت :: 1398هـ - 1978م :: المكتب الإسلامي",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -379,7 +389,8 @@
     "concerns": [
      "Edition by al-Albani (d. 1999): only the matn is present; no notes detected."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0321Tahawi.MatnCaqida.JK000126-ara1",
@@ -397,8 +408,10 @@
    "paths": [
     "aqeedah/texts/tahawiyya"
    ],
-   "sha256": {
-    "aqeedah/texts/tahawiyya/vol-01.md": "05bd5021f13eb46db349910fe12f2f5bde101e904725df95ebd1875bff42f1c0"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0321Tahawi.MatnCaqida.JK000126-ara1> --only aqida-tahawiyya --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -414,17 +427,17 @@
    "edition": "كامل محمد محمد عويضة :: الأولى، 1418ه - 1997م :: دار الكتب العلمية",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -433,7 +446,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
@@ -451,8 +465,10 @@
    "paths": [
     "fiqh/hanafi/mukhtasar-quduri"
    ],
-   "sha256": {
-    "fiqh/hanafi/mukhtasar-quduri/vol-01.md": "8bf29126b4119bd319e6d5d9ad8f75f49423e6e26f6221a3843d45a6823f4787"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1> --only mukhtasar-quduri --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -524,17 +540,17 @@
    "edition": "علي محمد عبد العزيز الهندي :: مكة المكرمة :: مكتبة النهضة الحديثة",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -543,7 +559,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
@@ -561,8 +578,10 @@
    "paths": [
     "fiqh/hanbali/zad-mustaqni"
    ],
-   "sha256": {
-    "fiqh/hanbali/zad-mustaqni/vol-01.md": "854029cd409bedf7b4111198ff166dd356fbe42a528eb09305474618c6ab893d"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1> --only zad-mustaqni --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -578,17 +597,17 @@
    "edition": "عبد الله المنشاوي :: 1429ه - 2008م :: دار الحديث القاهرة",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -597,7 +616,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
@@ -615,8 +635,10 @@
    "paths": [
     "fiqh/maliki/durr-thamin"
    ],
-   "sha256": {
-    "fiqh/maliki/durr-thamin/vol-01.md": "6357fabb3d7d75f2ae5c1d93258201bafa86d3fab5c12a9f2b786637a1892791"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1> --only durr-thamin-mayyara --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -632,17 +654,17 @@
    "edition": "بيروت :: دار صادر",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -651,7 +673,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
@@ -665,27 +688,15 @@
     "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 1c95dae727be8cedf410119c7768fad25c50a94b)",
     "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
    },
+   "attribution_note": "Compiled by Sahnun (d. 240) from Ibn al-Qasim's answers on Malik's doctrine; earlier metadata wrongly credited Malik (d. 179). The dating and redaction of the Mudawwana are discussed in scholarship (e.g. N. Calder 1993 vs. manuscript-based critiques).",
    "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/maliki/mudawwana"
    ],
-   "sha256": {
-    "fiqh/maliki/mudawwana/vol-01.md": "f15967ad61ae8bd11531ed1532145e1d9ad00fdf5ea18f5c627279013ced2a56",
-    "fiqh/maliki/mudawwana/vol-02.md": "e01e18243f9f87916b59b5c7f0797b7c581ed96f18f8e6e95ec8a28bfdf304cc",
-    "fiqh/maliki/mudawwana/vol-03.md": "a999f2abf96d9517c6aee4b01b7f4746418a6695dce1d75693dfe8e3bad021a2",
-    "fiqh/maliki/mudawwana/vol-04.md": "812f34aecc1b863b8780b5a825a6448123badd0739825191268baa65eb7d9c11",
-    "fiqh/maliki/mudawwana/vol-05.md": "1c3e80e907c69d9e835571cffb03b042ad635d8d910011103970677c9df2e8d7",
-    "fiqh/maliki/mudawwana/vol-06.md": "05f106cb5727452eccdc1f70428a11f4982c9a32226ab8d3479a0a88ca1463f6",
-    "fiqh/maliki/mudawwana/vol-07.md": "362c72b5dd886083873f0b69f961efb13c6759dd272d1e9c9c80bce4b4a42585",
-    "fiqh/maliki/mudawwana/vol-08.md": "f6ec6435388fe2d9436c0d0d1ef522e6788b1fa1b4a1f830cd49f3db5df08a37",
-    "fiqh/maliki/mudawwana/vol-09.md": "80f85c410d555a16acc7b47632b89637aeb60aef95882fbaee75d240e8f2fa3d",
-    "fiqh/maliki/mudawwana/vol-10.md": "688f5b2eadfff01337d91340edf9032ad0d5a662b5c2e06ac91366ebab19dc8d",
-    "fiqh/maliki/mudawwana/vol-11.md": "a8c466e4994a43989092182a12a97a24b968126a1363665a9a57183dc792538e",
-    "fiqh/maliki/mudawwana/vol-12.md": "e335a5335347fb1682c5ba3d39b07796a0c340649ab94f4c3a09a7c933b6ef9c",
-    "fiqh/maliki/mudawwana/vol-13.md": "11b19bc81052c6241bb2e1c735348291005aed169d15260c89619bba49f8ee50",
-    "fiqh/maliki/mudawwana/vol-14.md": "36a94350ff531e8ed1245a20223fe2fa935c0ddd8369c1fd9a8fee2b88a9f65e",
-    "fiqh/maliki/mudawwana/vol-15.md": "501d6183b463cd58b80a2658cc77fbce254afdd1d7477895f722361f92e96fd8",
-    "fiqh/maliki/mudawwana/vol-16.md": "1ce11669a2c4d0996e3e5d091dbd8f4edb5472c7fb2c3724f2de5c0854588cde"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1> --only mudawwana --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -701,17 +712,17 @@
    "edition": "أحمد علي حركات :: بيروت :: 1415 :: دار الفكر",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -720,7 +731,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
@@ -734,12 +746,15 @@
     "corpus_release": "matches RELEASE v2025.1.9 (identical git blob d02e2a16b1b9df21dd157d05ce2b074d9db37a10)",
     "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
    },
+   "attribution_note": "Khalil b. Ishaq's death year is given as 767 or 776 AH in the sources.",
    "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/maliki/mukhtasar-khalil"
    ],
-   "sha256": {
-    "fiqh/maliki/mukhtasar-khalil/vol-01.md": "a3541aa5a8c5aa86d88e787d9a2f2a8df83e9bc28e8bb538b0d64f2cfb5dc7b3"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1> --only mukhtasar-khalil --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -755,17 +770,17 @@
    "edition": "بيروت :: دار الفكر",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -774,7 +789,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
@@ -792,8 +808,10 @@
    "paths": [
     "fiqh/maliki/risala"
    ],
-   "sha256": {
-    "fiqh/maliki/risala/vol-01.md": "c85d0bb3c71b91641d53f7fe1f869e11ee0e2cf6722cace74ad36f602a70a6fe"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0386IbnAbiZaydQayrawani.Risala.JK000171-ara1> --only risala-ibn-abi-zayd --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -809,17 +827,17 @@
    "edition": "عالم الكتب",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -828,7 +846,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
@@ -842,12 +861,15 @@
     "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd732f0b3795d1c43734e7509cad9050635d6183)",
     "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
    },
+   "attribution_note": "The death date 593 AH (given by OpenITI and repeated in later reference works) is doubtful: al-Silafi met Abu Shuja' in 500 AH; several researchers give 'after 500'. Not resolved here.",
    "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "fiqh/shafii/matn-abi-shuja"
    ],
-   "sha256": {
-    "fiqh/shafii/matn-abi-shuja/vol-01.md": "61bef5839bd7eb52653589a4672d5e7b2986cf4feb72ef1b12aab3bd8a1f90a9"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1> --only matn-abi-shuja --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -863,17 +885,17 @@
    "edition": "محمد محيي الدين عبد الحميد :: - :: دار الفكر",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -882,7 +904,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0275AbuDawudSijistani.Sunan.JK000142-ara1",
@@ -900,11 +923,10 @@
    "paths": [
     "hadith/abu-dawud"
    ],
-   "sha256": {
-    "hadith/abu-dawud/vol-01.md": "13a36ac8a9641b3b81db73150336a005685cd7fc08bd9425e1149bbf6f42f9bf",
-    "hadith/abu-dawud/vol-02.md": "33a269019d5eb1c94b9e1a96602610889d6a012380b4d36b2c19f18c7687081c",
-    "hadith/abu-dawud/vol-03.md": "9327ae56dfaff0dac68a28778f406d3fbe96438c79482a7a94716f109f9ad923",
-    "hadith/abu-dawud/vol-04.md": "091d54057d221d4642375c9331a43a18f5b25c3c77824d95d1a81c47cdee6877"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0275AbuDawudSijistani.Sunan.JK000142-ara1> --only sunan-abi-dawud --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -920,17 +942,17 @@
    "edition": "http://www.worldcat.org/oclc/54146380 :: د. مصطفى ديب البغا :: بيروت :: 1407 - 1987 :: دار ابن كثير , اليمامة",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -939,7 +961,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0256Bukhari.Sahih.JK000110-ara1",
@@ -957,13 +980,10 @@
    "paths": [
     "hadith/bukhari"
    ],
-   "sha256": {
-    "hadith/bukhari/vol-01.md": "3ef2dd825ac8590de8f6960d3d2bbcf7254ecbf6628bba7bafcb6fd3f6f049f8",
-    "hadith/bukhari/vol-02.md": "7e872856ea62f35dc29edcbca5aa4f56777ddb9e357576aab8c1b4b307b643ff",
-    "hadith/bukhari/vol-03.md": "cd32c1ab3f415c123b0fe9479ea25b9d3df4df638a9cbfc288ac09839f8f4759",
-    "hadith/bukhari/vol-04.md": "f881e3fdb0d22abd7dd8219bd3e3a4dd44aa0f5881ec33a20b6109d5f472912b",
-    "hadith/bukhari/vol-05.md": "97d07cb38f4206eab736406d66d158365971ea51d30c87ee1f95b951241c5c5a",
-    "hadith/bukhari/vol-06.md": "566924dccaf2f0d9f8983d4e27d1aae921e3d48eaf21509bce8efd25c37bb790"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0256Bukhari.Sahih.JK000110-ara1.completed> --only sahih-bukhari --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -979,17 +999,17 @@
    "edition": "محمد فؤاد عبد الباقي :: بيروت :: - :: دار الفكر",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -998,7 +1018,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0273IbnMaja.Sunan.JK000141-ara1",
@@ -1016,9 +1037,10 @@
    "paths": [
     "hadith/ibn-majah"
    ],
-   "sha256": {
-    "hadith/ibn-majah/vol-01.md": "fcda6bc7c69d6a009ffa9340a45240ceccab713ef3b1cd93282a53c9a2112d84",
-    "hadith/ibn-majah/vol-02.md": "cc002abbcf849e8acb38730553cd668339c221bb72feb9233a4094030368f031"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0273IbnMaja.Sunan.JK000141-ara1> --only sunan-ibn-majah --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1034,17 +1056,17 @@
    "edition": "http://www.worldcat.org/oclc/1158880746 :: تحقيق محمد فؤاد عبد الباقي",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1053,7 +1075,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0261Muslim.Sahih.Shamela0001727-ara1",
@@ -1071,11 +1094,10 @@
    "paths": [
     "hadith/muslim"
    ],
-   "sha256": {
-    "hadith/muslim/vol-01.md": "0fe3b186f1d7de0f5fc622126a24e878397d1286f0d0be83cde8e8c41b741fd9",
-    "hadith/muslim/vol-02.md": "0fe01f2d61df6b27ca0942fee9b35872e71e4105b6bf2a8ce6a2714ddba0e4cf",
-    "hadith/muslim/vol-03.md": "00e1999825af2014b47bf0ed6911b838252560a3c33a621deaa2c590dd65ba1f",
-    "hadith/muslim/vol-04.md": "36a9098fab85a7cfaf048b3fc86bdea456a7b65df2e71c2e22ce717b58c64bdb"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0261Muslim.Sahih.Shamela0001727-ara1.mARkdown> --only sahih-muslim --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1091,17 +1113,17 @@
    "edition": "http://www.worldcat.org/oclc/1103834751 :: 1406 هـ - 1985 م :: دار إحياء التراث العربي، بيروت - لبنان :: تحقيق محمد فؤاد عبد الباقي (رواية يحيى بن يحيى الليثي)",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1112,7 +1134,8 @@
     "concerns": [
      "Upstream yml not marked as cleaned; no editorial text detected."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1",
@@ -1130,9 +1153,10 @@
    "paths": [
     "hadith/muwatta-malik"
    ],
-   "sha256": {
-    "hadith/muwatta-malik/vol-01.md": "8db6b4b75350187c475e2c07610b21f3409e05e846acdec62d65258caa15ada3",
-    "hadith/muwatta-malik/vol-02.md": "ce6cd0f453fc1d7fc9cde02b91ac22a63e7c32ab54ae5124b3d1b435b1d1a701"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed> --only muwatta-malik --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1148,17 +1172,17 @@
    "edition": "http://www.worldcat.org/oclc/957290738 :: عبدالفتاح أبو غدة :: حلب :: 1406 - 1986 :: مكتب المطبوعات الإسلامية",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1167,7 +1191,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0303Nasai.SunanSughra.JK000130-ara1",
@@ -1185,15 +1210,10 @@
    "paths": [
     "hadith/nasai"
    ],
-   "sha256": {
-    "hadith/nasai/vol-01.md": "f828e817c500970c54751465ae65d120572f0cce8a982227cffa35dcde55ae0d",
-    "hadith/nasai/vol-02.md": "2f1240b78f834c5e8182b8307645b189420512718cb1ce08e5b49702c95eec46",
-    "hadith/nasai/vol-03.md": "277588b8f71eab68762f4dcc9154a3407aab3f16f6d5abc1a7b1e0933ebdd4b1",
-    "hadith/nasai/vol-04.md": "9be10100d04de7a450435314bd60b59cafa04175d49ac69459f24fcbc72727a3",
-    "hadith/nasai/vol-05.md": "05c975b67309a4353332b12ae196caf2a8c68e4e49f9a77a8b4ad11028a8b5ca",
-    "hadith/nasai/vol-06.md": "8a2d10d39a07873c7b9e86595c203955ffb701dd1849f8820caff1a450447aca",
-    "hadith/nasai/vol-07.md": "c36129ad2d82183751fba0883a9678bb4a0e8c94bf042f2e1a3c3e5779ab1c95",
-    "hadith/nasai/vol-08.md": "cd7401e3a5d19bb09c17434f8d59e99dce012f2fcd44ddd6dd72f2d1eb7f26f8"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0303Nasai.SunanSughra.JK000130-ara1.mARkdown> --only sunan-nasai --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1209,17 +1229,17 @@
    "edition": "https://search.worldcat.org/title/627685109 :: أحمد محمد شاكر وآخرون :: بيروت :: - :: دار إحياء التراث العربي",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1230,7 +1250,8 @@
     "concerns": [
      "The pre-clean source was al-Albani's graded edition; the pinned file contains no 'الألباني'. Al-Tirmidhi's own verdicts are original text."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0279Tirmidhi.Sunan.JK000140-ara1",
@@ -1248,12 +1269,10 @@
    "paths": [
     "hadith/tirmidhi"
    ],
-   "sha256": {
-    "hadith/tirmidhi/vol-01.md": "393cdda1c33493c26e914b9b96b09ee8fad7db7adaf0befcff1293dc9cbe1e56",
-    "hadith/tirmidhi/vol-02.md": "eec187441ef3cc2b367b8a672c1264b2838f363dec0e5b30ed723f74aae55857",
-    "hadith/tirmidhi/vol-03.md": "94978a1f7c57e613246162fae9dd324425549467d49439c81bdee2b92f704f99",
-    "hadith/tirmidhi/vol-04.md": "a426bb2b33392d6e90ef36de16dbe1c76b273613bd5115921b844045d6dfc544",
-    "hadith/tirmidhi/vol-05.md": "81d10838918a05220beadf80fce6ab37c74501cc13763a1ea550154db5b4e381"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0279Tirmidhi.Sunan.JK000140-ara1.completed> --only jami-tirmidhi --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1269,17 +1288,17 @@
    "edition": "http://www.worldcat.org/oclc/4770896261 :: عبد الله بن عبد المحسن التركي :: 1424هـ / 2003م :: دار هجر للطباعة والنشر والتوزيع والإعلان",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1290,7 +1309,8 @@
     "concerns": [
      "Upstream yml still carries the EDITORIAL_SECTIONS issue tag."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0774IbnKathir.Bidaya.Shamela0004445-ara1",
@@ -1308,27 +1328,10 @@
    "paths": [
     "islamic-history/bidaya-nihaya"
    ],
-   "sha256": {
-    "islamic-history/bidaya-nihaya/vol-01.md": "9e4e2710fdf7fb999f525d7114b2ee4b02994acd58246334760788693c6878a5",
-    "islamic-history/bidaya-nihaya/vol-02.md": "64a707a4f0584ada3040b3454f260066ba9f7ae17a3abb82a9866f45f6bbb842",
-    "islamic-history/bidaya-nihaya/vol-03.md": "a7e28656737084dca7771b7f47f5586850da676f134fd98100522d936fa819cc",
-    "islamic-history/bidaya-nihaya/vol-04.md": "482eb87ee43768e9c6a6344854e8d57fd4b38cf6a9778c79857fc01588088fde",
-    "islamic-history/bidaya-nihaya/vol-05.md": "8980c418aac30c929fa5f923fd3b83d29c1bf9e5fbde8993885b22bdf6295e70",
-    "islamic-history/bidaya-nihaya/vol-06.md": "b5713c8b31a2e4af2243957e0bdf1ab2b2780bc5a926e7d12ce854e3f4c212b9",
-    "islamic-history/bidaya-nihaya/vol-07.md": "02e070acb8d145c1576831089eb4606de2204a67672ac6bb2a621fc1c73f7b68",
-    "islamic-history/bidaya-nihaya/vol-08.md": "90328d8a7a60ef4f89a85373c78a539b3edd3ab903bebdacb0a56980f38054b0",
-    "islamic-history/bidaya-nihaya/vol-09.md": "08fb2b3a8b66163362df04429a52ab44f510383f880420082e3ea527b5b9b684",
-    "islamic-history/bidaya-nihaya/vol-10.md": "ad61863208836cf9e28365aa56f4d7421399707334aca88e04022669f746c82b",
-    "islamic-history/bidaya-nihaya/vol-11.md": "984aacafaecf789f4986f348e0eb259a5a347e90dc94ead4aa469ea5be293a73",
-    "islamic-history/bidaya-nihaya/vol-12.md": "eb72d91b357d5cad935680cdb2945d7306c381b4618fd12f24f03566b4aa5d11",
-    "islamic-history/bidaya-nihaya/vol-13.md": "2816c3b056e9d241bece436eb2d52bfe917e8573e83b6c9d69ee1a1d4937b3b7",
-    "islamic-history/bidaya-nihaya/vol-14.md": "2aefd2b5c6fc7a243d0d88115f66b0868f9e0bdc2c7b8ea85ec43ffce85be189",
-    "islamic-history/bidaya-nihaya/vol-15.md": "25972764062400c623b28b80cbee4fbf89b59bb0fe5eacabd134762c1f40f4ed",
-    "islamic-history/bidaya-nihaya/vol-16.md": "5c01efe90552ceb6d911daf84f57a9d0d820507de30face3245078b370ee0d4d",
-    "islamic-history/bidaya-nihaya/vol-17.md": "1dd56a8da6cc3131bc3d0bb126e5d6246b0b648475459c203a59ecd7bb9af567",
-    "islamic-history/bidaya-nihaya/vol-18.md": "36f65e2615f092acf129b8022809eded28d44fd7bd332894b6ef9bc56753451c",
-    "islamic-history/bidaya-nihaya/vol-19.md": "7c64dfe8967f23d799c67f0a8ecd3a923f4e566c7b3d28e6d8a1d48626ad81c0",
-    "islamic-history/bidaya-nihaya/vol-20.md": "0e8721bd1e0475928bb1a16cdbc9634528a84fd4e4849e6518652c060c55d989"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0774IbnKathir.Bidaya.Shamela0004445-ara1.completed> --only bidaya-nihaya --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1344,17 +1347,17 @@
    "edition": "http://www.worldcat.org/oclc/934442375 :: دار التراث - بيروت",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1363,7 +1366,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0310Tabari.Tarikh.Shamela0009783BK1-ara1",
@@ -1381,17 +1385,10 @@
    "paths": [
     "islamic-history/tarikh-tabari"
    ],
-   "sha256": {
-    "islamic-history/tarikh-tabari/vol-01.md": "6d623f73def1826b1284454a86d824ead2b3f4c30cfdf9ea21dc8414ced677ab",
-    "islamic-history/tarikh-tabari/vol-02.md": "e4e78447e03d25eb873de35e1096fd065e60cf12e54f2a9e0cec176a513a55bb",
-    "islamic-history/tarikh-tabari/vol-03.md": "ddf8d90721e7f76a81d0751cb29e0160da7d0dff5c4bdff59ef45076418bc237",
-    "islamic-history/tarikh-tabari/vol-04.md": "48d4775405288bfdfc410a74799f6fdc77ddb4cc3b4610db677537829319dbb6",
-    "islamic-history/tarikh-tabari/vol-05.md": "90a2e2563ef007ef1467bc43a94bba34a8a1c04bf2e52e18dcf2a5c2de503d7f",
-    "islamic-history/tarikh-tabari/vol-06.md": "f153da305f181226c427bf377fc8f3c2bb940ff482367253f72cdc031939e511",
-    "islamic-history/tarikh-tabari/vol-07.md": "bd3f2567ccee2e0faffa3f8b140120579d432fa85dd191c3803671fc85adc952",
-    "islamic-history/tarikh-tabari/vol-08.md": "763acedf8a75689ed5127d222c7724726e483709454f02314c982ba7e3aa2832",
-    "islamic-history/tarikh-tabari/vol-09.md": "bfafc4271277aad64dab8ba8a0b1c72a4b2eeb5befe741e8f8e4d00c40aaa948",
-    "islamic-history/tarikh-tabari/vol-10.md": "f6bb6667e72188c52c1cd321d6c33b869fc3af0ed1dc995c6ba470f96f8b216b"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown> --only tarikh-tabari --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1407,17 +1404,17 @@
    "edition": "مجموعة من المحققين بإشراف الشيخ شعيب الأرناؤوط :: مؤسسة الرسالة :: http://www.worldcat.org/oclc/4770165184",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1428,7 +1425,8 @@
     "concerns": [
      "22 bracketed insertions; vol-01 opens with sira and caliphate sections whose page numbering duplicates vol 1 (origin unconfirmed)."
     ],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1",
@@ -1446,30 +1444,10 @@
    "paths": [
     "scholars/siyar-alam-nubala"
    ],
-   "sha256": {
-    "scholars/siyar-alam-nubala/vol-01.md": "f537f722a2293ac420d9036f3773db5d824d33576d22586c1186fbdb42b6a168",
-    "scholars/siyar-alam-nubala/vol-02.md": "5a95e4d3263bc13d9939353fadf69b67c20fdcd222b29cd2e4a77f1e54972fa6",
-    "scholars/siyar-alam-nubala/vol-03.md": "e7400062a050186b6eeb91bde54d27877aaa5210c7cbd9d5dd088fcab4f0978a",
-    "scholars/siyar-alam-nubala/vol-04.md": "ed0998a1eae0383318fa2f1588a43f11fea66dce433b7329bb8751ce30bed7a6",
-    "scholars/siyar-alam-nubala/vol-05.md": "ec592603d1164e61e88a38762aa88b35ef052a12bca65997fde83323fb256df5",
-    "scholars/siyar-alam-nubala/vol-06.md": "f0717b79702ad92f812f1f0c2204b5f2f35f93eed8f2a22ecf145d87eb133525",
-    "scholars/siyar-alam-nubala/vol-07.md": "8b6f9a739e49f7fce7a95523c101a1b91d8ea0e45a9e765ac351d9505dcaba12",
-    "scholars/siyar-alam-nubala/vol-08.md": "d959b67e5533bf9fc9b45e38ff06351bbe857904d0f268dbdf81e80791e0863d",
-    "scholars/siyar-alam-nubala/vol-09.md": "c3272e5d002ba5a508af13a32f3bf36a6df3966becb1d9584a7d7638b6348956",
-    "scholars/siyar-alam-nubala/vol-10.md": "3f5aecf7826882a235fdb1df8176b13c5c536b77df133088d58d0e9069adf983",
-    "scholars/siyar-alam-nubala/vol-11.md": "9e5b32236a6feec2e9cbd2b1f3dfbc996451208eca41fd01422b89b2d288bf40",
-    "scholars/siyar-alam-nubala/vol-12.md": "662377774efb697541f1e753661938669276cf357269ae4903cb0466e0d37ed7",
-    "scholars/siyar-alam-nubala/vol-13.md": "03e0c85f7d7756af4f1ffb8a33d9b0d3627f8d3c8f5542e2b27c70f283b28cba",
-    "scholars/siyar-alam-nubala/vol-14.md": "bfa573ce3113bfaa0e65b9fd4c19a07bc2dfc4c1fc17384ad4788fc439979cf9",
-    "scholars/siyar-alam-nubala/vol-15.md": "c941e09f4e5f894f58d56f363a83850eabd715ddf08939b8f5322a05f0793ba3",
-    "scholars/siyar-alam-nubala/vol-16.md": "b67a6ab0db02ea11388300a381179db88517f7eb0e1532b2acaf0e6dba06ff53",
-    "scholars/siyar-alam-nubala/vol-17.md": "891301a65996b3d531a2e063d17186be4a43e0c4727226e05df5bd1f0a02a597",
-    "scholars/siyar-alam-nubala/vol-18.md": "aade7b8978993b13cd8322a33794992b42376d9c880c1da88cf970ad60f3e06e",
-    "scholars/siyar-alam-nubala/vol-19.md": "0dcb5ffc2a5c65c23a0a5b27a5e886ff04e95c924ee94769741a185488043747",
-    "scholars/siyar-alam-nubala/vol-20.md": "088a02639c0c50557d00c86bd50c89a73f5ba2646511f76cc46893720e8ed4fa",
-    "scholars/siyar-alam-nubala/vol-21.md": "205c2da40b97d06a84450cb696d5797cacf317081fbed272a3bea04308e5fbbb",
-    "scholars/siyar-alam-nubala/vol-22.md": "7a79a51c23397b95d90ad5cd67771b1d2adb3aef71d92212ff44453a65f05400",
-    "scholars/siyar-alam-nubala/vol-23.md": "89ed604f89f6be2ff8669c640256f4eef3a6c0bbe91db6cf0d76446d274ecafa"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown> --only siyar-alam-nubala --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1485,17 +1463,17 @@
    "edition": "مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي :: شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1504,7 +1482,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1",
@@ -1518,13 +1497,15 @@
     "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd56bd3ac0fcf69f74bdce8034fb60865698c85d)",
     "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
    },
+   "attribution_note": "Ibn Hisham's recension of Ibn Ishaq's (d. 150/151) Sira; Ibn Hisham's death is given as 213 or 218 AH.",
    "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "seerah/sirat-ibn-hisham"
    ],
-   "sha256": {
-    "seerah/sirat-ibn-hisham/vol-01.md": "075e1d3aab00c164befbaf651dc8ff91930c9431f696affbdf5b1ce68c721680",
-    "seerah/sirat-ibn-hisham/vol-02.md": "bf7704df360d7cedb456e55b71a2869b627d7a380e37cb7a568164ad9f49bd74"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed> --only sirat-ibn-hisham --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1598,17 +1579,17 @@
    "edition": "القاهرة :: دار الحديث",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1617,7 +1598,8 @@
     ],
     "legal_review": "not-done",
     "concerns": [],
-    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+    "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed."
    },
    "provenance_detail": {
     "upstream_id": "0911Suyuti.TafsirJalalayn.JK000818-ara1",
@@ -1631,12 +1613,15 @@
     "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 151a47183e57e30c66213d30570482a864472ed2)",
     "citation": "Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. OpenITI: a Machine-Readable Corpus of Islamicate Texts, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463"
    },
+   "attribution_note": "Begun by al-Mahalli (d. 864) and completed by al-Suyuti (d. 911); al-Suyuti's own closing note in the text says he completed al-Mahalli's tafsir (dated 870).",
    "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); machine conversion of OpenITI mARkdown; not collated against the printed edition",
    "paths": [
     "tafsir/jalalayn"
    ],
-   "sha256": {
-    "tafsir/jalalayn/vol-01.md": "6821b2891607f59df44d034737ea9a460ba2b19ac5e21d75d4717e92ef1a41b5"
+   "quarantine": {
+    "reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0911Suyuti.TafsirJalalayn.JK000818-ara1> --only tafsir-jalalayn --include-quarantined  (sha256-checked)"
    }
   },
   {

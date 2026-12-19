@@ -1,5 +1,5 @@
 {
- "note": "AI-agent assessments produced on 2026-12-19 (see audits/2026-12-19/); not yet reviewed by a person. Not legal clearance: legal_review is not-done for every work. Lifting a quarantine requires a recorded legal review or written permission (QUALITY_POLICY.md §2).",
+ "note": "AI-agent assessments produced on 2026-12-19 (see audits/2026-12-19/); not yet reviewed by a person. Not legal clearance: legal_review is not-done for every work. Lifting a quarantine requires a recorded legal review or written permission (QUALITY_POLICY.md §2). Owner decision 2026-12-19: every classical work is quarantined pending legal review; only the Hafs Quran is published.",
  "works": {
   "ibana-ashari": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -9,15 +9,18 @@
    "editor": "Fawqiyya Husayn Mahmud (د. فوقية حسين محمود)",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "Single contested recension (Fawqiyya Husayn Mahmud): some passages are disputed in the literature; see the work README."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "lumat-itiqad": {
    "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
@@ -27,15 +30,18 @@
    "editor": "Badr b. Abd Allah al-Badr",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 620 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Text contains '( N )' footnote markers (58) with bodies removed, editor paragraph numbers ('# 1', '# 2') and Qur'an references (e.g. 'الشورى 11'). Two inline phrases 'حديث صحيح' (L193, L209) sit in the body before markers; they are read here as part of Ibn Qudama's matn (commonly printed so) - NOT verified against the print.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "'حديث صحيح' at L193/L209 read as the author's own words; not checked against a print."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "maqalat-islamiyyin": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -45,15 +51,18 @@
    "editor": "not stated in upstream metadata (Franz Steiner, Wiesbaden 3rd ed. 1980 is commonly the Hellmut Ritter edition - attribution NOT verified from the file)",
    "editor_death": "Hellmut Ritter d. 1971 (en.wikipedia) - only relevant if the Ritter attribution is confirmed",
    "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. No footnotes, markers or editor intro detected.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "Edition conflict: file header names Franz Steiner, Wiesbaden (Ritter); OpenITI yml names a different edition."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "aqida-tahawiyya": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -63,15 +72,18 @@
    "editor": "Muhammad Nasir al-Din al-Albani",
    "editor_death": "1999 (1420 AH) - en.wikipedia; OpenITI author URI 1420MuhammadNasirDinAlbani",
    "modern_editorial_material": "Author d. 321 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Editor is al-Albani (d. 1999), but only his paragraph numbering ('# 1'...) remains; no notes/takhrij detected.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "Edition by al-Albani (d. 1999): only the matn is present; no notes detected."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "mukhtasar-quduri": {
    "pinned_commit": "81d1d9e0f0af42a822f0136fe4f49776471ef702",
@@ -81,13 +93,16 @@
    "editor": "Kamil Muhammad Muhammad Uwayda",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 428 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "umdat-fiqh": {
    "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
@@ -115,13 +130,16 @@
    "editor": "Ali Muhammad Abd al-Aziz al-Hindi",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 968 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "durr-thamin-mayyara": {
    "pinned_commit": "1eec876787aa024009457a74bc0a6c674590976a",
@@ -131,13 +149,16 @@
    "editor": "Abd Allah al-Minshawi",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 1072 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Author d. 1072 AH. 'المحقق' hits are honorifics in the author's own text; no editor intro/footnotes found.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "mudawwana": {
    "pinned_commit": "0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849",
@@ -147,13 +168,16 @@
    "editor": "none stated",
    "editor_death": "n/a",
    "modern_editorial_material": "Author d. 240 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "mukhtasar-khalil": {
    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
@@ -163,13 +187,16 @@
    "editor": "Ahmad Ali Harakat",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 767 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "risala-ibn-abi-zayd": {
    "pinned_commit": "02600631553b1f5b9ba6c7d61cc679cbf45062b5",
@@ -179,13 +206,16 @@
    "editor": "none stated",
    "editor_death": "n/a",
    "modern_editorial_material": "Author d. 386 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "matn-abi-shuja": {
    "pinned_commit": "4b35be9a084664c6bd32afea224b76d10159cf2f",
@@ -195,13 +225,16 @@
    "editor": "none stated",
    "editor_death": "n/a",
    "modern_editorial_material": "Author d. 593 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "sunan-abi-dawud": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -211,13 +244,16 @@
    "editor": "Muhammad Muhyi al-Din Abd al-Hamid",
    "editor_death": "1972 (25 Dhu al-Qa'da 1392 AH) - ar.wikipedia",
    "modern_editorial_material": "Author d. 275 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers at hadith ends carry the hadith number (cross-reference numbers), no bodies; no al-Albani grading found.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "sahih-bukhari": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -227,13 +263,16 @@
    "editor": "Mustafa Dib al-Bugha",
    "editor_death": "unknown (not verified; believed living - unverified)",
    "modern_editorial_material": "Author d. 256 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 4,657 '\\ 1 \\' footnote-marker remnants, no bodies; yml: 'All paratextual elements ... removed (OpenITI Clean operation, 2023)'.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "sunan-ibn-majah": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -243,13 +282,16 @@
    "editor": "Muhammad Fu'ad Abd al-Baqi",
    "editor_death": "1968 (en.wikipedia; some Arabic sources give 1967)",
    "modern_editorial_material": "Author d. 273 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers carry hadith numbers; no Abd al-Baqi notes or zawa'id notes found.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "sahih-muslim": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -259,13 +301,16 @@
    "editor": "not named in #META# header; yml 80#VERS#BASED names a PDF 'فؤاد-عبدالباقي-ط-1-دار-احياء-التراث-العربي' (Muhammad Fu'ad Abd al-Baqi edition)",
    "editor_death": "1968 (en.wikipedia) if Abd al-Baqi",
    "modern_editorial_material": "Author d. 261 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "muwatta-malik": {
    "pinned_commit": "62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8",
@@ -275,15 +320,18 @@
    "editor": "not named in upstream metadata (Dar Ihya al-Turath 1985 printing; editor attribution not verified)",
    "editor_death": "unknown",
    "modern_editorial_material": "Author d. 179 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml is NOT flagged CLEANED_VERSION; nevertheless no footnote bodies, intro, or takhrij detected; '[ص: N]' page refs and Qur'an refs only.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "Upstream yml not marked as cleaned; no editorial text detected."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "sunan-nasai": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -293,13 +341,16 @@
    "editor": "Abd al-Fattah Abu Ghudda",
    "editor_death": "1997 (16 Feb 1997) - en.wikipedia",
    "modern_editorial_material": "Author d. 303 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: Suyuti sharh and Sindi marginal notes 'are not included in the digitized version'. 'قال الشيخ ...' lines belong to the transmitted text.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "jami-tirmidhi": {
    "pinned_commit": "2559a70673678bc9b91e2b8dba1d942981ddae3a",
@@ -309,15 +360,18 @@
    "editor": "Ahmad Muhammad Shakir and others (وآخرون)",
    "editor_death": "Shakir 1958 (en.wikipedia list of contemporary Islamic scholars: 1892-1958); co-editors not identified",
    "modern_editorial_material": "Author d. 279 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml's pre-clean link points to 1420MuhammadNasirDinAlbani.SahihWaDacifSunanTirmidhi.JK000140 (i.e. the pre-clean source carried al-Albani's gradings); the pinned cleaned file contains no 'الألباني' and no grading lines beyond al-Tirmidhi's own 'قال أبو عيسى ...'. '[N]' cross-ref numbers (1,588) only.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "The pre-clean source was al-Albani's graded edition; the pinned file contains no 'الألباني'. Al-Tirmidhi's own verdicts are original text."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "bidaya-nihaya": {
    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
@@ -327,15 +381,18 @@
    "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
    "editor_death": "unknown (not verified; believed living - unverified)",
    "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml issues still list EDITORIAL_SECTIONS alongside CLEANED_VERSION; scan found no editor intro, index or footnote bodies; 3,259 bracketed insertions are mostly section headings ('[من توفي فيها من الأعيان]').",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "Upstream yml still carries the EDITORIAL_SECTIONS issue tag."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "tarikh-tabari": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -345,13 +402,16 @@
    "editor": "not named in upstream metadata (Dar al-Turath, Beirut, 2nd ed. 1387 AH; yml says pagination matches Cairo Dar al-Ma'arif edition)",
    "editor_death": "unknown (editor not identified from file)",
    "modern_editorial_material": "Author d. 310 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml documents annotator-added headings in [] (e.g. '[أخبار متفرقة]'); no footnote bodies found.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "siyar-alam-nubala": {
    "pinned_commit": "9168f4a124537948de88cba6adfacf560bc35d35",
@@ -361,15 +421,18 @@
    "editor": "group of muhaqqiqun supervised by Shu'ayb al-Arna'ut",
    "editor_death": "al-Arna'ut d. 2016 (27 Oct 2016) - en.wikipedia; other team members not identified",
    "modern_editorial_material": "Author d. 748 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 30k '(N)' markers, bodies removed; 22 bracketed insertions (e.g. L34502 '[عمرو بن عوف] (1)'); first volumes '[السيرة النبوية]' have bracketed headings.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [
     "22 bracketed insertions; vol-01 opens with sira and caliphate sections whose page numbering duplicates vol 1 (origin unconfirmed)."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "sirat-ibn-hisham": {
    "pinned_commit": "5556c9e17fe4e08ab1aa55effb323126c2e38a2f",
@@ -379,13 +442,16 @@
    "editor": "Mustafa al-Saqqa, Ibrahim al-Abyari, Abd al-Hafiz Shalabi",
    "editor_death": "not verified",
    "modern_editorial_material": "Author d. 213 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: 'footnote markers removed, one footnote also removed'. '[N]' number lines (191) remain.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "tafsir-ibn-kathir": {
    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
@@ -415,13 +481,16 @@
    "editor": "none stated",
    "editor_death": "n/a",
    "modern_editorial_material": "Author d. 911 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Closing colophon by al-Tukhi (pre-modern) present; no modern notes.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
    "concerns": [],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1"
    ],
-   "publication": "published",
-   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file."
   },
   "tafsir-qurtubi": {
    "pinned_commit": "d98a982f2be9b26ad8cc8300ca774363aaadb4e4",

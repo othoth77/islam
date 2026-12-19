@@ -11,11 +11,11 @@ OpenITI identifiers and rights notes: [audits/2026-12-19/research-backlog-agent.
 |---|---|---|
 | Quran, Qalun 'an Nafi' (priority) | KFGQPC text: «جميع الحقوق محفوظة», no licence on the text files | Owner sends the draft request: [kfgqpc-permission-request.md](audits/2026-12-19/kfgqpc-permission-request.md) |
 | Quran, Warsh 'an Nafi' | Same | Same request |
-| Lift quarantine: 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari, Tafsir Ibn Kathir | Modern editorial material / pre-clean provenance | See CONTENT_STATUS.md, required action per work |
+| Lift audit quarantine: 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari, Tafsir Ibn Kathir | Modern editorial material / pre-clean provenance | See CONTENT_STATUS.md, required action per work |
 | Tafsir al-Sa'di (d. 1956) | Possibly in US copyright (URAA); altafsir.com terms | Legal review |
 | al-Tahrir wa-l-Tanwir, Ibn 'Ashur (d. 1973; Tunisian) | In copyright | Permission from the rights holders |
 | Hadith gradings | No dataset with a usable licence (see [grading-datasets.md](audits/2026-12-19/grading-datasets.md)); HadeethEnc permits use with credit under custom terms, covering about 3,500 selected hadith | Ask HadeethEnc for written confirmation before bundling; keep grades separate from text |
-| Legal review of the 23 published OpenITI works | `legal_review: not-done` | Owner |
+| Legal review of the 23 works quarantined by owner decision (2026-12-19) | `legal_review: not-done` | Owner commissions the review; republish per work |
 
 ## B. Riwayat — sources checked (2026-12-19)
 
@@ -42,7 +42,7 @@ Not found in OpenITI: al-'Aqa'id al-Nasafiyya (and al-Taftazani's commentary), J
 al-Juwayni's al-Irshad, Multaqa al-Abhur. al-Fiqh al-Akbar: attribution to Abu Hanifa is disputed and must be
 documented on import.
 
-## D. Quality work on published texts
+## D. Quality work to do before any classical text is republished
 
 - Footnote-number markers remain where OpenITI removed the footnote text (largest: Siyar).
   Decide whether to keep them (faithful to source) or strip them as a documented transformation.

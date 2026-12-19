@@ -456,6 +456,25 @@ class RepositoryStateTests(unittest.TestCase):
             for v in w["dimensions"].values():
                 self.assertNotRegex(v, re.compile(r"^verified$", re.I))
 
+    def test_published_scope_is_owner_decision(self):
+        """Owner decision 2026-12-19: only the Hafs Quran is published. Republishing a work must change
+        this test deliberately, together with a recorded legal review."""
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        published = {w["id"] for w in reg["works"] if w["publication"] == "published"}
+        self.assertEqual(published, {"quran-hafs-uthmani"})
+
+    def test_quarantined_works_keep_evidence_and_no_text(self):
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        q = [w for w in reg["works"] if w["publication"] == "quarantined"]
+        self.assertEqual(len(q), 27)
+        for w in q:
+            pd = w["provenance_detail"]
+            self.assertRegex(pd["upstream_sha256"], r"^[0-9a-f]{64}$", w["id"])
+            self.assertIn(pd["pinned_commit"], pd["pinned_url"], w["id"])
+            self.assertTrue(w["quarantine"]["reason"] and w["quarantine"]["required_action"], w["id"])
+            for p in w["paths"]:
+                self.assertFalse((REPO / p).exists(), f"{w['id']}: {p} still in tree")
+
     def test_content_status_lists_every_work(self):
         reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
         cs = (REPO / "CONTENT_STATUS.md").read_text(encoding="utf-8")

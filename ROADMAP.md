@@ -11,9 +11,10 @@ Goal: every text in the tree has recorded provenance, a licence basis and honest
 - [x] Register schema 2: five status dimensions, publication state, quarantine with preserved evidence
 - [x] OpenITI works pinned to upstream commits; each one assessed individually
 - [x] Works with modern editorial material quarantined (text removed from the tree, evidence kept)
+- [x] Owner decision 2026-12-19: all classical works quarantined pending legal review; limited scope = Hafs Quran
 - [x] Validators with tamper tests; release gate script
 - [ ] GitHub Actions running (blocked: the owner's GitHub account is locked for billing)
-- [ ] Legal review of the OpenITI-based works that are still published (owner)
+- [ ] Legal review of the quarantined OpenITI works, then a per-work owner decision to republish
 - [ ] `v1.0.0` tag: only when `scripts/release_gate.py v1.0.0` prints `ALLOWED`
 
 ## V1.x — readings and review
@@ -22,7 +23,7 @@ Goal: every text in the tree has recorded provenance, a licence basis and honest
       the King Fahd Complex or another source with an explicit licence. Then add each as
       `quran/riwayat/<name>/` with its own source lock and validator (Madani count, 6,214 ayat
       to be confirmed from the source).
-- [ ] Human comparison of published works against their stated editions, recorded as review files
+- [ ] Human comparison of republished works against their stated editions, recorded as review files
 - [ ] Scholarly review of the aqeedah overview pages
 - [ ] Lift or confirm each quarantine, using legal review or permission
 

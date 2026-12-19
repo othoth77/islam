@@ -5,7 +5,7 @@ This repository is **multi-licensed**. Each file is governed by the licence of t
 | Content | Paths | Licence | Conditions |
 |---|---|---|---|
 | Quran text (Hafs, Uthmani) and metadata | `quran/surahs/`, `quran/quran-full.md`, `quran/metadata/` | Tanzil Project, **Creative Commons Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil copyright block (embedded in every file and checked byte-for-byte). |
-| Classical texts from OpenITI (published works only) | `hadith/`, `tafsir/`, `fiqh/*/<work>/`, `aqeedah/texts/`, `seerah/`, `islamic-history/`, `scholars/` (work folders) | **CC BY-NC-SA 4.0** (OpenITI's licence; see below for its limits) ([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/)) | Attribution to OpenITI (citation below), **non-commercial use only**, adaptations must be shared under the same licence. |
+| Classical texts from OpenITI (none published at present; see below) | `hadith/`, `tafsir/`, `fiqh/*/<work>/`, `aqeedah/texts/`, `seerah/`, `islamic-history/`, `scholars/` (work folders) | **CC BY-NC-SA 4.0** (OpenITI's licence; see below for its limits) ([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/)) | Attribution to OpenITI (citation below), **non-commercial use only**, adaptations must be shared under the same licence. |
 | Project-written pages (overviews, READMEs, manifests, audits) | `aqeedah/*.md`, `quran/riwayat/`, section `README.md` files, `audits/`, top-level docs | **CC BY-SA 4.0** | Attribution, share-alike. |
 | Scripts, tests and workflows | `scripts/`, `tests/`, `.github/` | **MIT** | See below. |
 
@@ -31,14 +31,18 @@ annotation process." ([openiti.org/documentation](https://openiti.org/documentat
 
 **What this repository does about it** (see [QUALITY_POLICY.md](QUALITY_POLICY.md) §2):
 
-* A work is published only if its author died before 1900 and the pinned upstream file contains no
-  substantive modern editorial text. This is a project assessment, made by AI agents on 2026-12-19 and not yet reviewed by a person; it is **not legal clearance**: every OpenITI
-  work is marked `assessed-pending-legal-review`, and `legal_review` is `not-done` for all of them.
-* Works that fail the assessment are **quarantined**: removed from the tree, with their evidence kept in
-  [sources/source-register.json](sources/source-register.json). Currently: 'Umdat al-Fiqh, Tafsir al-Qurtubi,
-  Tafsir al-Tabari, Tafsir Ibn Kathir ([CONTENT_STATUS.md](CONTENT_STATUS.md)).
-* Quarantined text remains in this repository's **git history** (commit `b76253b`) and in branches based on it. Removing it from history
-  would require rewriting `main`, which only the owner can decide.
+* **No OpenITI text is published at present.** By the owner's decision of 2026-12-19 every classical work is
+  temporarily quarantined until a legal review of the rights chain is done. Their entries, pinned upstream URLs,
+  sha256 values and the audit evidence are kept in [sources/source-register.json](sources/source-register.json)
+  and [audits/2026-12-19/](audits/2026-12-19/README.md).
+* Before that decision, 23 works met the project rule of [QUALITY_POLICY.md](QUALITY_POLICY.md) §2 (author died
+  before 1900; no substantive modern editorial text in the pinned file). That assessment was made by AI agents and
+  is not legal clearance; it is kept in the register as `prior_assessment`. Four works failed it: 'Umdat al-Fiqh,
+  Tafsir al-Qurtubi, Tafsir al-Tabari, Tafsir Ibn Kathir ([CONTENT_STATUS.md](CONTENT_STATUS.md)).
+* A work returns only after its legal review is recorded (`legal_review: done`) and the owner decides to republish.
+* Quarantined text remains in this repository's **git history**: in commit `b76253b` on `main` and in earlier
+  commits of the `v1-trust-audit` branch. The owner decided on 2026-12-19 not to rewrite history for now;
+  removing it would require rewriting `main`.
 * Rights holders with concerns can open an issue; the affected text will be removed promptly.
 
 **Non-commercial.** Everything taken from OpenITI may be used for non-commercial purposes only.

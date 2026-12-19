@@ -111,6 +111,7 @@ def openiti_entries(assess: dict) -> list[dict]:
                 "legal_review": "not-done",
                 "concerns": a.get("concerns", []),
                 "assessed_by": a.get("assessed_by", "unknown"),
+                **({"prior_assessment": a["prior_assessment"]} if a.get("prior_assessment") else {}),
             },
             "provenance_detail": {
                 "upstream_id": w["openiti_version"],
@@ -122,6 +123,7 @@ def openiti_entries(assess: dict) -> list[dict]:
                 "upstream_sha256": w["upstream_sha256"], "corpus_release": a.get("corpus_release", "not determined"),
                 "citation": OPENITI_CITATION,
             },
+            **({"attribution_note": w["attribution_note"]} if w.get("attribution_note") else {}),
             "verification": "Upstream file sha256 checked before conversion (scripts/import_openiti.py); "
                             "machine conversion of OpenITI mARkdown; not collated against the printed edition",
             "paths": [w["dest"]],
@@ -256,6 +258,56 @@ def content_status(works: list[dict]) -> str:
     return "\n".join(L)
 
 
+STATUS_AR = {
+    "published": "منشور",
+    "quarantined": "محجوز — النص غير منشور",
+}
+SECTIONS = {
+    "aqeedah/texts": ("المتون العقدية", "../../", "الصفحات التعريفية في [المجلد الأعلى](../introduction.md)."),
+    "fiqh": ("الفقه على المذاهب الأربعة", "../",
+             "كل مذهب في مجلد مستقل. **عناية خاصة بالمذهب المالكي** لمكانته التاريخية في تونس. "
+             "متن ابن عاشر (المرشد المعين) غير متوفر مستقلًا؛ هو مضمَّن في شرح ميارة «الدر الثمين»."),
+    "fiqh/maliki": ("المذهب المالكي", "../../", ""),
+    "fiqh/hanafi": ("المذهب الحنفي", "../../", ""),
+    "fiqh/shafii": ("المذهب الشافعي", "../../", ""),
+    "fiqh/hanbali": ("المذهب الحنبلي", "../../", ""),
+    "hadith": ("الحديث النبوي", "../",
+               "متون الكتب الستة وموطأ مالك من مدونة OpenITI. لا توجد أحكام على الأحاديث: بيانات أحكام المحققين "
+               "المعاصرين غير قابلة لإعادة النشر قانونيًا، وأحكام المؤلفين أنفسهم (كقول الترمذي «حسن صحيح») جزء من المتن. "
+               "نتائج فحص الترقيم والبيانات في [hadith-audit.md](../audits/2026-12-19/hadith-audit.md)."),
+    "tafsir": ("التفسير", "../", "**تفسير السعدي غير مستورد** — انظر [saadi/README.md](saadi/README.md)."),
+    "seerah": ("السيرة النبوية", "../", ""),
+    "islamic-history": ("التاريخ الإسلامي", "../", ""),
+    "scholars": ("تراجم العلماء", "../", ""),
+}
+
+
+def section_indexes(works: list[dict]) -> dict[str, str]:
+    """Section README files, generated so they always agree with the register."""
+    out = {}
+    for sec, (title, up, intro) in SECTIONS.items():
+        rows = [w for w in works if w["publication"] in {"published", "quarantined"} and w["paths"]
+                and w["paths"][0].startswith(sec + "/") and w["category"] != "quran"]
+        L = [f"# {title}", "", "> مولّد آليًا من سجل المصادر — لا يُحرَّر يدويًا.", ""]
+        if intro:
+            L += [intro, ""]
+        if any(w["publication"] == "quarantined" for w in rows):
+            L += ["**كل الأعمال في هذا القسم محجوزة مؤقتًا** بقرار من مالك المستودع (2026-12-19) إلى حين مراجعة "
+                  "قانونية لسلسلة الحقوق. نصوصها غير منشورة هنا؛ بيانات المصدر والبصمات والأدلة محفوظة في "
+                  f"[سجل المصادر]({up}sources/source-register.json)، والسبب والإجراء المطلوب لكل عمل في "
+                  f"[CONTENT_STATUS.md]({up}CONTENT_STATUS.md)." if all(w["publication"] == "quarantined" for w in rows)
+                  else f"بعض الأعمال محجوزة؛ انظر [CONTENT_STATUS.md]({up}CONTENT_STATUS.md).", ""]
+        L += ["| العمل | المؤلف | الطبعة في المصدر | النشر |", "|---|---|---|---|"]
+        for w in rows:
+            rel = w["paths"][0][len(sec) + 1:]
+            name = (f"[{w['title_ar']}]({rel}/README.md)" if w["publication"] == "published" else w["title_ar"])
+            ed = (w.get("edition") or "").replace("|", "/")
+            L.append(f"| {name} — {w['title_en']} (`{w['id']}`) | {w['author']} | {ed} | {STATUS_AR[w['publication']]} |")
+        L.append("")
+        out[f"{sec}/README.md"] = "\n".join(L)
+    return out
+
+
 def main() -> None:
     assess = load("sources/rights-assessments.json")["works"]
     works = [quran_entry(), *openiti_entries(assess), editorial_entry(), *not_imported_entries()]
@@ -267,6 +319,8 @@ def main() -> None:
     (ROOT / "sources/source-register.json").write_text(
         json.dumps(reg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "CONTENT_STATUS.md").write_text(content_status(works), encoding="utf-8")
+    for rel, text in section_indexes(works).items():
+        (ROOT / rel).write_text(text, encoding="utf-8")
 
     lines = ["# المراجع — Bibliography", "",
              "مولّد آليًا من [source-register.json](source-register.json). "

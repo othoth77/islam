@@ -7,6 +7,9 @@ into a scratch directory and require the result to equal the committed files
 byte for byte (every file in the work folder, README included). Also re-download
 the Tanzil sources with the recorded options and compare them with the lock.
 
+For quarantined works it checks that the pinned upstream file still resolves to
+the recorded sha256, so the preserved evidence stays reproducible.
+
 This catches hand edits, invented passages or grades, truncation and text moved
 between works, even when the register hashes were regenerated afterwards.
 
@@ -93,6 +96,21 @@ def main() -> int:
                 if not filecmp.cmp(a / rel, b / rel, shallow=False):
                     errors.append(f"{w['id']}: {w['dest']}/{rel} differs from re-import of the pinned upstream file")
         verified = len(ids)
+        # Quarantined works: the preserved evidence must still resolve (pinned file == recorded sha256).
+        evidence_ok = 0
+        quarantined = [w for w in works if reg.get(w["id"], {}).get("publication") == "quarantined"]
+        for w in quarantined:
+            want = w["upstream_sha256"]
+            ok = bool(cache and (cache / w["openiti_file"]).is_file()
+                      and sha((cache / w["openiti_file"]).read_bytes()) == want)
+            if not ok and not offline:
+                try:
+                    ok = sha(fetch(reg[w["id"]]["provenance_detail"]["pinned_url"])) == want
+                    if not ok:
+                        errors.append(f"{w['id']} (quarantined): pinned upstream file no longer matches recorded sha256")
+                except Exception as exc:  # noqa: BLE001
+                    errors.append(f"{w['id']} (quarantined): download failed: {exc}")
+            evidence_ok += ok
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -113,8 +131,8 @@ def main() -> int:
                 errors.append(f"tanzil {name}: repository file {local} != tanzil.net {got}")
     for e in errors:
         print("ERROR:", e)
-    print(f"verify_upstream: {verified}/{len(published)} published works re-derived from pinned upstream, "
-          f"{len(errors)} error(s)")
+    print(f"verify_upstream: {verified}/{len(published)} published works re-derived from pinned upstream; "
+          f"{evidence_ok}/{len(quarantined)} quarantined works' pinned evidence resolves; {len(errors)} error(s)")
     return 1 if errors else 0
 
 
