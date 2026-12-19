@@ -280,6 +280,102 @@ class SourceRegisterTests(unittest.TestCase):
         self.assertFails(self.make([e]), "legal_review")
 
 
+    def test_oversized_readme_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "tafsir/README.md": "ن" * 9000})
+        self.assertFails(d, "README.md larger than")
+
+    def test_unexpected_top_level_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "extra/vol-01.md": "y\n"})
+        self.assertFails(d, "unexpected top-level entry: extra")
+
+    def test_large_file_outside_content_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "audits/x.md": "ن" * 70000})
+        self.assertFails(d, "outside the content directories")
+
+    def test_front_matter_disagreeing_with_register_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "---\nscholarly_review: done\n---\nنص\n"})
+        self.assertFails(d, "front matter scholarly_review=done")
+
+    def test_clearance_wording_without_review_fails(self):
+        e = entry()
+        e["licence_evidence"]["basis"] = "Legally cleared by counsel"
+        self.assertFails(self.make([e]), "claims clearance")
+
+    def test_clearance_wording_in_docs_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "README.md": "All texts are fully verified.\n"})
+        self.assertFails(d, "wording claims clearance")
+
+
+class RiwayaAndPinTests(unittest.TestCase):
+    TANZIL = {  # second, independent pin of the Tanzil sources (also in source-lock.json)
+        "tanzil-quran-uthmani-v1.1.xml": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417",
+        "tanzil-quran-data-v1.0.xml": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+    }
+
+    def test_tanzil_sources_match_independent_pin(self):
+        for name, digest in self.TANZIL.items():
+            self.assertEqual(sha(REPO / "quran/metadata/source" / name), digest, name)
+        lock = json.loads((REPO / "quran/metadata/source-lock.json").read_text())
+        self.assertEqual(lock["files"], self.TANZIL)
+
+    def test_unlicensed_riwaya_text_fails(self):
+        d = Path(tempfile.mkdtemp(prefix="islam-riw-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        shutil.copytree(REPO / "quran", d / "quran")
+        shutil.copytree(REPO / "sources", d / "sources")
+        q = d / "quran/riwayat/qalun"
+        (q / "source").mkdir()
+        (q / "source/qalun.json").write_text("[]", encoding="utf-8")
+        (q / "manifest.json").write_text(json.dumps({
+            "riwaya": "qalun-an-nafi", "status": "imported", "expected_ayah_count": 6214,
+            "source_file": "source/qalun.json", "source_sha256": sha(q / "source/qalun.json")}), encoding="utf-8")
+        r = run("validate_quran.py", d)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("not published with an explicit licence", r.stdout)
+
+
+class UpstreamRederivationTests(unittest.TestCase):
+    """verify_upstream.py must detect edits even when register hashes were regenerated."""
+
+    SOURCE = ("######OpenITI#\n#META# 000.BookTitle :: test\n#META#Header#End#\n\n"
+              "### | باب الاختبار\n# قال المصنف رحمه الله هذا نص قديم للاختبار PageV01P001\n"
+              "# وهذا سطر ثان من المتن PageV01P002\n")
+
+    def test_rederivation(self):
+        d = Path(tempfile.mkdtemp(prefix="islam-up-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        src = d / "cache"
+        src.mkdir()
+        (src / "0300Test.Kitab.X-ara1").write_text(self.SOURCE, encoding="utf-8")
+        digest = sha(src / "0300Test.Kitab.X-ara1")
+        commit = "b" * 40
+        url = f"https://example.org/{commit}/0300Test.Kitab.X-ara1"
+        (d / "sources").mkdir()
+        (d / "sources/openiti-works.json").write_text(json.dumps([{
+            "id": "t1", "dest": "fiqh/t1", "category": "fiqh", "title_en": "Test", "title_ar": "اختبار",
+            "author_ar": "مؤلف", "author_death_ah": 300, "openiti_version": "0300Test.Kitab.X-ara1",
+            "openiti_file": "0300Test.Kitab.X-ara1", "openiti_status": "pri", "edition": "ed",
+            "source_url": url, "upstream_sha256": digest}]), encoding="utf-8")
+        (d / "sources/rights-assessments.json").write_text(json.dumps(
+            {"works": {"t1": {"publication": "published", "pinned_url": url, "pinned_commit": commit}}}),
+            encoding="utf-8")
+        (d / "sources/source-register.json").write_text(json.dumps({"schema_version": 2, "works": [
+            {"id": "t1", "publication": "published", "provenance_detail": {"pinned_url": url}}]}), encoding="utf-8")
+        env = dict(os.environ, ISLAM_ROOT=str(d))
+        subprocess.run([sys.executable, str(SCRIPTS / "import_openiti.py"), str(src)], env=env,
+                       check=True, capture_output=True)
+        r = subprocess.run(
+            [sys.executable, str(SCRIPTS / "verify_upstream.py"), "--offline", "--cache", str(src)],
+            env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        vol = d / "fiqh/t1/vol-01.md"
+        vol.write_text(vol.read_text(encoding="utf-8").replace("نص قديم", "نص قديم صحيح"), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(SCRIPTS / "verify_upstream.py"), "--offline", "--cache", str(src)],
+                           env=env, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("differs from re-import", r.stdout)
+
+
 class DuplicateAndMarkdownTests(unittest.TestCase):
     def tmp(self) -> Path:
         d = Path(tempfile.mkdtemp(prefix="islam-md-"))

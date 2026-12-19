@@ -12,7 +12,7 @@
 | Human comparison | comparison of our text against the stated printed edition by a person |
 | Scholarly review | review of attribution and content by a qualified scholar |
 
-Publication: `editorial` = 1, `not-imported` = 6, `published` = 25, `quarantined` = 3.
+Publication: `editorial` = 1, `not-imported` = 6, `published` = 24, `quarantined` = 4.
 
 | Work | Category | Publication | Provenance | Licence | Integrity | Human comparison | Scholarly review | Legal review |
 |---|---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Publication: `editorial` = 1, `not-imported` = 6, `published` = 25, `quarantined
 | `tarikh-tabari` تاريخ الطبري | history | published | pinned | assessed-pending-legal-review | upstream-hash-verified | not-done | not-done | not-done |
 | `siyar-alam-nubala` سير أعلام النبلاء | scholars | published | pinned | assessed-pending-legal-review | upstream-hash-verified | not-done | not-done | not-done |
 | `sirat-ibn-hisham` السيرة النبوية لابن هشام | seerah | published | pinned | assessed-pending-legal-review | upstream-hash-verified | not-done | not-done | not-done |
-| `tafsir-ibn-kathir` تفسير القرآن العظيم | tafsir | published | pinned | assessed-pending-legal-review | upstream-hash-verified | not-done | not-done | not-done |
+| `tafsir-ibn-kathir` تفسير القرآن العظيم | tafsir | quarantined | pinned | uncertain | upstream-hash-verified | not-done | not-done | not-done |
 | `tafsir-jalalayn` تفسير الجلالين | tafsir | published | pinned | assessed-pending-legal-review | upstream-hash-verified | not-done | not-done | not-done |
 | `tafsir-qurtubi` الجامع لأحكام القرآن = تفسير القرطبي | tafsir | quarantined | pinned | uncertain | upstream-hash-verified | not-done | not-done | not-done |
 | `tafsir-tabari` تفسير الطبري = جامع البيان عن تأويل آي القرآن | tafsir | quarantined | pinned | uncertain | upstream-hash-verified | not-done | not-done | not-done |
@@ -59,6 +59,7 @@ Their text is not in the tree. The evidence is kept in the register (pinned upst
 | Work | Reason | Required action |
 |---|---|---|
 | `umdat-fiqh` | Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520). | Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import. |
+| `tafsir-ibn-kathir` | Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined. | Human check of the bracketed material against the edition's apparatus, then either a documented transformation removing editorial restorations or a recorded legal review / owner decision. |
 | `tafsir-qurtubi` | Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned. | Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import. |
 | `tafsir-tabari` | Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file. | Re-import from the cleaned '.inProgress' file in release v2025.1.9 (or later), pin it, and re-assess for editorial material. |
 

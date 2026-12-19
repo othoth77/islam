@@ -46,7 +46,7 @@ A work from OpenITI passes the project assessment only if:
   introduction, no footnote bodies, no modern grading or *takhrij*. Bare text, section headings,
   page markers and number references are not treated as substantive editorial text.
 
-Anything else is **quarantined**: its text is removed from the tree, and its evidence stays in the
+Anything else, and anything the assessment leaves uncertain, is **quarantined**: its text is removed from the tree, and its evidence stays in the
 register (pinned URL, sha256, reason, required action, reproduce command). Quarantine is lifted
 only by a recorded legal review or written permission, never by a script.
 
@@ -71,13 +71,16 @@ The non-commercial (NC) condition of OpenITI's licence applies to everything tak
 | `scripts/validate_quran.py` | changed source (sha256 lock), wrong counts, missing/duplicate/unexpected ayah IDs, any text difference, altered copyright block |
 | `scripts/build_quran.py` + `git diff` | non-reproducible Quran files |
 | `scripts/build_register.py` + `git diff` | register, bibliography or CONTENT_STATUS.md edited by hand or out of date |
-| `scripts/check_sources.py` | missing fields or evidence, publication rule violations, quarantined text in tree, unrecorded review upgrades, sha256 mismatch, unregistered files, duplicate upstream |
+| `scripts/check_sources.py` | missing fields or evidence, publication rule violations, quarantined text in tree, unrecorded review upgrades, sha256 mismatch, unregistered files, duplicate upstream, unknown top-level entries, oversized READMEs or non-content files, front matter disagreeing with the register, clearance/verification wording not backed by a recorded review |
 | `scripts/check_duplicates.py` | byte-identical content files, duplicate work definitions |
+| `scripts/verify_upstream.py` | a published text that is not byte-identical to a fresh re-import of its pinned upstream file (catches hand edits, invented passages or grades, truncation, text moved between works); Tanzil sources differing from tanzil.net |
 | `scripts/validate_markdown.py` | invalid UTF-8, NUL/U+FFFD, unclosed front matter, unbalanced fences, broken internal links and anchors |
 | `tests/` | a validator that fails to detect a tampered copy |
 
 These scripts check recorded evidence and text integrity. They cannot establish who owns the
-rights in a text.
+rights in a text, and they cannot stop someone with write access from changing an assessment or the
+source lock itself: such changes are routed to the owner by `.github/CODEOWNERS` and must be reviewed.
+Known residual gap: third-party text placed in a small non-content file (under the size caps) is not detected.
 
 ## 5. Release gates — بوابات الإصدار
 

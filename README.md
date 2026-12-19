@@ -12,7 +12,7 @@
 | [العقيدة](aqeedah/introduction.md) | الطحاوية، الإبانة، مقالات الإسلاميين، لمعة الاعتقاد + صفحات تعريفية | لم يُقابل بالمطبوع؛ لم يُراجع علميًا |
 | [الفقه](fiqh/README.md) | المالكي (الرسالة، مختصر خليل، المدونة، الدر الثمين)، الحنفي (القدوري)، الشافعي (أبو شجاع)، الحنبلي (زاد المستقنع) | «عمدة الفقه» محجوز |
 | [الحديث](hadith/README.md) | البخاري، مسلم، أبو داود، الترمذي، النسائي، ابن ماجه، الموطأ | بلا أحكام المحققين المعاصرين؛ أحكام المؤلفين أنفسهم جزء من المتن |
-| [التفسير](tafsir/README.md) | ابن كثير، الجلالين | الطبري والقرطبي محجوزان؛ السعدي غير مستورد |
+| [التفسير](tafsir/README.md) | الجلالين | الطبري والقرطبي وابن كثير محجوزة؛ السعدي غير مستورد |
 | [السيرة](seerah/README.md) | سيرة ابن هشام | |
 | [التاريخ](islamic-history/README.md) | تاريخ الطبري، البداية والنهاية | |
 | [التراجم](scholars/README.md) | سير أعلام النبلاء | |
@@ -26,9 +26,9 @@
 There is no single "verified" label. Every work has five independent dimensions and a publication state:
 see **[CONTENT_STATUS.md](CONTENT_STATUS.md)** (generated from the register) and the rules in
 [QUALITY_POLICY.md](QUALITY_POLICY.md). In short: the Hafs Quran is published under an explicit licence and is
-byte-identical to its source; 24 classical works from OpenITI are published under a project assessment that is
-**not legal clearance**, have not been compared with printed editions by a person, and have not been reviewed
-by a scholar; 3 works are quarantined; 6 are not imported.
+byte-identical to its source; 23 classical works from OpenITI are published under a project assessment (made by AI agents, not yet
+reviewed by a person) that is **not legal clearance**; they have not been compared with printed editions by a
+person and have not been reviewed by a scholar; 4 works are quarantined; 6 are not imported.
 
 ## المصادر والتراخيص
 
@@ -41,6 +41,7 @@ python3 scripts/validate_quran.py     # بنية القرآن ونصه مقاب�
 python3 scripts/validate_markdown.py  # صحة Markdown والروابط الداخلية
 python3 scripts/check_sources.py      # الأدلة، قواعد النشر والحجز، بصمات الملفات
 python3 scripts/check_duplicates.py   # لا نسخ مكررة
+python3 scripts/verify_upstream.py    # إعادة اشتقاق كل نص منشور من ملف مصدره المثبّت (تنزيل)
 python3 -m unittest discover -s tests # اختبارات العبث: كل فاحص يجب أن يفشل عند التلاعب
 python3 scripts/release_gate.py v1.0.0 --skip-github  # معاينة بوابات الإصدار
 ```

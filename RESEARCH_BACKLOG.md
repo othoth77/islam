@@ -11,11 +11,11 @@ OpenITI identifiers and rights notes: [audits/2026-12-19/research-backlog-agent.
 |---|---|---|
 | Quran, Qalun 'an Nafi' (priority) | KFGQPC text: «جميع الحقوق محفوظة», no licence on the text files | Owner sends the draft request: [kfgqpc-permission-request.md](audits/2026-12-19/kfgqpc-permission-request.md) |
 | Quran, Warsh 'an Nafi' | Same | Same request |
-| Lift quarantine: 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari | Modern editorial material / pre-clean provenance | See CONTENT_STATUS.md, required action per work |
+| Lift quarantine: 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari, Tafsir Ibn Kathir | Modern editorial material / pre-clean provenance | See CONTENT_STATUS.md, required action per work |
 | Tafsir al-Sa'di (d. 1956) | Possibly in US copyright (URAA); altafsir.com terms | Legal review |
 | al-Tahrir wa-l-Tanwir, Ibn 'Ashur (d. 1973; Tunisian) | In copyright | Permission from the rights holders |
 | Hadith gradings | No dataset with a usable licence (see [grading-datasets.md](audits/2026-12-19/grading-datasets.md)); HadeethEnc permits use with credit under custom terms, covering about 3,500 selected hadith | Ask HadeethEnc for written confirmation before bundling; keep grades separate from text |
-| Legal review of the 24 published OpenITI works | `legal_review: not-done` | Owner |
+| Legal review of the 23 published OpenITI works | `legal_review: not-done` | Owner |
 
 ## B. Riwayat — sources checked (2026-12-19)
 
@@ -44,7 +44,7 @@ documented on import.
 
 ## D. Quality work on published texts
 
-- Footnote-number markers remain where OpenITI removed the footnote text (largest: Siyar, Ibn Kathir).
+- Footnote-number markers remain where OpenITI removed the footnote text (largest: Siyar).
   Decide whether to keep them (faithful to source) or strip them as a documented transformation.
 - Tafsir al-Jalalayn: about 6,400 lines of web-layout residue (`> >`, verse stubs) from the source.
 - Zad al-Mustaqni': most chapter headings missing upstream. Tarikh al-Tabari: three markup leftovers.

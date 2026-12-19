@@ -7,7 +7,7 @@ Every gate must PASS before the tag is created.  The script prints each gate
 with its evidence and exits 1 if any gate fails.  It never creates a tag itself.
 
 Gates
-  G1  all validators and the test suite pass
+  G1  all validators (including re-derivation from pinned upstream files) and the test suite pass
   G2  required documentation exists and is non-empty
   G3  generated files are reproducible (rebuild gives zero git diff)
   G4  every published work has a defensible redistribution basis: an explicit
@@ -29,7 +29,8 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 PY = sys.executable
-VALIDATORS = ["validate_quran.py", "validate_markdown.py", "check_sources.py", "check_duplicates.py"]
+VALIDATORS = ["validate_quran.py", "validate_markdown.py", "check_sources.py", "check_duplicates.py",
+              "verify_upstream.py"]
 DOCS = ["README.md", "SOURCES.md", "LICENSES.md", "CONTENT_STATUS.md", "QUALITY_POLICY.md",
         "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "RESEARCH_BACKLOG.md"]
 REQUIRED_LIMITATIONS = ["quran-qalun", "quran-warsh"]
@@ -89,6 +90,12 @@ def main() -> int:
 
     ids = {w["id"]: w for w in works}
     lim = [i for i in REQUIRED_LIMITATIONS if i not in ids]
+    for i in REQUIRED_LIMITATIONS:
+        mf = ROOT / "quran/riwayat" / i.split("-", 1)[1] / "manifest.json"
+        if i in ids and mf.exists():
+            mstat = json.loads(mf.read_text(encoding="utf-8")).get("status")
+            if (mstat == "not-imported") != (ids[i]["publication"] == "not-imported"):
+                lim.append(f"{i} (manifest says {mstat}, register says {ids[i]['publication']})")
     results.append(("G7 scope limitations recorded", not lim, "missing: " + ", ".join(lim) if lim else
                     ", ".join(f"{i}={ids[i]['publication']}" for i in REQUIRED_LIMITATIONS)))
 

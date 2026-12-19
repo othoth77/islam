@@ -85,7 +85,7 @@
 
 | العمل | المؤلف | الطبعة / المصدر | الترخيص | النشر |
 |---|---|---|---|---|
-| [تفسير القرآن العظيم](../tafsir/ibn-kathir) | ابن كثير (d. 774 AH) | http://www.worldcat.org/oclc/4770153667 :: سامي بن محمد سلامة :: دار طيبة للنشر والتوزيع | CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns) | منشور |
+| تفسير القرآن العظيم | ابن كثير (d. 774 AH) | http://www.worldcat.org/oclc/4770153667 :: سامي بن محمد سلامة :: دار طيبة للنشر والتوزيع | CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns) | محجوز (غير منشور) |
 | [تفسير الجلالين](../tafsir/jalalayn) | جلال الدين المحلي (ت 864 هـ) وجلال الدين السيوطي (ت 911 هـ) (d. 911 AH) | القاهرة :: دار الحديث | CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns) | منشور |
 | الجامع لأحكام القرآن = تفسير القرطبي | أبو عبد الله القرطبي (d. 671 AH) | أحمد البردوني وإبراهيم أطفيش :: دار الكتب المصرية - القاهرة | CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns) | محجوز (غير منشور) |
 | تفسير الطبري = جامع البيان عن تأويل آي القرآن | الطبري (d. 310 AH) | الدكتور عبد الله بن عبد المحسن التركي :: دار هجر للطباعة والنشر والتوزيع والإعلان | CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns) | محجوز (غير منشور) |

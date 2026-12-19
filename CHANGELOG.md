@@ -12,8 +12,10 @@ Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR descrip
   does and does not cover.
 
 **Content**
-- Quarantined (text removed from the tree, evidence kept): 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari.
-- All 24 published OpenITI works pinned to upstream commits (byte-identical to release v2025.1.9).
+- Quarantined (text removed from the tree, evidence kept): 'Umdat al-Fiqh, Tafsir al-Qurtubi, Tafsir al-Tabari,
+  Tafsir Ibn Kathir (after independent review).
+- All 23 published OpenITI works pinned to upstream commits (byte-identical to release v2025.1.9) and re-derivable
+  byte-for-byte from them (`scripts/verify_upstream.py`).
 - Attribution fixes: al-Mudawwana (Sahnun from Ibn al-Qasim, not Malik), Tafsir al-Jalalayn (al-Mahalli and
   al-Suyuti), notes on Abu Shuja', Khalil, Ibn Hisham, al-Ibana; Maqalat and Siyar editions; full titles
   for Muslim, al-Tirmidhi, al-Nasa'i.
@@ -24,7 +26,10 @@ Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR descrip
 **Checks**
 - Quran: hand-maintained source lock (build refuses a changed source; download options recorded),
   byte-for-byte comparison of every generated file, allow-list of files, full copyright-block check.
-- New `check_duplicates.py`, `release_gate.py` (gates G1–G8) and a 36-case tamper/negative test suite.
+- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 45-case
+  tamper/negative test suite; `check_sources.py` also enforces a top-level allow-list, size caps, front-matter
+  agreement with the register and a clearance-wording lint; riwaya text requires an explicit licence.
+- `.github/CODEOWNERS` for sources, Quran metadata, scripts, tests and workflows.
 - CI: register reproducibility, duplicates, tests, release gate on tags.
 - Audit evidence in `audits/2026-12-19/`.
 

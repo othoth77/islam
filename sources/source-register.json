@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "scripts/build_register.py",
- "note": "Licence fields are human assessments; legal_review records whether a qualified person reviewed them. No script can establish legal ownership.",
+ "note": "Licence fields are assessments (OpenITI works: AI-agent audit of 2026-12-19, not yet reviewed by a person); legal_review records whether a qualified person reviewed them. No script can establish legal ownership.",
  "works": [
   {
    "id": "quran-hafs-uthmani",
@@ -210,7 +210,8 @@
     "legal_review": "not-done",
     "concerns": [
      "Single contested recension (Fawqiyya Husayn Mahmud): some passages are disputed in the literature; see the work README."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0324Ashcari.Ibana.JK000342-ara1",
@@ -265,7 +266,8 @@
     "legal_review": "not-done",
     "concerns": [
      "'حديث صحيح' at L193/L209 read as the author's own words; not checked against a print."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
@@ -320,7 +322,8 @@
     "legal_review": "not-done",
     "concerns": [
      "Edition conflict: file header names Franz Steiner, Wiesbaden (Ritter); OpenITI yml names a different edition."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
@@ -375,7 +378,8 @@
     "legal_review": "not-done",
     "concerns": [
      "Edition by al-Albani (d. 1999): only the matn is present; no notes detected."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0321Tahawi.MatnCaqida.JK000126-ara1",
@@ -428,7 +432,8 @@
      "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
@@ -481,7 +486,8 @@
      "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
@@ -536,7 +542,8 @@
      "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
@@ -589,7 +596,8 @@
      "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
@@ -642,7 +650,8 @@
      "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
@@ -710,7 +719,8 @@
      "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
@@ -763,7 +773,8 @@
      "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
@@ -816,7 +827,8 @@
      "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
@@ -869,7 +881,8 @@
      "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0275AbuDawudSijistani.Sunan.JK000142-ara1",
@@ -925,7 +938,8 @@
      "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0256Bukhari.Sahih.JK000110-ara1",
@@ -983,7 +997,8 @@
      "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0273IbnMaja.Sunan.JK000141-ara1",
@@ -1037,7 +1052,8 @@
      "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0261Muslim.Sahih.Shamela0001727-ara1",
@@ -1095,7 +1111,8 @@
     "legal_review": "not-done",
     "concerns": [
      "Upstream yml not marked as cleaned; no editorial text detected."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1",
@@ -1149,7 +1166,8 @@
      "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0303Nasai.SunanSughra.JK000130-ara1",
@@ -1211,7 +1229,8 @@
     "legal_review": "not-done",
     "concerns": [
      "The pre-clean source was al-Albani's graded edition; the pinned file contains no 'الألباني'. Al-Tirmidhi's own verdicts are original text."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0279Tirmidhi.Sunan.JK000140-ara1",
@@ -1270,7 +1289,8 @@
     "legal_review": "not-done",
     "concerns": [
      "Upstream yml still carries the EDITORIAL_SECTIONS issue tag."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0774IbnKathir.Bidaya.Shamela0004445-ara1",
@@ -1342,7 +1362,8 @@
      "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0310Tabari.Tarikh.Shamela0009783BK1-ara1",
@@ -1406,7 +1427,8 @@
     "legal_review": "not-done",
     "concerns": [
      "22 bracketed insertions; vol-01 opens with sira and caliphate sections whose page numbering duplicates vol 1 (origin unconfirmed)."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1",
@@ -1481,7 +1503,8 @@
      "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1",
@@ -1517,17 +1540,17 @@
    "edition": "http://www.worldcat.org/oclc/4770153667 :: سامي بن محمد سلامة :: دار طيبة للنشر والتوزيع",
    "license": "CC BY-NC-SA 4.0 (OpenITI corpus licence; see licence_evidence.concerns)",
    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "redistribution": "allowed-noncommercial",
-   "publication": "published",
+   "redistribution": "uncertain",
+   "publication": "quarantined",
    "dimensions": {
     "provenance": "pinned",
-    "licence": "assessed-pending-legal-review",
+    "licence": "uncertain",
     "integrity": "upstream-hash-verified",
     "human_comparison": "not-done",
     "scholarly_review": "not-done"
    },
    "licence_evidence": {
-    "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+    "basis": "No publishable basis yet under QUALITY_POLICY.md §2: Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
     "evidence_urls": [
      "https://openiti.org/docs/Terms%20of%20Use.html",
      "https://openiti.org/documentation/",
@@ -1537,7 +1560,8 @@
     "legal_review": "not-done",
     "concerns": [
      "About 3,488 bracketed words look like the editor's textual restorations from other manuscripts; not treated as substantive editorial text, but flagged for human review."
-    ]
+    ],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0774IbnKathir.TafsirQuran.Shamela0008473-ara1",
@@ -1555,15 +1579,10 @@
    "paths": [
     "tafsir/ibn-kathir"
    ],
-   "sha256": {
-    "tafsir/ibn-kathir/vol-01.md": "06a286bf772c8f27e2d1f6b69693fec4abeab28479199492afff030a10d9a840",
-    "tafsir/ibn-kathir/vol-02.md": "e113baa0fa8bcb12cba8f6c1fac4345e8662c6ddc044de86ba29937e7e43aae8",
-    "tafsir/ibn-kathir/vol-03.md": "6ee521abadf07e7f25fe99e91f1b88cafc9b5959089b99bb46160af7755c7273",
-    "tafsir/ibn-kathir/vol-04.md": "b5491a3dd61585a78d97f6718e79462517430f44e4e1907fdaef1c3f9c510038",
-    "tafsir/ibn-kathir/vol-05.md": "66b4a30ba1147f714e815ca98160704fb85c6b8c001dcb5f1ab3c896182edee0",
-    "tafsir/ibn-kathir/vol-06.md": "0a3efa0291cadd60874b10b49eb7eb5316c37e2d029bf4f0a3bbf1509ca17a08",
-    "tafsir/ibn-kathir/vol-07.md": "45b632a345075e42a96f0bb605c571ab895c1ff2d466a16f7b64da96994a3143",
-    "tafsir/ibn-kathir/vol-08.md": "3d26b96b2f8097fcb7497a1d9512525e604ef13fc5df6fda99e701e726ff1029"
+   "quarantine": {
+    "reason": "Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
+    "required_action": "Human check of the bracketed material against the edition's apparatus, then either a documented transformation removing editorial restorations or a recorded legal review / owner decision.",
+    "reproduce": "python3 scripts/import_openiti.py <dir with 0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown> --only tafsir-ibn-kathir --include-quarantined  (sha256-checked)"
    }
   },
   {
@@ -1597,7 +1616,8 @@
      "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0911Suyuti.TafsirJalalayn.JK000818-ara1",
@@ -1650,7 +1670,8 @@
      "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
@@ -1705,7 +1726,8 @@
      "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple"
     ],
     "legal_review": "not-done",
-    "concerns": []
+    "concerns": [],
+    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
    },
    "provenance_detail": {
     "upstream_id": "0310Tabari.JamicBayan.Shamela0007798-ara1",
@@ -1763,7 +1785,12 @@
     "aqeedah/ashari.md",
     "aqeedah/maturidi.md",
     "aqeedah/athari.md",
-    "quran/riwayat"
+    "quran/riwayat/hafs/README.md",
+    "quran/riwayat/hafs/manifest.json",
+    "quran/riwayat/qalun/README.md",
+    "quran/riwayat/qalun/manifest.json",
+    "quran/riwayat/warsh/README.md",
+    "quran/riwayat/warsh/manifest.json"
    ]
   },
   {

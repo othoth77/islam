@@ -22,7 +22,14 @@ Rules enforced (exit code 1 on any violation):
     ``partial`` when a review record file exists (no silent upgrades);
   * pinned URLs contain the 40-hex commit they claim;
   * every content file is covered by exactly one entry (no unattributed text);
-  * no two entries share an id, upstream identifier or destination.
+  * no two entries share an id, upstream identifier or destination;
+  * only known top-level entries exist; README.md files stay small (8 KB) and
+    files outside the content directories stay under 128 KB, so third-party
+    text cannot be parked outside the register;
+  * the status fields in the front matter of published volume files agree with
+    the register;
+  * no register text or document claims legal clearance or scholarly
+    verification that the register does not record.
 """
 from __future__ import annotations
 
@@ -56,6 +63,18 @@ DIMENSIONS = {
     "scholarly_review": {"not-done", "partial", "done", "upstream-only"},
 }
 LEGAL_REVIEW = {"not-done", "done"}
+TOP_LEVEL = {".git", ".github", "CHANGELOG.md", "CONTENT_STATUS.md", "CONTRIBUTING.md", "LICENSES.md",
+             "QUALITY_POLICY.md", "README.md", "RESEARCH_BACKLOG.md", "ROADMAP.md", "SOURCES.md",
+             "audits", "scripts", "sources", "tests", ".gitignore", *CONTENT_DIRS}
+README_MAX = 8 * 1024
+NONCONTENT_MAX = 128 * 1024
+LARGE_OK = {"sources/source-register.json"}  # generated and itself validated here
+# Claims that only a recorded review may support.
+CLAIM_RE = re.compile(r"legally\s+cleared|legal\s+clearance\s+(?:granted|obtained|confirmed)|"
+                      r"cleared\s+for\s+(?:redistribution|publication)|scholarly\s+verified|"
+                      r"fully\s+verified|مُجاز قانونيًا|مُراجَع علميًا بالكامل", re.I)
+FM_FIELDS = {"licence_status": "licence", "provenance": "provenance", "integrity": "integrity",
+             "human_comparison": "human_comparison", "scholarly_review": "scholarly_review"}
 SHA40 = re.compile(r"[0-9a-f]{40}")
 
 
@@ -180,6 +199,38 @@ def main() -> int:
         for f in base.rglob("*"):
             if f.is_file() and f.name not in NAV_NAMES and f not in covered:
                 errors.append(f"unregistered content file: {f.relative_to(ROOT)}")
+    for top in ROOT.iterdir():
+        if top.name not in TOP_LEVEL:
+            errors.append(f"unexpected top-level entry: {top.name}")
+    for f in ROOT.rglob("*"):
+        if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
+            continue
+        rel = f.relative_to(ROOT)
+        size = f.stat().st_size
+        if f.name == "README.md" and f.parent != ROOT and size > README_MAX:
+            errors.append(f"{rel}: README.md larger than {README_MAX} bytes (text belongs in a registered work)")
+        elif rel.parts[0] not in CONTENT_DIRS and str(rel) not in LARGE_OK and size > NONCONTENT_MAX:
+            errors.append(f"{rel}: {size} bytes outside the content directories (limit {NONCONTENT_MAX})")
+    for e in entries:
+        texts = [json.dumps(e.get("licence_evidence", {}), ensure_ascii=False), e.get("notes", "")]
+        if any(CLAIM_RE.search(t or "") for t in texts) and e.get("licence_evidence", {}).get("legal_review") != "done":
+            errors.append(f"{e.get('id')}: register text claims clearance/verification not recorded in legal_review")
+        if e.get("publication") != "published" or not e.get("sha256"):
+            continue
+        for rel in e["sha256"]:
+            p = ROOT / rel
+            if not (p.name.startswith("vol-") and p.suffix == ".md" and p.is_file()):
+                continue
+            head = p.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+            for key, dim in FM_FIELDS.items():
+                m = re.search(rf"^{key}: (.+)$", head, re.M)
+                if m and m.group(1).strip() != e["dimensions"][dim]:
+                    errors.append(f"{rel}: front matter {key}={m.group(1).strip()} but register {dim}={e['dimensions'][dim]}")
+    for f in sorted(ROOT.rglob("*.md")):
+        if ".git" in f.parts or f.relative_to(ROOT).parts[0] == "audits":
+            continue
+        for m in CLAIM_RE.finditer(f.read_text(encoding="utf-8", errors="replace")):
+            errors.append(f"{f.relative_to(ROOT)}: wording claims clearance/verification: {m.group(0)!r}")
     for e in errors:
         print("ERROR:", e)
     summary = ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))

@@ -3,7 +3,7 @@
 
 Inputs
   sources/openiti-works.json        what was imported from OpenITI (identity, edition, upstream hash)
-  sources/rights-assessments.json   per-work human assessment: pinned commit, editorial
+  sources/rights-assessments.json   per-work assessment (AI-agent audit, human review pending): pinned commit, editorial
                                     material found, licence basis, publication decision
   the Tanzil Quran files (pinned by quran/metadata/source-lock.json)
 
@@ -108,6 +108,7 @@ def openiti_entries(assess: dict) -> list[dict]:
                 "evidence_urls": OPENITI_EVIDENCE + a.get("evidence_urls", []),
                 "legal_review": "not-done",
                 "concerns": a.get("concerns", []),
+                "assessed_by": a.get("assessed_by", "unknown"),
             },
             "provenance_detail": {
                 "upstream_id": w["openiti_version"],
@@ -138,7 +139,9 @@ def openiti_entries(assess: dict) -> list[dict]:
 
 def editorial_entry() -> dict:
     paths = ["aqeedah/introduction.md", "aqeedah/sunni-aqeedah.md", "aqeedah/ashari.md",
-             "aqeedah/maturidi.md", "aqeedah/athari.md", "quran/riwayat"]
+             "aqeedah/maturidi.md", "aqeedah/athari.md",
+             *[f"quran/riwayat/{r}/{n}" for r in ("hafs", "qalun", "warsh")
+               for n in ("README.md", "manifest.json")]]
     return {
         "id": "project-editorial", "title_ar": "صفحات تعريفية من تحرير المشروع",
         "title_en": "Project-written overview pages and manifests", "author": "islam repository contributors",
@@ -255,8 +258,9 @@ def main() -> None:
     assess = load("sources/rights-assessments.json")["works"]
     works = [quran_entry(), *openiti_entries(assess), editorial_entry(), *not_imported_entries()]
     reg = {"schema_version": 2, "generated_by": "scripts/build_register.py",
-           "note": "Licence fields are human assessments; legal_review records whether a qualified "
-                   "person reviewed them. No script can establish legal ownership.",
+           "note": "Licence fields are assessments (OpenITI works: AI-agent audit of 2026-12-19, not yet "
+                   "reviewed by a person); legal_review records whether a qualified person reviewed them. "
+                   "No script can establish legal ownership.",
            "works": works}
     (ROOT / "sources/source-register.json").write_text(
         json.dumps(reg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

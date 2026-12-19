@@ -174,6 +174,15 @@ def validate_riwayat() -> None:
         if m.get("status") == "not-imported" or m.get("alias_of"):
             print(f"{d.name}: {m.get('status', 'alias')} — skipped")
             continue
+        # A riwaya text may only exist with an explicit licence recorded in the register.
+        reg = json.loads((ROOT / "sources/source-register.json").read_text(encoding="utf-8"))
+        entry = next((w for w in reg.get("works", []) if w.get("id") == f"quran-{d.name}"), None)
+        if (not entry or entry.get("publication") != "published"
+                or entry.get("dimensions", {}).get("licence") != "explicit-licence"
+                or not entry.get("sha256")):
+            err(f"{d.name}: text present but register entry quran-{d.name} is not published "
+                "with an explicit licence and recorded sha256")
+            continue
         src = d / m["source_file"]
         if not src.exists() or sha(src) != m["source_sha256"]:
             err(f"{d.name}: source file missing or sha256 mismatch")

@@ -1,5 +1,5 @@
 {
- "note": "Human assessments per work (agent audit 2026-12-19, see audits/2026-12-19/). Not legal clearance: legal_review is not-done for every work.",
+ "note": "AI-agent assessments produced on 2026-12-19 (see audits/2026-12-19/); not yet reviewed by a person. Not legal clearance: legal_review is not-done for every work. Lifting a quarantine requires a recorded legal review or written permission (QUALITY_POLICY.md §2).",
  "works": {
   "ibana-ashari": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -16,7 +16,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "lumat-itiqad": {
    "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
@@ -33,7 +34,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "maqalat-islamiyyin": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -50,7 +52,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "aqida-tahawiyya": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -67,7 +70,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "mukhtasar-quduri": {
    "pinned_commit": "81d1d9e0f0af42a822f0136fe4f49776471ef702",
@@ -82,7 +86,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "umdat-fiqh": {
    "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
@@ -99,7 +104,8 @@
    ],
    "publication": "quarantined",
    "quarantine_reason": "Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
-   "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import."
+   "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "zad-mustaqni": {
    "pinned_commit": "1611f33ac8e7ca840ec45b16e4a4d29540608006",
@@ -114,7 +120,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "durr-thamin-mayyara": {
    "pinned_commit": "1eec876787aa024009457a74bc0a6c674590976a",
@@ -129,7 +136,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "mudawwana": {
    "pinned_commit": "0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849",
@@ -144,7 +152,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "mukhtasar-khalil": {
    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
@@ -159,7 +168,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "risala-ibn-abi-zayd": {
    "pinned_commit": "02600631553b1f5b9ba6c7d61cc679cbf45062b5",
@@ -174,7 +184,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "matn-abi-shuja": {
    "pinned_commit": "4b35be9a084664c6bd32afea224b76d10159cf2f",
@@ -189,7 +200,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "sunan-abi-dawud": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -204,7 +216,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "sahih-bukhari": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -219,7 +232,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "sunan-ibn-majah": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -234,7 +248,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "sahih-muslim": {
    "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
@@ -249,7 +264,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "muwatta-malik": {
    "pinned_commit": "62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8",
@@ -266,7 +282,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "sunan-nasai": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -281,7 +298,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "jami-tirmidhi": {
    "pinned_commit": "2559a70673678bc9b91e2b8dba1d942981ddae3a",
@@ -298,7 +316,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "bidaya-nihaya": {
    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
@@ -315,7 +334,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "tarikh-tabari": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
@@ -330,7 +350,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "siyar-alam-nubala": {
    "pinned_commit": "9168f4a124537948de88cba6adfacf560bc35d35",
@@ -347,7 +368,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "sirat-ibn-hisham": {
    "pinned_commit": "5556c9e17fe4e08ab1aa55effb323126c2e38a2f",
@@ -362,7 +384,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "tafsir-ibn-kathir": {
    "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
@@ -372,14 +395,17 @@
    "editor": "Sami b. Muhammad Salama",
    "editor_death": "unknown (not verified)",
    "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 38,716 '(N)' footnote markers remain with bodies removed; ~3,488 bracketed words (e.g. L324 '[عن الأعرج] (3)') look like editor's textual restorations from other MSS - not intro/footnote/takhrij, but flagged as residual editorial emendation.",
-   "basis": "Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "basis": "No publishable basis yet under QUALITY_POLICY.md §2: Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
    "concerns": [
     "About 3,488 bracketed words look like the editor's textual restorations from other manuscripts; not treated as substantive editorial text, but flagged for human review."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown"
    ],
-   "publication": "published"
+   "publication": "quarantined",
+   "quarantine_reason": "Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
+   "required_action": "Human check of the bracketed material against the edition's apparatus, then either a documented transformation removing editorial restorations or a recorded legal review / owner decision.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "tafsir-jalalayn": {
    "pinned_commit": "1af1961d06deb944620134cbc808005cf0667d76",
@@ -394,7 +420,8 @@
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1"
    ],
-   "publication": "published"
+   "publication": "published",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "tafsir-qurtubi": {
    "pinned_commit": "d98a982f2be9b26ad8cc8300ca774363aaadb4e4",
@@ -411,7 +438,8 @@
    ],
    "publication": "quarantined",
    "quarantine_reason": "Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
-   "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import."
+   "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   },
   "tafsir-tabari": {
    "pinned_commit": "b775434ba806e40da6091e676e4df1f3dfff0573",
@@ -428,7 +456,8 @@
    ],
    "publication": "quarantined",
    "quarantine_reason": "Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
-   "required_action": "Re-import from the cleaned '.inProgress' file in release v2025.1.9 (or later), pin it, and re-assess for editorial material."
+   "required_action": "Re-import from the cleaned '.inProgress' file in release v2025.1.9 (or later), pin it, and re-assess for editorial material.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done"
   }
  }
 }

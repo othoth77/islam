@@ -32,12 +32,12 @@ annotation process." ([openiti.org/documentation](https://openiti.org/documentat
 **What this repository does about it** (see [QUALITY_POLICY.md](QUALITY_POLICY.md) §2):
 
 * A work is published only if its author died before 1900 and the pinned upstream file contains no
-  substantive modern editorial text. This is a project assessment, **not legal clearance**: every OpenITI
+  substantive modern editorial text. This is a project assessment, made by AI agents on 2026-12-19 and not yet reviewed by a person; it is **not legal clearance**: every OpenITI
   work is marked `assessed-pending-legal-review`, and `legal_review` is `not-done` for all of them.
 * Works that fail the assessment are **quarantined**: removed from the tree, with their evidence kept in
   [sources/source-register.json](sources/source-register.json). Currently: 'Umdat al-Fiqh, Tafsir al-Qurtubi,
-  Tafsir al-Tabari ([CONTENT_STATUS.md](CONTENT_STATUS.md)).
-* Quarantined text remains in this repository's **git history** (commit `b76253b`). Removing it from history
+  Tafsir al-Tabari, Tafsir Ibn Kathir ([CONTENT_STATUS.md](CONTENT_STATUS.md)).
+* Quarantined text remains in this repository's **git history** (commit `b76253b`) and in branches based on it. Removing it from history
   would require rewriting `main`, which only the owner can decide.
 * Rights holders with concerns can open an issue; the affected text will be removed promptly.
 

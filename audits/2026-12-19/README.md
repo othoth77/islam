@@ -24,11 +24,15 @@ These are working audits, not legal opinions and not scholarly reviews. Citation
 
 ## What was changed as a result
 
-- Register schema 2 with five status dimensions; per-work assessments in `sources/rights-assessments.json`.
-- Quarantined (text removed from the tree, evidence kept): `umdat-fiqh`, `tafsir-qurtubi`, `tafsir-tabari`.
+- Register schema 2 with five status dimensions; per-work assessments in `sources/rights-assessments.json`
+  (produced by these AI-agent audits; no person has reviewed them yet).
+- Quarantined (text removed from the tree, evidence kept): `umdat-fiqh`, `tafsir-qurtubi`, `tafsir-tabari`;
+  `tafsir-ibn-kathir` added after the independent review (unresolved editorial restorations).
 - Attribution fixes: al-Mudawwana (Sahnun, not Malik), Tafsir al-Jalalayn (al-Mahalli and al-Suyuti),
   Abu Shuja' death date flagged, al-Ibana recension note, Maqalat edition, truncated titles and editions.
 - Converter: bare `#` lines and `[ج 0 …]` markers dropped; no text lines changed.
+- Note: `check_quran_independent.py` reports 3 FAIL against this branch; all three come from deliberate
+  changes made after the audit (new lock format, visible attribution line), not from text changes.
 - Quran: hand-maintained source lock (the build refuses a changed source), byte-for-byte comparison of
   every generated file, allow-list of files under `quran/`, visible Tanzil attribution, download options recorded.
 
