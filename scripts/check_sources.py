@@ -70,9 +70,12 @@ README_MAX = 8 * 1024
 NONCONTENT_MAX = 128 * 1024
 LARGE_OK = {"sources/source-register.json"}  # generated and itself validated here
 # Claims that only a recorded review may support.
-CLAIM_RE = re.compile(r"legally\s+cleared|legal\s+clearance\s+(?:granted|obtained|confirmed)|"
-                      r"cleared\s+for\s+(?:redistribution|publication)|scholarly\s+verified|"
-                      r"fully\s+verified|مُجاز قانونيًا|مُراجَع علميًا بالكامل", re.I)
+CLAIM_RE = re.compile(
+    r"legally\s+(?:cleared|approved)|legal\s+clearance\s+(?:granted|obtained|confirmed)|"
+    r"cleared\s+for\s+(?:redistribution|publication)|(?:scholarly|scholar)[\s-]+(?:verified|approved|reviewed)|"
+    r"approved\s+by\s+(?:scholars|the\s+ulama|a\s+scholar)|fully\s+verified|100\s*%\s+verified|"
+    r"rights\s+(?:cleared|secured)|مجاز\s*قانون|مراجع(?:ة)?\s+علمي(?:ًا|ا)?\s+بالكامل|"
+    r"راجعه\s+العلماء|معتمد\s+من\s+العلماء|خالية?\s+من\s+الحقوق", re.I)
 FM_FIELDS = {"licence_status": "licence", "provenance": "provenance", "integrity": "integrity",
              "human_comparison": "human_comparison", "scholarly_review": "scholarly_review"}
 SHA40 = re.compile(r"[0-9a-f]{40}")
@@ -126,6 +129,11 @@ def check_entry(e: dict, errors: list[str]) -> None:
             err("provenance_detail.pinned_commit is not a 40-hex commit")
         elif commit not in prov["pinned_url"]:
             err("provenance_detail.pinned_url does not contain pinned_commit")
+        elif e.get("source_name", "").startswith("OpenITI") and not re.fullmatch(
+                rf"https://raw\.githubusercontent\.com/OpenITI/\d{{4}}AH/{commit}/data/[^\s]+/"
+                rf"{re.escape(prov.get('upstream_id', ''))}[^/\s]*", prov["pinned_url"]):
+            err("provenance_detail.pinned_url is not an OpenITI repository file at the pinned commit "
+                "matching upstream_id")
     if dims.get("provenance") == "pinned" and not (prov.get("pinned_url") or prov.get("pinned_sha256")):
         err("provenance=pinned but neither pinned_url nor pinned_sha256 is recorded")
 
@@ -199,6 +207,18 @@ def main() -> int:
         for f in base.rglob("*"):
             if f.is_file() and f.name not in NAV_NAMES and f not in covered:
                 errors.append(f"unregistered content file: {f.relative_to(ROOT)}")
+    work_dirs = {ROOT / p for e in entries for p in e.get("paths", [])
+                 if e.get("publication") in {"published", "quarantined", "editorial"}}
+    for d in CONTENT_DIRS:
+        base = ROOT / d
+        if not base.exists():
+            continue
+        for sub in base.rglob("*"):
+            if not sub.is_dir():
+                continue
+            ok = any(sub == w or w.is_relative_to(sub) or sub.is_relative_to(w) for w in work_dirs)
+            if not ok and len(sub.relative_to(base).parts) > 1:
+                errors.append(f"unregistered folder: {sub.relative_to(ROOT)} (not a work folder or its parent)")
     for top in ROOT.iterdir():
         if top.name not in TOP_LEVEL:
             errors.append(f"unexpected top-level entry: {top.name}")

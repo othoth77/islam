@@ -306,6 +306,27 @@ class SourceRegisterTests(unittest.TestCase):
         self.assertFails(d, "wording claims clearance")
 
 
+    def test_openiti_pin_outside_openiti_fails(self):
+        e = entry(source_name="OpenITI corpus, version U1 (pri)")
+        self.assertFails(self.make([e]), "not an OpenITI repository file")
+
+    def test_openiti_pin_inside_openiti_passes(self):
+        c = "c" * 40
+        e = entry(source_name="OpenITI corpus, version U1 (pri)")
+        e["provenance_detail"].update(pinned_commit=c, upstream_id="0300A.B.C-ara1",
+                                      pinned_url=f"https://raw.githubusercontent.com/OpenITI/0300AH/{c}/data/0300A/0300A.B/0300A.B.C-ara1")
+        r = run("check_sources.py", self.make([e]))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_readme_in_unregistered_folder_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "fiqh/other/part/README.md": "نص\n"})
+        self.assertFails(d, "unregistered folder: fiqh/other")
+
+    def test_wider_clearance_wording_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "x\n", "README.md": "Public domain and approved by scholars.\n"})
+        self.assertFails(d, "wording claims clearance")
+
+
 class RiwayaAndPinTests(unittest.TestCase):
     TANZIL = {  # second, independent pin of the Tanzil sources (also in source-lock.json)
         "tanzil-quran-uthmani-v1.1.xml": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417",

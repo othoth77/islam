@@ -7,7 +7,7 @@ Full machine-readable register: [sources/source-register.json](sources/source-re
 | Source | Used for | Why chosen |
 |---|---|---|
 | [Tanzil Project](https://tanzil.net/) — Uthmani text v1.1, metadata v1.0 | Quran (Hafs) | Specialist-verified, continuously monitored, explicit redistribution licence (CC BY 3.0, verbatim). Byte-identical to what tanzil.net serves with the download form's default options (marks, sajdah, alef, tatweel = true), recorded in `quran/metadata/source-lock.json`. |
-| [OpenITI](https://openiti.org/) corpus | All classical texts | The only source found that covers every requested work with an explicit licence from its publisher (CC BY-NC-SA 4.0). Each file is pinned to an upstream commit; all 23 published files are byte-identical (same git blob) to the files in OpenITI release v2025.1.9 (GitHub `OpenITI/RELEASE` tag v2025.1.9; the Zenodo archive itself was not downloaded) — see the provenance audit. Primary (`pri`) versions preferred; secondary used for the Muwatta (Yahya riwaya, ed. Fu'ad 'Abd al-Baqi). |
+| [OpenITI](https://openiti.org/) corpus | All classical texts | The only source found that covers every requested work with an explicit licence from the publisher of the digital corpus (CC BY-NC-SA 4.0); that licence does not settle rights in the underlying digital libraries or editions (see LICENSES.md). Each file is pinned to an upstream commit; all 23 published files are byte-identical (same git blob) to the files in OpenITI release v2025.1.9 (GitHub `OpenITI/RELEASE` tag v2025.1.9; the Zenodo archive itself was not downloaded) — see the provenance audit. Primary (`pri`) versions preferred; secondary used for the Muwatta (Yahya riwaya, ed. Fu'ad 'Abd al-Baqi). |
 
 ## Researched and rejected
 

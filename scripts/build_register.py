@@ -81,6 +81,8 @@ def quran_entry() -> dict:
 def openiti_entries(assess: dict) -> list[dict]:
     out = []
     for w in load("sources/openiti-works.json"):
+        if w["id"] not in assess:
+            raise SystemExit(f"REFUSED: {w['id']} has no entry in sources/rights-assessments.json")
         a = assess[w["id"]]
         pub = a["publication"]
         pinned_url = a["pinned_url"]

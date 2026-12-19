@@ -11,10 +11,10 @@ They are never merged into a single "verified" label.
 
 | Dimension | Values | Who may set it |
 |---|---|---|
-| **Provenance** — المصدر | `pinned` (upstream file identified by commit + sha256), `documented`, `unpinned`, `unknown` | maintainer, with evidence in the register |
+| **Provenance** — المصدر | `pinned` (upstream file identified by commit + sha256), `documented`, `unpinned`, `unknown`, `not-applicable` | maintainer, with evidence in the register |
 | **Licence** — الترخيص | `explicit-licence`, `assessed-pending-legal-review`, `uncertain`, `restricted`, `unknown`, `project-own` | maintainer; `legal_review: done` only after a qualified person reviewed it |
-| **Integrity** — سلامة النص | `byte-identical-to-pinned-source`, `upstream-hash-verified`, `not-checked` | scripts only |
-| **Human comparison** — المقابلة بالطبعة | `not-done`, `partial`, `done` | a person, with a review record file |
+| **Integrity** — سلامة النص | `byte-identical-to-pinned-source`, `upstream-hash-verified`, `not-checked`, `not-applicable` | scripts only |
+| **Human comparison** — المقابلة بالطبعة | `not-done`, `partial`, `done`, `not-applicable` | a person, with a review record file |
 | **Scholarly review** — المراجعة العلمية | `not-done`, `partial`, `done`, `upstream-only` | a qualified scholar, with a review record file |
 
 `check_sources.py` rejects `partial`/`done` for human comparison or scholarly review unless
@@ -80,7 +80,10 @@ The non-commercial (NC) condition of OpenITI's licence applies to everything tak
 These scripts check recorded evidence and text integrity. They cannot establish who owns the
 rights in a text, and they cannot stop someone with write access from changing an assessment or the
 source lock itself: such changes are routed to the owner by `.github/CODEOWNERS` and must be reviewed.
-Known residual gap: third-party text placed in a small non-content file (under the size caps) is not detected.
+Known residual gaps: third-party text placed in small files under the size caps outside the content directories
+(e.g. `audits/`) is not detected; `verify_upstream.py` uses the repository's own importer as its reference, so
+a change to the importer must be reviewed on its own; the wording lint matches a fixed list of phrases.
+`verify_upstream.py` needs network access to raw.githubusercontent.com and tanzil.net.
 
 ## 5. Release gates — بوابات الإصدار
 

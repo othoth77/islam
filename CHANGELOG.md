@@ -26,7 +26,7 @@ Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR descrip
 **Checks**
 - Quran: hand-maintained source lock (build refuses a changed source; download options recorded),
   byte-for-byte comparison of every generated file, allow-list of files, full copyright-block check.
-- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 45-case
+- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 49-case
   tamper/negative test suite; `check_sources.py` also enforces a top-level allow-list, size caps, front-matter
   agreement with the register and a clearance-wording lint; riwaya text requires an explicit licence.
 - `.github/CODEOWNERS` for sources, Quran metadata, scripts, tests and workflows.

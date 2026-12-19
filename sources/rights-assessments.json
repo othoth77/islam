@@ -397,7 +397,7 @@
    "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 38,716 '(N)' footnote markers remain with bodies removed; ~3,488 bracketed words (e.g. L324 '[عن الأعرج] (3)') look like editor's textual restorations from other MSS - not intro/footnote/takhrij, but flagged as residual editorial emendation.",
    "basis": "No publishable basis yet under QUALITY_POLICY.md §2: Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
    "concerns": [
-    "About 3,488 bracketed words look like the editor's textual restorations from other manuscripts; not treated as substantive editorial text, but flagged for human review."
+    "About 3,488–3,828 bracketed words (count differs between audits) look like the editor's textual restorations from other manuscripts; whether they are substantive editorial material is unresolved, hence the quarantine."
    ],
    "evidence_urls": [
     "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown"
