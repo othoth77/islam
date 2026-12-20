@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT (page code). Quran text shown here: Tanzil Uthmani v1.1, CC BY 3.0, verbatim. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>محرك البحث في القرآن — نصوص حرفية فقط</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:52rem;margin:1rem auto;padding:0 1rem;line-height:1.6;color:#111;background:#fff}
+form{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+input[type=text]{flex:1 1 16rem;font-size:1.1rem;padding:.4rem}
+select,button{font-size:1rem;padding:.4rem}
+.item{border:1px solid #ccc;border-radius:6px;margin:.75rem 0;padding:.5rem .75rem}
+.ref{font-weight:bold;direction:ltr;unicode-bidi:isolate}
+.quran{font-size:1.5rem;line-height:2.4;background:#fbf8ef;border-right:4px solid #8a6d1f;padding:.4rem .6rem;margin:.4rem 0}
+.quran mark{background:#f3e3a5}
+.derived{font-size:.85rem;color:#444;background:#f2f4f7;border-right:4px solid #7a8699;padding:.3rem .6rem;direction:ltr;text-align:left;white-space:pre-wrap;font-family:ui-monospace,monospace}
+.note{font-size:.85rem;color:#555}
+.err{color:#a00}
+</style>
+</head>
+<body>
+<h1>البحث في القرآن الكريم</h1>
+<p class="note">النصوص المعروضة في الإطار الذهبي حرفية من المصدر المعتمد. الإطار الرمادي بيانات بحث مشتقة (أعداد، مواضع المطابقة، طريقة الاسترجاع) وليست من نص القرآن. لا يقدّم هذا الموقع تفسيرًا ولا ترجمة ولا شرحًا.</p>
+<form id="f">
+<input type="text" id="q" maxlength="200" required placeholder="كلمة، عبارة، 2:255، البقرة 255" autocomplete="off">
+<select id="mode">
+<option value="assistant">استشهاد (مراجع + كلمات)</option>
+<option value="word">كلمة</option>
+<option value="phrase">عبارة</option>
+<option value="prefix">بادئة</option>
+<option value="exact">مطابقة حرفية</option>
+</select>
+<button type="submit">بحث</button>
+</form>
+<div id="status" class="note" aria-live="polite"></div>
+<div id="out"></div>
+<p class="note">نص القرآن: Tanzil Quran Text (Uthmani, Version 1.1)، © 2007-2026 Tanzil Project، رخصة CC BY 3.0، نسخ حرفية فقط — <a href="https://tanzil.net" rel="noopener noreferrer">tanzil.net</a></p>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function verbatim(text, matches) {
+  const box = el("div", "quran");
+  const chars = Array.from(text);
+  let pos = 0;
+  for (const m of (matches || []).slice().sort((a, b) => a.start - b.start)) {
+    if (m.start < pos) continue;
+    box.append(chars.slice(pos, m.start).join(""));
+    box.append(el("mark", "", chars.slice(m.start, m.end).join("")));
+    pos = m.end;
+  }
+  box.append(chars.slice(pos).join(""));
+  return box;
+}
+function card(q, derivedInfo, matches) {
+  const d = el("div", "item");
+  d.append(el("span", "ref", q.ref), " ", el("span", "", q.surah_name_ar || ""));
+  d.append(verbatim(q.text_original, matches));
+  d.append(el("div", "derived", "derived: " + JSON.stringify(derivedInfo) + "\nsha256: " + q.text_sha256));
+  return d;
+}
+async function run(ev) {
+  ev.preventDefault();
+  const q = $("q").value.trim(), mode = $("mode").value, out = $("out");
+  out.replaceChildren();
+  if (!q) return;
+  const url = mode === "assistant"
+    ? "/assistant?" + new URLSearchParams({q: q})
+    : "/search?" + new URLSearchParams({q: q, mode: mode, limit: "50"});
+  $("status").textContent = "…";
+  try {
+    const r = await fetch(url, {headers: {"Accept": "application/json"}});
+    const data = await r.json();
+    if (!r.ok) { $("status").replaceChildren(el("span", "err", data.error ? data.error.message : "error")); return; }
+    if (mode === "assistant") {
+      const dv = data.derived;
+      $("status").textContent = "derived: " + JSON.stringify({returned: dv.returned, method: dv.retrieval_method,
+        words: dv.query_words_norm, ignored: dv.ignored_words, not_found: dv.references_not_found, truncated: dv.truncated});
+      data.quran.forEach((item, i) => {
+        const c = dv.citations[i];
+        out.append(card(item, {retrieved_by: c.retrieved_by, words: c.matched_words_norm}, c.matches));
+      });
+      out.append(el("p", "note", data.policy));
+    } else {
+      $("status").textContent = "derived: " + JSON.stringify({total_ayat: data.total_ayat, query_norm: data.query_norm,
+        mode: data.mode, shown: data.results.length});
+      for (const item of data.results) out.append(card(item, {matches: item.matches.length}, item.matches));
+    }
+  } catch (e) {
+    $("status").replaceChildren(el("span", "err", "request failed"));
+  }
+}
+$("f").addEventListener("submit", run);
+</script>
+</body>
+</html>
