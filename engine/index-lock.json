@@ -1,0 +1,21 @@
+{
+ "note": "Expected result of engine/build_index.py. Change only together with a reviewed change to the engine or its normalisation rules.",
+ "schema_version": 1,
+ "normalization_version": 1,
+ "source": {
+  "path": "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml",
+  "sha256": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"
+ },
+ "metadata": {
+  "path": "quran/metadata/source/tanzil-quran-data-v1.0.xml",
+  "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+ },
+ "counts": {
+  "surahs": 114,
+  "ayat": 6236,
+  "tokens": 81812,
+  "words": 77433,
+  "marks": 4379
+ },
+ "content_sha256": "c23dcddcf2e177bb6df80e2d145865129f31a6a0416dd269f771092899b294ad"
+}

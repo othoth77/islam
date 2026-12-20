@@ -1,0 +1,236 @@
+# SPDX-License-Identifier: MIT
+"""Tests for the Quran Research Engine (engine/): source integrity, index fidelity, reproducibility, search."""
+import hashlib
+import html
+import json
+import re
+import shutil
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+
+from engine import AYAH_COUNT, QURAN_XML, QURAN_XML_SHA256, SURAH_COUNT  # noqa: E402
+from engine import build_index, search  # noqa: E402
+from engine.normalize import normalize, tokens  # noqa: E402
+
+PINNED = "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"  # owner's mission brief
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def tree_digest(path: Path) -> dict:
+    return {str(p.relative_to(path)): sha(p.read_bytes()) for p in sorted(path.rglob("*")) if p.is_file()}
+
+
+def independent_ayat() -> list[tuple[int, int, str]]:
+    """Parse the canonical XML with a regex (independent of ElementTree) to cross-check the index."""
+    raw = (REPO / QURAN_XML).read_text(encoding="utf-8")
+    out = []
+    for sm in re.finditer(r'<sura index="(\d+)"[^>]*>(.*?)</sura>', raw, re.S):
+        for am in re.finditer(r'<aya index="(\d+)" text="([^"]*)"', sm.group(2)):
+            out.append((int(sm.group(1)), int(am.group(1)), html.unescape(am.group(2))))
+    return out
+
+
+class EngineTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="engine-test-"))
+        cls.quran_before = tree_digest(REPO / "quran")
+        cls.manifest = build_index.build(cls.tmp / "a" / "quran-index.sqlite", REPO)
+        cls.db = cls.tmp / "a" / "quran-index.sqlite"
+        cls.con = search.open_index(cls.db)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.con.close()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    # --- source integrity -------------------------------------------------------------------------
+    def test_source_sha256_is_the_pinned_value(self):
+        self.assertEqual(QURAN_XML_SHA256, PINNED)
+        self.assertEqual(sha((REPO / QURAN_XML).read_bytes()), PINNED)
+        lock = json.loads((REPO / "quran/metadata/source-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(lock["files"]["tanzil-quran-uthmani-v1.1.xml"], PINNED)
+
+    def test_build_does_not_modify_sources(self):
+        self.assertEqual(tree_digest(REPO / "quran"), self.quran_before)
+        self.assertEqual(sorted(p.name for p in (self.tmp / "a").iterdir()),
+                         ["quran-index.manifest.json", "quran-index.sqlite"])
+
+    def test_refuses_to_write_into_repository_outside_build(self):
+        with self.assertRaises(build_index.BuildError):
+            build_index.build(REPO / "quran" / "x.sqlite", REPO)
+        self.assertFalse((REPO / "quran" / "x.sqlite").exists())
+
+    def test_refuses_modified_source(self):
+        fake = self.tmp / "fake"
+        (fake / "quran/metadata/source").mkdir(parents=True)
+        shutil.copy(REPO / "quran/metadata/source-lock.json", fake / "quran/metadata/source-lock.json")
+        for f in ("tanzil-quran-uthmani-v1.1.xml", "tanzil-quran-data-v1.0.xml"):
+            shutil.copy(REPO / "quran/metadata/source" / f, fake / "quran/metadata/source" / f)
+        p = fake / QURAN_XML
+        b = p.read_bytes()
+        p.write_bytes(b.replace("ٱلْحَمْدُ".encode(), "ٱلْحَمْدِ".encode(), 1))
+        with self.assertRaises(build_index.BuildError):
+            build_index.build(self.tmp / "fake-out" / "i.sqlite", fake)
+        self.assertFalse((self.tmp / "fake-out" / "i.sqlite").exists())
+
+    # --- structure ----------------------------------------------------------------------------------
+    def test_counts_114_and_6236(self):
+        self.assertEqual(self.con.execute("SELECT count(*) FROM surah").fetchone()[0], SURAH_COUNT)
+        self.assertEqual(self.con.execute("SELECT count(*) FROM ayah").fetchone()[0], AYAH_COUNT)
+        self.assertEqual((SURAH_COUNT, AYAH_COUNT), (114, 6236))
+        self.assertEqual(self.manifest["counts"]["ayat"], 6236)
+
+    def test_no_duplicate_or_missing_ayah(self):
+        rows = self.con.execute("SELECT surah, ayah FROM ayah ORDER BY id").fetchall()
+        self.assertEqual(len(rows), len(set(rows)))
+        per = {}
+        for s, a in rows:
+            per.setdefault(s, []).append(a)
+        counts = dict(self.con.execute("SELECT number, ayah_count FROM surah"))
+        for s, ayat in per.items():
+            self.assertEqual(ayat, list(range(1, counts[s] + 1)), f"surah {s}")
+
+    def test_every_ayah_verbatim_and_hashed(self):
+        ref = independent_ayat()
+        self.assertEqual(len(ref), AYAH_COUNT)
+        got = self.con.execute("SELECT surah, ayah, text_original, text_sha256 FROM ayah ORDER BY id").fetchall()
+        for (s, a, text), (s2, a2, t2, h2) in zip(ref, got):
+            self.assertEqual((s, a, text), (s2, a2, t2))
+            self.assertEqual(sha(t2.encode()), h2)
+
+    # --- derived index: round trip ----------------------------------------------------------------
+    def test_token_round_trip_rebuilds_every_ayah(self):
+        texts = dict(self.con.execute("SELECT id, text_original FROM ayah"))
+        toks = {}
+        for aid, idx, st, en, raw in self.con.execute(
+                "SELECT ayah_id, idx, start, end, form_original FROM token ORDER BY ayah_id, idx"):
+            self.assertEqual(texts[aid][st:en], raw)
+            toks.setdefault(aid, []).append(raw)
+        for aid, text in texts.items():
+            self.assertEqual(" ".join(toks[aid]), text, f"ayah id {aid}")
+
+    def test_normalised_index_matches_tokens(self):
+        for aid, text_norm in self.con.execute("SELECT ayah_id, text_norm FROM ayah_norm"):
+            words = [r[0] for r in self.con.execute(
+                "SELECT form_norm FROM token WHERE ayah_id = ? AND kind = 'word' ORDER BY idx", (aid,))]
+            self.assertEqual(text_norm, " ".join(words))
+
+    def test_search_hit_maps_back_to_original(self):
+        res = search.search(self.con, "يعقلون")
+        ref = {(s, a): t for s, a, t in independent_ayat()}
+        for r in res["results"]:
+            self.assertEqual(r["text_original"], ref[(r["surah"], r["ayah"])])
+            self.assertEqual(r["text_sha256"], sha(r["text_original"].encode()))
+            self.assertTrue(r["matches"])
+            for m in r["matches"]:
+                self.assertEqual(r["text_original"][m["start"]:m["end"]], m["form_original"])
+                self.assertEqual(normalize(m["form_original"]), "يعقلون")
+
+    # --- reproducibility ----------------------------------------------------------------------------
+    def test_rebuild_is_identical_and_matches_lock(self):
+        m2 = build_index.build(self.tmp / "b" / "quran-index.sqlite", REPO)
+        self.assertEqual(m2["content_sha256"], self.manifest["content_sha256"])
+        self.assertEqual((self.tmp / "b" / "quran-index.sqlite").read_bytes(), self.db.read_bytes())
+        self.assertEqual(build_index.compare_lock(m2, REPO), [])
+
+    # --- search -------------------------------------------------------------------------------------
+    def test_reference_counts(self):
+        self.assertEqual(search.search(self.con, "يعقلون")["total_ayat"], 22)
+        self.assertEqual(search.search(self.con, "تعقلون")["total_ayat"], 24)
+
+    def test_raw_uthmani_is_not_searchable_without_normalisation(self):
+        """Documents why the derived index exists: FTS5 over the verbatim text finds nothing."""
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE VIRTUAL TABLE t USING fts5(x, tokenize='unicode61 remove_diacritics 2')")
+        c.executemany("INSERT INTO t VALUES (?)", [(t,) for *_, t in independent_ayat()])
+        self.assertEqual(c.execute("SELECT count(*) FROM t WHERE t MATCH ?", ('"يعقلون"',)).fetchone()[0], 0)
+        c.close()
+
+    def test_diacritised_query_equals_plain_query(self):
+        self.assertEqual(search.search(self.con, "يَعْقِلُونَ")["total_ayat"], 22)
+        self.assertEqual(search.search(self.con, "يَعْقِلُونَ", mode="exact")["total_ayat"], 22)
+
+    def test_phrase_and_prefix(self):
+        self.assertEqual(search.search(self.con, "لقوم يعقلون", mode="phrase")["total_ayat"], 8)
+        self.assertGreaterEqual(search.search(self.con, "يعقل", mode="prefix")["total_ayat"], 22)
+
+    def test_fts_syntax_is_not_interpreted(self):
+        for q in ['"', 'يعقلون OR تعقلون', 'NEAR(يعقلون)', '*', 'يعقلون"', "a:b"]:
+            try:
+                search.search(self.con, q)
+            except search.SearchError:
+                pass  # empty after normalisation is a clean refusal
+        self.assertEqual(search.search(self.con, "يعقلون OR تعقلون")["total_ayat"], 0)
+
+    def test_get_ayah(self):
+        r = search.get_ayah(self.con, 1, 1)
+        self.assertEqual(r["text_original"], independent_ayat()[0][2])
+        self.assertIsNone(search.get_ayah(self.con, 115, 1))
+
+    def test_index_from_other_source_is_refused(self):
+        bad = self.tmp / "bad.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        c.execute("UPDATE meta SET value = 'x' WHERE key = 'source_sha256'")
+        c.commit()
+        c.close()
+        with self.assertRaises(search.SearchError):
+            search.open_index(bad)
+
+
+class NormalizeTests(unittest.TestCase):
+    def test_rules(self):
+        self.assertEqual(normalize("ٱلْحَمْدُ لِلَّهِ"), "الحمد لله")
+        self.assertEqual(normalize("أَإِآ"), "ااا")
+        self.assertEqual(normalize("هُدًى"), "هدي")
+        self.assertEqual(normalize("مُؤْمِنٌ"), "مومن")
+        self.assertEqual(normalize("شَىْءٍ"), "شي")
+        self.assertEqual(normalize("رَحْمَةً"), "رحمة")  # teh marbuta kept
+        self.assertEqual(normalize("ٱلرَّحْمَـٰنِ"), "الرحمن")  # tatweel + dagger alef removed
+
+    def test_mark_only_tokens(self):
+        t = tokens("كَذَٰلِكَ ۚ قَالَ")
+        self.assertEqual([k for *_, k in t], ["word", "mark", "word"])
+
+
+class LicenceTests(unittest.TestCase):
+    def test_engine_licence_is_mit(self):
+        text = (REPO / "engine/LICENSE").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("MIT License"))
+        for f in sorted((REPO / "engine").rglob("*.py")):
+            self.assertIn("SPDX-License-Identifier: MIT", f.read_text(encoding="utf-8")[:200], str(f))
+
+    def test_no_gpl_or_qac_material_in_engine(self):
+        bad = re.compile(r"GNU (?:Lesser |Affero )?General Public License|CHANGING IT IS NOT ALLOWED|"
+                         r"Quranic Arabic Corpus \(morphology", re.I)
+        for f in sorted((REPO / "engine").rglob("*")):
+            if f.is_file() and f.suffix in {".py", ".json", ".txt", ""}:
+                self.assertIsNone(bad.search(f.read_text(encoding="utf-8", errors="replace")), str(f))
+
+    def test_build_output_is_never_committed(self):
+        import subprocess
+        self.assertIn("build/", (REPO / ".gitignore").read_text(encoding="utf-8").split())
+        tracked = subprocess.run(["git", "-C", str(REPO), "ls-files", "build", "*.sqlite"],
+                                 capture_output=True, text=True)
+        if tracked.returncode == 0:  # skip silently only when git is unavailable
+            self.assertEqual(tracked.stdout.strip(), "")
+
+    def test_engine_uses_standard_library_only(self):
+        allowed = set(sys.stdlib_module_names) | {"engine"}
+        for f in sorted((REPO / "engine").rglob("*.py")):
+            for m in re.finditer(r"^\s*(?:from|import)\s+([A-Za-z_][\w]*)", f.read_text(encoding="utf-8"), re.M):
+                self.assertIn(m.group(1), allowed | {"__future__"}, f"{f}: imports {m.group(1)}")
+
+
+if __name__ == "__main__":
+    unittest.main()
