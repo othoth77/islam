@@ -435,6 +435,22 @@ class SourceRegisterTests(unittest.TestCase):
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
         self.assertFails(d, "letter passages from quarantined works across")
 
+    def test_leak_wrapped_in_hidden_markup_fails(self):
+        """N13: text wrapped in HTML comments, an unclosed comment or tag attributes is hidden on the
+        rendered page but present in the raw file; entity-escaped tags render as visible text."""
+        cases = {"comment": lambda c: "<!--\n" + c + "\n-->",
+                 "unclosed": lambda c: "<!--\n" + c,
+                 "attr": lambda c: "\n".join(f'<span title="{line}"></span>' for line in c.split("\n")),
+                 "escaped": lambda c: "&lt;b " + c + "&gt;"}
+        for name, wrap in cases.items():
+            d, words = self.leak_repo()
+            (d / "audits/notes").mkdir(parents=True)
+            for i in range(0, 1200, 60):
+                chunk = " ".join(words[i:i + 30]) + "\n" + " ".join(words[i + 30:i + 60])
+                (d / f"audits/notes/n{i:04d}.md").write_text(wrap(chunk) + "\n", encoding="utf-8")
+            with self.subTest(name):
+                self.assertFails(d, "letter passages from quarantined works across")
+
     def test_leak_with_letter_variants_and_latin_fails(self):
         """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
         d, words = self.leak_repo()

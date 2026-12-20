@@ -134,10 +134,23 @@ def normalise(text: str) -> str:
 HIDDEN_MARKUP = re.compile(r"<!--.*?(?:-->|\Z)|</?[A-Za-z][^<>\n]*>", re.S)
 
 
-def letter_run(text: str) -> str:
-    """The text's visible Arabic letters only: HTML comments and tags removed, entities decoded,
-    NFKC-normalised and folded, with nothing between."""
-    return NOT_ARABIC_LETTER.sub("", normalise(HIDDEN_MARKUP.sub("", unescape(text)))).translate(FOLD)
+def letter_run(text: str, strip_markup: bool = False) -> str:
+    """The text's Arabic letters only, entities decoded, NFKC-normalised and folded, with nothing
+    between. With strip_markup, HTML comments and tags in the source are removed first (before
+    entities are decoded, so '&lt;b&gt;' stays visible text)."""
+    if strip_markup:
+        text = HIDDEN_MARKUP.sub("", text)
+    return NOT_ARABIC_LETTER.sub("", normalise(text)).translate(FOLD)
+
+
+def windows(text: str) -> set[int]:
+    """Every WINDOW-letter passage of the text, read both as it is (raw files and clones carry text
+    hidden in comments) and as rendered (markup removed, so letters hidden in comments or tags
+    cannot break up visible text)."""
+    out: set[int] = set()
+    for run in (letter_run(text), letter_run(text, strip_markup=True)):
+        out.update(hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1))
+    return out
 
 
 def arabic_letters(text: str) -> int:
@@ -203,15 +216,13 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
             for rel in e.get("sha256") or {}:
                 p = ROOT / rel
                 if p.is_file():
-                    run = letter_run(p.read_bytes().decode("utf-8", errors="replace"))
-                    quran.update(hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1))
+                    quran |= windows(p.read_bytes().decode("utf-8", errors="replace"))
     where: dict[int, list[str]] = {}
     for f in ROOT.rglob("*"):
         if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
             continue
         rel = str(f.relative_to(ROOT))
-        run = letter_run(f.read_bytes().decode("utf-8", errors="replace"))
-        for h in {hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1)} - quran:
+        for h in windows(f.read_bytes().decode("utf-8", errors="replace")) - quran:
             where.setdefault(h, []).append(rel)
     per_file: dict[str, int] = {}
     total = 0
