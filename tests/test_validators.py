@@ -404,6 +404,22 @@ class SourceRegisterTests(unittest.TestCase):
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
         self.assertFails(d, "distinct 12-word passages from quarantined works")
 
+    def test_leak_with_separators_inside_words_fails(self):
+        """N8: hair space, no-break space, control characters and spacing accents inside words (they
+        render as nothing or nearly nothing); only ASCII whitespace separates words. Entity-encoded
+        ASCII spaces still separate words."""
+        d, words = self.leak_repo()
+        (d / "audits/notes").mkdir(parents=True)
+        seps = ["\u200a", "\u00a0", "\x1f", "\x0b", "\x85", "\u3000", "\u00a8"]
+        for i in range(0, 1200, 60):
+            chunk = " ".join(w[:2] + seps[(i + k) % len(seps)] + w[2:] for k, w in enumerate(words[i:i + 60]))
+            (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
+        self.assertFails(d, "distinct 12-word passages from quarantined works")
+        d, words = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/entities.md").write_text("&#32;".join(words[:400]) + "\n", encoding="utf-8")
+        self.assertFails(d, "audits/entities.md:")
+
     def test_leak_with_letter_variants_and_latin_fails(self):
         """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
         d, words = self.leak_repo()

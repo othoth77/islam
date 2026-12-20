@@ -82,11 +82,13 @@ SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali
 # Counted after NFKC (presentation forms U+FB50-U+FEFF fold to base letters) with diacritics and
 # tatweel removed, over the basic and extended Arabic letter ranges.
 ARABIC_LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
-# Before matching, everything that is neither an Arabic letter nor whitespace is deleted: harakat and
-# Quranic marks, tatweel, punctuation, digits, Latin or Cyrillic letters wedged inside words, and every
-# invisible character in any plane (ZWNJ, bidi controls, tag characters, variation selectors, fillers).
-# HTML character references are decoded and the text NFKC-normalised first.
-NOT_ARABIC_LETTER_OR_SPACE = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF\s]+")
+# Before matching, words are separated only by ASCII space, tab, CR and LF (marked with NUL before
+# normalising, since NFKC turns hair spaces, no-break spaces and spacing accents into spaces). Then
+# everything that is not an Arabic letter is deleted: harakat and Quranic marks, tatweel, punctuation,
+# digits, letters of other scripts wedged inside words, and every invisible, control or non-ASCII space
+# character in any Unicode plane. HTML character references are decoded and the text NFKC-normalised.
+ASCII_SEPARATORS = re.compile(r"[ \t\r\n]+")
+NOT_ARABIC_LETTER_OR_SEP = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF\x00]+")
 FOLD = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
                       "\u0629": "\u0647", "\u06C3": "\u0647", "\u06C1": "\u0647", "\u06BE": "\u0647",
                       "\u06D5": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06D2": "\u064A",
@@ -120,14 +122,18 @@ def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def unescape(text: str) -> str:
+    return html.unescape(html.unescape(text)) if "&" in text else text
+
+
 def normalise(text: str) -> str:
-    if "&" in text:
-        text = html.unescape(html.unescape(text))
-    return unicodedata.normalize("NFKC", text)
+    return unicodedata.normalize("NFKC", unescape(text))
 
 
 def arabic_words(text: str) -> list[str]:
-    return NOT_ARABIC_LETTER_OR_SPACE.sub("", normalise(text)).translate(FOLD).split()
+    marked = ASCII_SEPARATORS.sub("\x00", unescape(text).replace("\x00", ""))
+    t = NOT_ARABIC_LETTER_OR_SEP.sub("", unicodedata.normalize("NFKC", marked))
+    return [w for w in t.translate(FOLD).split("\x00") if w]
 
 
 def arabic_letters(text: str) -> int:
