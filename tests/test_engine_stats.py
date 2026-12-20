@@ -23,7 +23,6 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import METADATA_XML, QURAN_XML, build_index, search, stats  # noqa: E402
-from engine.normalize import normalize  # noqa: E402
 
 IGNORABLE = set(chr(c) for c in [*range(0x0610, 0x061B), *range(0x064B, 0x0660), 0x0670, 0x0640,
                                  *range(0x06D6, 0x06EE)])
@@ -179,6 +178,12 @@ class StatsTests(unittest.TestCase):
         self.assertEqual(len(full["word_frequency"]["strict"]), self.stats["totals"]["distinct_word_forms_strict"])
         y = {x["form"]: x for x in full["word_frequency"]["loose"]}["يعقلون"]
         self.assertEqual((y["occurrences"], y["ayat"]), (counts["يعقلون"], 22))
+
+    def test_statistics_md_names_the_locked_index(self):
+        lock = json.loads((REPO / "engine" / "index-lock.json").read_text(encoding="utf-8"))
+        h = lock["content_sha256"]
+        text = (REPO / "engine" / "STATISTICS.md").read_text(encoding="utf-8")
+        self.assertIn(f"content_sha256 `{h[:8]}…{h[-4:]}`", text)
 
     def test_figures_quoted_in_statistics_md(self):
         """Every figure engine/STATISTICS.md presents, recomputed independently and pinned."""

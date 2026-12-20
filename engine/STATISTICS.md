@@ -36,7 +36,7 @@ Deterministic JSON (`sort_keys`, fixed tie-break), with:
 - `definitions`, `totals`, `revelation`, `surahs` (114 rows), `word_frequency.loose` and `word_frequency.strict`;
 - `notice`: what is Quran text and what is derived.
 
-## Measured values (index content_sha256 `96a12b3c…084c`)
+## Measured values (index content_sha256 `be4a1176…1934`, normalisation 4)
 
 | Total | Value | Independent check in the test |
 |---|---|---|
