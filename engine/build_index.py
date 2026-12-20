@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -35,7 +36,7 @@ if __package__ in (None, ""):
 
 from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QURAN_XML,  # noqa: E402
                QURAN_XML_SHA256, ROOT, SOURCE_LOCK, SURAH_COUNT, __version__)
-from .normalize import NORMALIZATION_VERSION, canonical_marks, tokens  # noqa: E402
+from .normalize import NORMALIZATION_VERSION, exact_form, tokens  # noqa: E402
 
 LOCK_FILE = "engine/index-lock.json"
 WORDCHARS = re.compile(r"[^\W_]+")
@@ -71,7 +72,7 @@ CREATE TABLE ayah_norm (                  -- DERIVED: normalised words of each a
     ayah_id INTEGER PRIMARY KEY REFERENCES ayah(id),
     text_strict TEXT NOT NULL,
     text_loose TEXT NOT NULL,
-    text_marks TEXT NOT NULL              -- text_original with each run of marks in canonical order
+    text_marks TEXT NOT NULL              -- text_original in NFD with canonical mark order (exact search)
 );
 CREATE VIRTUAL TABLE ayah_fts USING fts5(
     text_strict, text_loose, text_marks UNINDEXED, content='ayah_norm', content_rowid='ayah_id',
@@ -145,12 +146,11 @@ def tanzil_notice(qx: bytes) -> str:
     return m.group(1).strip("\n")
 
 
-def ayah_text_digest(texts) -> str:
-    """sha256 over every verbatim ayah in mushaf order, each followed by a newline."""
+def ayah_text_digest(rows) -> str:
+    """sha256 over (surah, ayah, verbatim text) of every ayah in mushaf order: "s:a<TAB>text<LF>" each."""
     h = hashlib.sha256()
-    for t in texts:
-        h.update(t.encode("utf-8"))
-        h.update(b"\n")
+    for s, a, t in rows:
+        h.update(f"{s}:{a}\t{t}\n".encode("utf-8"))
     return h.hexdigest()
 
 
@@ -172,14 +172,17 @@ def content_digest(con: sqlite3.Connection) -> str:
 
 def build(out: Path, root: Path = ROOT) -> dict:
     """Build the index at ``out``. Returns the manifest (also written next to the index)."""
-    out = Path(os.path.abspath(out)).resolve()
+    out = Path(os.path.abspath(out))           # absolute, symbolic links not yet followed
     root = root.resolve()
     manifest_path = out.with_suffix(".manifest.json")
     for target in (out, manifest_path):
         if target.is_symlink():
             raise BuildError(f"refusing to write through a symbolic link: {target}")
-        if target.resolve().is_relative_to(root) and not target.resolve().is_relative_to(root / "build"):
+        real = target.resolve()
+        if real.is_relative_to(root) and not real.is_relative_to(root / "build"):
             raise BuildError(f"refusing to write inside the repository outside build/: {target}")
+    out = out.parent.resolve() / out.name
+    manifest_path = out.with_suffix(".manifest.json")
     qx, mx = read_sources(root)
     surahs, ayat = parse(qx, mx)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -197,7 +200,7 @@ def build(out: Path, root: Path = ROOT) -> dict:
                     "is Quran text; it is a verbatim copy of the Tanzil Quran Text (Uthmani, Version 1.1), "
                     "CC BY 3.0, verbatim copies only, https://tanzil.net. The Tanzil copyright block is in "
                     "meta key tanzil_notice."), "tanzil_notice": tanzil_notice(qx),
-                "ayah_text_sha256": ayah_text_digest(t for *_, t in ayat)}
+                "ayah_text_sha256": ayah_text_digest(ayat)}
         con.executemany("INSERT INTO meta VALUES (?, ?)", sorted(meta.items()))
         con.executemany("INSERT INTO surah VALUES (:number, :name_ar, :name_translit, :name_en, :revelation, "
                         ":revelation_order, :ayah_count, :bismillah_original)", surahs)
@@ -212,7 +215,7 @@ def build(out: Path, root: Path = ROOT) -> dict:
                 if not (WORDCHARS.fullmatch(st) and WORDCHARS.fullmatch(lo)):
                     raise BuildError(f"{s}:{a}: normalised word {st!r} contains a separator character")
             con.execute("INSERT INTO ayah_norm VALUES (?, ?, ?, ?)",
-                        (i, " ".join(w[0] for w in words), " ".join(w[1] for w in words), canonical_marks(text)))
+                        (i, " ".join(w[0] for w in words), " ".join(w[1] for w in words), exact_form(text)[0]))
             n_tokens += len(toks)
             n_words += len(words)
         con.execute("INSERT INTO ayah_fts(ayah_fts) VALUES ('rebuild')")
@@ -220,11 +223,10 @@ def build(out: Path, root: Path = ROOT) -> dict:
         digest = content_digest(con)
         con.execute("VACUUM")
         con.close()
+        os.chmod(tmp, 0o644)
         os.replace(tmp, out)
     finally:
-        if tmp.exists():
-            tmp.unlink()
-        tmpdir.rmdir()
+        shutil.rmtree(tmpdir, ignore_errors=True)
     manifest = {
         "engine_version": __version__, "schema_version": INDEX_SCHEMA_VERSION,
         "normalization_version": NORMALIZATION_VERSION,
@@ -247,6 +249,9 @@ def _atomic_write(path: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
+        umask = os.umask(0)
+        os.umask(umask)
+        os.chmod(tmp, 0o666 & ~umask)  # same mode as a normally created file (mkstemp uses 0600)
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):

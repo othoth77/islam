@@ -11,11 +11,13 @@ Modes:
 * word   - every normalised query word must be a whole normalised word of the ayah.
 * phrase - the normalised words must be consecutive.
 * prefix - each query word matches normalised words starting with it (wider, approximate).
-* exact  - the query (surrounding whitespace removed) must be a substring of the verbatim ayah. The only
-           tolerance: the order of marks on one letter (shadda+fatha = fatha+shadda) is ignored.
+* exact  - the query (surrounding whitespace removed) must occur in the verbatim ayah covering whole letters
+           with all their marks. Tolerated: composed vs decomposed characters (NFC/NFD) and the order
+           of marks on one letter (shadda+fatha = fatha+shadda).
 
-Word, phrase and prefix: a query containing any hamza form is matched hamza-preserving (ماء ≠ ما);
-a query without hamza is matched hamza-insensitive (ما also finds ماء). See engine/normalize.py.
+Word and prefix: each query word containing a hamza is matched hamza-preserving (ماء ≠ ما); a word
+without hamza is matched hamza-insensitive (ما also finds ماء). Phrase: one level for the whole phrase.
+See engine/normalize.py.
 
 Counts are numbers of ayat. Matching is lexical over the derived index; it is not root or meaning search.
 """
@@ -26,6 +28,7 @@ import hashlib
 import json
 import sqlite3
 import sys
+import unicodedata
 from pathlib import Path
 
 if __package__ in (None, ""):
@@ -33,7 +36,8 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, QURAN_XML_SHA256, ROOT  # noqa: E402
-from .normalize import NORMALIZATION_VERSION, canonical_marks, has_hamza, query_words  # noqa: E402
+from .normalize import (NORMALIZATION_VERSION, exact_form, has_hamza, level_of,  # noqa: E402
+                        query_words)  # noqa: E402
 
 MODES = ("word", "phrase", "prefix", "exact")
 DERIVED_NOTICE = ("text_original is the verbatim Quran text: Tanzil Quran Text (Uthmani, Version 1.1), Copyright (C) "
@@ -50,7 +54,10 @@ VERIFY_LEVELS = ("text", "full", "none")
 
 
 def _lock(root: Path = ROOT) -> dict:
-    return json.loads((root / "engine/index-lock.json").read_text(encoding="utf-8"))
+    try:
+        return json.loads((root / "engine/index-lock.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise SearchError(f"cannot read engine/index-lock.json: {e}") from e
 
 
 def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
@@ -59,8 +66,9 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     * ``text`` (default): metadata (source sha256, schema and normalisation versions); 6,236 ayat; every
       ``text_sha256`` equals the sha256 of its ``text_original``; the digest of all verbatim ayat equals
       ``ayah_text_sha256`` in engine/index-lock.json. A changed character in any ayah is refused.
-    * ``full``: also recomputes ``content_sha256`` (schema, tokens, normalised text) against the lock, so
-      tampering with derived data is refused too (slower: about a second).
+    * ``full``: also recomputes ``content_sha256`` (schema, tokens, normalised text) against the lock and
+      runs the FTS5 integrity check (on an in-memory copy, since the file is open read-only), so
+      tampering with derived data or the full-text index is refused too (slower: about a second).
     * ``none``: metadata only (for tests that inspect broken indexes).
     """
     from .build_index import ayah_text_digest, content_digest  # local import: build_index imports search-free
@@ -75,16 +83,25 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     if level == "none":
         return
     lock = _lock()
-    rows = con.execute("SELECT text_original, text_sha256 FROM ayah ORDER BY id").fetchall()
+    rows = con.execute("SELECT surah, ayah, text_original, text_sha256 FROM ayah ORDER BY id").fetchall()
     if len(rows) != AYAH_COUNT:
         raise SearchError(f"index has {len(rows)} ayat, expected {AYAH_COUNT}")
-    for text, digest in rows:
+    for _, _, text, digest in rows:
         if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
             raise SearchError("an ayah's text does not match its recorded sha256; rebuild the index")
-    if ayah_text_digest(t for t, _ in rows) != lock["ayah_text_sha256"]:
-        raise SearchError("the index's ayah text differs from the pinned text; rebuild the index")
-    if level == "full" and content_digest(con) != lock["content_sha256"]:
-        raise SearchError("the index's derived data differs from engine/index-lock.json; rebuild the index")
+    if ayah_text_digest((s, a, t) for s, a, t, _ in rows) != lock.get("ayah_text_sha256"):
+        raise SearchError("the index's ayat (references or text) differ from the pinned text; rebuild the index")
+    if level == "full":
+        if content_digest(con) != lock.get("content_sha256"):
+            raise SearchError("the index's derived data differs from engine/index-lock.json; rebuild the index")
+        mem = sqlite3.connect(":memory:")
+        try:
+            con.backup(mem)
+            mem.execute("INSERT INTO ayah_fts(ayah_fts, rank) VALUES ('integrity-check', 1)")
+        except sqlite3.DatabaseError as e:
+            raise SearchError(f"the full-text index does not match the indexed text: {e}") from e
+        finally:
+            mem.close()
 
 
 def open_index(path: Path | None = None, verify: str = "text") -> sqlite3.Connection:
@@ -101,53 +118,85 @@ def open_index(path: Path | None = None, verify: str = "text") -> sqlite3.Connec
     return con
 
 
-def _fts_query(words: list[str], mode: str, column: str) -> str:
-    quoted = ['"' + w.replace('"', '""') + '"' for w in words]
+COLUMN = {"strict": "text_strict", "loose": "text_loose"}
+TOKEN_COLUMN = {"strict": "form_strict", "loose": "form_loose"}
+LEVEL_NAME = {"strict": "hamza-preserving", "loose": "hamza-insensitive"}
+
+
+def _q(w: str) -> str:
+    return '"' + w.replace('"', '""') + '"'
+
+
+def _plan(query: str, mode: str) -> list[tuple[str, str]]:
+    """Query words with their level. Word/prefix: per word. Phrase: one level for the whole phrase
+    (strict if any word has a hamza), because an FTS5 phrase is matched in one column."""
+    parts = query.split()  # level per whitespace-separated part (marks would break a \W split)
     if mode == "phrase":
-        expr = '"' + " ".join(w.replace('"', '""') for w in words) + '"'
-    elif mode == "prefix":
-        expr = " AND ".join(q + "*" for q in quoted)
-    else:
-        expr = " AND ".join(quoted)
-    return f"{column} : ({expr})"
+        level = "strict" if has_hamza(query) else "loose"
+        return [(w, level) for w in query_words(query, level)]
+    plan = []
+    for part in parts:
+        lv = level_of(part)
+        plan.extend((w, lv) for w in query_words(part, lv))
+    return plan
 
 
-def _row(con: sqlite3.Connection, ayah_id: int, words: list[str], mode: str, query: str, level: str) -> dict:
+def _fts_query(plan: list[tuple[str, str]], mode: str) -> str:
+    if mode == "phrase":
+        return f"{COLUMN[plan[0][1]]} : (" + _q(" ".join(w for w, _ in plan)) + ")"
+    star = "*" if mode == "prefix" else ""
+    return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in plan)
+
+
+def _exact_matches(text: str, needle: str) -> list[dict]:
+    """Occurrences of ``needle`` (an exact form) in ``text`` that cover whole letters with all their marks."""
+    hay, omap = exact_form(text)
+    out, i = [], hay.find(needle)
+    mark_start = bool(needle) and unicodedata.combining(needle[0])
+    while i != -1:
+        j = i + len(needle)
+        starts_ok = mark_start or not unicodedata.combining(hay[i])
+        ends_ok = j == len(hay) or not unicodedata.combining(hay[j])
+        if starts_ok and ends_ok:
+            st, en = min(omap[i:j]), max(omap[i:j]) + 1
+            out.append({"start": st, "end": en, "form_original": text[st:en]})
+        i = hay.find(needle, i + 1)
+    return out
+
+
+def _row(con: sqlite3.Connection, ayah_id: int, plan: list[tuple[str, str]], mode: str, needle: str) -> dict:
     s, a, text, digest = con.execute(
         "SELECT surah, ayah, text_original, text_sha256 FROM ayah WHERE id = ?", (ayah_id,)).fetchone()
     matches = []
     if mode == "exact":
-        hay, needle = con.execute("SELECT text_marks FROM ayah_norm WHERE ayah_id = ?",
-                                  (ayah_id,)).fetchone()[0], canonical_marks(query)
-        i = hay.find(needle)
-        while i != -1:
-            matches.append({"start": i, "end": i + len(needle), "form_original": text[i:i + len(needle)]})
-            i = hay.find(needle, i + 1)
-    elif words:
-        col = "form_strict" if level == "strict" else "form_loose"
-        toks = con.execute(f"SELECT start, end, form_original, {col} FROM token "  # noqa: S608 (fixed names)
+        matches = _exact_matches(text, needle)
+    elif plan:
+        toks = con.execute("SELECT start, end, form_original, form_strict, form_loose FROM token "
                            "WHERE ayah_id = ? AND kind = 'word' ORDER BY idx", (ayah_id,)).fetchall()
+        forms = [{"strict": t[3], "loose": t[4]} for t in toks]
         if mode == "phrase":
-            n = len(words)
+            n, lv = len(plan), plan[0][1]
+            words = [w for w, _ in plan]
             for i in range(len(toks) - n + 1):
-                if [t[3] for t in toks[i:i + n]] == words:
-                    matches.extend({"start": st, "end": en, "form_original": raw} for st, en, raw, _ in toks[i:i + n])
+                if [f[lv] for f in forms[i:i + n]] == words:
+                    matches.extend({"start": t[0], "end": t[1], "form_original": t[2]} for t in toks[i:i + n])
         else:
-            for st, en, raw, norm in toks:
-                if (any(norm.startswith(w) for w in words) if mode == "prefix" else norm in words):
-                    matches.append({"start": st, "end": en, "form_original": raw})
+            for t, f in zip(toks, forms):
+                if any(f[lv].startswith(w) if mode == "prefix" else f[lv] == w for w, lv in plan):
+                    matches.append({"start": t[0], "end": t[1], "form_original": t[2]})
     return {"ref": f"{s}:{a}", "surah": s, "ayah": a, "text_original": text, "text_sha256": digest,
             "matches": matches}
 
 
 def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int | None = None,
            offset: int = 0) -> dict:
-    """Search the index. ``limit`` None means all results (up to LIMIT_MAX per call is advised).
+    """Search the index. ``limit`` None means all results.
 
-    Word, phrase and prefix modes choose the normalisation level from the query: if it contains any
-    hamza form, matching is hamza-preserving (``strict``), otherwise hamza-insensitive (``loose``).
-    Exact mode uses the query as given (surrounding whitespace removed), ignoring only the order of marks
-    on a letter.
+    Word and prefix modes choose the normalisation level per query word: a word containing a hamza is
+    matched hamza-preserving (``strict``), a word without hamza hamza-insensitive (``loose``). Phrase mode
+    uses one level for the phrase (strict if any word has a hamza). Exact mode compares the query with the
+    verbatim text after NFD and canonical ordering of marks, and only at whole letters (a match never ends
+    between a letter and one of its marks).
     """
     if mode not in MODES:
         raise SearchError(f"unknown mode {mode!r}; use one of {', '.join(MODES)}")
@@ -156,30 +205,35 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
     query = query.strip()
     if not query:
         raise SearchError("empty query")
-    level = None
+    plan: list[tuple[str, str]] = []
+    needle = ""
     if mode == "exact":
-        words: list[str] = []
-        ids = [r[0] for r in con.execute(
-            "SELECT ayah_id FROM ayah_norm WHERE instr(text_marks, ?) > 0 ORDER BY ayah_id",
-            (canonical_marks(query),))]
+        needle = exact_form(query)[0]
+        cand = [r[0] for r in con.execute(
+            "SELECT ayah_id FROM ayah_norm WHERE instr(text_marks, ?) > 0 ORDER BY ayah_id", (needle,))]
+        texts = dict(con.execute(f"SELECT id, text_original FROM ayah WHERE id IN ({','.join('?' * len(cand))})",
+                                 cand)) if cand else {}
+        ids = [i for i in cand if _exact_matches(texts[i], needle)]
+        level_desc = "verbatim"
     else:
-        level = "strict" if has_hamza(query) else "loose"
-        words = query_words(query, level)
-        if not words:
+        plan = _plan(query, mode)
+        if not plan:
             raise SearchError("query has no searchable letters after normalisation")
-        col = "text_strict" if level == "strict" else "text_loose"
         ids = [r[0] for r in con.execute(
-            "SELECT rowid FROM ayah_fts WHERE ayah_fts MATCH ? ORDER BY rowid", (_fts_query(words, mode, col),))]
+            "SELECT rowid FROM ayah_fts WHERE ayah_fts MATCH ? ORDER BY rowid", (_fts_query(plan, mode),))]
+        levels = {lv for _, lv in plan}
+        level_desc = LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed"
     page = ids[offset:offset + limit if limit is not None else None]
-    return {"query": query, "query_norm": " ".join(words) if words else None, "mode": mode,
-            "match_level": {"strict": "hamza-preserving", "loose": "hamza-insensitive", None: "verbatim"}[level],
+    return {"query": query, "query_norm": " ".join(w for w, _ in plan) if plan else None, "mode": mode,
+            "match_level": level_desc,
+            "word_levels": [{"word": w, "level": LEVEL_NAME[lv]} for w, lv in plan],
             "total_ayat": len(ids), "offset": offset,
-            "results": [_row(con, i, words, mode, query, level) for i in page], "notice": DERIVED_NOTICE}
+            "results": [_row(con, i, plan, mode, needle) for i in page], "notice": DERIVED_NOTICE}
 
 
 def get_ayah(con: sqlite3.Connection, surah: int, ayah: int) -> dict | None:
     row = con.execute("SELECT id FROM ayah WHERE surah = ? AND ayah = ?", (surah, ayah)).fetchone()
-    return _row(con, row[0], [], "word", "", "loose") if row else None
+    return _row(con, row[0], [], "word", "") if row else None
 
 
 def main(argv: list[str] | None = None) -> int:

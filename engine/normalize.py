@@ -5,31 +5,24 @@ The canonical text is never passed back through these functions for display: sea
 carry the verbatim ayah. Normalisation is applied to (1) each word of the canonical text when the
 derived index is built and (2) the user's query, so that both meet in the same form.
 
-Version 2 defines two levels. Both first remove the same signs:
+Version 3. Every input (canonical word or query) is first decomposed to Unicode NFD, so a query gives
+the same result whether it was typed composed (أ, آ) or decomposed (ا + hamza sign, ا + maddah sign);
+Tanzil itself writes madd as a letter + U+0653 and some hamzas as tatweel + U+0654.
 
-* U+0610..U+061A  Arabic signs above/below (none occur in Tanzil Uthmani v1.1; kept for queries)
-* U+064B..U+0653, U+0655..U+065F  harakat, tanwin, shadda, sukun, maddah, hamza-below mark, others
-* U+0670          superscript (dagger) alef
-* U+06D6..U+06ED  Quranic annotation signs (pause marks, small high/low letters, small waw/yeh,
-                  sajdah sign, rounded zero, ...)
-* U+0640          tatweel
+Then:
 
-Letters are then mapped:
+* **strict** (hamza-preserving): a hamza sign (U+0654 above, U+0655 below) becomes the letter ء; if it sits
+  on an alef, waw, yeh or alef maksura, that seat letter is dropped (أ إ ؤ ئ → ء), so the spelling of the
+  seat does not matter (modern «شيئا» meets Uthmani «شَيْـًٔا»). A standalone ء stays.
+* **loose** (hamza-insensitive): hamza signs are removed and standalone ء is dropped (أ → ا, ؤ → و, ئ → ي).
 
-| Letter | ``strict`` (hamza-preserving) | ``loose`` (hamza-insensitive) |
-|---|---|---|
-| ٱ U+0671 alef wasla | ا | ا |
-| أ U+0623, إ U+0625 | ء | ا |
-| آ U+0622 alef madda | ءا (Uthmani spells it ءا) | ا |
-| ؤ U+0624 | ء | و |
-| ئ U+0626 | ء | ي |
-| ء U+0621 | ء | removed |
-| U+0654 hamza above (on tatweel or a letter) | ء | removed |
-| ى U+0649 alef maksura | ي | ي |
+Both levels then remove: harakat, tanwin, shadda, sukun, the maddah sign U+0653 (a lengthening mark,
+not a hamza), superscript alef U+0670, U+0610..U+061A, the Quranic annotation signs U+06D6..U+06ED and
+tatweel; and map ٱ (alef wasla) → ا, ى (alef maksura) → ي. Teh marbuta and all other letters stay.
 
-Teh marbuta and every other letter are unchanged. The ``strict`` level writes every hamza as ء whatever
-its seat, so «ماء» and «ما» stay distinct and «الآخرة» meets Uthmani «ٱلْـَٔاخِرَةِ». The ``loose`` level
-ignores hamza, for queries typed without it; there «ماء» and «ما» meet by design.
+The search chooses the level per query word: a word containing a hamza (after NFD: ء, U+0654 or U+0655)
+is matched strict, a word without hamza loose. «ماء» therefore matches only «ماء»; «ما» also matches
+«ماء». «آ» is a madd, not a hamza: «الآخرة» is matched loose and meets «ٱلْـَٔاخِرَةِ».
 
 Uthmani spellings that differ from modern spelling (a word written without an alef that modern
 spelling has, for example) are NOT rewritten: the engine does not guess spellings.
@@ -39,32 +32,40 @@ from __future__ import annotations
 import re
 import unicodedata
 
-NORMALIZATION_VERSION = 2
+NORMALIZATION_VERSION = 3
 LEVELS = ("strict", "loose")
 
-_STRIP = re.compile("[ؐ-ًؚ-ٕٓ-ٰٟۖ-ۭـ]")
-_TABLES = {
-    "strict": str.maketrans({
-        "ٱ": "ا", "أ": "ء", "إ": "ء", "آ": "ءا",
-        "ؤ": "ء", "ئ": "ء", "ٔ": "ء", "ى": "ي",
-    }),
-    "loose": str.maketrans({
-        "ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا",
-        "ؤ": "و", "ئ": "ي", "ء": None, "ٔ": None, "ى": "ي",
-    }),
-}
-HAMZA_CHARS = frozenset("ءأإآؤئٔ")
+_MARKS = "\u0610-\u061A\u064B-\u0653\u0656-\u065F\u0670\u06D6-\u06ED\u0640"
+_SEATED = re.compile("[\u0627\u0648\u064A\u0649]([\u064B-\u0653\u0656-\u065F\u0670]*)[\u0654\u0655]")
+_HAMZA_SIGN = re.compile("[\u0654\u0655]")
+_STRIP = re.compile(f"[{_MARKS}]")
+_LETTERS = str.maketrans({"\u0671": "\u0627", "\u0649": "\u064A"})
+HAMZA_CHARS = frozenset("\u0621\u0654\u0655")
 _WORD = re.compile(r"\S+")
 # Query words: runs of letters/digits after normalisation. Anything else separates words, as it does
 # for the FTS5 unicode61 tokenizer, so that match spans and FTS hits agree (e.g. "a-b" = "a b").
-_QUERY_SPLIT = re.compile(r"[\W_]+")
+QUERY_SPLIT = re.compile(r"[\W_]+")
 
 
 def normalize(text: str, level: str = "loose") -> str:
     """Return the normalised form of a word or phrase at ``level`` ('strict' or 'loose')."""
-    if level not in _TABLES:
+    if level not in LEVELS:
         raise ValueError(f"unknown level {level!r}")
-    return " ".join(_STRIP.sub("", text).translate(_TABLES[level]).split())
+    t = unicodedata.normalize("NFD", text)
+    if level == "strict":
+        t = _SEATED.sub("\u0621\\1", t)
+        t = _HAMZA_SIGN.sub("\u0621", t)
+    else:
+        t = _HAMZA_SIGN.sub("", t).replace("\u0621", "")
+    return " ".join(_STRIP.sub("", t).translate(_LETTERS).split())
+
+
+def has_hamza(text: str) -> bool:
+    return any(c in HAMZA_CHARS for c in unicodedata.normalize("NFD", text))
+
+
+def level_of(word: str) -> str:
+    return "strict" if has_hamza(word) else "loose"
 
 
 def canonical_marks(text: str) -> str:
@@ -86,13 +87,34 @@ def canonical_marks(text: str) -> str:
     return "".join(out)
 
 
-def has_hamza(text: str) -> bool:
-    return any(c in HAMZA_CHARS for c in text)
-
-
 def query_words(text: str, level: str) -> list[str]:
     """Normalise a query and split it into words the way the index tokenizer does."""
-    return [w for w in _QUERY_SPLIT.split(normalize(text, level)) if w]
+    return [w for w in QUERY_SPLIT.split(normalize(text, level)) if w]
+
+
+def exact_form(text: str) -> tuple[str, list[int]]:
+    """NFD + canonical mark order, with a map from each output position to its index in ``text``.
+
+    Used by exact search: two strings that differ only in composition (أ vs ا+U+0654) or in the order
+    of marks on a letter give the same exact form.
+    """
+    chars, origin = [], []
+    for i, ch in enumerate(text):
+        for d in unicodedata.normalize("NFD", ch):
+            chars.append(d)
+            origin.append(i)
+    out, omap, k = [], [], 0
+    while k < len(chars):
+        j = k + 1
+        while j < len(chars) and unicodedata.combining(chars[j]):
+            j += 1
+        # keep the base, sort its marks (stable) by combining class
+        idx = [k] + sorted(range(k + 1, j), key=lambda m: unicodedata.combining(chars[m])) \
+            if not unicodedata.combining(chars[k]) else sorted(range(k, j), key=lambda m: unicodedata.combining(chars[m]))
+        out.extend(chars[m] for m in idx)
+        omap.extend(origin[m] for m in idx)
+        k = j
+    return "".join(out), omap
 
 
 def tokens(text: str) -> list[tuple[int, int, str, str, str, str]]:

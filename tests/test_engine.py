@@ -3,11 +3,13 @@
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sqlite3
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -87,6 +89,36 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(build_index.BuildError):
             build_index.build(out / "quran-index.sqlite", fake)
         self.assertEqual(lock.read_bytes(), before)
+        (out / "quran-index.sqlite").unlink()
+        # a symlink pointing OUTSIDE the repository is refused too
+        victim = self.tmp / "victim.txt"
+        victim.write_text("keep")
+        (out / "quran-index.manifest.json").symlink_to(victim)
+        with self.assertRaises(build_index.BuildError):
+            build_index.build(out / "quran-index.sqlite", fake)
+        self.assertEqual(victim.read_text(), "keep")
+
+    def test_hardlinked_outputs_are_replaced_not_written_through(self):
+        d = self.tmp / "hl"
+        d.mkdir()
+        v1, v2 = self.tmp / "victim-index", self.tmp / "victim-manifest"
+        v1.write_text("keep1")
+        v2.write_text("keep2")
+        os.link(v1, d / "quran-index.sqlite")
+        os.link(v2, d / "quran-index.manifest.json")
+        build_index.build(d / "quran-index.sqlite", REPO)
+        self.assertEqual((v1.read_text(), v2.read_text()), ("keep1", "keep2"))
+
+    def test_mid_build_error_is_not_masked_and_leaves_no_temp_dir(self):
+        d = self.tmp / "err"
+        orig = build_index.tokens
+        build_index.tokens = lambda text: (_ for _ in ()).throw(build_index.BuildError("simulated"))
+        try:
+            with self.assertRaisesRegex(build_index.BuildError, "simulated"):
+                build_index.build(d / "quran-index.sqlite", REPO)
+        finally:
+            build_index.tokens = orig
+        self.assertEqual(list(d.iterdir()), [])
 
     def test_failed_build_keeps_previous_index(self):
         out = self.tmp / "keep" / "quran-index.sqlite"
@@ -271,6 +303,32 @@ class EngineTests(unittest.TestCase):
                          search.search(self.con, "الاخرة")["total_ayat"])
         self.assertGreater(search.search(self.con, "الآخرة")["total_ayat"], 0)
 
+    def test_queries_in_nfc_and_nfd_give_the_same_results(self):
+        for w in ("ٱلضَّآلِّينَ", "وَمَآ", "الأرض", "يَعْقِلُونَ", "مُؤْمِنِينَ"):
+            for mode in ("word", "exact"):
+                a = search.search(self.con, unicodedata.normalize("NFC", w), mode=mode)
+                b = search.search(self.con, unicodedata.normalize("NFD", w), mode=mode)
+                self.assertEqual([r["ref"] for r in a["results"]], [r["ref"] for r in b["results"]], (w, mode))
+            self.assertGreater(search.search(self.con, unicodedata.normalize("NFC", w))["total_ayat"], 0, w)
+
+    def test_exact_matches_whole_letters_only(self):
+        """«عَلَ» must not match inside «عَلَّ» (the shadda belongs to the letter)."""
+        r = search.search(self.con, "\u0639\u064e\u0644\u064e", mode="exact")
+        self.assertGreater(r["total_ayat"], 0)
+        for x in r["results"]:
+            self.assertTrue(x["matches"])
+            for m in x["matches"]:
+                self.assertNotIn("\u0651", m["form_original"])
+                self.assertEqual(x["text_original"][m["start"]:m["end"]], m["form_original"])
+
+    def test_word_levels_are_chosen_per_word(self):
+        r = search.search(self.con, "ماء ما")
+        self.assertEqual(r["match_level"], "mixed")
+        self.assertEqual([w["level"] for w in r["word_levels"]], ["hamza-preserving", "hamza-insensitive"])
+        both = ({x["ref"] for x in search.search(self.con, "ماء")["results"]}
+                & {x["ref"] for x in search.search(self.con, "ما")["results"]})
+        self.assertEqual({x["ref"] for x in r["results"]}, both)
+
     def test_separators_in_query_split_words_like_the_index(self):
         r = search.search(self.con, "لقوم-يعقلون", mode="phrase")
         self.assertEqual(r["total_ayat"], 8)
@@ -315,6 +373,34 @@ class EngineTests(unittest.TestCase):
             search.open_index(self._tampered("UPDATE ayah SET text_original = ?, text_sha256 = ? WHERE id = 1",
                                              (changed, sha(changed.encode()))))
 
+    def test_swapped_references_are_refused(self):
+        bad = self.tmp / "swap.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        c.execute("UPDATE ayah SET ayah = -1 WHERE surah = 2 AND ayah = 164")
+        c.execute("UPDATE ayah SET ayah = 164 WHERE surah = 2 AND ayah = 165")
+        c.execute("UPDATE ayah SET ayah = 165 WHERE surah = 2 AND ayah = -1")
+        c.commit()
+        c.close()
+        with self.assertRaises(search.SearchError):
+            search.open_index(bad)
+
+    def test_damaged_fts_index_is_refused_by_full_verification(self):
+        bad = self.tmp / "fts.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        row = c.execute("SELECT ayah_id, text_strict, text_loose FROM ayah_norm WHERE ayah_id = 3").fetchone()
+        c.execute("INSERT INTO ayah_fts(ayah_fts, rowid, text_strict, text_loose) VALUES ('delete', ?, ?, ?)", row)
+        c.commit()
+        c.close()
+        search.open_index(bad).close()
+        with self.assertRaises(search.SearchError):
+            search.open_index(bad, verify="full")
+
+    def test_missing_lock_is_a_clean_error(self):
+        with self.assertRaises(search.SearchError):
+            search._lock(self.tmp / "no-repo-here")
+
     def test_tampered_derived_data_is_refused_by_full_verification(self):
         bad = self._tampered("UPDATE ayah_norm SET text_loose = 'x' WHERE ayah_id = 1")
         search.open_index(bad).close()  # default level checks the Quran text only
@@ -342,14 +428,20 @@ class NormalizeTests(unittest.TestCase):
     def test_rules(self):
         self.assertEqual(normalize("ٱلْحَمْدُ لِلَّهِ"), "الحمد لله")
         self.assertEqual(normalize("أَإِآ"), "ااا")
-        self.assertEqual(normalize("أَإِآ", "strict"), "ءءءا")
+        self.assertEqual(normalize("أَإِآ", "strict"), "ءءا")  # آ is a madd, not a hamza
         self.assertEqual(normalize("هُدًى"), "هدي")
         self.assertEqual(normalize("مُؤْمِنٌ"), "مومن")
         self.assertEqual(normalize("مُؤْمِنٌ", "strict"), "مءمن")
         self.assertEqual(normalize("شَىْءٍ"), "شي")
         self.assertEqual(normalize("شَىْءٍ", "strict"), "شيء")
         self.assertEqual(normalize("مَا\u0653ءً", "strict"), "ماء")  # canonical spelling: alef + maddah sign
-        self.assertEqual(normalize("ٱلْـَٔاخِرَةِ", "strict"), normalize("الآخرة", "strict"))
+        self.assertEqual(normalize("ٱلْـَٔاخِرَةِ", "loose"), normalize("الآخرة", "loose"))
+        self.assertEqual(normalize("شَيْـًٔا", "strict"), normalize("شيئا", "strict"))  # seat ignored
+        self.assertEqual(normalize("\u0625", "strict"), "ء")  # hamza below is a hamza too
+        for w in ("ٱلضَّآلِّينَ", "الأرض", "مُؤْمِنٌ", "شَىْءٍ"):
+            for lv in ("strict", "loose"):
+                self.assertEqual(normalize(unicodedata.normalize("NFC", w), lv),
+                                 normalize(unicodedata.normalize("NFD", w), lv), (w, lv))
         self.assertEqual(normalize("رَحْمَةً"), "رحمة")  # teh marbuta kept
         self.assertEqual(normalize("ٱلرَّحْمَـٰنِ"), "الرحمن")  # tatweel + dagger alef removed
         with self.assertRaises(ValueError):
@@ -382,6 +474,32 @@ class LicenceTests(unittest.TestCase):
                 self.assertIsNone(bad_doc.search(text), str(f))
             else:
                 self.assertIsNone(bad.search(text), str(f))
+
+    def test_check_sources_reports_tracked_local_outputs(self):
+        import subprocess
+        sys.path.insert(0, str(REPO / "scripts"))
+        import check_sources
+        repo = Path(tempfile.mkdtemp(prefix="cs-git-"))
+        try:
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "build").mkdir()
+            (repo / "build" / "x.sqlite").write_bytes(b"x")
+            (repo / "engine" / "__pycache__").mkdir(parents=True)
+            (repo / "engine" / "__pycache__" / "y.pyc").write_bytes(b"y")
+            subprocess.run(["git", "-C", str(repo), "add", "-f", "."], check=True)
+            orig = check_sources.ROOT
+            check_sources.ROOT = repo
+            try:
+                self.assertEqual(sorted(check_sources.git_tracked_ignored_local()),
+                                 ["build/x.sqlite", "engine/__pycache__/y.pyc"])
+                # a git failure inside a checkout is an error, not silence
+                check_sources.ROOT = repo / "missing-subdir"
+                with self.assertRaises(RuntimeError):
+                    check_sources.git_tracked_ignored_local(require=True)
+            finally:
+                check_sources.ROOT = orig
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
 
     def test_build_output_is_never_committed(self):
         import subprocess

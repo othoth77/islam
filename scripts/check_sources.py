@@ -119,14 +119,25 @@ FM_FIELDS = {"licence_status": "licence", "provenance": "provenance", "integrity
 SHA40 = re.compile(r"[0-9a-f]{40}")
 
 
-def git_tracked_ignored_local() -> list[str]:
-    """Tracked files under build/ or any __pycache__/ (empty if git is unavailable or ROOT is not a checkout)."""
+def git_tracked_ignored_local(require: bool | None = None) -> list[str]:
+    """Tracked files under build/ or any __pycache__/.
+
+    If ROOT is a git checkout (``.git`` present) or ``require`` is true, a git failure raises RuntimeError
+    (reported as an error), so the check never passes silently. Without git metadata (e.g. a source
+    tarball) there is nothing tracked and the check is skipped.
+    """
+    if require is None:
+        require = (ROOT / ".git").exists()
+    if not require:
+        return []
     try:
         out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--", *sorted(IGNORED_LOCAL),
                               ":(glob)**/__pycache__/**"], capture_output=True, timeout=60)
-    except (OSError, subprocess.SubprocessError):
-        return []
-    return [p for p in out.stdout.decode("utf-8", "replace").split("\0") if p] if out.returncode == 0 else []
+    except (OSError, subprocess.SubprocessError) as e:
+        raise RuntimeError(f"git ls-files failed: {e}") from e
+    if out.returncode != 0:
+        raise RuntimeError(f"git ls-files failed: {out.stderr.decode('utf-8', 'replace').strip()}")
+    return [p for p in out.stdout.decode("utf-8", "replace").split("\0") if p]
 
 
 def sha(p: Path) -> str:
@@ -608,7 +619,11 @@ def main() -> int:
                 errors.extend(content_problems(rel.as_posix(), f.read_bytes()))
             except OSError as exc:
                 errors.append(f"{rel}: cannot be read ({type(exc).__name__})")
-    tracked = git_tracked_ignored_local()
+    try:
+        tracked = git_tracked_ignored_local()
+    except RuntimeError as e:
+        errors.append(f"cannot check for tracked files in build/ and __pycache__/: {e}")
+        tracked = []
     for rel in tracked:
         errors.append(f"{rel}: tracked by git inside a local-output folder (build/ or __pycache__/ must not be committed)")
     for e in entries:
