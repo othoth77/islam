@@ -5,7 +5,9 @@ The canonical text is never passed back through these functions for display: sea
 carry the verbatim ayah. Normalisation is applied to (1) each word of the canonical text when the
 derived index is built and (2) the user's query, so that both meet in the same form.
 
-Version 4 (v3 + the seat fix of 52:21: any mark may stand between a seat and its hamza sign). Every input (canonical word or query) is first decomposed to Unicode NFD, so a query gives
+Version 4 (v3 plus the 52:21 seat fix: any combining mark other than
+the hamza signs may stand between a seat and its hamza sign). Every input (canonical word or query)
+is first decomposed to Unicode NFD, so a query gives
 the same result whether it was typed composed (أ, آ) or decomposed (ا + hamza sign, ا + maddah sign);
 Tanzil itself writes madd as a letter + U+0653 and some hamzas as tatweel + U+0654.
 
@@ -36,8 +38,8 @@ NORMALIZATION_VERSION = 4
 LEVELS = ("strict", "loose")
 
 _MARKS = "\u0610-\u061A\u064B-\u0653\u0656-\u065F\u0670\u06D6-\u06ED\u0640"
-_SEATED = re.compile("[\u0627\u0648\u064A\u0649]([\u064B-\u0653\u0656-\u065F\u0670\u06D6-\u06ED]*)[\u0654\u0655]")
-# (any marks other than the hamza signs may stand between the seat and the sign after NFD reordering,
+_SEATED = re.compile("[\u0627\u0648\u064A\u0649]([\u064B-\u0653\u0656-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]*)[\u0654\u0655]")
+# (any combining mark other than the hamza signs may stand between the seat and the sign after NFD reordering,
 #  e.g. the small low meem U+06ED, class 220, sorts before U+0654, class 230, in 52:21 «ٱمْرِئٍۭ»)
 _HAMZA_SIGN = re.compile("[\u0654\u0655]")
 _STRIP = re.compile(f"[{_MARKS}]")
