@@ -393,6 +393,17 @@ class SourceRegisterTests(unittest.TestCase):
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
         self.assertFails(d, "distinct 12-word passages from quarantined works")
 
+    def test_leak_with_invisible_characters_beyond_bmp_fails(self):
+        """N2b: tag characters, variation selectors 17-256, musical format controls, Hangul fillers and
+        visible non-Arabic letters inside words, spread over files under the letter budget."""
+        d, words = self.leak_repo()
+        (d / "audits/notes").mkdir(parents=True)
+        inv = ["\U000E0020", "\U000E0100", "\U0001D173", "\u3164", "\u043e", "\U000E0001"]
+        for i in range(0, 1200, 60):
+            chunk = " ".join(w[:2] + inv[(i + k) % len(inv)] + w[2:] for k, w in enumerate(words[i:i + 60]))
+            (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
+        self.assertFails(d, "distinct 12-word passages from quarantined works")
+
     def test_leak_with_letter_variants_and_latin_fails(self):
         """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
         d, words = self.leak_repo()

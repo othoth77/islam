@@ -82,24 +82,11 @@ SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali
 # Counted after NFKC (presentation forms U+FB50-U+FEFF fold to base letters) with diacritics and
 # tatweel removed, over the basic and extended Arabic letter ranges.
 ARABIC_LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
-def _char_class(cats: set[str], extra: str = "") -> str:
-    chars = [c for c in range(0x10000) if unicodedata.category(chr(c)) in cats] + [ord(x) for x in extra]
-    chars.sort()
-    out, i = [], 0
-    while i < len(chars):
-        j = i
-        while j + 1 < len(chars) and chars[j + 1] == chars[j] + 1:
-            j += 1
-        out.append(re.escape(chr(chars[i])) + ("-" + re.escape(chr(chars[j])) if j > i else ""))
-        i = j + 1
-    return "[" + "".join(out) + "]"
-
-
-# Removed before counting or matching: combining marks (Mn: harakat, Quranic marks), invisible format
-# characters (Cf: ZWNJ, ZWJ, RLM, BOM, bidi controls), tatweel, and Latin letters or digits wedged
-# between two Arabic letters. HTML character references are decoded first.
-ARABIC_MARKS = re.compile(_char_class({"Mn", "Me", "Cf"}, "\u0640") + "|(?<=[\u0600-\u06FF])[A-Za-z0-9]+(?=[\u0600-\u06FF])")
-ARABIC_WORD = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]+")
+# Before matching, everything that is neither an Arabic letter nor whitespace is deleted: harakat and
+# Quranic marks, tatweel, punctuation, digits, Latin or Cyrillic letters wedged inside words, and every
+# invisible character in any plane (ZWNJ, bidi controls, tag characters, variation selectors, fillers).
+# HTML character references are decoded and the text NFKC-normalised first.
+NOT_ARABIC_LETTER_OR_SPACE = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF\s]+")
 FOLD = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
                       "\u0629": "\u0647", "\u06C3": "\u0647", "\u06C1": "\u0647", "\u06BE": "\u0647",
                       "\u06D5": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06D2": "\u064A",
@@ -136,11 +123,11 @@ def sha(p: Path) -> str:
 def normalise(text: str) -> str:
     if "&" in text:
         text = html.unescape(html.unescape(text))
-    return ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", text))
+    return unicodedata.normalize("NFKC", text)
 
 
 def arabic_words(text: str) -> list[str]:
-    return [w.translate(FOLD) for w in ARABIC_WORD.findall(normalise(text))]
+    return NOT_ARABIC_LETTER_OR_SPACE.sub("", normalise(text)).translate(FOLD).split()
 
 
 def arabic_letters(text: str) -> int:
