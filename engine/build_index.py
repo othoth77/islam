@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -34,9 +35,10 @@ if __package__ in (None, ""):
 
 from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QURAN_XML,  # noqa: E402
                QURAN_XML_SHA256, ROOT, SOURCE_LOCK, SURAH_COUNT, __version__)
-from .normalize import NORMALIZATION_VERSION, tokens  # noqa: E402
+from .normalize import NORMALIZATION_VERSION, canonical_marks, tokens  # noqa: E402
 
 LOCK_FILE = "engine/index-lock.json"
+WORDCHARS = re.compile(r"[^\W_]+")
 
 SCHEMA = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -58,17 +60,22 @@ CREATE TABLE token (                      -- DERIVED: whitespace tokens of text_
     idx INTEGER NOT NULL,                 -- 0-based token position in the ayah
     start INTEGER NOT NULL, end INTEGER NOT NULL,   -- text_original[start:end] == form_original
     form_original TEXT NOT NULL,
-    form_norm TEXT NOT NULL,              -- engine.normalize rules; '' for mark-only tokens
+    form_strict TEXT NOT NULL,            -- engine.normalize level 'strict' (hamza kept); '' for marks
+    form_loose TEXT NOT NULL,             -- engine.normalize level 'loose' (hamza ignored); '' for marks
     kind TEXT NOT NULL CHECK (kind IN ('word', 'mark')),
     PRIMARY KEY (ayah_id, idx)
 );
-CREATE INDEX token_norm ON token(form_norm);
+CREATE INDEX token_strict ON token(form_strict);
+CREATE INDEX token_loose ON token(form_loose);
 CREATE TABLE ayah_norm (                  -- DERIVED: normalised words of each ayah, space-joined
     ayah_id INTEGER PRIMARY KEY REFERENCES ayah(id),
-    text_norm TEXT NOT NULL
+    text_strict TEXT NOT NULL,
+    text_loose TEXT NOT NULL,
+    text_marks TEXT NOT NULL              -- text_original with each run of marks in canonical order
 );
 CREATE VIRTUAL TABLE ayah_fts USING fts5(
-    text_norm, content='ayah_norm', content_rowid='ayah_id', tokenize='unicode61 remove_diacritics 0'
+    text_strict, text_loose, text_marks UNINDEXED, content='ayah_norm', content_rowid='ayah_id',
+    tokenize='unicode61 remove_diacritics 0'
 );
 """
 
@@ -130,9 +137,31 @@ def parse(qx: bytes, mx: bytes) -> tuple[list[dict], list[tuple[int, int, str]]]
     return surahs, ayat
 
 
-def content_digest(con: sqlite3.Connection) -> str:
-    """sha256 over the canonical serialisation of every non-FTS table (independent of SQLite file layout)."""
+def tanzil_notice(qx: bytes) -> str:
+    """The copyright block exactly as Tanzil ships it in the source XML (required in derived files)."""
+    m = re.search(r"<!--(.*?)-->", qx.decode("utf-8"), re.S)
+    if not m or "Tanzil" not in m.group(1):
+        raise BuildError("Tanzil copyright block not found in the source")
+    return m.group(1).strip("\n")
+
+
+def ayah_text_digest(texts) -> str:
+    """sha256 over every verbatim ayah in mushaf order, each followed by a newline."""
     h = hashlib.sha256()
+    for t in texts:
+        h.update(t.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+def content_digest(con: sqlite3.Connection) -> str:
+    """sha256 over the schema (every CREATE statement, FTS definition included) and a canonical
+    serialisation of every non-FTS table. Independent of SQLite's file layout."""
+    h = hashlib.sha256()
+    for (sql,) in con.execute("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL "
+                              "AND name NOT LIKE 'ayah_fts_%' ORDER BY type, name"):
+        h.update(sql.encode())
+        h.update(b"\n")
     for table, order in (("meta", "key"), ("surah", "number"), ("ayah", "id"),
                          ("token", "ayah_id, idx"), ("ayah_norm", "ayah_id")):
         for row in con.execute(f"SELECT * FROM {table} ORDER BY {order}"):  # noqa: S608 (fixed names)
@@ -143,18 +172,20 @@ def content_digest(con: sqlite3.Connection) -> str:
 
 def build(out: Path, root: Path = ROOT) -> dict:
     """Build the index at ``out``. Returns the manifest (also written next to the index)."""
-    out = out.resolve()
+    out = Path(os.path.abspath(out)).resolve()
     root = root.resolve()
-    if out.is_relative_to(root) and not out.is_relative_to(root / "build"):
-        raise BuildError(f"refusing to write inside the repository outside build/: {out}")
+    manifest_path = out.with_suffix(".manifest.json")
+    for target in (out, manifest_path):
+        if target.is_symlink():
+            raise BuildError(f"refusing to write through a symbolic link: {target}")
+        if target.resolve().is_relative_to(root) and not target.resolve().is_relative_to(root / "build"):
+            raise BuildError(f"refusing to write inside the repository outside build/: {target}")
     qx, mx = read_sources(root)
     surahs, ayat = parse(qx, mx)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".quran-index-", suffix=".tmp", dir=out.parent)
-    os.close(fd)
-    tmp = Path(tmp_name)
+    tmpdir = Path(tempfile.mkdtemp(prefix=".quran-index-", dir=out.parent))  # private (0700) directory
+    tmp = tmpdir / "index.sqlite"
     try:
-        tmp.unlink()
         con = sqlite3.connect(tmp)
         con.execute("PRAGMA page_size = 4096")
         con.executescript(SCHEMA)
@@ -164,7 +195,9 @@ def build(out: Path, root: Path = ROOT) -> dict:
                 "metadata_sha256": sha256_bytes(mx), "derived_notice": (
                     "Tables token, ayah_norm and ayah_fts are derived search data. Only ayah.text_original "
                     "is Quran text; it is a verbatim copy of the Tanzil Quran Text (Uthmani, Version 1.1), "
-                    "Copyright (C) 2007-2026 Tanzil Project, CC BY 3.0, verbatim copies only, https://tanzil.net")}
+                    "CC BY 3.0, verbatim copies only, https://tanzil.net. The Tanzil copyright block is in "
+                    "meta key tanzil_notice."), "tanzil_notice": tanzil_notice(qx),
+                "ayah_text_sha256": ayah_text_digest(t for *_, t in ayat)}
         con.executemany("INSERT INTO meta VALUES (?, ?)", sorted(meta.items()))
         con.executemany("INSERT INTO surah VALUES (:number, :name_ar, :name_translit, :name_en, :revelation, "
                         ":revelation_order, :ayah_count, :bismillah_original)", surahs)
@@ -172,10 +205,14 @@ def build(out: Path, root: Path = ROOT) -> dict:
         for i, (s, a, text) in enumerate(ayat, 1):
             con.execute("INSERT INTO ayah VALUES (?, ?, ?, ?, ?)", (i, s, a, text, sha256_bytes(text.encode())))
             toks = tokens(text)
-            con.executemany("INSERT INTO token VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            [(i, j, st, en, raw, norm, kind) for j, (st, en, raw, norm, kind) in enumerate(toks)])
-            words = [norm for *_, norm, kind in toks if kind == "word"]
-            con.execute("INSERT INTO ayah_norm VALUES (?, ?)", (i, " ".join(words)))
+            con.executemany("INSERT INTO token VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                            [(i, j, *t) for j, t in enumerate(toks)])
+            words = [(st, lo) for _, _, _, st, lo, kind in toks if kind == "word"]
+            for st, lo in words:
+                if not (WORDCHARS.fullmatch(st) and WORDCHARS.fullmatch(lo)):
+                    raise BuildError(f"{s}:{a}: normalised word {st!r} contains a separator character")
+            con.execute("INSERT INTO ayah_norm VALUES (?, ?, ?, ?)",
+                        (i, " ".join(w[0] for w in words), " ".join(w[1] for w in words), canonical_marks(text)))
             n_tokens += len(toks)
             n_words += len(words)
         con.execute("INSERT INTO ayah_fts(ayah_fts) VALUES ('rebuild')")
@@ -187,6 +224,7 @@ def build(out: Path, root: Path = ROOT) -> dict:
     finally:
         if tmp.exists():
             tmp.unlink()
+        tmpdir.rmdir()
     manifest = {
         "engine_version": __version__, "schema_version": INDEX_SCHEMA_VERSION,
         "normalization_version": NORMALIZATION_VERSION,
@@ -194,16 +232,29 @@ def build(out: Path, root: Path = ROOT) -> dict:
         "metadata": {"path": METADATA_XML, "sha256": sha256_bytes(mx)},
         "counts": {"surahs": len(surahs), "ayat": len(ayat), "tokens": n_tokens, "words": n_words,
                    "marks": n_tokens - n_words},
+        "ayah_text_sha256": meta["ayah_text_sha256"],
         "content_sha256": digest,
         "file_sha256": sha256_bytes(out.read_bytes()),
         "sqlite_version": sqlite3.sqlite_version,
     }
-    out.with_suffix(".manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
-                                                 encoding="utf-8")
+    _atomic_write(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
     return manifest
 
 
-LOCK_KEYS = ("schema_version", "normalization_version", "source", "metadata", "counts", "content_sha256")
+def _atomic_write(path: Path, text: str) -> None:
+    """Write via a new temporary file and os.replace (which replaces a link, never its target)."""
+    fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+LOCK_KEYS = ("schema_version", "normalization_version", "source", "metadata", "counts", "ayah_text_sha256",
+             "content_sha256")
 
 
 def compare_lock(manifest: dict, root: Path = ROOT) -> list[str]:
@@ -232,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.update_lock:
             lock = {"note": "Expected result of engine/build_index.py. Change only together with a reviewed "
                             "change to the engine or its normalisation rules.", **{k: m[k] for k in LOCK_KEYS}}
-            (ROOT / LOCK_FILE).write_text(json.dumps(lock, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            _atomic_write(ROOT / LOCK_FILE, json.dumps(lock, ensure_ascii=False, indent=1) + "\n")
         print(f"built {out}: {m['counts']}, content_sha256 {m['content_sha256'][:16]}...")
         return 0
     except BuildError as e:

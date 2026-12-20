@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 __version__ = "0.1.0"
-INDEX_SCHEMA_VERSION = 1
+INDEX_SCHEMA_VERSION = 2
 
 ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 
