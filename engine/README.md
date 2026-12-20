@@ -9,11 +9,13 @@ A local, read-only search engine over the canonical Hafs text of this repository
   [`quran/metadata/source/tanzil-quran-uthmani-v1.1.xml`](../quran/metadata/source/tanzil-quran-uthmani-v1.1.xml).
   The source is only read. Its sha256 must equal the pinned value, or the build stops.
 - Searches words, phrases and word prefixes in normalised form (diacritics and Quranic marks removed,
-  alef and yeh variants unified). A query containing a hamza is matched hamza-preserving («ماء» ≠ «ما»);
-  a query without hamza ignores hamza. Exact mode finds substrings of the verbatim text, ignoring only
-  the order of marks on a letter.
-- Verifies the index on every open: each ayah against its sha256 and all ayat against the digest pinned
-  in [`index-lock.json`](index-lock.json); `verify="full"` also checks the derived tables.
+  alef and yeh variants unified). Each query word containing a hamza is matched hamza-preserving
+  («ماء» ≠ «ما»); a word without hamza ignores hamza. Queries typed composed or decomposed (NFC/NFD)
+  give the same results. Exact mode finds the query in the verbatim text at whole letters, ignoring only
+  composition and the order of marks on a letter.
+- Verifies the index on every open: each ayah against its sha256, and all references and texts against
+  the digest pinned in [`index-lock.json`](index-lock.json); `verify="full"` also checks the derived
+  tables and the full-text index.
 - Every result returns `surah:ayah`, the **verbatim** ayah (`text_original`), its sha256, and the
   character spans of the matched words in the verbatim text. The normalised form is never shown as
   Quran text.

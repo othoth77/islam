@@ -30,12 +30,13 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
                        ├── surah       number, names, revelation type/order, ayah_count, bismillah_original
                        ├── ayah        id, surah, ayah, text_original (verbatim), text_sha256
                        ├── token       ayah_id, idx, start, end, form_original, form_strict, form_loose, kind
-                       ├── ayah_norm   ayah_id, text_strict, text_loose (normalised words), text_marks
+                       ├── ayah_norm   ayah_id, text_strict, text_loose (normalised words), text_marks (NFD, marks ordered)
                        └── ayah_fts    FTS5 over text_strict and text_loose (external content, rowid = ayah.id)
                                                      ▼
                                        engine/search.py  (read-only connection, verified on open)
-                       word | phrase | prefix  -> FTS5: text_strict if the query has a hamza, else text_loose
-                       exact                   -> substring of text_marks (verbatim text, marks reordered)
+                       word | prefix  -> FTS5 per query word: text_strict if the word has a hamza, else text_loose
+                       phrase         -> FTS5 phrase in one column (text_strict if any word has a hamza)
+                       exact          -> text_marks prefilter, then whole-letter match mapped to verbatim spans
                                                      ▼
                        result: ref, surah, ayah, text_original, text_sha256, matches[{start,end,form_original}]
 ```
@@ -47,18 +48,20 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`__init__.py`](__init__.py) | Pinned paths, sha256, counts, versions |
 | [`normalize.py`](normalize.py) | Normalisation rules (v1) and tokenisation; used for the index and for queries |
 | [`build_index.py`](build_index.py) | Verify sources, parse, validate, build the index, write the manifest, compare with the lock |
-| [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all ayat; `full` adds `content_sha256`), search, fetch an ayah |
+| [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
 
-## Normalisation (v2)
+## Normalisation (v3)
 
-Defined in [`normalize.py`](normalize.py). Both levels remove harakat, tanwin, shadda, sukun, maddah,
-superscript alef, Quranic annotation signs (U+06D6–U+06ED) and tatweel, and map ٱ → ا, ى → ي.
-- **strict** (hamza-preserving): every hamza, whatever its seat (ء أ إ ؤ ئ, hamza above U+0654), becomes ء;
-  آ becomes ءا. «ماء» and «ما» stay distinct; «الآخرة» meets Uthmani «ٱلْـَٔاخِرَةِ».
-- **loose** (hamza-insensitive): أ إ آ → ا, ؤ → و, ئ → ي, ء and U+0654 dropped. «ما» also finds «ماء».
+Defined in [`normalize.py`](normalize.py). Input is first decomposed to NFD, so composed and decomposed
+typing give the same result (Tanzil itself writes madd as letter + U+0653 and some hamzas on tatweel).
+- **strict** (hamza-preserving): a hamza sign becomes ء; on alef, waw, yeh or alef maksura the seat is
+  dropped (أ إ ؤ ئ → ء). «ماء» and «ما» stay distinct; modern «شيئا» meets Uthmani «شَيْـًٔا».
+- **loose** (hamza-insensitive): hamza signs and ء removed (أ → ا, ؤ → و, ئ → ي). «ما» also finds «ماء».
 
-The search uses strict when the query contains any hamza form, loose otherwise, and reports which
-(`match_level`). Teh marbuta and all other letters stay. Uthmani spellings are not rewritten into modern spelling, so a
+Both remove harakat, tanwin, shadda, sukun, the maddah sign (a lengthening mark, not a hamza), superscript
+alef, Quranic annotation signs (U+06D6–U+06ED) and tatweel, and map ٱ → ا, ى → ي. The search picks the
+level per query word (per phrase in phrase mode) and reports it (`match_level`, `word_levels`). Teh
+marbuta and all other letters stay. Uthmani spellings are not rewritten into modern spelling, so a
 modern-spelling query can miss a word whose Uthmani rasm differs (for example السموات vs. السمٰوٰت,
 which normalises to السموت). This is a known limit, reported, not hidden: see [TESTING.md](TESTING.md).
 

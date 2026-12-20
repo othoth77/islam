@@ -26,29 +26,31 @@ place only when complete, so a failed build leaves the previous index untouched 
 - `content_sha256` is a sha256 over every `CREATE` statement (FTS definition and tokenizer included)
   and a canonical JSON serialisation of every row of `meta`, `surah`, `ayah`, `token` and `ayah_norm`,
   in key order. It does not depend on SQLite's file layout.
-- `ayah_text_sha256` is a sha256 over the 6,236 verbatim ayat in mushaf order (each followed by a
-  newline). `search.open_index` checks it on every open.
+- `ayah_text_sha256` is a sha256 over `"surah:ayah<TAB>text<LF>"` for the 6,236 ayat in mushaf order,
+  so both texts and references are pinned. `search.open_index` checks it on every open.
+- The same `content_sha256` was obtained with Python 3.14.4 / SQLite 3.46.1 and Python 3.12.14 /
+  SQLite 3.53.1.
 - [`index-lock.json`](index-lock.json) pins the expected schema and normalisation versions, source
   hashes, counts and `content_sha256`. CI and `--check` rebuild and compare.
 - With the same SQLite version, two builds give byte-identical files (tested). Across SQLite versions,
   the file bytes may differ; `content_sha256` must not.
 - Change the lock (`--update-lock`) only together with a reviewed change to the engine or its rules.
 
-Current lock (engine 0.1.0, schema 2, normalisation 2): 114 surahs, 6,236 ayat, 81,812 tokens
-(77,433 words, 4,379 marks), `ayah_text_sha256 = 092674c54cea47b7c9133edb377903ec62c058929911c260b70ee980d803ca3d`,
-`content_sha256 = eb46a384fe533b7cbe82aafab97f546282ff0db05383fd3adf15ab059a34434d`.
+Current lock (engine 0.1.0, schema 2, normalisation 3): 114 surahs, 6,236 ayat, 81,812 tokens
+(77,433 words, 4,379 marks), `ayah_text_sha256 = eecd1afc48473fedc7f6630604e214b286d72e5ba37fec5f5212afbf24d4aaf5`,
+`content_sha256 = 96a12b3c90ccf33b40c432ff832cef1853cab739d36f47a0c1e4ff4eda4d084c`.
 
 ## Measured cost (Haddad, Python 3.14.4, SQLite 3.46.1, 2026-12-20)
 
 | Measure | Value |
 |---|---|
-| Build time (wall) | 2.1 s |
+| Build time (wall) | 3.0 s |
 | Peak memory (max RSS) | 50.8 MB |
 | Index size | 14.4 MB |
-| Open with default verification (all ayat hashed) | 51 ms |
-| Open with `verify="full"` | 669 ms |
-| Word query «يعقلون» (22 ayat, first 20 returned) | 1.2 ms |
-| Word query «الله» (1,567 ayat) | 1.9 ms |
-| Exact substring «يَعْقِلُونَ» | 7.5 ms |
+| Open with default verification (all ayat hashed) | 53 ms |
+| Open with `verify="full"` | 725 ms |
+| Word query «يعقلون» (22 ayat, first 20 returned) | 1.4 ms |
+| Word query «الله» (1,567 ayat) | 2.1 ms |
+| Exact «يَعْقِلُونَ» | 14.5 ms |
 
 Single-machine figures, averaged over 20 runs; they are indications, not benchmarks.
