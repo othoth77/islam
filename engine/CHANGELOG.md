@@ -1,5 +1,10 @@
 # Engine changelog
 
+## Unreleased — P4 (evaluation only)
+
+- P4: semantic-search evaluation (engine/eval/, SEMANTIC.md). Evaluation only; no model or dependency
+  added to the engine runtime.
+
 ## Unreleased — P5 (local API and cite-only assistant)
 
 - Read-only HTTP API (`python3 -m engine.api`, stdlib, `127.0.0.1` only by default) with `/search`,
