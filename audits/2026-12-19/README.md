@@ -23,6 +23,7 @@ These are working audits, not legal opinions and not scholarly reviews. Citation
 | [research-backlog-agent.md](research-backlog-agent.md) | Candidate works with OpenITI identifiers and rights flags |
 | [independent-review-round1.md](independent-review-round1.md), [independent-review.md](independent-review.md), [independent-review-round3.md](independent-review-round3.md) | Independent reviews: round 1 REQUEST CHANGES; round 2 and round 3 (owner's quarantine decision) APPROVE WITH CONDITIONS, conditions addressed in addenda |
 | [local-ci-evidence.txt](local-ci-evidence.txt) | Output of every check and the release gate on commit 0ed692b, plus the GitHub Actions billing-lock message |
+| [local-ci-2026-12-20/](local-ci-2026-12-20/README.md) | Local CI run of PR #2 at e2a41a3: every check passes; release gate BLOCKED (G6, G8); full logs and harness |
 
 ## What was changed as a result
 
