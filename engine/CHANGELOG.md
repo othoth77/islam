@@ -15,6 +15,9 @@
 - Independent review round 2 addressed: NFC/NFD queries, references in the pinned digest, FTS integrity
   in full verification, whole-letter exact matching, symlink check before resolving, error not masked
   by temp cleanup, check_sources fails closed inside a checkout, hamza level per word, file modes.
+- Seat rule fixed for marks that NFD orders between a seat letter and its hamza sign (small low meem in
+  52:21 «ٱمْرِئٍۭ»; found by the P2/P3 independent statistics test); strict forms checked against an
+  independent derivation.
 - Reproducible build with `content_sha256` and `index-lock.json`; `--check` mode used by CI.
 - Tests: source integrity, counts, round trip, reference counts (22, 24), reproducibility, licence rules.
 - MIT licence for `engine/`.

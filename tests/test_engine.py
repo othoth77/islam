@@ -328,6 +328,24 @@ class EngineTests(unittest.TestCase):
                 self.assertEqual(r["match_level"], "hamza-preserving", (q, form))
         self.assertEqual(search.search(self.con, "آمنوا")["match_level"], "hamza-insensitive")  # madd only
 
+    def test_strict_forms_never_keep_a_seat_before_a_hamza(self):
+        """Every indexed strict form equals an independent derivation: keep base characters (combining
+        class 0, tatweel included) and the hamza signs; a seat letter immediately followed by a hamza sign
+        -> ء (a tatweel in between blocks it: «يَـٰٓـَٔادَمُ» is يا + آدم); other hamza signs -> ء; drop
+        tatweel; ٱ -> ا, ى -> ي."""
+        def independent(raw):
+            kept = [c for c in unicodedata.normalize("NFD", raw)
+                    if c in "\u0654\u0655" or (unicodedata.combining(c) == 0 and unicodedata.category(c) in ("Lo", "Lm"))]
+            t = re.sub("[\u0627\u0648\u064A\u0649][\u0654\u0655]", "\u0621", "".join(kept))
+            t = re.sub("[\u0654\u0655]", "\u0621", t)
+            t = re.sub("[\u0640\u06E5\u06E6]", "", t)  # tatweel, small waw, small yeh (annotation signs)
+            return t.replace("\u0671", "\u0627").replace("\u0649", "\u064A")
+        bad = [(raw, st) for raw, st in self.con.execute(
+            "SELECT form_original, form_strict FROM token WHERE kind = 'word'") if st != independent(raw)]
+        self.assertEqual(bad, [])
+        refs = [r["ref"] for r in search.search(self.con, "امرئ")["results"]]
+        self.assertIn("52:21", refs)
+
     def test_word_levels_are_chosen_per_word(self):
         r = search.search(self.con, "ماء ما")
         self.assertEqual(r["match_level"], "mixed")
@@ -445,6 +463,9 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(normalize("ٱلْـَٔاخِرَةِ", "loose"), normalize("الآخرة", "loose"))
         self.assertEqual(normalize("شَيْـًٔا", "strict"), normalize("شيئا", "strict"))  # seat ignored
         self.assertEqual(normalize("\u0625", "strict"), "ء")  # hamza below is a hamza too
+        # 52:21: small low meem between the yeh seat and the hamza sign after NFD reordering
+        self.assertEqual(normalize("ٱمْرِئٍۭ", "strict"), normalize("امرئ", "strict"))
+        self.assertEqual(normalize("ٱمْرِئٍۭ", "strict"), "امرء")
         for w in ("ٱلضَّآلِّينَ", "الأرض", "مُؤْمِنٌ", "شَىْءٍ"):
             for lv in ("strict", "loose"):
                 self.assertEqual(normalize(unicodedata.normalize("NFC", w), lv),

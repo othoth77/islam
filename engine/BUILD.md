@@ -38,7 +38,7 @@ place only when complete, so a failed build leaves the previous index untouched 
 
 Current lock (engine 0.1.0, schema 2, normalisation 3): 114 surahs, 6,236 ayat, 81,812 tokens
 (77,433 words, 4,379 marks), `ayah_text_sha256 = eecd1afc48473fedc7f6630604e214b286d72e5ba37fec5f5212afbf24d4aaf5`,
-`content_sha256 = 96a12b3c90ccf33b40c432ff832cef1853cab739d36f47a0c1e4ff4eda4d084c`.
+`content_sha256 = ecfdfc47202aba3c850e4f8a90400c4aca168d35528a68e890d63f156cf864d2`.
 
 ## Measured cost (Haddad, Python 3.14.4, SQLite 3.46.1, 2026-12-20)
 

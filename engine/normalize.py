@@ -36,7 +36,9 @@ NORMALIZATION_VERSION = 3
 LEVELS = ("strict", "loose")
 
 _MARKS = "\u0610-\u061A\u064B-\u0653\u0656-\u065F\u0670\u06D6-\u06ED\u0640"
-_SEATED = re.compile("[\u0627\u0648\u064A\u0649]([\u064B-\u0653\u0656-\u065F\u0670]*)[\u0654\u0655]")
+_SEATED = re.compile("[\u0627\u0648\u064A\u0649]([\u064B-\u0653\u0656-\u065F\u0670\u06D6-\u06ED]*)[\u0654\u0655]")
+# (any marks other than the hamza signs may stand between the seat and the sign after NFD reordering,
+#  e.g. the small low meem U+06ED, class 220, sorts before U+0654, class 230, in 52:21 «ٱمْرِئٍۭ»)
 _HAMZA_SIGN = re.compile("[\u0654\u0655]")
 _STRIP = re.compile(f"[{_MARKS}]")
 _LETTERS = str.maketrans({"\u0671": "\u0627", "\u0649": "\u064A"})
