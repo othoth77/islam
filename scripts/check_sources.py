@@ -38,6 +38,7 @@ import json
 import os
 import re
 import subprocess
+import unicodedata
 import sys
 from pathlib import Path
 
@@ -76,7 +77,22 @@ SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali
                 "quran/riwayat/hafs", "quran/riwayat/qalun", "quran/riwayat/warsh"}
 # Arabic-letter budget for every file that is not part of a published, hash-locked work.
 # The largest such file had 3,230 letters on 2026-12-20; one quarantined volume has well over 100,000.
-ARABIC_LETTER = re.compile(r"[\u0621-\u064A]")
+# Counted after NFKC (presentation forms U+FB50-U+FEFF fold to base letters) with diacritics and
+# tatweel removed, over the basic and extended Arabic letter ranges.
+ARABIC_LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
+ARABIC_MARKS = re.compile(r"[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]")
+ARABIC_WORD = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]+")
+FOLD = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
+                      "\u0629": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06A9": "\u0643"})
+# Leak check: every file in the tree is compared with the 166 files of the quarantined works as
+# they were last published (read from git). A shingle is 12 consecutive normalised words; shingles
+# that also occur in the published Hafs text are ignored, so quoting the Quran is not a leak.
+SHINGLE = 12
+LEAK_MAX_FILE = 40    # shared shingles allowed in one file (the tree had at most 8 on 2026-12-20)
+LEAK_MAX_TOTAL = 150  # distinct shared shingles allowed across the whole tree (splitting a text)
+REVIEW_DIR = "sources/reviews"
+REVIEW_MIN_BYTES = 200
+REVIEW_FIELDS = ("work_id", "review", "reviewer", "date", "conclusion")
 ARABIC_MAX_CONTENT = 2000   # navigation and editorial pages in the content directories
 ARABIC_MAX_OTHER = 5000     # docs, audits, sources, scripts
 NONCONTENT_MAX = 128 * 1024
@@ -95,6 +111,100 @@ SHA40 = re.compile(r"[0-9a-f]{40}")
 
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def arabic_words(text: str) -> list[str]:
+    t = ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", text))
+    return [w.translate(FOLD) for w in ARABIC_WORD.findall(t)]
+
+
+def arabic_letters(text: str) -> int:
+    return len(ARABIC_LETTER.findall(ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", text))))
+
+
+def shingles(words: list[str]) -> set[str]:
+    return {" ".join(words[i:i + SHINGLE]) for i in range(len(words) - SHINGLE + 1)}
+
+
+def quarantined_body(text: str) -> str:
+    """Body text of a quarantined file as committed: no OpenITI header, front matter or note."""
+    text = text.split("#META#Header#End#", 1)[-1]
+    if text.startswith("---\n"):
+        text = text.split("\n---\n", 1)[-1]
+    return "\n".join(line for line in text.split("\n") if not line.startswith("> "))
+
+
+def check_review_record(e: dict, kind: str, err) -> None:
+    """A review marked done or partial needs a real record: a non-empty Markdown file inside
+    sources/reviews/ (no absolute path, '..', symlink or directory) whose front matter names this
+    work, the review kind, the reviewer, the date and the conclusion."""
+    rec = (e.get("review_records") or {}).get(kind)
+    if not rec or not isinstance(rec, str):
+        err(f"{kind} recorded but no review record file in review_records.{kind}")
+        return
+    rp = Path(rec)
+    if rp.is_absolute() or ".." in rp.parts or not rec.startswith(REVIEW_DIR + "/") or rp.suffix != ".md":
+        err(f"review_records.{kind}={rec!r} must be a .md file inside {REVIEW_DIR}/")
+        return
+    p = ROOT / rp
+    if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to((ROOT / REVIEW_DIR).resolve()):
+        err(f"review_records.{kind}={rec!r}: no review record file there (or a symlink/directory)")
+        return
+    try:
+        text = p.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        err(f"review_records.{kind}={rec!r} is not UTF-8 text")
+        return
+    head = text.split("\n---\n", 1)[0] if text.startswith("---\n") else ""
+    got = {k: (m.group(1).strip() if (m := re.search(rf"^{k}:[ \t]*(.*)$", head, re.M)) else "") for k in REVIEW_FIELDS}
+    missing = [k for k in REVIEW_FIELDS if not got[k]]
+    if len(text.encode("utf-8")) < REVIEW_MIN_BYTES or missing:
+        err(f"review_records.{kind}={rec!r}: record too short or front matter missing {missing}")
+    elif got["work_id"] != e.get("id") or got["review"] != kind or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", got["date"]):
+        err(f"review_records.{kind}={rec!r}: front matter must say work_id: {e.get('id')}, review: {kind}, date: YYYY-MM-DD")
+
+
+def check_leaks(entries: list[dict], errors: list[str]) -> None:
+    """F2: no quarantined text may come back, whole, split across files, re-encoded or re-shaped."""
+    quarantined = [e for e in entries if e.get("publication") == "quarantined" and e.get("last_published")]
+    if not quarantined:
+        return
+    quran = set()
+    for e in entries:
+        if e.get("publication") == "published" and e.get("id", "").startswith("quran-"):
+            for rel in e.get("sha256") or {}:
+                p = ROOT / rel
+                if p.suffix == ".md" and p.is_file():
+                    quran |= shingles(arabic_words(p.read_text(encoding="utf-8", errors="replace")))
+    where: dict[str, list[str]] = {}
+    for f in ROOT.rglob("*"):
+        if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
+            continue
+        rel = str(f.relative_to(ROOT))
+        for sh in shingles(arabic_words(f.read_bytes().decode("utf-8", errors="replace"))) - quran:
+            where.setdefault(sh, []).append(rel)
+    per_file: dict[str, set] = {}
+    total: set[str] = set()
+    for e in quarantined:
+        lp = e["last_published"]
+        for path in lp.get("sha256") or {}:
+            blob = git("show", f"{lp.get('commit')}:{path}")
+            if blob.returncode:
+                errors.append(f"{e.get('id')}: cannot read {path} at last_published commit for the leak check")
+                continue
+            words = arabic_words(quarantined_body(blob.stdout.decode("utf-8", errors="replace")))
+            for i in range(len(words) - SHINGLE + 1):
+                sh = " ".join(words[i:i + SHINGLE])
+                if sh in where:
+                    total.add(sh)
+                    for rel in where[sh]:
+                        per_file.setdefault(rel, set()).add(sh)
+    for rel, shs in sorted(per_file.items()):
+        if len(shs) > LEAK_MAX_FILE:
+            errors.append(f"{rel}: {len(shs)} 12-word passages from quarantined works (limit {LEAK_MAX_FILE})")
+    if len(total) > LEAK_MAX_TOTAL:
+        errors.append(f"tree holds {len(total)} distinct 12-word passages from quarantined works "
+                      f"across {len(per_file)} files (limit {LEAK_MAX_TOTAL})")
 
 
 def files_under(rel: str) -> list[Path]:
@@ -166,16 +276,12 @@ def check_entry(e: dict, errors: list[str]) -> None:
             err(f"dimension {d}={dims.get(d)!r} not in {sorted(allowed)}")
     for d in ("human_comparison", "scholarly_review"):
         if dims.get(d) in {"done", "partial"}:
-            rec = (e.get("review_records") or {}).get(d)
-            if not rec or not (ROOT / rec).is_file():
-                err(f"{d}={dims.get(d)} but no review record file in review_records.{d}")
+            check_review_record(e, d, err)
     ev = e.get("licence_evidence") or {}
     if ev.get("legal_review") not in LEGAL_REVIEW:
         err(f"licence_evidence.legal_review={ev.get('legal_review')!r} not in {sorted(LEGAL_REVIEW)}")
     if ev.get("legal_review") == "done":
-        rec = (e.get("review_records") or {}).get("legal_review")
-        if not rec or not (ROOT / rec).is_file():
-            err("legal_review=done but no review record file in review_records.legal_review")
+        check_review_record(e, "legal_review", err)
     if not ev.get("basis"):
         err("licence_evidence.basis is empty")
     prov = e.get("provenance_detail") or {}
@@ -293,9 +399,11 @@ def main() -> int:
             errors.append(f"{rel}: {size} bytes outside the content directories (limit {NONCONTENT_MAX})")
         if f not in covered or covered[f] == "project-editorial":
             try:
-                n = len(ARABIC_LETTER.findall(f.read_text(encoding="utf-8")))
-            except (UnicodeDecodeError, OSError):
-                n = 0
+                n = arabic_letters(f.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, OSError) as exc:
+                errors.append(f"{rel}: not readable as UTF-8 text ({type(exc).__name__}); "
+                              "every file outside a published work must be plain UTF-8")
+                continue
             limit = ARABIC_MAX_CONTENT if rel.parts[0] in CONTENT_DIRS else ARABIC_MAX_OTHER
             if n > limit:
                 errors.append(f"{rel}: {n} Arabic letters (limit {limit} for a file that is not a published, "
@@ -320,6 +428,7 @@ def main() -> int:
             continue
         for m in CLAIM_RE.finditer(f.read_text(encoding="utf-8", errors="replace")):
             errors.append(f"{f.relative_to(ROOT)}: wording claims clearance/verification: {m.group(0)!r}")
+    check_leaks(entries, errors)
     for e in errors:
         print("ERROR:", e)
     summary = ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))

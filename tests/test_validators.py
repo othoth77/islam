@@ -312,6 +312,91 @@ class SourceRegisterTests(unittest.TestCase):
         d = self.make([entry()], files={"fiqh/w1/vol-01.md": "نص\n", "fiqh/README.md": "كتب " * 800})
         self.assertFails(d, "Arabic letters")
 
+    def test_undecodable_file_fails_closed(self):
+        """F2-R1: a file that is not UTF-8 is an error, not 0 letters."""
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "نص\n"})
+        (d / "audits").mkdir()
+        (d / "audits/notes.txt").write_bytes("كتاب ".encode("utf-16"))
+        self.assertFails(d, "not readable as UTF-8")
+
+    def test_presentation_forms_are_counted(self):
+        """F2-R2: Arabic presentation forms (U+FB50-U+FEFF) count as letters."""
+        import unicodedata
+        forms = {unicodedata.normalize("NFKC", chr(c)): chr(c) for c in range(0xFE80, 0xFEFC)
+                 if len(unicodedata.normalize("NFKC", chr(c))) == 1}
+        text = "".join(forms.get(ch, ch) for ch in "كتب العلم " * 300)
+        self.assertNotRegex(text, "[\u0621-\u064A]")
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "نص\n", "fiqh/README.md": text})
+        self.assertFails(d, "Arabic letters")
+
+    def test_review_record_must_be_confined_and_structured(self):
+        """F4-R1."""
+        for rec, needle in (("../../../../etc/hostname", "must be a .md file inside"),
+                            ("README.md", "must be a .md file inside"),
+                            ("sources/reviews/../../README.md", "must be a .md file inside"),
+                            ("sources/reviews/w1-legal.md", "no review record file")):
+            e = entry(review_records={"legal_review": rec})
+            e["licence_evidence"]["legal_review"] = "done"
+            self.assertFails(self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "README.md": "x\n"}), needle)
+        e = entry(review_records={"legal_review": "sources/reviews/w1-legal.md"})
+        e["licence_evidence"]["legal_review"] = "done"
+        self.assertFails(self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "sources/reviews/w1-legal.md": ""}),
+                         "too short")
+        good = ("---\nwork_id: w1\nreview: legal_review\nreviewer: A. Person (counsel)\ndate: 2027-01-05\n"
+                "conclusion: redistribution permitted under CC BY-NC-SA 4.0\n---\n\n" + "Reasoning. " * 20)
+        r = run("check_sources.py", self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "sources/reviews/w1-legal.md": good}))
+        self.assertEqual(r.returncode, 0, r.stdout)
+        wrong = good.replace("work_id: w1", "work_id: w2")
+        self.assertFails(self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "sources/reviews/w1-legal.md": wrong}),
+                         "front matter must say work_id: w1")
+
+    def leak_repo(self):
+        """A quarantined work of about 3,000 distinct-looking words, committed then removed."""
+        import random
+        rnd = random.Random(7)
+        letters = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
+        body = " ".join("".join(rnd.choice(letters) for _ in range(rnd.randint(3, 7))) for _ in range(3000))
+        d, _ = self.make_quarantined_with({"fiqh/w1/vol-01.md": "---\nwork_id: w1\n---\n\n" + body + "\n"})
+        return d, body.split()
+
+    def make_quarantined_with(self, files):
+        e = entry(publication="quarantined", redistribution="uncertain",
+                  quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
+        e["dimensions"]["licence"] = "uncertain"
+        d = self.make([], files=files)
+        g = lambda *a: subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                                      check=True, capture_output=True, text=True).stdout.strip()
+        g("init", "-q"); g("add", "-A"); g("commit", "-qm", "import")
+        lp = {"commit": g("rev-parse", "HEAD"), "sha256": {rel: sha(d / rel) for rel in files}}
+        g("rm", "-rq", "fiqh/w1"); g("commit", "-qm", "quarantine")
+        e["last_published"] = lp
+        (d / "sources/source-register.json").write_text(json.dumps({"schema_version": 2, "works": [e]}), encoding="utf-8")
+        return d, lp
+
+    def test_leak_check_baseline_passes(self):
+        d, _ = self.leak_repo()
+        r = run("check_sources.py", d)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_leak_split_across_small_files_fails(self):
+        """F2-R3: pieces each under the letter budget still add up to a leak."""
+        d, words = self.leak_repo()
+        (d / "audits/notes").mkdir(parents=True)
+        for i in range(0, 1200, 60):
+            (d / f"audits/notes/n{i:04d}.md").write_text(" ".join(words[i:i + 60]) + "\n", encoding="utf-8")
+        self.assertFails(d, "distinct 12-word passages from quarantined works")
+
+    def test_leak_in_one_file_with_reshaped_letters_fails(self):
+        """F2-R2: diacritics, tatweel and presentation forms do not hide a pasted passage."""
+        import unicodedata
+        d, words = self.leak_repo()
+        forms = {unicodedata.normalize("NFKC", chr(c)): chr(c) for c in range(0xFE80, 0xFEFC)
+                 if len(unicodedata.normalize("NFKC", chr(c))) == 1}
+        text = " ".join("\u0640".join(forms.get(ch, ch) for ch in w) + "\u064e" for w in words[:400])
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/page.md").write_text(text + "\n", encoding="utf-8")
+        self.assertFails(d, "12-word passages from quarantined works (limit")
+
     def test_review_done_without_record_fails(self):
         e = entry()
         e["dimensions"]["scholarly_review"] = "done"
@@ -559,6 +644,38 @@ class RepositoryStateTests(unittest.TestCase):
             total += len(lp["sha256"])
         self.assertEqual(total, 113 + 53)
 
+    # F1-R1: the commit each quarantined work was last published at is pinned here as well, so the
+    # fingerprint record cannot be moved to a later re-import without changing this test.
+    LAST_PUBLISHED_AT = {
+        "23535ce": ["ibana-ashari", "lumat-itiqad", "maqalat-islamiyyin", "aqida-tahawiyya", "mukhtasar-quduri",
+                    "zad-mustaqni", "durr-thamin-mayyara", "mudawwana", "mukhtasar-khalil", "risala-ibn-abi-zayd",
+                    "matn-abi-shuja", "sunan-abi-dawud", "sahih-bukhari", "sunan-ibn-majah", "sahih-muslim",
+                    "muwatta-malik", "sunan-nasai", "jami-tirmidhi", "bidaya-nihaya", "tarikh-tabari",
+                    "siyar-alam-nubala", "sirat-ibn-hisham", "tafsir-jalalayn"],
+        "f09c6d4": ["umdat-fiqh", "tafsir-qurtubi", "tafsir-tabari"],
+        "02dad7f": ["tafsir-ibn-kathir"],
+    }
+
+    def test_last_published_commits_pinned(self):
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
+        got = {w["id"]: w["last_published"]["commit"][:7] for w in reg["works"] if w["publication"] == "quarantined"}
+        want = {i: c for c, ids in self.LAST_PUBLISHED_AT.items() for i in ids}
+        self.assertEqual(got, want)
+
+    def test_every_quarantine_requires_recorded_legal_review(self):
+        """F7."""
+        reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))["works"]
+        ra_works = json.loads((REPO / "sources/rights-assessments.json").read_text(encoding="utf-8"))["works"]
+        pairs = [("register", w["id"], w.get("publication"), (w.get("quarantine") or {}).get("required_action", ""))
+                 for w in reg] + [("assessments", k, w.get("publication"), w.get("required_action", ""))
+                                  for k, w in ra_works.items()]
+        n = 0
+        for name, wid, pub, ra in pairs:
+            if pub == "quarantined":
+                n += 1
+                self.assertTrue("recorded legal review" in ra or "legal_review: done" in ra, (name, wid, ra))
+        self.assertEqual(n, 54)
+
     def test_content_status_lists_every_work(self):
         reg = json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))
         cs = (REPO / "CONTENT_STATUS.md").read_text(encoding="utf-8")
@@ -582,20 +699,49 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertFalse(self.g.changelog_has("Planned for a later [1.0.0].\n", "1.0.0"))
         self.assertFalse(self.g.changelog_has("## [1.0.01]\n", "1.0.0"))
 
+    SHA = "ab" * 20
+
     def test_g8_ignores_actions_environment(self):
         calls = []
         def fake(cmd):
             calls.append(cmd)
-            return (0, "abc123") if cmd[:2] == ["git", "rev-parse"] else (0, "")
+            return (0, self.SHA) if cmd[:2] == ["git", "rev-parse"] else (0, "")
         env = dict(os.environ, GITHUB_ACTIONS="true", GITHUB_WORKFLOW="validate", GITHUB_RUN_ID="1")
         with mock.patch.dict(os.environ, env):
             ok, ev = self.g.github_ci(False, runner=fake)
         self.assertFalse(ok, ev)
-        self.assertIn("app_id=15368", calls[-1][2])
+        self.assertIn("app_id=15368", " ".join(calls[-1]))
 
-    def test_g8_failure_and_success(self):
-        fake = lambda out: (lambda cmd: (0, "abc") if cmd[0] == "git" else (0, out))
+    def test_g8_latest_run_decides(self):
+        fake = lambda out: (lambda cmd: (0, self.SHA) if cmd[0] == "git" else (0, out))
         self.assertFalse(self.g.github_ci(False, runner=fake("failure"))[0])
         self.assertTrue(self.g.github_ci(False, runner=fake("failure,success"))[0])
+        self.assertFalse(self.g.github_ci(False, runner=fake("success,failure"))[0])
+        self.assertFalse(self.g.github_ci(False, runner=fake(""))[0])
         self.assertFalse(self.g.github_ci(True, runner=fake("success"))[0])
 
+    def test_g8_repository_is_pinned(self):
+        """F3-R1: GH_REPO, GH_HOST or the clone's remote cannot point G8 at a fork."""
+        calls = []
+        def fake(cmd):
+            calls.append(cmd)
+            return (0, self.SHA) if cmd[0] == "git" else (0, "success")
+        self.g.github_ci(False, runner=fake)
+        cmd = calls[-1]
+        self.assertIn("repos/othoth77/islam/commits/" + self.SHA + "/", " ".join(cmd))
+        self.assertNotIn("{owner}", " ".join(cmd))
+        self.assertEqual(cmd[cmd.index("--hostname") + 1], "github.com")
+        seen = {}
+        def capture(cmd, **kw):
+            seen.update(kw.get("env") or {})
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        with mock.patch.dict(os.environ, {"GH_REPO": "someone/fork", "GH_HOST": "evil.example"}), \
+                mock.patch.object(self.g.subprocess, "run", capture):
+            self.g.gh_run(["gh", "api", "x"])
+        self.assertNotIn("GH_REPO", seen)
+        self.assertNotIn("GH_HOST", seen)
+
+    def test_g6_ignores_hidden_headings(self):
+        self.assertFalse(self.g.changelog_has("```\n## [1.0.0]\n```\n", "1.0.0"))
+        self.assertFalse(self.g.changelog_has("<!--\n## [1.0.0]\n-->\n", "1.0.0"))
+        self.assertTrue(self.g.changelog_has("```\nx\n```\n\n## [1.0.0] — d\n", "1.0.0"))

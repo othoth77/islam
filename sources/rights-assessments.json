@@ -1,5 +1,5 @@
 {
- "note": "AI-agent assessments produced on 2026-12-19 (see audits/2026-12-19/); not yet reviewed by a person. Not legal clearance: legal_review is not-done for every work. Lifting a quarantine requires a recorded legal review or written permission (QUALITY_POLICY.md §2). Owner decision 2026-12-19: every classical work is quarantined pending legal review; only the Hafs Quran is published.",
+ "note": "AI-agent assessments produced on 2026-12-19 (see audits/2026-12-19/); not yet reviewed by a person. Not legal clearance: legal_review is not-done for every work. Lifting a quarantine requires a recorded legal review under sources/reviews/, which may rest on written permission from the rights holder (QUALITY_POLICY.md §2). Owner decision 2026-12-19: every classical work is quarantined pending legal review; only the Hafs Quran is published.",
  "works": {
   "ibana-ashari": {
    "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",

@@ -43,25 +43,50 @@ def run(cmd: list[str]) -> tuple[int, str]:
 
 
 def changelog_has(changelog: str, version: str) -> bool:
-    """G6: a level-2 heading '## [X.Y.Z]', not a mention of the version in a sentence."""
-    return re.search(rf"^## \[{re.escape(version)}\](\s|$)", changelog, re.M) is not None
+    """G6: a level-2 heading '## [X.Y.Z]', not a mention of the version in a sentence, and not
+    a heading hidden in a fenced code block or an HTML comment."""
+    visible = re.sub(r"<!--.*?(-->|\Z)", "", changelog, flags=re.S)
+    visible = re.sub(r"^(```|~~~).*?(^\1[^\n]*$|\Z)", "", visible, flags=re.S | re.M)
+    return re.search(rf"^## \[{re.escape(version)}\](\s|$)", visible, re.M) is not None
 
 
-def github_ci(skip_github: bool, runner=None) -> tuple[bool, str]:
-    """G8, always read from GitHub: a successful check run named 'validate' created by the GitHub
-    Actions app (app id 15368, the app branch protection requires) on this exact commit. No
-    environment variable can stand in for it, and a local run never counts."""
+# G8 reads one fixed repository on github.com. Nothing in the environment, the clone's git remote
+# or ISLAM_ROOT can point it at another repository (a fork shares SHAs but is not billing-locked,
+# so its 'validate' run must never count).
+GITHUB_REPO = "othoth77/islam"
+GITHUB_HOST = "github.com"
+GH_ENV_DROP = ("GH_REPO", "GH_HOST", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GH_CONFIG_DIR_OVERRIDE")
+
+
+def gh_run(cmd: list[str]) -> tuple[int, str]:
+    env = {k: v for k, v in os.environ.items() if k not in GH_ENV_DROP}
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def github_ci(skip_github: bool, runner=None, gh_runner=None) -> tuple[bool, str]:
+    """G8, always read from GitHub: the most recent check run named 'validate' created by the
+    GitHub Actions app (app id 15368, the app branch protection requires) on this exact commit in
+    othoth77/islam must have succeeded. No environment variable, remote or local run counts, and an
+    older success does not outweigh a newer failure."""
     runner = runner or run
+    gh_runner = gh_runner or (gh_run if runner is run else runner)
     if skip_github:
         return False, "skipped (--skip-github): not evaluated"
     if runner is run and not shutil.which("gh"):
         return False, "gh not available: not evaluated"
     _, sha = runner(["git", "rev-parse", "HEAD"])
-    rc, out = runner(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/check-runs?check_name=validate&app_id=15368",
-                      "--jq", '[.check_runs[] | select(.app.id==15368) | .conclusion // "pending"] | join(",")'])
+    if not re.fullmatch(r"[0-9a-f]{40}", sha or ""):
+        return False, f"cannot read HEAD: {sha[:80]}"
+    rc, out = gh_runner(["gh", "api", "--hostname", GITHUB_HOST,
+                         f"repos/{GITHUB_REPO}/commits/{sha}/check-runs?check_name=validate&app_id=15368&filter=all",
+                         "--jq", '[.check_runs[] | select(.app.id==15368 and .name=="validate")] | sort_by(.id) '
+                                 '| map(.conclusion // "pending") | join(",")'])
     if rc != 0:
-        return False, f"commit {sha[:12]}: GitHub API error: {out[:200]}"
-    return "success" in out.split(","), f"commit {sha[:12]}: {out or 'no GitHub Actions check run'}"
+        return False, f"{GITHUB_REPO}@{sha[:12]}: GitHub API error: {out[:200]}"
+    runs = [r for r in out.split(",") if r]
+    latest = runs[-1] if runs else ""
+    return latest == "success", f"{GITHUB_REPO}@{sha[:12]}: {out or 'no GitHub Actions check run'} (latest decides)"
 
 
 def main() -> int:
