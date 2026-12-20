@@ -49,3 +49,11 @@ reference counts, a tamper test on a copy of the source, the `quran/` + `sources
 tracked `build/` files, no GPL/QAC in engine code). Local paths in the stored harness are replaced by
 placeholders, so its sha256 differs from the one in the log header (`d84396bc…` for the unedited script). The host
 name and kernel are redacted in the log.
+
+## Merge readiness (final runs after the restack)
+
+[merge-readiness/](merge-readiness/) holds one log per PR head, #2–#6, made after the stack was rebased into the
+merge order #2 → #3 → #5 → #4 → #6 → #7. The harness is in [harness/merge-readiness/](harness/merge-readiness/).
+It is the same as before, plus an `origin_sha_match` row and a G8 classification (`g8_classify.sh`): G8 is BLOCKED
+only when GitHub's own check run shows the billing-lock annotation, and FAIL otherwise. Results and SHA checks are
+in [../merge-readiness.md](../merge-readiness.md).

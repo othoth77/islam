@@ -21,21 +21,24 @@ review are outside what this work could do or claim.
 
 ## Pull requests and commits
 
-The PRs are stacked on #2 (the V1 trust audit, head `5df8462`), which is not merged.
+The PRs form one linear stack on #2 (the V1 trust audit, head `5df8462`), which is not merged:
+#2 ← #3 ← #5 ← #4 ← #6 ← #7. Each PR's base is the previous PR's branch (restacked on 2026-12-20, see
+[merge-readiness.md](merge-readiness.md)).
 
 | PR | Branch | Head | Commits | Content |
 |---|---|---|---|---|
 | [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` | `53bb303` | 12 | P1: index, normalisation, search, integrity, lock, docs, MIT licence |
 | [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` | `0ee9243` | 5 | P2 and P3: golden queries, affix heuristic, statistics |
-| [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` | `1096da2` | 8 | P5: local API, cite-only assistant, page |
-| [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `e3bcea0` | 1 (squashed, see Risks) | P4: semantic evaluation (no model added) |
-| [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` | see PR | 1 | this file, the Local CI logs and harness |
+| [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` | `5483ea1` (was `1096da2`) | 8 | P5: local API, cite-only assistant, page |
+| [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `560c2d5` (was `e3bcea0`) | 1 (squashed, see Risks) | P4: semantic evaluation (no model added) |
+| [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` | see PR | 2 | this file, the Local CI logs and harness, merge-readiness evidence |
 
-Merge order, if the owner approves: #2 → #3 → #5, #4, #6 in any order. Each of #4, #5 and #6 adds its own lines
-to `engine/CHANGELOG.md` and `engine/ARCHITECTURE.md` (and #6 to `DATA_SOURCES.md`). After the first of them is
-merged, the next needs a trivial rebase that keeps both sets of lines.
+Merge order, if the owner approves: #2 → #3 → #5 → #4 → #6 → #7. The stack was rebased into that order so that
+each merge applies without conflict; the shared lines in `engine/CHANGELOG.md`, `engine/ARCHITECTURE.md` and
+`engine/README.md` were resolved by keeping every line of every branch (independently reviewed:
+[merge-readiness.md](merge-readiness.md)).
 
-Every commit of #3, #4 and #5 passes the test suite on its own. One exception for the validators: #3's first
+Every commit of #3, #4 and #5 passed the test suite on its own (checked before the restack). One exception for the validators: #3's first
 commit adds `engine/` before its second commit allows the new top-level folder, so `check_sources` reports
 3 errors at that commit alone. The two commits belong together.
 
@@ -51,7 +54,7 @@ commit adds `engine/` before its second commit allows the new top-level folder, 
 | 6 | Source files unchanged | PASS | digest of `quran/` and `sources/` identical before and after every Local CI run; no diff under `quran/` or `sources/` in any PR |
 | 7 | No unauthorised GPL | PASS | stdlib only (test); tests scan code and data for GPL licence texts and SPDX lines; reviewers found none |
 | 8 | No QAC | PASS | no QAC file or data; MORPHOLOGY.md only quotes figures from the 2026-12-20 study, labelled as such; test scans code and data |
-| 9 | Unit and integration tests pass | PASS locally; GitHub BLOCKED | P1 111, P2/P3 134, P5 158, P4 112 tests, all OK on Python 3.14 (P1 and P5 also on 3.12); Local CI in a network-less container. GitHub Actions does not start (billing lock) |
+| 9 | Unit and integration tests pass | PASS locally; GitHub BLOCKED | after the restack: #3 111, #5 134, #4 181, #6 182 tests (before it: P5 158, P4 112), all OK on Python 3.14 (P1 and P5 also on 3.12); Local CI in a network-less container. GitHub Actions does not start (billing lock) |
 | 10 | No secrets, no critical vulnerabilities | PASS, with one limit | engine runtime has no third-party dependency; reviewers' secret scans found nothing; logs redacted. The P4 evaluation-only wheels are pinned with hashes, but no CVE scan was run on them (they never enter the engine runtime) |
 | 11 | Components documented | PASS | `engine/README.md`, `LICENSE`, `ARCHITECTURE.md`, `DATA_SOURCES.md`, `SECURITY.md`, `BUILD.md`, `TESTING.md`, `CHANGELOG.md`, plus `QUALITY.md`, `STATISTICS.md`, `MORPHOLOGY.md`, `API.md`, `SEMANTIC.md`; root `LICENSES.md` updated |
 | 12 | Independent review before merge | PASS | #3, #4, #5, #6 all approved (with nits) after their findings were fixed; reviews and responses in this folder and in each PR |
@@ -111,12 +114,19 @@ finding has a response row (change and test) in the stored review.
 **Local CI** (the owner's host, MLCI Direct primitives: shared heavy lock, rootless podman, `--network=none`
 except the upstream check; the project is **not registered** and nothing was changed in its configuration):
 
+Final runs, after the restack, on the head of every PR (2026-12-20; evidence and SHA checks in
+[merge-readiness.md](merge-readiness.md)): all 12 checks PASS on #2 `5df8462`, #3 `53bb303`, #5 `0ee9243`,
+#4 `5483ea1` and #6 `560c2d5`; release gate G1–G7 PASS and **G8 BLOCKED** (GitHub Actions did not start: billing
+lock), so the release stays refused. #7's own head is covered in its PR comment.
+
+Earlier runs, before the restack (superseded heads for #4 and #6):
+
 | Head | Result | Log |
 |---|---|---|
-| #3 `53bb303` | all 12 checks PASS (111 tests); release gate G1–G7 PASS, G8 FAIL (no GitHub CI run) | [local-ci/run-engine-53bb303.log](local-ci/run-engine-53bb303.log) |
-| #5 `0ee9243` | all 12 checks PASS (134 tests); release gate G1–G7 PASS, G8 FAIL | [local-ci/run-engine-0ee9243.log](local-ci/run-engine-0ee9243.log) |
-| #4 `1096da2` | all 12 checks PASS (158 tests); release gate G1–G7 PASS, G8 FAIL | [local-ci/run-engine-1096da2.log](local-ci/run-engine-1096da2.log) |
-| #6 `e3bcea0` | all 12 checks PASS (112 tests); release gate G1–G7 PASS, G8 FAIL | [local-ci/run-engine-e3bcea0.log](local-ci/run-engine-e3bcea0.log) |
+| #3 `53bb303` | all 12 checks PASS (111 tests); release gate G1–G7 PASS, G8 not met (no GitHub CI run) | [local-ci/run-engine-53bb303.log](local-ci/run-engine-53bb303.log) |
+| #5 `0ee9243` | all 12 checks PASS (134 tests); release gate G1–G7 PASS, G8 not met | [local-ci/run-engine-0ee9243.log](local-ci/run-engine-0ee9243.log) |
+| #4 `1096da2` | all 12 checks PASS (158 tests); release gate G1–G7 PASS, G8 not met | [local-ci/run-engine-1096da2.log](local-ci/run-engine-1096da2.log) |
+| #6 `e3bcea0` | all 12 checks PASS (112 tests); release gate G1–G7 PASS, G8 not met | [local-ci/run-engine-e3bcea0.log](local-ci/run-engine-e3bcea0.log) |
 
 Earlier runs on superseded P1 heads (`299a65f`, `3610075`) are summarised in the PR comments. Their only failures
 came from the harness's own text scan, which was then fixed, and from G8. The harness is in
@@ -174,7 +184,7 @@ These figures come from one shared host (Ryzen 5 1600, HDD) and are indicative.
 
 ## Not done, and why
 
-- Merge, tag, release, deployment, public API: owner decisions and gates (G8 needs GitHub CI).
+- Merge, tag, release, deployment, public API: owner decisions and gates (G8 is BLOCKED until GitHub CI runs).
 - Morphology (roots, lemmas, POS): the only full dataset is QAC, whose licence contradiction is unresolved; no other
   source with a proven licence was found in the 2026-12-20 study.
 - Semantic search in the engine: the measurements do not justify it now (see P4).
@@ -183,8 +193,8 @@ These figures come from one shared host (Ryzen 5 1600, HDD) and are indicative.
 
 ## Remaining blockers (owner)
 
-1. GitHub Actions billing lock: no CI result, and release gate G8 cannot pass.
-2. Review and merge of #2, then #3, then #4, #5, #6.
+1. GitHub Actions billing lock: no CI result; release gate G8 is BLOCKED and no release is allowed.
+2. Review and merge in order: #2 → #3 → #5 → #4 → #6 → #7.
 3. Written clarification of the QAC licence before any morphology work.
 4. Human review of the evaluation and golden data, if they are to be relied on.
 5. A separate security review before any exposure of the API beyond loopback.

@@ -43,4 +43,6 @@ release gate is BLOCKED on G8 only (GitHub Actions billing lock). See [rereview/
 The engine work stacked on PR #2 is reported in
 [engine-implementation-report.md](engine-implementation-report.md). Its independent reviews are stored next to
 the code they review: P1 rounds 1–3 in #3 (`engine-p1-review-round*.md`), P5 in #4, P2/P3 in #5 and P4 in #6.
-The Local CI logs for the four PR heads are `local-ci/run-engine-*.log`.
+The Local CI logs for the four PR heads are `local-ci/run-engine-*.log` (before the restack). The final runs on the
+head of every PR, #2–#6, after the restack into one merge order, are in
+[merge-readiness.md](merge-readiness.md) and `local-ci/merge-readiness/`.
