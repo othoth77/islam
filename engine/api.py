@@ -171,7 +171,9 @@ class App:
 
     def _identity(self) -> tuple:
         st = os.stat(self.index)
-        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+        # st_ctime_ns cannot be set back by the writer (os.utime restores mtime only), so an in-place
+        # edit of the same size with the mtime restored still changes the identity
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
     def _check_pinned(self) -> None:
         try:
@@ -216,6 +218,9 @@ class App:
                 name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
                 if name not in self.allowed_hosts:
                     raise ApiError(421, "bad_host", "Host header not allowed for this server")
+            if headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
+                # a page on another site (browser fetch, even no-cors) must not use the local API's slots
+                raise ApiError(403, "cross_site", "cross-site browser requests are refused")
             if headers.get("content-length", "0") not in ("", "0"):
                 raise ApiError(400, "body_not_allowed", "GET requests must not carry a body")
             if len(target) > MAX_TARGET:

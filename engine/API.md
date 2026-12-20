@@ -150,7 +150,7 @@ the other payloads and expect rejection, and check the withheld responses.
 `engine.search.open_index` verifies the index on every open (`text`: every ayah against its sha256 and the
 pinned `ayah_text_sha256`; `full`: also `content_sha256` and an FTS5 integrity check on an in-memory copy).
 The API does the `full` verification **once at start-up** and keeps the verified ayah texts and surah table in
-memory for the validators. The served file is **pinned** by `(st_dev, st_ino, st_size, st_mtime_ns)`: it is
+memory for the validators. The served file is **pinned** by `(st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns)` (the change time cannot be set back with `os.utime`): it is
 checked before and after every request, and any replacement or modification (even byte-identical) gives `503
 index_changed` until the server is restarted, which re-verifies it. Derived data (tokens, FTS) therefore cannot
 be swapped under the verified copy; as a second line, hits without spans or with spans that do not match the
@@ -182,6 +182,7 @@ request.
 | Loopback bind | Default `127.0.0.1`. A non-loopback host (`0.0.0.0`, LAN address, any name other than `localhost`) is refused unless `--allow-remote` is given. Host names are not resolved |
 | Public exposure | **Not permitted before an independent security review.** `--allow-remote` exists only for that later step, requires at least one `--allowed-host` (the Host check is never off) and prints a warning |
 | DNS rebinding | When bound to loopback, the `Host` header must be `localhost`, `127.0.0.1` or `[::1]` (any port), else `421`; extra names only with `--allowed-host`; two `Host` headers give `400` |
+| Cross-site pages | A browser request marked `Sec-Fetch-Site: cross-site` gets `403 cross_site`, so a page on another site cannot use the two search slots (requests without the header, such as curl, are unaffected) |
 | Input limits | `q` at most 200 characters; control, unassigned, private-use and bidirectional-override characters refused; strict UTF-8; `limit`/`offset` decimal and bounded; at most 8 query fields; request target at most 2048 characters; no body |
 | Query injection | Unchanged from P1: bound SQL parameters and quoted FTS5 terms |
 | Errors | JSON only, also for malformed request lines; no tracebacks or internal messages |

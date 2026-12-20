@@ -222,6 +222,35 @@ class ApiServerTests(unittest.TestCase):
             st, _, body = app.handle("GET", path)
             self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"), path)
 
+    def test_in_place_edit_with_restored_mtime_is_refused(self):
+        """P5R2-1: same size, same inode, mtime restored with os.utime: still 503 (ctime is pinned)."""
+        import os
+        import time
+        db4 = self.tmp / "inplace.sqlite"
+        shutil.copy(self.db, db4)
+        app = api.App(db4, None)
+        self.assertEqual(app.handle("GET", "/health")[0], 200)
+        st0 = os.stat(db4)
+        time.sleep(0.01)
+        with open(db4, "r+b") as f:  # rewrite one byte with itself: same size and content
+            f.seek(100)
+            b = f.read(1)
+            f.seek(100)
+            f.write(b)
+        os.utime(db4, ns=(st0.st_atime_ns, st0.st_mtime_ns))
+        st1 = os.stat(db4)
+        self.assertEqual((st1.st_ino, st1.st_size, st1.st_mtime_ns), (st0.st_ino, st0.st_size, st0.st_mtime_ns))
+        st, _, body = app.handle("GET", "/health")
+        self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"))
+
+    def test_cross_site_browser_requests_refused(self):
+        """P5R2-2: a page on another site cannot use the search slots (Sec-Fetch-Site: cross-site)."""
+        q = "/search?q=" + quote("يعقلون")
+        st, _, body = self.req(q, headers={"Sec-Fetch-Site": "cross-site"})
+        self.assertEqual((st, json.loads(body)["error"]["code"]), (403, "cross_site"))
+        for site in ("same-origin", "none", "same-site"):
+            self.assertEqual(self.req(q, headers={"Sec-Fetch-Site": site})[0], 200, site)
+
     def test_validator_with_verified_text(self):
         v = assistant.VerifiedText(self.con)
         good = assistant.answer(self.con, "2:255")
