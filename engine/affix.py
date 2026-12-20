@@ -148,7 +148,7 @@ def affix_search(con: sqlite3.Connection, query: str, limit: int | None = None, 
         "total_ayat": len(ordered), "exact_word_total_ayat": exact["total_ayat"],
         "matched_forms": {w: [{"form": f, **forms[f]} for f in sorted(forms)] for w, _, forms in per_word},
         "offset": offset,
-        "results": [_search._row(con, i, row_plan, "word", "") for i in page],
+        "results": [{**_search._row(con, i, row_plan, "word", ""), "heuristic": True} for i in page],
         "heuristic_notice": HEURISTIC_NOTICE, "notice": _search.DERIVED_NOTICE,
     }
 

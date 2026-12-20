@@ -12,10 +12,13 @@ Definitions (also in engine/STATISTICS.md and in the JSON under "definitions"):
 * token  - a run of non-space characters of the verbatim ayah (the index's token table).
 * word   - a token that still has letters after normalisation (token.kind = 'word').
 * mark   - a token made only of annotation signs: standalone pause or sajdah marks (kind = 'mark').
-* letter - a code point of the VERBATIM ayah text whose Unicode category is Lo and whose name starts
-           with "ARABIC LETTER": U+0621-U+063A, U+0641-U+064A and U+0671 (alef wasla). The standalone
-           hamza U+0621 counts as a letter. Not counted: vowel and annotation signs, the superscript
-           (dagger) alef U+0670, the small waw/yeh U+06E5/U+06E6, tatweel U+0640, spaces.
+* letter - a code point of the VERBATIM ayah text in U+0621-U+063A, U+0641-U+064A or U+0671 (alef
+           wasla); over the code points that occur in the text this equals "Unicode category Lo, name
+           ARABIC LETTER ...". Letters with hamza (ء أ إ ؤ ئ) count once each. Not counted: hamza
+           written as a combining sign U+0654/U+0655 (773 in the text, 772 of them on tatweel, e.g.
+           شَيْـًٔا), vowel and annotation signs, the superscript (dagger) alef U+0670, the small waw/yeh
+           U+06E5/U+06E6, tatweel U+0640, spaces. This is a code-point rule, chosen so that the count
+           is reproducible; it is not a count of pronounced hamzas.
 * frequency - occurrences of each normalised word form over all words, at both normalisation levels
            of engine.normalize: "loose" (hamza-insensitive) and "strict" (hamza-preserving);
            "ayat" is the number of ayat in which the form occurs. Normalised forms are search keys,
@@ -51,8 +54,9 @@ DEFINITIONS = {
     "word": "a token with letters left after normalisation (token.kind = 'word')",
     "mark": "a token made only of annotation signs (standalone pause or sajdah mark, token.kind = 'mark')",
     "letter": ("a code point of the verbatim ayah in U+0621-U+063A, U+0641-U+064A or U+0671 (Unicode category Lo, "
-               "name 'ARABIC LETTER ...'); hamza U+0621 included; U+0670 dagger alef, U+06E5/U+06E6 small waw/yeh, "
-               "U+0640 tatweel, vowel and annotation signs excluded"),
+               "name 'ARABIC LETTER ...', over the code points in the text); ء أ إ ؤ ئ count once each; hamza signs "
+               "U+0654/U+0655 (773, almost all on tatweel), U+0670 dagger alef, U+06E5/U+06E6 small waw/yeh, U+0640 "
+               "tatweel, vowel and annotation signs excluded"),
     "frequency": ("occurrences of each normalised word form over all words, per normalisation level: 'loose' = "
                   "hamza-insensitive, 'strict' = hamza-preserving; 'ayat' = number of ayat containing the form; forms "
                   "are search keys, not lemmas or roots"),

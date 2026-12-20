@@ -1,5 +1,15 @@
 # Engine changelog
 
+## Unreleased — P2, P3
+
+- Golden query set (`engine/golden/search-golden.json`, 57 queries) cross-checked by an independent
+  matcher over the XML; expected misses recorded (`engine/QUALITY.md`).
+- `engine/affix.py`: optional HEURISTIC clitic mode, separate from the search modes, every response and
+  row marked `"heuristic": true`; over/under-matching measured on hand labels.
+- `engine/stats.py` (`python3 -m engine.stats`): reproducible statistics with the index `content_sha256`
+  (`engine/STATISTICS.md`); every quoted figure pinned by an independent test.
+- `engine/MORPHOLOGY.md`: why roots/lemmas are not implemented; design of an optional separate layer.
+
 ## 0.1.0 — 2026-12-20 (P1, core)
 
 - Derived SQLite FTS5 index built from Tanzil Uthmani v1.1 (sha256 pinned), verbatim ayah text with

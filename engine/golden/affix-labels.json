@@ -7,7 +7,7 @@
  "definitions": {
   "true_forms": "matched forms that are the core word with attached clitics",
   "false_forms": "matched forms that are a different word (over-matching)",
-  "missed_forms": "forms in the text that are the core word with an affix the rules do not handle (under-matching); a list of examples found by inspection, not exhaustive",
+  "missed_forms": "forms in the text that are the core word with an affix the rules do not handle (under-matching); examples found by inspection, NOT exhaustive: missed counts are lower bounds",
   "measured": "heuristic_ayat and exact_word_ayat as returned; ayat_only_via_false_forms = ayat reached only through false forms; ayat_only_via_missed_forms = ayat containing the word only in a missed form"
  },
  "cores": [
@@ -164,14 +164,15 @@
    "false_forms": [],
    "false_form_reasons": {},
    "missed_forms": [
-    "قوما"
+    "قوما",
+    "يقومنا"
    ],
-   "note": "Tanwin alef not handled; vocative يَـٰقَوْمِ normalises to يقوم, a homograph of يَقُومُ, and is not attempted.",
+   "note": "Tanwin alef and vocative يا not handled (يَـٰقَوْمَنَآ 46:30-31); vocative يَـٰقَوْمِ normalises to يقوم, a homograph of يَقُومُ, and is not listed.",
    "measured": {
     "heuristic_ayat": 274,
     "exact_word_ayat": 73,
     "ayat_only_via_false_forms": 0,
-    "ayat_only_via_missed_forms": 36
+    "ayat_only_via_missed_forms": 38
    }
   },
   {
@@ -219,7 +220,7 @@
     "فورب",
     "فوربك"
    ],
-   "note": "Two-letter core: root letters read as clitics; the chain ف + و (oath) is not in the rules.",
+   "note": "Two-letter core: root letters read as clitics; the chain ف + و (oath) is not in the rules. الربك (37:149 أَلِرَبِّكَ) is the right word reached through a wrong reading: the heuristic reports article ال + ربك, the text is interrogative أ + ل + ربك.",
    "measured": {
     "heuristic_ayat": 858,
     "exact_word_ayat": 124,
@@ -238,14 +239,15 @@
    "false_forms": [],
    "false_form_reasons": {},
    "missed_forms": [
-    "نارا"
+    "نارا",
+    "ينار"
    ],
-   "note": "Tanwin alef not handled.",
+   "note": "Tanwin alef and vocative يا (يَـٰنَارُ 21:69) not handled.",
    "measured": {
     "heuristic_ayat": 122,
     "exact_word_ayat": 20,
     "ayat_only_via_false_forms": 0,
-    "ayat_only_via_missed_forms": 15
+    "ayat_only_via_missed_forms": 16
    }
   },
   {
@@ -271,6 +273,6 @@
  "totals": {
   "true_forms": 99,
   "false_forms": 5,
-  "missed_forms": 14
+  "missed_forms": 16
  }
 }

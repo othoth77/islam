@@ -39,6 +39,15 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 | Why the derived index exists (raw Uthmani FTS5 finds nothing) | `test_raw_uthmani_is_not_searchable_without_normalisation` |
 | MIT, no GPL/QAC material, standard library only, build output never committed | `LicenceTests` |
 
+## Quality and statistics tests (P2, P3)
+
+| Acceptance criterion | Test |
+|---|---|
+| Golden queries: engine == independent regex computation over the XML == stored values; level per query word | `tests/test_engine_quality.py` `GoldenSearchTests` |
+| Golden patterns correspond to their queries (second, category-based normaliser) | `test_patterns_correspond_to_their_queries` |
+| Heuristic affix mode labelled (envelope and rows), separate, superset of word mode, measured against hand labels | `AffixHeuristicTests` |
+| Statistics equal independent counts (6,236 ayat, 77,433 words, 4,379 marks, 325,386 letters, metadata, word frequency at both levels, every figure in STATISTICS.md) | `tests/test_engine_stats.py` |
+
 ## Where the reference counts come from
 
 «يعقلون» 22 and «تعقلون» 24 are numbers of ayat containing the word as a whole word, after

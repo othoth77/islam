@@ -6,9 +6,10 @@ response (`"heuristic": true`), and its error rates are measured in [QUALITY.md]
 
 ## Why not
 
-The only complete, word-aligned morphological dataset for the Quran is the Quranic Arabic Corpus
-(QAC, corpus.quran.com). It is not used, and nothing derived from it is in this
-repository, for three reasons recorded in the 2026-12-20 Quran study and the owner's brief:
+The best-known complete, word-aligned morphological dataset for the Quran is the Quranic Arabic Corpus
+(QAC, corpus.quran.com). It is not used: no QAC data or files are in this repository, and the summary
+figures below were measured in the 2026-12-20 Quran study and are quoted, not re-measured. The reasons,
+recorded in that study and the owner's brief:
 
 1. **Contradictory licence.** The file header states that it is licensed under the GNU General Public
    License and, in the same header, that changing the file is not allowed. A GPL licence permits

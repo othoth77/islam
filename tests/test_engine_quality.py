@@ -143,6 +143,33 @@ def independent_refs(entry: dict, ayat: list[tuple[int, int, str]]) -> list[str]
     return refs
 
 
+def independent_norm(word: str, level: str) -> str:
+    """A second, category-based normaliser (not engine.normalize): NFD; at the strict level a hamza sign
+    becomes ء and drops the seat letter (ا و ي ى) it sits on, at the loose level hamza signs and ء go;
+    then only Unicode category Lo letters are kept, with ٱ → ا and ى → ي."""
+    chars = list(unicodedata.normalize("NFD", word))
+    out: list[str] = []
+    for ch in chars:
+        if ch in "\u0654\u0655":
+            if level == "loose":
+                continue
+            k = len(out) - 1
+            while k >= 0 and unicodedata.category(out[k]) == "Mn":
+                k -= 1
+            if k >= 0 and out[k] in "\u0627\u0648\u064a\u0649":
+                del out[k]
+            out.append("\u0621")
+        elif ch == "\u0621" and level == "loose":
+            continue
+        else:
+            out.append(ch)
+    kept = "".join(c for c in out if unicodedata.category(c) == "Lo")
+    return kept.replace("\u0671", "\u0627").replace("\u0649", "\u064a")
+
+
+PATTERN_LETTER = {"A": "ا", "Y": "ي", "W": "و", "Z": "ء", "H": ""}
+
+
 LEVEL_LABEL = {"strict": "hamza-preserving", "loose": "hamza-insensitive", "verbatim": "verbatim", "mixed": "mixed"}
 
 
@@ -201,6 +228,16 @@ class GoldenSearchTests(_IndexCase):
             if q.get("expected_miss"):
                 self.assertEqual(q["expected_ayat"], 0, q["id"])
                 self.assertGreater(self.by_id[q["found_instead_by"]]["expected_ayat"], 0, q["id"])
+
+    def test_patterns_correspond_to_their_queries(self):
+        """Each pattern, shorthands replaced by their base letter, equals the query word normalised by a
+        second, independent normaliser (so a pattern cannot silently drift from its query)."""
+        for q in self.golden["queries"]:
+            if q["mode"] == "exact":
+                continue
+            for part, pat, lv in zip(q["query"].split(), q["pattern"], q["word_levels"]):
+                with self.subTest(q["id"], word=part):
+                    self.assertEqual("".join(PATTERN_LETTER.get(c, c) for c in pat), independent_norm(part, lv))
 
     def test_reference_counts_are_in_the_golden_set(self):
         got = {(q["query"], q["mode"]): q["expected_ayat"] for q in self.golden["queries"]}
@@ -269,6 +306,8 @@ class AffixHeuristicTests(_IndexCase):
         self.assertIn("HEURISTIC", res["heuristic_notice"])
         self.assertEqual(res["exact_word_total_ayat"], search.search(self.con, "رحمة")["total_ayat"])
         self.assertGreater(res["total_ayat"], res["exact_word_total_ayat"])
+        self.assertTrue(res["results"])
+        self.assertTrue(all(r["heuristic"] is True for r in res["results"]))  # each row keeps the label
 
     def test_decompositions(self):
         d = affix.decompositions

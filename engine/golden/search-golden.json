@@ -4425,6 +4425,17 @@
     "27:60",
     "31:10"
    ]
+  },
+  {
+   "id": "G54",
+   "query": "عَلِم",
+   "query_codepoints": "U+0639 U+064E U+0644 U+0650 U+0645",
+   "mode": "exact",
+   "level": "verbatim",
+   "category": "exact-boundary",
+   "expected_ayat": 0,
+   "note": "Whole-letter boundary: the query ends at meem with no vowel. In the text every meem of عَلِمَ carries a vowel, so a match may not end there (it would split a letter from its marks); compare G26 (15) with the final vowel. A plain substring search, without the whole-letter rule, would find 33 ayat.",
+   "expected_refs": []
   }
  ]
 }
