@@ -29,13 +29,13 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
                        ├── meta        versions, source sha256s, attribution notice
                        ├── surah       number, names, revelation type/order, ayah_count, bismillah_original
                        ├── ayah        id, surah, ayah, text_original (verbatim), text_sha256
-                       ├── token       ayah_id, idx, start, end, form_original, form_norm, kind (word|mark)
-                       ├── ayah_norm   ayah_id, text_norm (normalised words joined by spaces)
-                       └── ayah_fts    FTS5 over ayah_norm (external content, rowid = ayah.id)
+                       ├── token       ayah_id, idx, start, end, form_original, form_strict, form_loose, kind
+                       ├── ayah_norm   ayah_id, text_strict, text_loose (normalised words), text_marks
+                       └── ayah_fts    FTS5 over text_strict and text_loose (external content, rowid = ayah.id)
                                                      ▼
-                                       engine/search.py  (read-only connection)
-                       word | phrase | prefix  -> FTS5 over normalised text
-                       exact                   -> substring of text_original (no normalisation)
+                                       engine/search.py  (read-only connection, verified on open)
+                       word | phrase | prefix  -> FTS5: text_strict if the query has a hamza, else text_loose
+                       exact                   -> substring of text_marks (verbatim text, marks reordered)
                                                      ▼
                        result: ref, surah, ayah, text_original, text_sha256, matches[{start,end,form_original}]
 ```
@@ -47,13 +47,18 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`__init__.py`](__init__.py) | Pinned paths, sha256, counts, versions |
 | [`normalize.py`](normalize.py) | Normalisation rules (v1) and tokenisation; used for the index and for queries |
 | [`build_index.py`](build_index.py) | Verify sources, parse, validate, build the index, write the manifest, compare with the lock |
-| [`search.py`](search.py) | Open the index read-only (refuses an index built from another source or rule version), search, fetch an ayah |
+| [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all ayat; `full` adds `content_sha256`), search, fetch an ayah |
 
-## Normalisation (v1)
+## Normalisation (v2)
 
-Defined in [`normalize.py`](normalize.py): remove harakat, tanwin, shadda, sukun, superscript alef,
-Quranic annotation signs (U+06D6–U+06ED) and tatweel; map ٱ أ إ آ → ا, ى → ي, ؤ → و, ئ → ي; drop ء.
-Teh marbuta and all other letters stay. Uthmani spellings are not rewritten into modern spelling, so a
+Defined in [`normalize.py`](normalize.py). Both levels remove harakat, tanwin, shadda, sukun, maddah,
+superscript alef, Quranic annotation signs (U+06D6–U+06ED) and tatweel, and map ٱ → ا, ى → ي.
+- **strict** (hamza-preserving): every hamza, whatever its seat (ء أ إ ؤ ئ, hamza above U+0654), becomes ء;
+  آ becomes ءا. «ماء» and «ما» stay distinct; «الآخرة» meets Uthmani «ٱلْـَٔاخِرَةِ».
+- **loose** (hamza-insensitive): أ إ آ → ا, ؤ → و, ئ → ي, ء and U+0654 dropped. «ما» also finds «ماء».
+
+The search uses strict when the query contains any hamza form, loose otherwise, and reports which
+(`match_level`). Teh marbuta and all other letters stay. Uthmani spellings are not rewritten into modern spelling, so a
 modern-spelling query can miss a word whose Uthmani rasm differs (for example السموات vs. السمٰوٰت,
 which normalises to السموت). This is a known limit, reported, not hidden: see [TESTING.md](TESTING.md).
 
@@ -73,7 +78,7 @@ Tokens consisting only of annotation signs (4,379 standalone pause/sajdah marks)
 
 | Point | Change |
 |---|---|
-| `scripts/check_sources.py` | `engine` added to allowed top-level entries; git-ignored `build/` and `__pycache__/` skipped |
+| `scripts/check_sources.py` | `engine` added to allowed top-level entries; local outputs in `build/` and `__pycache__/` skipped by the size check, and any file git tracks there is reported as an error |
 | `.gitignore` (new) | `build/`, `__pycache__/`, `*.pyc` |
 | `.github/workflows/validate.yml` | New step `python3 -m engine.build_index --check`; engine tests run in the existing unittest step |
 | `tests/test_engine.py` | Engine tests, discovered by the existing `unittest discover -s tests` |

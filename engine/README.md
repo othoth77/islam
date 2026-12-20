@@ -9,7 +9,11 @@ A local, read-only search engine over the canonical Hafs text of this repository
   [`quran/metadata/source/tanzil-quran-uthmani-v1.1.xml`](../quran/metadata/source/tanzil-quran-uthmani-v1.1.xml).
   The source is only read. Its sha256 must equal the pinned value, or the build stops.
 - Searches words, phrases and word prefixes in normalised form (diacritics and Quranic marks removed,
-  alef/hamza/yeh variants unified), plus exact substrings of the verbatim text.
+  alef and yeh variants unified). A query containing a hamza is matched hamza-preserving («ماء» ≠ «ما»);
+  a query without hamza ignores hamza. Exact mode finds substrings of the verbatim text, ignoring only
+  the order of marks on a letter.
+- Verifies the index on every open: each ayah against its sha256 and all ayat against the digest pinned
+  in [`index-lock.json`](index-lock.json); `verify="full"` also checks the derived tables.
 - Every result returns `surah:ayah`, the **verbatim** ayah (`text_original`), its sha256, and the
   character spans of the matched words in the verbatim text. The normalised form is never shown as
   Quran text.
@@ -22,6 +26,7 @@ python3 -m engine.build_index            # build build/quran-index.sqlite
 python3 -m engine.search يعقلون          # 22 ayat
 python3 -m engine.search "لقوم يعقلون" --mode phrase
 python3 -m engine.search تعقلون --json   # 24 ayat, JSON with verbatim text and spans
+python3 -m engine.search ماء            # hamza-preserving: 34 ayat (ما, without hamza: 918)
 python3 -m engine.build_index --check    # rebuild in a temp dir and compare with engine/index-lock.json
 ```
 

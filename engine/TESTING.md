@@ -19,9 +19,18 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 | Reference counts «يعقلون» 22, «تعقلون» 24 | `test_reference_counts` |
 | Reproducible build, equal to the lock | `test_rebuild_is_identical_and_matches_lock` |
 | Build never modifies sources, never writes into the repository outside `build/` | `test_build_does_not_modify_sources`, `test_refuses_to_write_into_repository_outside_build` |
-| Index from another source or rule version refused | `test_index_from_other_source_is_refused` |
+| Index from another source or rule version refused | `test_index_from_other_source_or_version_is_refused` |
+| Tampered ayah text refused on open (with or without a matching hash) | `test_tampered_ayah_text_is_refused` |
+| Tampered derived data refused by full verification | `test_tampered_derived_data_is_refused_by_full_verification` |
+| Index opened read-only; paths with `#`/`?` | `test_index_is_opened_read_only`, `test_path_with_uri_characters` |
+| No write through symbolic links; failed build keeps the previous index | `test_refuses_to_write_through_symlinks`, `test_failed_build_keeps_previous_index` |
+| FTS tokenizer part of `content_sha256` | `test_fts_definition_is_part_of_the_content_digest` |
+| Full Tanzil notice in the index | `test_index_carries_full_tanzil_notice` |
 | FTS syntax in a query is not interpreted | `test_fts_syntax_is_not_interpreted` |
 | Diacritised query == plain query | `test_diacritised_query_equals_plain_query` |
+| Phrase order, prefix spans, offset/limit, separators | `test_phrase_and_prefix`, `test_offset_and_limit`, `test_separators_in_query_split_words_like_the_index` |
+| Hamza: «ماء» ≠ «ما» with hamza; «الآخرة» = «الاخرة» | `test_hamza_levels` |
+| Exact mode ignores only the order of marks | `test_exact_mode_ignores_only_mark_order` |
 | Why the derived index exists (raw Uthmani FTS5 finds nothing) | `test_raw_uthmani_is_not_searchable_without_normalisation` |
 | MIT, no GPL/QAC material, standard library only, build output never committed | `LicenceTests` |
 
@@ -36,5 +45,7 @@ source or the rules change, the test fails.
 
 - Uthmani rasm is not converted to modern spelling, so «السموات» (modern) does not match «ٱلسَّمَـٰوَٰتِ»
   (normalised «السموت»). Query in Uthmani rasm or use `prefix`/`exact`.
+- A query without hamza is hamza-insensitive by design: «ما» also finds «ماء» (918 ayat), «الله» also
+  finds the interrogative «ءَآللَّهُ» (27:59). Type the hamza to match it exactly.
 - `prefix` matches word beginnings only; it does not strip attached particles (و، ف، ب، ل، ال).
   Results are lexical, not root-based.

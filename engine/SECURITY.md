@@ -8,7 +8,8 @@ third-party packages.
 | Risk | Control |
 |---|---|
 | Modification of the canonical Quran text | Source opened read-only; sha256 checked against the engine constant and `source-lock.json` before parsing; output refused inside the repository except `build/`; test compares a digest of `quran/` before and after a build |
-| Tampered or stale index | `search.open_index` opens the database read-only (`mode=ro`) and refuses an index whose recorded source sha256, schema version or normalisation version differs |
+| Tampered or stale index | `search.open_index` opens the database read-only (`mode=ro`, path percent-encoded) and verifies it: recorded source sha256, schema and normalisation versions, 6,236 ayat, every ayah against its stored sha256, and the digest of all ayat against `ayah_text_sha256` in `index-lock.json`. A changed character in any ayah is refused even if its stored hash is changed too (tested). Derived tables (tokens, normalised text, FTS) are checked only with `verify="full"` (about 0.7 s), which recomputes `content_sha256`; the default check covers the Quran text, not the search data |
+| Writes outside `build/` | Index and manifest paths are refused if they are symbolic links or resolve inside the repository outside `build/`; both are written to a new temporary file and moved into place with `os.replace` (tested with a symlinked manifest) |
 | Query injection | Queries are passed as bound SQL parameters; FTS5 query strings are built from quoted, escaped terms only, so FTS operators in user input are not interpreted (tested) |
 | XML attacks | Input is the pinned file only (sha256 checked before parsing); `xml.etree` does not fetch external entities |
 | Supply chain | Standard library only, enforced by a test |
