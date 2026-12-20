@@ -42,7 +42,7 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
 **Checks**
 - Quran: hand-maintained source lock (build refuses a changed source; download options recorded),
   byte-for-byte comparison of every generated file, allow-list of files, full copyright-block check.
-- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and an 81-case
+- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and an 82-case
   tamper/negative test suite; `check_sources.py` also enforces a top-level allow-list, size caps, front-matter
   agreement with the register and a clearance-wording lint; riwaya text requires an explicit licence.
 - `.github/CODEOWNERS` for sources, Quran metadata, scripts, tests and workflows.
@@ -53,12 +53,13 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
   remote or fork can satisfy it. Only completed runs count, so the gate also works inside the tag's own run.
   G6 needs a visible `## [version]` heading (not in a code block, `<pre>` or comment).
 - Leak check: every file in the tree is compared with the 166 quarantined files as last published, as runs of
-  Arabic letters (HTML entities decoded, Unicode NFKC, letter variants folded, every other character and every
+  visible Arabic letters (HTML comments and tags removed, entities decoded, Unicode NFKC, letter variants folded, every other character and every
   separator removed) in 48-letter passages; Quran passages are ignored; limits per file and across the tree.
   Files outside published works must be UTF-8. Review records must sit in `sources/reviews/` with front matter.
 - Independent review A2 (2026-12-20) findings F1–F7 fixed; F8 accepted (no secrets in the logs). The
-  re-review of those fixes found F2-R1..R4, F3-R1, F4-R1, F5-R1 and F1-R1, and its later rounds N1–N9;
-  all fixed except N5 (paraphrase, out of reach of any automated check) and N9 (look-alike letters, visible), see `audits/2026-12-20/`.
+  re-review of those fixes found F2-R1..R4, F3-R1, F4-R1, F5-R1 and F1-R1, and its later rounds N1–N12
+  (six rounds; final verdict APPROVE); all fixed except N5/N12 (paraphrase and short excerpts, documented with
+  figures in QUALITY_POLICY §4) and N9 (look-alike letters, visible), see `audits/2026-12-20/`.
 - Audit evidence in `audits/2026-12-19/`.
 
 ## [0.1.0] — 2026-12-19 (initial import on `main`; never tagged)

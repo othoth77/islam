@@ -425,6 +425,16 @@ class SourceRegisterTests(unittest.TestCase):
             (d / "audits/joined.md").write_text(sep.join(words[:400]) + "\n", encoding="utf-8")
             self.assertFails(d, "audits/joined.md:")
 
+    def test_leak_with_letters_hidden_in_markup_fails(self):
+        """N11: an Arabic letter inside an HTML comment or tag every few letters renders as nothing."""
+        d, words = self.leak_repo()
+        (d / "audits/notes").mkdir(parents=True)
+        noise = ["<!--ء-->", '<i title="ب"></i>', "<!-- ت -->"]
+        for i in range(0, 1200, 60):
+            chunk = " ".join(w[:2] + noise[(i + k) % 3] + w[2:] for k, w in enumerate(words[i:i + 60]))
+            (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
+        self.assertFails(d, "letter passages from quarantined works across")
+
     def test_leak_with_letter_variants_and_latin_fails(self):
         """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
         d, words = self.leak_repo()

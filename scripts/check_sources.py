@@ -129,9 +129,15 @@ def normalise(text: str) -> str:
     return unicodedata.normalize("NFKC", unescape(text))
 
 
+# HTML comments and tags render as nothing, so letters inside them are not part of the visible text.
+# Only real tags (ASCII name) are removed: '<كتاب>' is not a tag and renders as text.
+HIDDEN_MARKUP = re.compile(r"<!--.*?(?:-->|\Z)|</?[A-Za-z][^<>\n]*>", re.S)
+
+
 def letter_run(text: str) -> str:
-    """The text's Arabic letters only, entity-decoded, NFKC-normalised and folded, with nothing between."""
-    return NOT_ARABIC_LETTER.sub("", normalise(text)).translate(FOLD)
+    """The text's visible Arabic letters only: HTML comments and tags removed, entities decoded,
+    NFKC-normalised and folded, with nothing between."""
+    return NOT_ARABIC_LETTER.sub("", normalise(HIDDEN_MARKUP.sub("", unescape(text)))).translate(FOLD)
 
 
 def arabic_letters(text: str) -> int:
