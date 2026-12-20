@@ -8,6 +8,7 @@ This repository is **multi-licensed**. Each file is governed by the licence of t
 | Classical texts from OpenITI (none published at present; see below) | `hadith/`, `tafsir/`, `fiqh/*/<work>/`, `aqeedah/texts/`, `seerah/`, `islamic-history/`, `scholars/` (work folders) | **CC BY-NC-SA 4.0** (OpenITI's licence; see below for its limits) ([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/)) | Attribution to OpenITI (citation below), **non-commercial use only**, adaptations must be shared under the same licence. |
 | Project-written pages (overviews, READMEs, manifests, audits) | `aqeedah/*.md`, `quran/riwayat/`, section `README.md` files, `audits/`, top-level docs | **CC BY-SA 4.0** | Attribution, share-alike. |
 | Scripts, tests and workflows | `scripts/`, `tests/`, `.github/` | **MIT** | See below. |
+| Quran Research Engine (code and its documentation) | `engine/` | **MIT** ([engine/LICENSE](engine/LICENSE)), no GPL exceptions | Standard library only; no third-party code or data. The Quran text the engine copies into its derived index (`build/`, not committed) stays under the Tanzil licence above: verbatim only. Components and inputs are listed in [engine/DATA_SOURCES.md](engine/DATA_SOURCES.md). |
 
 **OpenITI citation:** Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. *OpenITI: a Machine-Readable Corpus of Islamicate Texts*, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463
 
@@ -51,7 +52,7 @@ annotation process." ([openiti.org/documentation](https://openiti.org/documentat
 **Quran (Tanzil).** Tanzil's licence is explicit: CC BY 3.0, verbatim copies only, keep the copyright block,
 link to tanzil.net. Every derived file carries the complete block (checked byte-for-byte) and a visible link.
 
-## MIT License (scripts and workflows)
+## MIT License (scripts, workflows and `engine/`)
 
 Copyright (c) 2026 islam repository contributors
 

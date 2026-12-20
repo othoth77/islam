@@ -1,0 +1,39 @@
+# Quran Research Engine (`engine/`)
+
+A local, read-only search engine over the canonical Hafs text of this repository (Tanzil Uthmani v1.1,
+114 surahs, 6,236 ayat). Licence: [MIT](LICENSE). Python standard library only.
+
+**What it does (v0.1.0, phase P1):**
+
+- Builds a **derived** SQLite index (`build/quran-index.sqlite`, not committed) from the pinned source
+  [`quran/metadata/source/tanzil-quran-uthmani-v1.1.xml`](../quran/metadata/source/tanzil-quran-uthmani-v1.1.xml).
+  The source is only read. Its sha256 must equal the pinned value, or the build stops.
+- Searches words, phrases and word prefixes in normalised form (diacritics and Quranic marks removed,
+  alef/hamza/yeh variants unified), plus exact substrings of the verbatim text.
+- Every result returns `surah:ayah`, the **verbatim** ayah (`text_original`), its sha256, and the
+  character spans of the matched words in the verbatim text. The normalised form is never shown as
+  Quran text.
+
+**What it does not do:** no roots or lemmas (see [ARCHITECTURE.md](ARCHITECTURE.md#not-in-p1)),
+no meaning or semantic search, no generated interpretation, no network access, no server.
+
+```bash
+python3 -m engine.build_index            # build build/quran-index.sqlite
+python3 -m engine.search يعقلون          # 22 ayat
+python3 -m engine.search "لقوم يعقلون" --mode phrase
+python3 -m engine.search تعقلون --json   # 24 ayat, JSON with verbatim text and spans
+python3 -m engine.build_index --check    # rebuild in a temp dir and compare with engine/index-lock.json
+```
+
+| Document | Content |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Components, data flow, schema, interfaces, integration points |
+| [DATA_SOURCES.md](DATA_SOURCES.md) | Every input, its licence, version and sha256; excluded sources |
+| [BUILD.md](BUILD.md) | Building, reproducibility, the index lock |
+| [TESTING.md](TESTING.md) | Tests and acceptance criteria |
+| [SECURITY.md](SECURITY.md) | Threat model, supply chain, rules for later phases |
+| [CHANGELOG.md](CHANGELOG.md) | Engine versions |
+
+The Quran text inside the index is a verbatim copy of the Tanzil Quran Text (Uthmani, Version 1.1),
+Copyright (C) 2007-2026 Tanzil Project, licensed under Creative Commons Attribution 3.0, verbatim copies
+only, https://tanzil.net. The MIT licence covers the engine code and its documentation, not the Quran text.
