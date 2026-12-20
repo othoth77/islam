@@ -52,8 +52,10 @@ name and kernel are redacted in the log.
 
 ## Merge readiness (final runs after the restack)
 
-[merge-readiness/](merge-readiness/) holds one log per PR head, #2–#6, made after the stack was rebased into the
-merge order #2 → #3 → #5 → #4 → #6 → #7. The harness is in [harness/merge-readiness/](harness/merge-readiness/).
+[merge-readiness/](merge-readiness/) holds one log per PR head, #2–#6, in two rounds. The final round is on #2's
+final head and the rebased engine heads: `pr2-100549a`, `pr3-cbedf03`, `pr5-d5ca413`, `pr4-6da3f3f` and
+`pr6-b911a91`. The first round (`pr2-5df8462`, `pr3-53bb303`, `pr5-0ee9243`, `pr4-5483ea1` and `pr6-560c2d5`) was
+made after the first restack into the merge order #2 → #3 → #5 → #4 → #6 → #7, and is kept as superseded evidence. The harness is in [harness/merge-readiness/](harness/merge-readiness/).
 It is the same as before, plus an `origin_sha_match` row and a G8 classification (`g8_classify.sh`): G8 is BLOCKED
 only when GitHub's own check run shows the billing-lock annotation, and FAIL otherwise. Results and SHA checks are
 in [../merge-readiness.md](../merge-readiness.md).

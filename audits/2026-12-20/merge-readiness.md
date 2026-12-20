@@ -8,11 +8,11 @@ was merged, tagged, released or deployed.** Local CI is not GitHub CI, and no Gi
 
 | Order | PR | Branch ← base | Head tested | Tests | 12 checks | Release gate | Review |
 |---|---|---|---|---|---|---|---|
-| 1 | [#2](https://github.com/othoth77/islam/pull/2) | `v1-trust-audit` ← `main` | `5df8462` | 64 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH CONDITIONS (independent review round 3; A2 security review); A3 source validation PASS 6/6 |
-| 2 | [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` ← `v1-trust-audit` | `53bb303` | 111 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS |
-| 3 | [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` ← `engine/p1-core` | `0ee9243` | 134 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE |
-| 4 | [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` ← `engine/p2-p3-quality-stats` | `5483ea1` | 181 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restack APPROVE |
-| 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `560c2d5` | 182 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restack APPROVE |
+| 1 | [#2](https://github.com/othoth77/islam/pull/2) | `v1-trust-audit` ← `main` | `100549a` (final) | 83 | PASS | G1–G7 PASS, **G8 BLOCKED** | re-review APPROVE on code head `be6df8e` (eight rounds, by the #2 session; see `rereview/` on #2); `100549a` adds evidence only |
+| 2 | [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` ← `v1-trust-audit` | `cbedf03` | 130 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restacks APPROVE |
+| 3 | [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` ← `engine/p1-core` | `d5ca413` | 153 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE |
+| 4 | [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` ← `engine/p2-p3-quality-stats` | `6da3f3f` | 200 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restacks APPROVE |
+| 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `b911a91` | 201 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE |
 | 6 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` ← `engine/p4-semantic-eval` | see the PR comment | — | see the PR comment | — | changes only `audits/` |
 
 All six PRs show `MERGEABLE` on GitHub. A head that contains its own Local CI log cannot exist, so #7's own run is
@@ -22,7 +22,61 @@ recorded in a PR comment rather than in this file.
 id 15368). Each run has conclusion `failure` and one annotation: "The job was not started because your account is
 locked due to a billing issue." No job ran. The release gate itself still exits 1 and refuses release v1.0.0.
 
-## Restack for the requested merge order
+## Second restack onto #2's final head `100549a`
+
+During the first round of runs (below), PR #2 kept moving. Its session closed re-review rounds 2–7 with code
+commits `b9c4bff`, `a972442`, `27cdfac`, `7f5ec81`, `a66c1b6`, `1ccb15c` and `be6df8e`, then added evidence in
+`100549a`, which it declared final. These commits change `scripts/check_sources.py` (a new leak check),
+`scripts/release_gate.py` (G6, G8 evidence text; line format unchanged), `tests/test_validators.py`, `CHANGELOG.md`,
+`QUALITY_POLICY.md` and one note string in `sources/rights-assessments.json`. No file under `quran/` changes, and the
+pinned Tanzil file still hashes to `8c5aeae2…0417` at `100549a`.
+
+The engine stack was rebased with `git rebase --onto`, each branch onto the new head of the one below, and pushed with
+`--force-with-lease` against the old heads. The old heads are kept as local refs
+`refs/backup/pre-restack2-20261220/*`.
+
+| PR | Before | After | Commits |
+|---|---|---|---|
+| #3 | `53bb303` (on `5df8462`) | `cbedf03` (on `100549a`) | 12, applied cleanly |
+| #5 | `0ee9243` | `d5ca413` | 5, applied cleanly |
+| #4 | `5483ea1` | `6da3f3f` | 8, applied cleanly |
+| #6 | `560c2d5` | `b911a91` | 1, applied cleanly |
+| #7 | `a84b170` | `028e167`, then this update | 2; one conflict in `audits/2026-12-20/README.md` |
+
+The README conflict was resolved by keeping both sections: #2's "Re-review and final Local CI" and #7's "Quran
+Research Engine (PRs #3–#6)".
+
+**Independent review of the second restack: APPROVE.** It was done by an agent that did not perform the rebase,
+using git and file reads only.
+- `git range-diff`: 12/12, 5/5, 8/8, 1/1 and 2/2 commits. Every patch is identical (`=`), except #7's two commits,
+  where only the README hunk's context differs.
+- For every branch, `git diff --name-status` and the `-U0` added/removed lines are identical between the old and the
+  new range. Every file that #2 did not change keeps its exact blob (214, 225, 232, 249 and 265 files checked).
+- The chain is linear: each branch's first parent is the new head below it, starting at `100549a`, with no merge
+  commits.
+- `git diff 100549a <head> -- quran sources` is empty for every engine head. Their `quran/`+`sources/` trees are
+  identical to #2's.
+- No conflict markers anywhere. All 36 commits from `5df8462` to `028e167` have author and committer `othoth77`
+  with the noreply address.
+
+**Findings**
+- **F1 (low, not blocking; #2's code, not changed here).** `check_leaks` in #2's `check_sources.py` walks the whole
+  working tree, gitignored files included. `python3 -m engine.build_index` writes the gitignored
+  `build/quran-index.sqlite`. In a checkout holding that file, check_sources fails with "1119 letter passages from
+  quarantined works". The matched passages are Quran verses (for example 41:5, 17:88, 58:22 and 5:6) quoted in
+  `tafsir-ibn-kathir`, `tafsir-tabari`, `tafsir-qurtubi`, `bidaya-nihaya` and `sahih-bukhari`. The engine stores them
+  in its normalised spelling (hamza and U+0670 handled differently), and the leak check discounts only the Uthmani
+  form. This is a false positive. No tracked file is affected. Fresh clones (GitHub CI and Local CI) are unaffected,
+  because `build/` does not exist there and check_sources runs before anything builds the index. A maintainer who
+  builds the index locally and then runs check_sources or `release_gate.py` gets a spurious G1 failure. Possible
+  fixes are the owner's choice: skip `build/` and `__pycache__/` in `check_leaks` (the size check already does; a
+  gitignored file is never published), or also discount the engine's normalised Quran text. Reported to the #2
+  session.
+- **F2 (resolved).** #2's new leak check had never run on the tracked engine files. The runs below show
+  check_sources PASS (0 errors) on every engine head.
+- **F3 (fixed by this update).** This file still named `5df8462` as #2's head.
+
+## First restack for the requested merge order (on `5df8462`, superseded)
 
 Before, #4, #6 and #7 were each based directly on #3. To merge in the order #2 → #3 → #5 → #4 → #6 → #7 without
 conflicts, #4 was rebased onto #5, #6 onto #4 and #7 onto #6. The PR bases were changed to match. Pushes used
@@ -96,6 +150,28 @@ shows `enabled: false`. The repository is not registered.
 
 ## Results per run
 
+### Final runs (second restack, on `100549a`)
+
+Same harnesses as below, unchanged (sha256 values in each log's first line).
+
+| PR | Commit (full) | Lock acquired | Gate at start | SHA before = after | GitHub branch = SHA before and after | `quran/`+`sources/` digest | Tests | Log |
+|---|---|---|---|---|---|---|---|---|
+| #2 | `100549a422a65543f25790bc86e9663b6b022eea` | 13:32:18 | io 1.69, 20,945 MiB free | yes | yes | not part of this harness (C2 hashes 166/166 checked) | 83 | [pr2-100549a.log](local-ci/merge-readiness/pr2-100549a.log) |
+| #3 | `cbedf03f756a89f952ee86a3ca55cc93d9edc1b0` | 13:39:34 | io 1.13, 21,170 MiB | yes | yes | `716f82fa…` before = after | 130 | [pr3-cbedf03.log](local-ci/merge-readiness/pr3-cbedf03.log) |
+| #5 | `d5ca413783ba957db2a379f464830d3dd346612c` | 13:46:00 | io 0.97, 21,142 MiB | yes | yes | `716f82fa…` before = after | 153 | [pr5-d5ca413.log](local-ci/merge-readiness/pr5-d5ca413.log) |
+| #4 | `6da3f3f8ef0076487c5af66ee3f3cd40a7c9bc48` | 13:53:26 | io 1.95, 21,020 MiB | yes | yes | `716f82fa…` before = after | 200 | [pr4-6da3f3f.log](local-ci/merge-readiness/pr4-6da3f3f.log) |
+| #6 | `b911a916d09b96da2057012c507684373af9d59c` | 14:01:04 | io 0.98, 21,117 MiB | yes | yes | `716f82fa…` before = after | 201 | [pr6-b911a91.log](local-ci/merge-readiness/pr6-b911a91.log) |
+
+Every check returned exit 0 in every run, as listed below. The release gate exits 1 with G1–G7 PASS and G8 BLOCKED.
+On #2's head, GitHub check run 156227003300 (`validate`, app 15368) has conclusion `failure` with the billing-lock
+annotation.
+
+The digest differs from the first round's `c701d90b…` only because #2 changed one note string in
+`sources/rights-assessments.json` (`git diff --stat 5df8462 100549a -- quran sources`: that one file, 1 line). The
+pinned Tanzil file's sha256 is unchanged.
+
+### First runs (first restack, on `5df8462`, superseded)
+
 | PR | Commit (full) | Lock wait → acquired | Gate at start | SHA before = after | GitHub branch = SHA before and after | `quran/`+`sources/` digest | Log |
 |---|---|---|---|---|---|---|---|
 | #2 | `5df8462e1f121e3d9bba5e9012f2a3129b3a96fa` | 10:22:59 | io 0.86, 21,581 MiB free | yes | yes | not part of this harness (C2 hashes 166/166 checked) | [pr2-5df8462.log](local-ci/merge-readiness/pr2-5df8462.log) |
@@ -131,7 +207,7 @@ decision alone.
 
 ## Merge procedure for the owner (not executed)
 
-1. Restore GitHub Actions (billing), and let `validate` run on #2's head `5df8462`. Then merge #2 into `main`.
+1. Restore GitHub Actions (billing), and let `validate` run on #2's head `100549a`. Then merge #2 into `main`.
 2. Use **Create a merge commit**, or Rebase and merge, for each PR, not Squash. A squash would make the next PR's
    diff against `main` show the squashed commits again.
 3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Then let
