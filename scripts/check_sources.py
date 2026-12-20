@@ -69,7 +69,9 @@ DIMENSIONS = {
 LEGAL_REVIEW = {"not-done", "done"}
 TOP_LEVEL = {".git", ".github", "CHANGELOG.md", "CONTENT_STATUS.md", "CONTRIBUTING.md", "LICENSES.md",
              "QUALITY_POLICY.md", "README.md", "RESEARCH_BACKLOG.md", "ROADMAP.md", "SOURCES.md",
-             "audits", "scripts", "sources", "tests", ".gitignore", *CONTENT_DIRS}
+             "audits", "scripts", "sources", "tests", ".gitignore", "engine", *CONTENT_DIRS}
+# Git-ignored local outputs (derived search index, bytecode). Never committed; skipped by the size check.
+IGNORED_LOCAL = {"build", "__pycache__"}
 README_MAX = 8 * 1024
 # Folders inside the content directories that are sections, not works. Any other folder must be
 # (or contain) a published work, so text cannot be parked in an unregistered folder.
@@ -579,12 +581,14 @@ def main() -> int:
             if not ok:
                 errors.append(f"unregistered folder: {sub.relative_to(ROOT)} (not a work folder or its parent)")
     for top in ROOT.iterdir():
-        if top.name not in TOP_LEVEL:
+        if top.name not in TOP_LEVEL and top.name not in IGNORED_LOCAL:
             errors.append(f"unexpected top-level entry: {top.name}")
     for f in ROOT.rglob("*"):
         if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
             continue
         rel = f.relative_to(ROOT)
+        if rel.parts[0] == "build" or "__pycache__" in rel.parts:
+            continue
         size = f.stat().st_size
         problem = size_problem(rel.as_posix(), size)
         if problem:
