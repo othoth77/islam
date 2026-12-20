@@ -341,6 +341,9 @@ class SourceRegisterTests(unittest.TestCase):
         e = entry(review_records={"legal_review": "sources/reviews/w1-legal.md"})
         e["licence_evidence"]["legal_review"] = "done"
         self.assertFails(self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "sources/reviews/w1-legal.md": ""}),
+                         "front matter missing")
+        short = "---\nwork_id: w1\nreview: legal_review\nreviewer: x\ndate: 2027-01-05\nconclusion: ok\n---\n"
+        self.assertFails(self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "sources/reviews/w1-legal.md": short}),
                          "too short")
         good = ("---\nwork_id: w1\nreview: legal_review\nreviewer: A. Person (counsel)\ndate: 2027-01-05\n"
                 "conclusion: redistribution permitted under CC BY-NC-SA 4.0\n---\n\n" + "Reasoning. " * 20)
@@ -372,6 +375,50 @@ class SourceRegisterTests(unittest.TestCase):
         e["last_published"] = lp
         (d / "sources/source-register.json").write_text(json.dumps({"schema_version": 2, "works": [e]}), encoding="utf-8")
         return d, lp
+
+    def test_leak_with_html_entities_fails(self):
+        """N1: HTML character references render as Arabic, so they are decoded before matching."""
+        d, words = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/page.md").write_text("".join(f"&#{ord(c)};" for c in " ".join(words[:400])) + "\n", encoding="utf-8")
+        self.assertFails(d, "12-word passages from quarantined works (limit")
+
+    def test_leak_with_invisible_characters_split_across_files_fails(self):
+        """N2: ZWNJ/ZWJ/RLM inside words, spread over files under the letter budget."""
+        d, words = self.leak_repo()
+        (d / "audits/notes").mkdir(parents=True)
+        inv = ["\u200c", "\u200d", "\u200f", "\ufeff"]
+        for i in range(0, 1200, 60):
+            chunk = " ".join(w[:2] + inv[(i + k) % 4] + w[2:] for k, w in enumerate(words[i:i + 60]))
+            (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
+        self.assertFails(d, "distinct 12-word passages from quarantined works")
+
+    def test_leak_with_letter_variants_and_latin_fails(self):
+        """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
+        d, words = self.leak_repo()
+        swap = str.maketrans({"ه": "\u06C1", "ي": "\u06CC", "ك": "\u06A9"})
+        text = " ".join((w[:1] + "x" + w[1:]).translate(swap) for w in words[:400])
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/page.md").write_text(text + "\n", encoding="utf-8")
+        self.assertFails(d, "12-word passages from quarantined works (limit")
+
+    def test_review_record_front_matter_must_be_well_formed(self):
+        """N6: unclosed front matter, duplicate keys, impossible dates and a symlinked reviews dir."""
+        e = entry(review_records={"legal_review": "sources/reviews/w1-legal.md"})
+        e["licence_evidence"]["legal_review"] = "done"
+        good = ("---\nwork_id: w1\nreview: legal_review\nreviewer: A. Person (counsel)\ndate: 2027-01-05\n"
+                "conclusion: redistribution permitted under CC BY-NC-SA 4.0\n---\n\n" + "Reasoning. " * 20)
+        for bad, needle in ((good.replace("\n---\n\n", "\n\n"), "unclosed"),
+                            (good.replace("reviewer:", "work_id: w1\nreviewer:"), "duplicate keys"),
+                            (good.replace("2027-01-05", "2027-13-45"), "date: YYYY-MM-DD")):
+            self.assertFails(self.make([e], files={"fiqh/w1/vol-01.md": "نص\n", "sources/reviews/w1-legal.md": bad}),
+                             needle)
+        d = self.make([e], files={"fiqh/w1/vol-01.md": "نص\n"})
+        outside = Path(tempfile.mkdtemp(prefix="islam-rev-"))
+        self.addCleanup(shutil.rmtree, outside, True)
+        (outside / "w1-legal.md").write_text(good, encoding="utf-8")
+        (d / "sources/reviews").symlink_to(outside, target_is_directory=True)
+        self.assertFails(d, "no review record file there")
 
     def test_leak_check_baseline_passes(self):
         d, _ = self.leak_repo()
@@ -720,6 +767,16 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertFalse(self.g.github_ci(False, runner=fake(""))[0])
         self.assertFalse(self.g.github_ci(True, runner=fake("success"))[0])
 
+    def test_g8_ignores_runs_in_progress(self):
+        """N4: on a tag push the gate runs inside a 'validate' run that is still in progress; only
+        completed runs may decide, so the query must filter on status=completed."""
+        calls = []
+        def fake(cmd):
+            calls.append(cmd)
+            return (0, self.SHA) if cmd[0] == "git" else (0, "success")
+        self.assertTrue(self.g.github_ci(False, runner=fake)[0])
+        self.assertIn('.status=="completed"', " ".join(calls[-1]))
+
     def test_g8_repository_is_pinned(self):
         """F3-R1: GH_REPO, GH_HOST or the clone's remote cannot point G8 at a fork."""
         calls = []
@@ -745,3 +802,5 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertFalse(self.g.changelog_has("```\n## [1.0.0]\n```\n", "1.0.0"))
         self.assertFalse(self.g.changelog_has("<!--\n## [1.0.0]\n-->\n", "1.0.0"))
         self.assertTrue(self.g.changelog_has("```\nx\n```\n\n## [1.0.0] — d\n", "1.0.0"))
+        self.assertFalse(self.g.changelog_has("  ```\n## [1.0.0]\n  ```\n", "1.0.0"))
+        self.assertFalse(self.g.changelog_has("<pre>\n## [1.0.0]\n</pre>\n", "1.0.0"))

@@ -34,6 +34,8 @@ Rules enforced (exit code 1 on any violation):
 from __future__ import annotations
 
 import hashlib
+import html
+import datetime
 import json
 import os
 import re
@@ -80,10 +82,28 @@ SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali
 # Counted after NFKC (presentation forms U+FB50-U+FEFF fold to base letters) with diacritics and
 # tatweel removed, over the basic and extended Arabic letter ranges.
 ARABIC_LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
-ARABIC_MARKS = re.compile(r"[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]")
+def _char_class(cats: set[str], extra: str = "") -> str:
+    chars = [c for c in range(0x10000) if unicodedata.category(chr(c)) in cats] + [ord(x) for x in extra]
+    chars.sort()
+    out, i = [], 0
+    while i < len(chars):
+        j = i
+        while j + 1 < len(chars) and chars[j + 1] == chars[j] + 1:
+            j += 1
+        out.append(re.escape(chr(chars[i])) + ("-" + re.escape(chr(chars[j])) if j > i else ""))
+        i = j + 1
+    return "[" + "".join(out) + "]"
+
+
+# Removed before counting or matching: combining marks (Mn: harakat, Quranic marks), invisible format
+# characters (Cf: ZWNJ, ZWJ, RLM, BOM, bidi controls), tatweel, and Latin letters or digits wedged
+# between two Arabic letters. HTML character references are decoded first.
+ARABIC_MARKS = re.compile(_char_class({"Mn", "Me", "Cf"}, "\u0640") + "|(?<=[\u0600-\u06FF])[A-Za-z0-9]+(?=[\u0600-\u06FF])")
 ARABIC_WORD = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]+")
 FOLD = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
-                      "\u0629": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06A9": "\u0643"})
+                      "\u0629": "\u0647", "\u06C3": "\u0647", "\u06C1": "\u0647", "\u06BE": "\u0647",
+                      "\u06D5": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06D2": "\u064A",
+                      "\u06CD": "\u064A", "\u06D0": "\u064A", "\u06A9": "\u0643", "\u06AA": "\u0643"})
 # Leak check: every file in the tree is compared with the 166 files of the quarantined works as
 # they were last published (read from git). A shingle is 12 consecutive normalised words; shingles
 # that also occur in the published Hafs text are ignored, so quoting the Quran is not a leak.
@@ -113,13 +133,18 @@ def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def normalise(text: str) -> str:
+    if "&" in text:
+        text = html.unescape(html.unescape(text))
+    return ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", text))
+
+
 def arabic_words(text: str) -> list[str]:
-    t = ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", text))
-    return [w.translate(FOLD) for w in ARABIC_WORD.findall(t)]
+    return [w.translate(FOLD) for w in ARABIC_WORD.findall(normalise(text))]
 
 
 def arabic_letters(text: str) -> int:
-    return len(ARABIC_LETTER.findall(ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", text))))
+    return len(ARABIC_LETTER.findall(normalise(text)))
 
 
 def shingles(words: list[str]) -> set[str]:
@@ -147,7 +172,8 @@ def check_review_record(e: dict, kind: str, err) -> None:
         err(f"review_records.{kind}={rec!r} must be a .md file inside {REVIEW_DIR}/")
         return
     p = ROOT / rp
-    if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to((ROOT / REVIEW_DIR).resolve()):
+    if any((ROOT / Path(*rp.parts[:i])).is_symlink() for i in range(1, len(rp.parts) + 1)) \
+            or not p.is_file() or not p.resolve().is_relative_to(ROOT.resolve() / REVIEW_DIR):
         err(f"review_records.{kind}={rec!r}: no review record file there (or a symlink/directory)")
         return
     try:
@@ -155,8 +181,17 @@ def check_review_record(e: dict, kind: str, err) -> None:
     except UnicodeDecodeError:
         err(f"review_records.{kind}={rec!r} is not UTF-8 text")
         return
-    head = text.split("\n---\n", 1)[0] if text.startswith("---\n") else ""
+    text = text.replace("\r\n", "\n")
+    head = text[4:].split("\n---\n", 1)[0] if text.startswith("---\n") and "\n---\n" in text[3:] else ""
+    keys = re.findall(r"^([A-Za-z_]+):", head, re.M)
+    if not head or len(keys) != len(set(keys)):
+        err(f"review_records.{kind}={rec!r}: front matter missing, unclosed or with duplicate keys")
+        return
     got = {k: (m.group(1).strip() if (m := re.search(rf"^{k}:[ \t]*(.*)$", head, re.M)) else "") for k in REVIEW_FIELDS}
+    try:
+        datetime.date.fromisoformat(got["date"])
+    except ValueError:
+        got["date"] = "invalid"
     missing = [k for k in REVIEW_FIELDS if not got[k]]
     if len(text.encode("utf-8")) < REVIEW_MIN_BYTES or missing:
         err(f"review_records.{kind}={rec!r}: record too short or front matter missing {missing}")

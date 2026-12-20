@@ -46,7 +46,8 @@ def changelog_has(changelog: str, version: str) -> bool:
     """G6: a level-2 heading '## [X.Y.Z]', not a mention of the version in a sentence, and not
     a heading hidden in a fenced code block or an HTML comment."""
     visible = re.sub(r"<!--.*?(-->|\Z)", "", changelog, flags=re.S)
-    visible = re.sub(r"^(```|~~~).*?(^\1[^\n]*$|\Z)", "", visible, flags=re.S | re.M)
+    visible = re.sub(r"<pre\b.*?(</pre>|\Z)", "", visible, flags=re.S | re.I)
+    visible = re.sub(r"^ {0,3}(```|~~~).*?(^ {0,3}\1[^\n]*$|\Z)", "", visible, flags=re.S | re.M)
     return re.search(rf"^## \[{re.escape(version)}\](\s|$)", visible, re.M) is not None
 
 
@@ -55,7 +56,7 @@ def changelog_has(changelog: str, version: str) -> bool:
 # so its 'validate' run must never count).
 GITHUB_REPO = "othoth77/islam"
 GITHUB_HOST = "github.com"
-GH_ENV_DROP = ("GH_REPO", "GH_HOST", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GH_CONFIG_DIR_OVERRIDE")
+GH_ENV_DROP = ("GH_REPO", "GH_HOST", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN")
 
 
 def gh_run(cmd: list[str]) -> tuple[int, str]:
@@ -65,10 +66,11 @@ def gh_run(cmd: list[str]) -> tuple[int, str]:
 
 
 def github_ci(skip_github: bool, runner=None, gh_runner=None) -> tuple[bool, str]:
-    """G8, always read from GitHub: the most recent check run named 'validate' created by the
-    GitHub Actions app (app id 15368, the app branch protection requires) on this exact commit in
-    othoth77/islam must have succeeded. No environment variable, remote or local run counts, and an
-    older success does not outweigh a newer failure."""
+    """G8, always read from GitHub: the most recent *completed* check run named 'validate' created
+    by the GitHub Actions app (app id 15368, the app branch protection requires) on this exact commit
+    in othoth77/islam must have succeeded. Runs still in progress (such as the tag run executing this
+    gate) are ignored. No environment variable, remote or local run counts, and an older success does
+    not outweigh a newer failure."""
     runner = runner or run
     gh_runner = gh_runner or (gh_run if runner is run else runner)
     if skip_github:
@@ -80,13 +82,13 @@ def github_ci(skip_github: bool, runner=None, gh_runner=None) -> tuple[bool, str
         return False, f"cannot read HEAD: {sha[:80]}"
     rc, out = gh_runner(["gh", "api", "--hostname", GITHUB_HOST,
                          f"repos/{GITHUB_REPO}/commits/{sha}/check-runs?check_name=validate&app_id=15368&filter=all",
-                         "--jq", '[.check_runs[] | select(.app.id==15368 and .name=="validate")] | sort_by(.id) '
-                                 '| map(.conclusion // "pending") | join(",")'])
+                         "--jq", '[.check_runs[] | select(.app.id==15368 and .name=="validate" and .status=="completed")] '
+                                 '| sort_by(.id) | map(.conclusion) | join(",")'])
     if rc != 0:
         return False, f"{GITHUB_REPO}@{sha[:12]}: GitHub API error: {out[:200]}"
     runs = [r for r in out.split(",") if r]
     latest = runs[-1] if runs else ""
-    return latest == "success", f"{GITHUB_REPO}@{sha[:12]}: {out or 'no GitHub Actions check run'} (latest decides)"
+    return latest == "success", f"{GITHUB_REPO}@{sha[:12]}: {out or 'no completed GitHub Actions check run'} (latest completed run decides)"
 
 
 def main() -> int:
