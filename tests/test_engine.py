@@ -503,6 +503,34 @@ class LicenceTests(unittest.TestCase):
             else:
                 self.assertIsNone(bad.search(text), str(f))
 
+    def test_built_index_raises_no_leak_alarm(self):
+        """F1 (2026-12-20): the real index built by `python3 -m engine.build_index` into the gitignored
+        build/ folder holds the Quran in the engine's normalised spelling, which tafsir works quote.
+        check_sources reads tracked files only, so a clone with a freshly built index still passes;
+        the same index, once tracked, is an error."""
+        import subprocess
+        repo = Path(tempfile.mkdtemp(prefix="cs-built-index-"))
+        try:
+            subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(REPO), str(repo)], check=True)
+            head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], check=True,
+                                  capture_output=True, text=True).stdout.strip()
+            subprocess.run(["git", "-C", str(repo), "checkout", "-q", head], check=True)
+            env = dict(os.environ, ISLAM_ROOT=str(repo), PYTHONDONTWRITEBYTECODE="1")
+            subprocess.run([sys.executable, "-m", "engine.build_index", "--out", str(repo / "build/quran-index.sqlite")],
+                           cwd=REPO, env=env, check=True, capture_output=True)
+            self.assertTrue((repo / "build/quran-index.sqlite").is_file())
+            cs = [sys.executable, str(REPO / "scripts/check_sources.py")]
+            r = subprocess.run(cs, env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("letter passages", r.stdout)
+            subprocess.run(["git", "-C", str(repo), "add", "-f", "build/quran-index.sqlite"], check=True)
+            r = subprocess.run(cs, env=env, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0, r.stdout)
+            self.assertIn("build/quran-index.sqlite: ", r.stdout)
+            self.assertIn("letter passages from quarantined works", r.stdout)
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+
     def test_check_sources_reports_tracked_local_outputs(self):
         import subprocess
         sys.path.insert(0, str(REPO / "scripts"))
