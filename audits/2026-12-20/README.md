@@ -30,3 +30,10 @@ fixed the actionable findings as the only agent allowed to change release files.
 | F8 host details in the 2026-12-20 Local CI logs | low | accepted: no secrets, and the logs are historical evidence and stay unchanged; new logs redact the host name and kernel |
 
 These fixes were not re-reviewed by A2.
+
+## Re-review and final Local CI (later on 2026-12-20)
+
+The owner asked for Local CI on `5df8462` itself, an independent re-review of the F1–F7 fixes, and a source
+integrity recheck. The re-review found further bypasses. They were fixed and reviewed again over eight rounds, ending
+with **APPROVE on the final code head `be6df8e`**. Local CI passes every check on `5df8462` and on `be6df8e`; the
+release gate is BLOCKED on G8 only (GitHub Actions billing lock). See [rereview/](rereview/README.md).

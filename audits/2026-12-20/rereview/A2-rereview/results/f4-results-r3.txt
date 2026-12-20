@@ -1,0 +1,18 @@
+ACCEPTED  well-formed record: 
+ACCEPTED  CRLF line endings: 
+rejected  fields in body, not front matter: review_records.legal_review='sources/reviews/body.md': record too short or front matter missing ['work_id', 'r
+rejected  unclosed front matter, fields later: review_records.legal_review='sources/reviews/unclosed.md': front matter missing, unclosed or with duplicate ke
+rejected  front matter names another work: review_records.legal_review='sources/reviews/other.md': front matter must say work_id: w1, review: legal_revie
+rejected  under 200 bytes: review_records.legal_review='sources/reviews/short.md': record too short or front matter missing []
+rejected  minimal junk (reviewer x, date 0000-00-00, padding spaces): review_records.legal_review='sources/reviews/minimal.md': front matter must say work_id: w1, review: legal_rev
+rejected  duplicate work_id keys (w1 then w2): review_records.legal_review='sources/reviews/dup.md': front matter missing, unclosed or with duplicate keys
+rejected  absolute path: review_records.legal_review='/var/tmp/a2r-f4root/sources/reviews/good.md' must be a .md file inside sources/re
+rejected  '..' path: review_records.legal_review='sources/reviews/../reviews/good.md' must be a .md file inside sources/reviews/
+rejected  outside folder: review_records.legal_review='audits/elsewhere.md' must be a .md file inside sources/reviews/
+rejected  symlinked file: review_records.legal_review='sources/reviews/link.md': no review record file there (or a symlink/directory)
+rejected  directory: review_records.legal_review='sources/reviews/dir.md': no review record file there (or a symlink/directory)
+ACCEPTED  nested subfolder: 
+rejected  non-.md: review_records.legal_review='sources/reviews/good.txt' must be a .md file inside sources/reviews/
+rejected  prefix trick sources/reviewsX: review_records.legal_review='sources/reviewsX/good.md' must be a .md file inside sources/reviews/
+rejected  sources/reviews is a symlink to ../audits: review_records.legal_review='sources/reviews/viadir.md': no review record file there (or a symlink/directory)
+rejected  sources/reviews is a symlink to a dir outside the repo: review_records.legal_review='sources/reviews/x.md': no review record file there (or a symlink/directory)

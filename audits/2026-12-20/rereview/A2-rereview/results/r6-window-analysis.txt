@@ -1,0 +1,9 @@
+real tree, limits set to 0: ['audits/2026-12-19/sections-audit.md: 2 letter passages from quarantined works (limit 0)', 'tree holds 2 letter passages from quarantined works across 1 files (limit 0)']
+work                     probes  exempt(Hafs)  share
+lumat-itiqad                 898         3    0.3%
+tafsir-ibn-kathir         397837      7310    1.8%
+tafsir-jalalayn             6957         0    0.0%
+ALL                      4214750     19206    0.5%
+max contiguous letters in one file with <=40 probes (worst-case alignment): 702 ~words: 140
+max contiguous letters across the tree with <=150 probes: 2462
+a chunk of at most 47 letters can never match; a chunk of 63 letters always contains a probe window

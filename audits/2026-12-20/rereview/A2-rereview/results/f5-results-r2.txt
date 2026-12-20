@@ -1,0 +1,17 @@
+PASS  real heading
+fail  inside ``` fence
+fail  inside ~~~ fence
+fail  inside HTML comment
+PASS  inside fence indented 2 spaces (still a code block in CommonMark)
+fail  inside fence with 4 backticks, closed by 4
+fail  inside fence opened ``` closed by ```` (valid CommonMark close)
+PASS  inside <pre> block
+fail  inside a > blockquote
+fail  real heading AFTER an inline `<!--` in a code span (false negative?)
+fail  real heading after an unclosed stray ``` (false negative?)
+PASS  real heading after a closed fence
+PASS  CRLF heading
+fail  CRLF fence around heading
+10000 unclosed comment/fence markers: 0.00s
+100000 unclosed comment/fence markers: 0.02s
+real CHANGELOG: True

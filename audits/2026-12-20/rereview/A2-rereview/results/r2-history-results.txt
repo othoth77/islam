@@ -1,0 +1,7 @@
+shallow rc=1
+27
+166
+check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 193 error(s)
+no-.git rc=1
+166
+check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 193 error(s)

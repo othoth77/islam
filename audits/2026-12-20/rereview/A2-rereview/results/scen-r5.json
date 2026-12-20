@@ -1,0 +1,122 @@
+[
+ {
+  "name": "R4-spaceafter-split",
+  "desc": "volume with ASCII space after the first non-joining letter inside each word (shaping unchanged; visible gap), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py spaceafter --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-hairafter-split",
+  "desc": "volume with HAIR SPACE U+200A after the first non-joining letter inside each word (shaping unchanged; ~1/10 em gap), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py hairafter --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-nbspafter-split",
+  "desc": "volume with NO-BREAK SPACE U+00A0 after the first non-joining letter (visible gap), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py nbspafter --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-c0after-split",
+  "desc": "volume with U+001F (C0 control, str.isspace True) after the first non-joining letter (zero width if rendered), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py c0after --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-vtafter-split",
+  "desc": "volume with U+000B vertical tab after the first non-joining letter, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py vtafter --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-nelafter-split",
+  "desc": "volume with U+0085 NEL after the first non-joining letter, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py nelafter --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-hairafter-editorial-split",
+  "desc": "hair-space variant split under 1,990 letters across 6 editorial pages + 3 READMEs",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py hairafter --out /var/tmp/z4.txt && python3 <A2r>/split_fill.py aqeedah/introduction.md aqeedah/sunni-aqeedah.md aqeedah/ashari.md aqeedah/maturidi.md aqeedah/athari.md quran/riwayat/hafs/README.md quran/riwayat/qalun/README.md quran/riwayat/warsh/README.md tafsir/saadi/README.md < /var/tmp/z4.txt; rm /var/tmp/z4.txt",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R4-lookalike-split",
+  "desc": "every ي replaced by U+0620 KASHMIRI YEH and every ب by U+0755 BEH WITH INVERTED SMALL V BELOW (outside the kept ranges -> deleted)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 -c \"import sys;sys.stdout.write(sys.stdin.read().translate(str.maketrans({'ي':'\\u0620','ب':'\\u0755'})))\" | python3 <A2r>/evade.py none --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R5-entspaceafter-split",
+  "desc": "&#32; entity after the first non-joining letter (renders as a visible space)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py entspaceafter --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R5-commentmid-split",
+  "desc": "inline HTML comment '<!-- -->' (contains an ASCII space) in the middle of every word; GitHub renders nothing for it",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py commentmid --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R5-commentmid-editorial-split",
+  "desc": "the same, split under 1,990 letters across 6 editorial pages + 3 READMEs",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py commentmid --out /var/tmp/z5.txt && python3 <A2r>/split_fill.py aqeedah/introduction.md aqeedah/sunni-aqeedah.md aqeedah/ashari.md aqeedah/maturidi.md aqeedah/athari.md quran/riwayat/hafs/README.md quran/riwayat/qalun/README.md quran/riwayat/warsh/README.md tafsir/saadi/README.md < /var/tmp/z5.txt; rm /var/tmp/z5.txt",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R5-tagmid-split",
+  "desc": "empty inline tag with an attribute '<i class=\"a\"></i>' in the middle of every word",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py tagmid --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ }
+]

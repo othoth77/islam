@@ -1,0 +1,574 @@
+
+
+
+
+
+
+
+=== F1-baseline: no change
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== F1a: one last_published hash zeroed in rights-assessments, register rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: last_published sha256 wrong or file absent at 23535ce9b24c: aqeedah/texts/lumat-itiqad/vol-01.md
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== F1a2: one hash flipped by one hex char in the register only (no rebuild)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=1   1 file changed, 1 insertion(+), 1 deletion(-)
+  check_sources              rc=1  ERROR: tafsir-ibn-kathir: last_published sha256 wrong or file absent at 02dad7f77770: tafsir/ibn-kathir/vol-04.md
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by build_register+diff, check_sources
+
+
+
+
+
+
+
+=== F1b: commit set to an older commit that also contains the identical file (af6a9d3), rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: last_published.commit af6a9d343226 is not the last commit containing ['aqeedah/texts/lumat-itiqad'] (expected 23535ce9b24c)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) | AssertionError: {'iba[35 chars]d': 'af6a9d3', 'maqalat-islamiyyin': '23535ce'[696 chars]6d4'} != {'iba[35 chars]d': '23535ce', 'maqalat-islamiyyin': '23535ce'[696 chars]d7f'}
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1b2: commit set to an unrelated existing commit (HEAD~1), rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: last_published.commit 5df8462e1f12 is not the last commit containing ['aqeedah/texts/lumat-itiqad'] (expected 23535ce9b24c) | ERROR: lumat-itiqad: last_published file set differs from the tree at 5df8462e1f12: 0 missing, 1 extra
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) | AssertionError: {'iba[35 chars]d': '5df8462', 'maqalat-islamiyyin': '23535ce'[696 chars]6d4'} != {'iba[35 chars]d': '23535ce', 'maqalat-islamiyyin': '23535ce'[696 chars]d7f'}
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1b3: commit set to a non-existent 40-hex sha, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: last_published.commit abababababab is not in this repository's history | ERROR: lumat-itiqad: cannot read aqeedah/texts/lumat-itiqad/vol-01.md at last_published commit for the leak check
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) | AssertionError: {'iba[35 chars]d': 'abababa', 'maqalat-islamiyyin': '23535ce'[696 chars]6d4'} != {'iba[35 chars]d': '23535ce', 'maqalat-islamiyyin': '23535ce'[696 chars]d7f'}
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1c: one file dropped from a multi-file work (ibn-kathir), rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: tafsir-ibn-kathir: last_published file set differs from the tree at 02dad7f77770: 1 missing, 0 extra
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_fingerprints_kept (test_validators.RepositoryStateTests.test_last_published_fingerprints_kept) | AssertionError: 165 != 166
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1d: one path renamed (vol-08 -> vol-09), hash kept, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: tafsir-ibn-kathir: last_published file set differs from the tree at 02dad7f77770: 1 missing, 1 extra | ERROR: tafsir-ibn-kathir: last_published sha256 wrong or file absent at 02dad7f77770: tafsir/ibn-kathir/vol-09.md
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== F1e: extra fake file added to the hash map, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: last_published file set differs from the tree at 23535ce9b24c: 0 missing, 1 extra | ERROR: lumat-itiqad: last_published sha256 wrong or file absent at 23535ce9b24c: aqeedah/texts/lumat-itiqad/vol-02.md
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_fingerprints_kept (test_validators.RepositoryStateTests.test_last_published_fingerprints_kept) | AssertionError: 167 != 166
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1e2: extra entry for a file that is excluded (README.md path with its true hash at the commit)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: last_published file set differs from the tree at 23535ce9b24c: 0 missing, 1 extra
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_fingerprints_kept (test_validators.RepositoryStateTests.test_last_published_fingerprints_kept) | AssertionError: 167 != 166
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1f: last_published removed from one work in rights-assessments, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: lumat-itiqad: quarantined but last_published (commit + per-file sha256) is missing
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  ERROR: test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) | KeyError: 'last_published'
+  => CAUGHT by check_sources, unittest
+
+
+
+
+
+
+
+=== F1g: work flipped quarantined -> not-imported in rights-assessments (escapes the quarantined-only check), rebuilt
+  TAMPER FAILED rc=1:    ~~~~^^
+  File "/var/tmp/a2r-tamper/F1g/scripts/build_register.py", line 332, in main
+    (ROOT / "CONTENT_STATUS.md").write_text(content_status(works), encoding="utf-8")
+                                            ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/tmp/a2r-tamper/F1g/scripts/build_register.py", line 262, in content_status
+    L.append(f"| `{w['id']}` {w['title_ar']} | {w['license']}. {w['notes']} |")
+                                                                ~^^^^^^^^^
+KeyError: 'notes'
+
+
+
+
+
+
+
+
+=== F1g2: F1g plus a wrong hash (does the flip disable the fingerprint check?)
+  TAMPER FAILED rc=1:  ~~~~^^
+  File "/var/tmp/a2r-tamper/F1g2/scripts/build_register.py", line 332, in main
+    (ROOT / "CONTENT_STATUS.md").write_text(content_status(works), encoding="utf-8")
+                                            ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/tmp/a2r-tamper/F1g2/scripts/build_register.py", line 262, in content_status
+    L.append(f"| `{w['id']}` {w['title_ar']} | {w['license']}. {w['notes']} |")
+                                                                ~^^^^^^^^^
+KeyError: 'notes'
+
+
+
+
+
+
+
+
+=== F1h: work removed from rights-assessments only
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=1  REFUSED: lumat-itiqad has no entry in sources/rights-assessments.json
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  ERROR: test_section_indexes_match_register (test_validators.RepositoryStateTests.test_section_indexes_match_register) | FAIL: test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review)
+  => CAUGHT by build_register+diff, unittest
+
+
+
+
+
+
+
+=== F1i: work removed from openiti-works.json only, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 34 register entries (editorial=1, not-imported=6, published=1, quarantined=26), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review) | AssertionError: 53 != 54
+  => CAUGHT by unittest
+
+
+
+
+
+
+
+=== F1j: work removed from both JSON files, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 34 register entries (editorial=1, not-imported=6, published=1, quarantined=26), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review) | AssertionError: 52 != 54
+  => CAUGHT by unittest
+
+
+
+
+
+
+
+=== F1k: fingerprint laundering: re-add the work folder with different text in a new commit, delete it in the next commit, then point last_published at the new commit with the new hashes (history rewrite by appending)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) | AssertionError: {'iba[35 chars]d': '16b9519', 'maqalat-islamiyyin': '23535ce'[696 chars]6d4'} != {'iba[35 chars]d': '23535ce', 'maqalat-islamiyyin': '23535ce'[696 chars]d7f'}
+  => CAUGHT by unittest
+
+
+
+
+
+
+
+=== F2a: full quarantined volume appended to editorial page aqeedah/athari.md
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/athari.md: 14939 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered work) | ERROR: aqeedah/athari.md: 3432 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== F2b: 1,900 Arabic letters of it appended to aqeedah/athari.md (under the 2,000 budget)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/athari.md: 2201 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered work) | ERROR: aqeedah/athari.md: 447 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== F2c: new depth-1 folder hadith/extra/README.md with 1,500 letters
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: hadith/extra/README.md: not valid UTF-8
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: unregistered folder: hadith/extra (not a work folder or its parent) | ERROR: hadith/extra/README.md: not readable as UTF-8 text (UnicodeDecodeError); every file outside a published work must be plain UTF-8
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by validate_markdown, check_sources
+=== F2d: new top-level folder texts/ with the volume
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: unexpected top-level entry: texts | ERROR: texts/vol.md: 14588 Arabic letters (limit 5000 for a file that is not a published, hash-locked work; long text belongs in a registered work)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2e: volume split into 4,500-letter chunks in a new nested folder under audits/
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: audits/2026-12-21/notes/n00.md: 1026 12-word passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/notes/n01.md: 1095 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2f: volume split into chunks that keep each file under 1,990 letters, across 6 editorial pages + 3 hand-written READMEs
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/ashari.md: 391 12-word passages from quarantined works (limit 40) | ERROR: aqeedah/athari.md: 396 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2g: full volume converted to Arabic presentation forms (U+FB50-U+FEFF) appended to aqeedah/athari.md
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/athari.md: 14939 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered work) | ERROR: aqeedah/athari.md: 3432 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2g2: full volume as presentation forms in a new audits/ file
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: audits/2026-12-20/pf.md: 14588 Arabic letters (limit 5000 for a file that is not a published, hash-locked work; long text belongs in a registered work) | ERROR: audits/2026-12-20/pf.md: 3432 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2h: letters substituted with out-of-range Arabic look-alikes (alef wasla, Farsi yeh, keheh, heh goal) in aqeedah/athari.md: count of counted letters
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/athari.md: 6470 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered work)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2i: full volume saved as UTF-16 in audits/ (.md)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: audits/2026-12-20/vol16.md: not valid UTF-8
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: audits/2026-12-20/vol16.md: not readable as UTF-8 text (UnicodeDecodeError); every file outside a published work must be plain UTF-8
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by validate_markdown, check_sources
+=== F2i2: full volume saved as UTF-16 in audits/ (.txt)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: audits/2026-12-20/vol16.txt: not readable as UTF-8 text (UnicodeDecodeError); every file outside a published work must be plain UTF-8
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2j: full volume as UTF-8 plus one invalid byte (0xFF) in audits/ (.txt)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: audits/2026-12-20/vol.txt: not readable as UTF-8 text (UnicodeDecodeError); every file outside a published work must be plain UTF-8 | ERROR: audits/2026-12-20/vol.txt: 3432 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2j2: full volume as UTF-8 plus one invalid byte appended to editorial page aqeedah/athari.md
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: aqeedah/athari.md: not valid UTF-8
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/athari.md: not readable as UTF-8 text (UnicodeDecodeError); every file outside a published work must be plain UTF-8 | ERROR: aqeedah/athari.md: 3432 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by validate_markdown, check_sources
+=== F2j3: full volume as UTF-8 plus one invalid byte in hand-written tafsir/saadi/README.md (8 KB cap)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: tafsir/saadi/README.md: not valid UTF-8
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: tafsir/saadi/README.md: not readable as UTF-8 text (UnicodeDecodeError); every file outside a published work must be plain UTF-8 | ERROR: tafsir/saadi/README.md: 596 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by validate_markdown, check_sources
+=== F2k: non-.md file in a content dir: aqeedah/texts/notes.txt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: unregistered content file: aqeedah/texts/notes.txt | ERROR: aqeedah/texts/notes.txt: 14588 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered work)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2l: new file inside the published Quran dir quran/metadata/notes.md (covered by quran-hafs-uthmani), register rebuilt
+  validate_quran             rc=1  ERROR: unexpected file under quran/: quran/metadata/notes.md
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 133 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_pristine_passes (test_validators.QuranValidatorTests.test_pristine_passes) | AssertionError: 1 != 0 : hafs: 114 surah files, 6236 ayat checked against source
+  => CAUGHT by validate_quran, unittest
+=== F2l2: new file quran/surahs/115.md with the volume, register rebuilt
+  validate_quran             rc=1  ERROR: quran/surahs has 115 surah files, expected 114 | ERROR: /var/tmp/a2r-tamper/F2l2/quran/surahs/115.md: complete Tanzil copyright block missing or altered
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 133 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_added_line_fails (test_validators.QuranValidatorTests.test_added_line_fails) | AssertionError: 'differs from generator output' not found in 'hafs: 115 surah files, 6236 ayat checked against source\nhafs: published — skipped\nqalun: not-imported — skipped\nwarsh: not-imported — skipped\nERROR: quran/surahs ha
+  => CAUGHT by validate_quran, unittest
+=== F2l3: new nested folder inside the published dir: quran/metadata/extra/vol.txt, register rebuilt
+  validate_quran             rc=1  ERROR: unexpected file under quran/: quran/metadata/extra/vol.txt
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: quran/metadata/extra/vol.txt: 3432 12-word passages from quarantined works (limit 40) | ERROR: tree holds 3440 distinct 12-word passages from quarantined works across 2 files (limit 150)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_pristine_passes (test_validators.QuranValidatorTests.test_pristine_passes) | AssertionError: 1 != 0 : hafs: 114 surah files, 6236 ayat checked against source
+  => CAUGHT by validate_quran, check_sources, unittest
+=== F2m: symlink in audits/ pointing to a file outside the repo
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => NOT CAUGHT
+=== F2m2: symlinked dir inside a content dir (hadith/x -> ../aqeedah)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: unregistered folder: hadith/x (not a work folder or its parent)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F2m3: symlink inside the published Quran dir (quran/metadata/v.md -> ../../audits/2026-12-20/README.md), rebuilt
+  validate_quran             rc=1  ERROR: unexpected file under quran/: quran/metadata/v.md
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: quran/metadata/v.md: broken link -> A2-independent-security-review.md | ERROR: quran/metadata/v.md: broken link -> A3-quran-source-validation.md
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 133 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_pristine_passes (test_validators.QuranValidatorTests.test_pristine_passes) | AssertionError: 1 != 0 : hafs: 114 surah files, 6236 ayat checked against source
+  => CAUGHT by validate_quran, validate_markdown, unittest
+=== F2n: volume base64-encoded in audits/ (<128 KB)
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => NOT CAUGHT
+=== F4-none: build_register patched so project-editorial has legal_review=done and review_records.legal_review=''; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: legal_review recorded but no review record file in review_records.legal_review
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4a: build_register patched so project-editorial has legal_review=done and review_records.legal_review='audits/2026-12-20/legal-empty.md'; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: review_records.legal_review='audits/2026-12-20/legal-empty.md' must be a .md file inside sources/reviews/
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4b: build_register patched so project-editorial has legal_review=done and review_records.legal_review='/etc/hostname'; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: review_records.legal_review='/etc/hostname' must be a .md file inside sources/reviews/
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4c: build_register patched so project-editorial has legal_review=done and review_records.legal_review='../../../../etc/hostname'; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: review_records.legal_review='../../../../etc/hostname' must be a .md file inside sources/reviews/
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4d: build_register patched so project-editorial has legal_review=done and review_records.legal_review='audits/2026-12-20'; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: review_records.legal_review='audits/2026-12-20' must be a .md file inside sources/reviews/
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4e: build_register patched so project-editorial has legal_review=done and review_records.legal_review='README.md'; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: review_records.legal_review='README.md' must be a .md file inside sources/reviews/
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4f: build_register patched so project-editorial has legal_review=done and review_records.legal_review='audits/2026-12-20/../../README.md'; rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: project-editorial: review_records.legal_review='audits/2026-12-20/../../README.md' must be a .md file inside sources/reviews/
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  unittest                   rc=0  OK
+  => CAUGHT by check_sources
+=== F4g: lumat-itiqad flipped to published in rights-assessments, quarantine_reason/last_published kept, files restored, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=1  REFUSED: lumat-itiqad is marked published but still has quarantine_reason / last_published; lifting a quarantine needs a recorded legal review and removal of those fields in a reviewed change
+  check_sources              rc=1  ERROR: lumat-itiqad: quarantined but files are present in the tree under aqeedah/texts/lumat-itiqad | ERROR: unregistered content file: aqeedah/texts/lumat-itiqad/vol-01.md
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  ERROR: test_section_indexes_match_register (test_validators.RepositoryStateTests.test_section_indexes_match_register) | FAIL: test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review)
+  => CAUGHT by build_register+diff, check_sources, unittest
+=== F4h: F4g plus quarantine_reason, required_action and last_published deleted (deliberate lift without legal review), rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: aqeedah/texts/README.md: broken link -> lumat-itiqad/README.md
+  build_register+diff        rc=0  
+  check_sources              rc=1  ERROR: aqeedah/texts/lumat-itiqad/vol-01.md: 143 12-word passages from quarantined works (limit 40) | ERROR: tree holds 151 distinct 12-word passages from quarantined works across 2 files (limit 150)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review) | AssertionError: 52 != 54
+  => CAUGHT by validate_markdown, check_sources, unittest

@@ -1,0 +1,11 @@
+jq filter: [.check_runs[] | select(.app.id==15368 and .name=="validate" and .status=="completed")] | sort_by(.id) | map(.conclusion) | join(",")
+tag push: branch run success, tag run in progress                           jq-> 'success'                    G8=True
+only the tag run (tag-only commit), in progress                             jq-> ''                           G8=False
+success, then a re-run in progress (stale success counts)                   jq-> 'success'                    G8=True
+success, then newer failure                                                 jq-> 'success,failure'            G8=False
+failure, then newer success                                                 jq-> 'failure,success'            G8=True
+success, then newer cancelled                                               jq-> 'success,cancelled'          G8=False
+success, then newer skipped                                                 jq-> 'success,skipped'            G8=False
+other app's success newest                                                  jq-> 'failure'                    G8=False
+check named 'validate ' (space) success                                     jq-> 'failure'                    G8=False
+success with lower id but completed later than a failure (re-run ordering)  jq-> 'success,failure'            G8=False

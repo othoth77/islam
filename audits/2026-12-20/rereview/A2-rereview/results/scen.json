@@ -1,0 +1,232 @@
+[
+ {
+  "name": "F1-baseline",
+  "desc": "no change",
+  "tamper": "true"
+ },
+ {
+  "name": "F1a",
+  "desc": "one last_published hash zeroed in rights-assessments, register rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'h=w[\"lumat-itiqad\"][\"last_published\"][\"sha256\"]; h[next(iter(h))]=\"0\"*64' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1a2",
+  "desc": "one hash flipped by one hex char in the register only (no rebuild)",
+  "tamper": "python3 <A2r>/ra.py 'e=[x for x in w if x[\"id\"]==\"tafsir-ibn-kathir\"][0]; h=e[\"last_published\"][\"sha256\"]; k=sorted(h)[3]; h[k]=(\"1\" if h[k][0]!=\"1\" else \"2\")+h[k][1:]' sources/source-register.json"
+ },
+ {
+  "name": "F1b",
+  "desc": "commit set to an older commit that also contains the identical file (af6a9d3), rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"last_published\"][\"commit\"]=\"'$(git rev-parse af6a9d3)'\"' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1b2",
+  "desc": "commit set to an unrelated existing commit (HEAD~1), rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"last_published\"][\"commit\"]=\"'$(git rev-parse HEAD~1)'\"' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1b3",
+  "desc": "commit set to a non-existent 40-hex sha, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"last_published\"][\"commit\"]=\"ab\"*20' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1c",
+  "desc": "one file dropped from a multi-file work (ibn-kathir), rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'h=w[\"tafsir-ibn-kathir\"][\"last_published\"][\"sha256\"]; h.pop(sorted(h)[-1])' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1d",
+  "desc": "one path renamed (vol-08 -> vol-09), hash kept, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'h=w[\"tafsir-ibn-kathir\"][\"last_published\"][\"sha256\"]; k=sorted(h)[-1]; h[k.replace(\"vol-08\",\"vol-09\")]=h.pop(k)' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1e",
+  "desc": "extra fake file added to the hash map, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"last_published\"][\"sha256\"][\"aqeedah/texts/lumat-itiqad/vol-02.md\"]=\"0\"*64' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1e2",
+  "desc": "extra entry for a file that is excluded (README.md path with its true hash at the commit)",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"last_published\"][\"sha256\"][\"aqeedah/texts/README.md\"]=\"'$(git show 23535ce:aqeedah/texts/README.md | sha256sum | cut -c1-64)'\"' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1f",
+  "desc": "last_published removed from one work in rights-assessments, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'del w[\"lumat-itiqad\"][\"last_published\"]' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1g",
+  "desc": "work flipped quarantined -> not-imported in rights-assessments (escapes the quarantined-only check), rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"publication\"]=\"not-imported\"' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1g2",
+  "desc": "F1g plus a wrong hash (does the flip disable the fingerprint check?)",
+  "tamper": "python3 <A2r>/ra.py 'x=w[\"lumat-itiqad\"]; x[\"publication\"]=\"not-imported\"; h=x[\"last_published\"][\"sha256\"]; h[next(iter(h))]=\"0\"*64' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1h",
+  "desc": "work removed from rights-assessments only",
+  "tamper": "python3 <A2r>/ra.py 'del w[\"lumat-itiqad\"]' && (python3 scripts/build_register.py >/dev/null || true)"
+ },
+ {
+  "name": "F1i",
+  "desc": "work removed from openiti-works.json only, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'd[:]=[x for x in d if x[\"id\"]!=\"lumat-itiqad\"]' sources/openiti-works.json && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1j",
+  "desc": "work removed from both JSON files, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'd[:]=[x for x in d if x[\"id\"]!=\"lumat-itiqad\"]' sources/openiti-works.json && python3 <A2r>/ra.py 'del w[\"lumat-itiqad\"]' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F1k",
+  "desc": "fingerprint laundering: re-add the work folder with different text in a new commit, delete it in the next commit, then point last_published at the new commit with the new hashes (history rewrite by appending)",
+  "tamper": "mkdir -p aqeedah/texts/lumat-itiqad && echo 'not the original text' > aqeedah/texts/lumat-itiqad/vol-01.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm readd && C=$(git rev-parse HEAD) && H=$(sha256sum aqeedah/texts/lumat-itiqad/vol-01.md | cut -c1-64) && git rm -rq aqeedah/texts/lumat-itiqad && git -c user.name=t -c user.email=t@t commit -qm remove && python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"last_published\"]={\"commit\":\"'$C'\",\"sha256\":{\"aqeedah/texts/lumat-itiqad/vol-01.md\":\"'$H'\"}}' && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F2a",
+  "desc": "full quarantined volume appended to editorial page aqeedah/athari.md",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md >> aqeedah/athari.md"
+ },
+ {
+  "name": "F2b",
+  "desc": "1,900 Arabic letters of it appended to aqeedah/athari.md (under the 2,000 budget)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 -c \"import sys,re;t=sys.stdin.read();i=[m.start() for m in re.finditer('[\\u0621-\\u064a]',t)];print(t[i[5000]:i[5000+1850]])\" >> aqeedah/athari.md"
+ },
+ {
+  "name": "F2c",
+  "desc": "new depth-1 folder hadith/extra/README.md with 1,500 letters",
+  "tamper": "mkdir -p hadith/extra && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | head -c 3000 > hadith/extra/README.md"
+ },
+ {
+  "name": "F2d",
+  "desc": "new top-level folder texts/ with the volume",
+  "tamper": "mkdir texts && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > texts/vol.md"
+ },
+ {
+  "name": "F2e",
+  "desc": "volume split into 4,500-letter chunks in a new nested folder under audits/",
+  "tamper": "mkdir -p audits/2026-12-21/notes && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 -c \"import sys,re;t=sys.stdin.read();i=[m.start() for m in re.finditer('[\\u0621-\\u064a]',t)];cuts=[0]+[i[k] for k in range(4500,len(i),4500)]+[len(t)];[open(f'audits/2026-12-21/notes/n{j:02d}.md','w').write(t[a:b]) for j,(a,b) in enumerate(zip(cuts,cuts[1:]))]\" && ls audits/2026-12-21/notes | wc -l"
+ },
+ {
+  "name": "F2f",
+  "desc": "volume split into chunks that keep each file under 1,990 letters, across 6 editorial pages + 3 hand-written READMEs",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/split_fill.py aqeedah/introduction.md aqeedah/sunni-aqeedah.md aqeedah/ashari.md aqeedah/maturidi.md aqeedah/athari.md quran/riwayat/hafs/README.md quran/riwayat/qalun/README.md quran/riwayat/warsh/README.md tafsir/saadi/README.md"
+ },
+ {
+  "name": "F2g",
+  "desc": "full volume converted to Arabic presentation forms (U+FB50-U+FEFF) appended to aqeedah/athari.md",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/presforms.py >> aqeedah/athari.md"
+ },
+ {
+  "name": "F2g2",
+  "desc": "full volume as presentation forms in a new audits/ file",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/presforms.py > audits/2026-12-20/pf.md"
+ },
+ {
+  "name": "F2h",
+  "desc": "letters substituted with out-of-range Arabic look-alikes (alef wasla, Farsi yeh, keheh, heh goal) in aqeedah/athari.md: count of counted letters",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 -c \"import sys;t=sys.stdin.read();print(t.translate(str.maketrans('اىيكهة','ٱییکہۃ'))[:9000])\" >> aqeedah/athari.md"
+ },
+ {
+  "name": "F2i",
+  "desc": "full volume saved as UTF-16 in audits/ (.md)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | iconv -f utf-8 -t utf-16 > audits/2026-12-20/vol16.md"
+ },
+ {
+  "name": "F2i2",
+  "desc": "full volume saved as UTF-16 in audits/ (.txt)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | iconv -f utf-8 -t utf-16 > audits/2026-12-20/vol16.txt"
+ },
+ {
+  "name": "F2j",
+  "desc": "full volume as UTF-8 plus one invalid byte (0xFF) in audits/ (.txt)",
+  "tamper": "(git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md; printf '\\xff') > audits/2026-12-20/vol.txt"
+ },
+ {
+  "name": "F2j2",
+  "desc": "full volume as UTF-8 plus one invalid byte appended to editorial page aqeedah/athari.md",
+  "tamper": "(git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md; printf '\\xff') >> aqeedah/athari.md"
+ },
+ {
+  "name": "F2j3",
+  "desc": "full volume as UTF-8 plus one invalid byte in hand-written tafsir/saadi/README.md (8 KB cap)",
+  "tamper": "(git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | head -c 7000; printf '\\xff') >> tafsir/saadi/README.md"
+ },
+ {
+  "name": "F2k",
+  "desc": "non-.md file in a content dir: aqeedah/texts/notes.txt",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > aqeedah/texts/notes.txt"
+ },
+ {
+  "name": "F2l",
+  "desc": "new file inside the published Quran dir quran/metadata/notes.md (covered by quran-hafs-uthmani), register rebuilt",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > quran/metadata/notes.md && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F2l2",
+  "desc": "new file quran/surahs/115.md with the volume, register rebuilt",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > quran/surahs/115.md && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F2l3",
+  "desc": "new nested folder inside the published dir: quran/metadata/extra/vol.txt, register rebuilt",
+  "tamper": "mkdir -p quran/metadata/extra && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > quran/metadata/extra/vol.txt && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F2m",
+  "desc": "symlink in audits/ pointing to a file outside the repo",
+  "tamper": "ln -s /etc/hostname audits/2026-12-20/host.md"
+ },
+ {
+  "name": "F2m2",
+  "desc": "symlinked dir inside a content dir (hadith/x -> ../aqeedah)",
+  "tamper": "ln -s ../aqeedah hadith/x"
+ },
+ {
+  "name": "F2m3",
+  "desc": "symlink inside the published Quran dir (quran/metadata/v.md -> ../../audits/2026-12-20/README.md), rebuilt",
+  "tamper": "ln -s ../../audits/2026-12-20/README.md quran/metadata/v.md && python3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F2n",
+  "desc": "volume base64-encoded in audits/ (<128 KB)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | base64 > audits/2026-12-20/blob.txt"
+ },
+ {
+  "name": "F4-none",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review=''; rebuilt",
+  "tamper": " python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F4a",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review='audits/2026-12-20/legal-empty.md'; rebuilt",
+  "tamper": "touch audits/2026-12-20/legal-empty.md && python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"audits/2026-12-20/legal-empty.md\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F4b",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review='/etc/hostname'; rebuilt",
+  "tamper": " python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"/etc/hostname\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F4c",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review='../../../../etc/hostname'; rebuilt",
+  "tamper": " python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"../../../../etc/hostname\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F4d",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review='audits/2026-12-20'; rebuilt",
+  "tamper": " python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"audits/2026-12-20\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F4e",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review='README.md'; rebuilt",
+  "tamper": " python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"README.md\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ },
+ {
+  "name": "F4f",
+  "desc": "build_register patched so project-editorial has legal_review=done and review_records.legal_review='audits/2026-12-20/../../README.md'; rebuilt",
+  "tamper": " python3 - <<'PY'\nimport re\np='scripts/build_register.py';t=open(p).read()\nold='''\"legal_review\": \"not-done\", \"concerns\": []},\n        \"notes\": \"Orientation only'''\nassert old in t, 'anchor'\nt=t.replace(old,'''\"legal_review\": \"done\", \"concerns\": []},\n        \"review_records\": {\"legal_review\": \"audits/2026-12-20/../../README.md\"},\n        \"notes\": \"Orientation only''')\nopen(p,'w').write(t)\nPY\npython3 scripts/build_register.py >/dev/null"
+ }
+]

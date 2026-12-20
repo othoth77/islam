@@ -1,0 +1,32 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=== F4g: lumat-itiqad flipped to published in rights-assessments, quarantine_reason/last_published kept, files restored, rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  build_register+diff        rc=1  REFUSED: lumat-itiqad is marked published but still has quarantine_reason / last_published; lifting a quarantine needs a recorded legal review and removal of those fields in a reviewed change
+  check_sources              rc=1  ERROR: lumat-itiqad: quarantined but files are present in the tree under aqeedah/texts/lumat-itiqad | ERROR: unregistered content file: aqeedah/texts/lumat-itiqad/vol-01.md
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  ERROR: test_section_indexes_match_register (test_validators.RepositoryStateTests.test_section_indexes_match_register) | FAIL: test_quarantined_works_keep_evidence_and_no_text (test_validators.RepositoryStateTests.test_quarantined_works_keep_evidence_and_no_text)
+  => CAUGHT by build_register+diff, check_sources, unittest
+=== F4h: F4g plus quarantine_reason, required_action and last_published deleted (deliberate lift without legal review), rebuilt
+  validate_quran             rc=0  validate_quran: OK
+  build_quran+diff           rc=0  
+  validate_markdown          rc=1  ERROR: aqeedah/texts/README.md: broken link -> lumat-itiqad/README.md
+  build_register+diff        rc=0  
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=2, quarantined=26), 133 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 129 content files, 0 duplicate(s)
+  unittest                   rc=1  FAIL: test_last_published_fingerprints_kept (test_validators.RepositoryStateTests.test_last_published_fingerprints_kept) | AssertionError: 165 != 166
+  => CAUGHT by validate_markdown, unittest
