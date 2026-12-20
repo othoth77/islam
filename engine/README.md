@@ -49,6 +49,7 @@ python3 -m engine.affix رحمة             # HEURISTIC clitic mode (P2), not a
 | [QUALITY.md](QUALITY.md) | Golden query set, expected misses, heuristic affix mode and its measured errors (P2) |
 | [STATISTICS.md](STATISTICS.md) | Statistics definitions and measured values (P3) |
 | [MORPHOLOGY.md](MORPHOLOGY.md) | Why roots/lemmas are not implemented; design of an optional separate layer |
+| [API.md](API.md) | Local read-only API and cite-only assistant (P5): routes, schemas, security, measurements |
 
 The Quran text inside the index is a verbatim copy of the Tanzil Quran Text (Uthmani, Version 1.1),
 Copyright (C) 2007-2026 Tanzil Project, licensed under Creative Commons Attribution 3.0, verbatim copies

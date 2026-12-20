@@ -1,5 +1,14 @@
 # Engine changelog
 
+## Unreleased — P5 (local API and cite-only assistant)
+
+- Read-only HTTP API (`python3 -m engine.api`, stdlib, `127.0.0.1` only by default) with `/search`,
+  `/ayah`, `/surah`, `/assistant`, `/health` and a static page; cite-only assistant (explicit references
+  and lexical retrieval, never generated interpretation).
+- Value-level closed schemas for all routes; index file pinned by identity (503 if changed); exact-mode
+  cost bounds; total connection deadline and connection limit; duplicate Host refused; cross-site browser
+  requests refused. Independent review rounds 1–2 addressed.
+
 ## Unreleased — P2, P3
 
 - Golden query set (`engine/golden/search-golden.json`, 57 queries) cross-checked by an independent

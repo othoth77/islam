@@ -22,6 +22,11 @@ third-party packages.
   without network for the conversion step; no hosted embedding or LLM service by default.
 - **API (P5):** read-only, bound to `127.0.0.1` by default; not exposed publicly before an independent
   security review; no generated interpretation; every answer cites `surah:ayah` with the verbatim text.
+  Implemented in [api.py](api.py) (see [API.md](API.md) for the threat model and measured defences):
+  `--allow-remote` requires `--allowed-host`, so the Host check is never disabled; value-level closed
+  schemas on every route; index file pinned by identity (503 if it changes); exact-mode cost bounds;
+  total connection deadline, connection limit, cross-site browser requests refused. Independent review
+  (two rounds) is in `audits/2026-12-20/`; it is not a review for public exposure.
 - **Dependencies:** each added package is pinned with hashes and recorded in [DATA_SOURCES.md](DATA_SOURCES.md)
   with its licence; no GPL in `engine/`.
 
