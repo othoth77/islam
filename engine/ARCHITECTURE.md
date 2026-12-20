@@ -46,11 +46,11 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | Module | Role |
 |---|---|
 | [`__init__.py`](__init__.py) | Pinned paths, sha256, counts, versions |
-| [`normalize.py`](normalize.py) | Normalisation rules (v1) and tokenisation; used for the index and for queries |
+| [`normalize.py`](normalize.py) | Normalisation rules (v4) and tokenisation; used for the index and for queries |
 | [`build_index.py`](build_index.py) | Verify sources, parse, validate, build the index, write the manifest, compare with the lock |
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
 
-## Normalisation (v3)
+## Normalisation (v4)
 
 Defined in [`normalize.py`](normalize.py). Input is first decomposed to NFD, so composed and decomposed
 typing give the same result (Tanzil itself writes madd as letter + U+0653 and some hamzas on tatweel).
@@ -93,7 +93,7 @@ Nothing under `quran/`, `sources/` or the existing build scripts changes.
 
 | Capability | Status | Reason |
 |---|---|---|
-| Roots, lemmas, POS | Not implemented | The only complete dataset (Quranic Arabic Corpus) has a contradictory licence and is built on Tanzil 1.0.2; owner decision: not before written clarification |
+| Roots, lemmas, POS | Not implemented | The best-known complete dataset (Quranic Arabic Corpus) has a contradictory licence and is built on Tanzil 1.0.2; owner decision: not before written clarification |
 | Semantic search | Separate evaluation (P4) | Must be measured locally first; never required for lexical search |
 | REST API | Separate phase (P5) | Read-only, local only until a security review |
 | Statistics | Separate phase (P3) | Counts computed from the index, each with a test |

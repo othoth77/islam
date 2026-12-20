@@ -36,9 +36,9 @@ place only when complete, so a failed build leaves the previous index untouched 
   the file bytes may differ; `content_sha256` must not.
 - Change the lock (`--update-lock`) only together with a reviewed change to the engine or its rules.
 
-Current lock (engine 0.1.0, schema 2, normalisation 3): 114 surahs, 6,236 ayat, 81,812 tokens
+Current lock (engine 0.1.0, schema 2, normalisation 4): 114 surahs, 6,236 ayat, 81,812 tokens
 (77,433 words, 4,379 marks), `ayah_text_sha256 = eecd1afc48473fedc7f6630604e214b286d72e5ba37fec5f5212afbf24d4aaf5`,
-`content_sha256 = ecfdfc47202aba3c850e4f8a90400c4aca168d35528a68e890d63f156cf864d2`.
+`content_sha256 = be4a1176f7323a5bfbf05651d649d56d69efbcde6812c7b0dc22ad79425b1934`.
 
 ## Measured cost (Haddad, Python 3.14.4, SQLite 3.46.1, 2026-12-20)
 
