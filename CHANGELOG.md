@@ -56,7 +56,7 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
   (so attributes, filters, skip-worktree or a deleted working copy cannot hide it), plus the working copy of
   every indexed file and every untracked file git does not ignore; local outputs that git ignores, such as a
   built search index, are not part of the tree and are not read. Submodules, an empty index and attributes
-  that rewrite content (working-tree-encoding, filter, ident) are errors. is compared with the 166 quarantined files as last published, as runs of
+  that rewrite content (working-tree-encoding, filter, ident) are errors. Each file read is compared with the 166 quarantined files as last published, as runs of
   Arabic letters, tree files both as written and with HTML comments and tags removed (entities decoded, Unicode NFKC, letter variants folded, every other character and every
   separator removed) in 48-letter passages; Quran passages are ignored; limits per file and across the tree.
   Files outside published works must be UTF-8. Review records must sit in `sources/reviews/` with front matter.

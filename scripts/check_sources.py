@@ -206,7 +206,16 @@ def check_review_record(e: dict, kind: str, err) -> None:
 
 
 # Attributes that make the working-tree bytes differ from what git stores and publishes.
-CONTENT_ATTRS = re.compile(r"(?<![\w-])-?(working-tree-encoding|filter|ident)(?![\w-])")
+CONTENT_ATTRS = {"working-tree-encoding", "filter", "ident"}
+
+
+def content_attrs(line: str) -> list[str]:
+    """The content-rewriting attributes a .gitattributes line sets or unsets (its first token is the
+    path pattern, or '[attr]name' for a macro, and is not an attribute)."""
+    if line.lstrip().startswith("#"):
+        return []
+    tokens = line.split()[1:]
+    return [t for t in tokens if t.lstrip("-!").split("=", 1)[0] in CONTENT_ATTRS]
 
 
 def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
@@ -289,7 +298,7 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
             attr_files.append(("$GIT_DIR/info/attributes", p.read_bytes()))
     for rel, data in attr_files:
         for line in data.decode("utf-8", errors="replace").splitlines():
-            if not line.lstrip().startswith("#") and CONTENT_ATTRS.search(line):
+            if content_attrs(line):
                 errors.append(f"{rel}: attribute that rewrites file content between git and the working tree "
                               f"(working-tree-encoding, filter or ident) is not allowed: {line.strip()}")
     return out

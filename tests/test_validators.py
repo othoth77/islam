@@ -508,7 +508,8 @@ class SourceRegisterTests(unittest.TestCase):
         self.assertNotIn("leak check", r.stdout)
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/dump.md").write_text(" ".join(words[:1200]) + "\n", encoding="utf-8")
-        self.assertFails(d, "audits/dump.md:")
+        r = run("check_sources.py", d)
+        self.assertRegex(r.stdout, r"audits/dump\.md: \d+ letter passages from quarantined works")
         (d / "audits/dump.md").unlink()
         subprocess.run(["git", "-C", str(d), "add", "-f", "build/quran-index.sqlite"], check=True, capture_output=True)
         r = run("check_sources.py", d)
@@ -576,6 +577,25 @@ class SourceRegisterTests(unittest.TestCase):
         d, _ = self.leak_repo()
         self.git(d, "update-index", "--add", "--cacheinfo", "160000," + "1" * 40 + ",vendor")
         self.assertFails(d, "vendor: submodule (gitlink)")
+        self.git(d, "commit", "-qm", "gitlink")
+        self.git(d, "rm", "-q", "--cached", "vendor")
+        r = run("check_sources.py", d)
+        self.assertIn("vendor: submodule (gitlink) in HEAD", r.stdout)
+        self.assertNotIn("vendor: submodule (gitlink);", r.stdout)
+
+    def test_attribute_check_reads_attributes_not_path_patterns(self):
+        """F1 review nit: only attributes after the path pattern count."""
+        sys.path.insert(0, str(SCRIPTS))
+        try:
+            import check_sources as cs
+        finally:
+            sys.path.remove(str(SCRIPTS))
+        for line in ("filter.md -text", "docs/ident.md text", "notes/filter linguist-documentation", "# x filter=y",
+                     "*.md text eol=lf"):
+            self.assertEqual(cs.content_attrs(line), [], line)
+        for line in ("leak.md working-tree-encoding=UTF-16LE", "*.md filter=lfs", "* ident", "x -filter",
+                     "x !ident", "[attr]bin filter=y"):
+            self.assertTrue(cs.content_attrs(line), line)
 
     def test_quarantined_text_in_a_tracked_file_fails(self):
         """F1 negative test on the real repository: an excerpt of each of the 27 quarantined works,
