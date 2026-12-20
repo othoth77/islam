@@ -362,6 +362,12 @@ class SourceRegisterTests(unittest.TestCase):
         d, _ = self.make_quarantined_with({"fiqh/w1/vol-01.md": "---\nwork_id: w1\n---\n\n" + body + "\n"})
         return d, body.split()
 
+    @staticmethod
+    def track(d: Path) -> Path:
+        """Stage every file not ignored by git: the leak check reads tracked files only."""
+        subprocess.run(["git", "-C", str(d), "add", "-A"], check=True, capture_output=True)
+        return d
+
     def make_quarantined_with(self, files):
         e = entry(publication="quarantined", redistribution="uncertain",
                   quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
@@ -381,7 +387,7 @@ class SourceRegisterTests(unittest.TestCase):
         d, words = self.leak_repo()
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/page.md").write_text("".join(f"&#{ord(c)};" for c in " ".join(words[:400])) + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works (limit")
+        self.assertFails(self.track(d), "letter passages from quarantined works (limit")
 
     def test_leak_with_invisible_characters_split_across_files_fails(self):
         """N2: ZWNJ/ZWJ/RLM inside words, spread over files under the letter budget."""
@@ -391,7 +397,7 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + inv[(i + k) % 4] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works across")
+        self.assertFails(self.track(d), "letter passages from quarantined works across")
 
     def test_leak_with_invisible_characters_beyond_bmp_fails(self):
         """N2b: tag characters, variation selectors 17-256, musical format controls, Hangul fillers and
@@ -402,7 +408,7 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + inv[(i + k) % len(inv)] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works across")
+        self.assertFails(self.track(d), "letter passages from quarantined works across")
 
     def test_leak_with_separators_inside_words_fails(self):
         """N8: hair space, no-break space, control characters and spacing accents inside words (they
@@ -414,16 +420,16 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + seps[(i + k) % len(seps)] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works across")
+        self.assertFails(self.track(d), "letter passages from quarantined works across")
         d, words = self.leak_repo()
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/entities.md").write_text("&#32;".join(words[:400]) + "\n", encoding="utf-8")
-        self.assertFails(d, "audits/entities.md:")
+        self.assertFails(self.track(d), "audits/entities.md:")
         for sep in ("&nbsp;", "\u00a0", "\u2003", " \u200b "):
             d, words = self.leak_repo()
             (d / "audits").mkdir(exist_ok=True)
             (d / "audits/joined.md").write_text(sep.join(words[:400]) + "\n", encoding="utf-8")
-            self.assertFails(d, "audits/joined.md:")
+            self.assertFails(self.track(d), "audits/joined.md:")
 
     def test_leak_with_letters_hidden_in_markup_fails(self):
         """N11: an Arabic letter inside an HTML comment or tag every few letters renders as nothing."""
@@ -433,7 +439,7 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + noise[(i + k) % 3] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works across")
+        self.assertFails(self.track(d), "letter passages from quarantined works across")
 
     def test_leak_wrapped_in_hidden_markup_fails(self):
         """N13: text wrapped in HTML comments, an unclosed comment or tag attributes is hidden on the
@@ -449,7 +455,7 @@ class SourceRegisterTests(unittest.TestCase):
                 chunk = " ".join(words[i:i + 30]) + "\n" + " ".join(words[i + 30:i + 60])
                 (d / f"audits/notes/n{i:04d}.md").write_text(wrap(chunk) + "\n", encoding="utf-8")
             with self.subTest(name):
-                self.assertFails(d, "letter passages from quarantined works across")
+                self.assertFails(self.track(d), "letter passages from quarantined works across")
 
     def test_leak_with_letter_variants_and_latin_fails(self):
         """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
@@ -458,7 +464,7 @@ class SourceRegisterTests(unittest.TestCase):
         text = " ".join((w[:1] + "x" + w[1:]).translate(swap) for w in words[:400])
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/page.md").write_text(text + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works (limit")
+        self.assertFails(self.track(d), "letter passages from quarantined works (limit")
 
     def test_review_record_front_matter_must_be_well_formed(self):
         """N6: unclosed front matter, duplicate keys, impossible dates and a symlinked reviews dir."""
@@ -483,13 +489,79 @@ class SourceRegisterTests(unittest.TestCase):
         r = run("check_sources.py", d)
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_leak_check_ignores_local_build_outputs(self):
+        """F1 (2026-12-20): a derived local database that git ignores (like the engine's
+        build/quran-index.sqlite) is not part of the tree and raises no alarm, even when it holds
+        quarantined text; the same file, once tracked, fails. Untracked copies are not read either:
+        a file is only published once it is tracked."""
+        import sqlite3
+        d, words = self.leak_repo()
+        (d / ".gitignore").write_text("build/\n", encoding="utf-8")
+        self.track(d)
+        (d / "build").mkdir()
+        db = sqlite3.connect(d / "build/quran-index.sqlite")
+        db.execute("CREATE TABLE words (n INTEGER PRIMARY KEY, text TEXT)")
+        db.executemany("INSERT INTO words (text) VALUES (?)", [(w,) for w in words[:1200]])
+        db.execute("CREATE TABLE passages (text TEXT)")
+        db.execute("INSERT INTO passages VALUES (?)", (" ".join(words[:1200]),))
+        db.commit(); db.close()
+        (d / "build/manifest.json").write_text(json.dumps({"text": " ".join(words[:1200])}, ensure_ascii=False),
+                                               encoding="utf-8")
+        r = run("check_sources.py", d)
+        # The leak check stays silent. (On this branch other tree rules still reject an unknown top-level
+        # build/ folder; the engine's PR registers build/ as a local output and tests the real index.)
+        self.assertNotIn("letter passages", r.stdout)
+        self.assertNotIn("leak check", r.stdout)
+        subprocess.run(["git", "-C", str(d), "add", "-f", "build/quran-index.sqlite"], check=True, capture_output=True)
+        self.assertFails(d, "build/quran-index.sqlite:")
+
+    def test_quarantined_text_in_a_tracked_file_fails(self):
+        """F1 negative test on the real repository: an excerpt of each of the 27 quarantined works,
+        as last published, pasted into its own tracked file, is reported, whatever the folder."""
+        sys.path.insert(0, str(SCRIPTS))
+        try:
+            import check_sources as cs
+        finally:
+            sys.path.remove(str(SCRIPTS))
+        works = [w for w in json.loads((REPO / "sources/source-register.json").read_text(encoding="utf-8"))["works"]
+                 if w.get("publication") == "quarantined"]
+        self.assertEqual(len(works), 27)
+        d = Path(tempfile.mkdtemp(prefix="islam-leak-real-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        clone = subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(REPO), str(d)],
+                               capture_output=True, text=True)
+        if clone.returncode:
+            self.fail("cannot clone the repository for the test: " + clone.stderr)
+        head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+        subprocess.run(["git", "-C", str(d), "checkout", "-q", head], check=True, capture_output=True)
+        folders = ["audits", "docs", "engine", "quran", "sources", "build", "."]
+        expected = []
+        for i, w in enumerate(works):
+            lp = w["last_published"]
+            path = sorted(lp["sha256"])[0]
+            body = cs.quarantined_body(subprocess.run(["git", "-C", str(REPO), "show", f"{lp['commit']}:{path}"],
+                                                      check=True, capture_output=True).stdout.decode("utf-8"))
+            mid = len(body) // 2
+            excerpt = body[mid:mid + 6000]
+            rel = f"{folders[i % len(folders)]}/excerpt-{w['id']}.md".lstrip("./")
+            (d / rel).parent.mkdir(parents=True, exist_ok=True)
+            (d / rel).write_text(excerpt + "\n", encoding="utf-8")
+            expected.append(rel)
+        subprocess.run(["git", "-C", str(d), "add", "-f", *expected], check=True, capture_output=True)
+        r = run("check_sources.py", d)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        for rel in expected:
+            self.assertRegex(r.stdout, re.escape(rel) + r": \d+ letter passages from quarantined works", rel)
+        self.assertIn("letter passages from quarantined works across", r.stdout)
+
     def test_leak_split_across_small_files_fails(self):
         """F2-R3: pieces each under the letter budget still add up to a leak."""
         d, words = self.leak_repo()
         (d / "audits/notes").mkdir(parents=True)
         for i in range(0, 1200, 60):
             (d / f"audits/notes/n{i:04d}.md").write_text(" ".join(words[i:i + 60]) + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works across")
+        self.assertFails(self.track(d), "letter passages from quarantined works across")
 
     def test_leak_in_one_file_with_reshaped_letters_fails(self):
         """F2-R2: diacritics, tatweel and presentation forms do not hide a pasted passage."""
@@ -500,7 +572,7 @@ class SourceRegisterTests(unittest.TestCase):
         text = " ".join("\u0640".join(forms.get(ch, ch) for ch in w) + "\u064e" for w in words[:400])
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/page.md").write_text(text + "\n", encoding="utf-8")
-        self.assertFails(d, "letter passages from quarantined works (limit")
+        self.assertFails(self.track(d), "letter passages from quarantined works (limit")
 
     def test_review_done_without_record_fails(self):
         e = entry()

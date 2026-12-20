@@ -206,7 +206,8 @@ def check_review_record(e: dict, kind: str, err) -> None:
 
 
 def check_leaks(entries: list[dict], errors: list[str]) -> None:
-    """F2: no quarantined text may come back, whole, split across files, re-encoded or re-shaped."""
+    """F2: no quarantined text may come back in a tracked file, whole, split across files, re-encoded or
+    re-shaped."""
     quarantined = [e for e in entries if e.get("publication") == "quarantined" and e.get("last_published")]
     if not quarantined:
         return
@@ -217,11 +218,20 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
                 p = ROOT / rel
                 if p.is_file():
                     quran |= windows(p.read_bytes().decode("utf-8", errors="replace"))
+    # Only files tracked by git (in the index) can be committed and published. Local outputs that git
+    # ignores, such as an index built under build/, are not part of the tree and are not read: they hold
+    # derived copies of the Quran in other spellings and would only raise false alarms. No tracked path
+    # is skipped, whatever its folder or name.
+    listed = git("ls-files", "-z", "--cached")
+    if listed.returncode:
+        errors.append("leak check: git ls-files failed: "
+                      + listed.stderr.decode("utf-8", "replace").strip())
+        return
     where: dict[int, list[str]] = {}
-    for f in ROOT.rglob("*"):
-        if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
+    for rel in sorted({p for p in listed.stdout.decode("utf-8", "surrogateescape").split("\0") if p}):
+        f = ROOT / rel
+        if not f.is_file():
             continue
-        rel = str(f.relative_to(ROOT))
         for h in windows(f.read_bytes().decode("utf-8", errors="replace")) - quran:
             where.setdefault(h, []).append(rel)
     per_file: dict[str, int] = {}
