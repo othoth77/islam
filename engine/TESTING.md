@@ -29,7 +29,7 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 | FTS syntax in a query is not interpreted | `test_fts_syntax_is_not_interpreted` |
 | Diacritised query == plain query | `test_diacritised_query_equals_plain_query` |
 | Phrase order, prefix spans, offset/limit, separators | `test_phrase_and_prefix`, `test_offset_and_limit`, `test_separators_in_query_split_words_like_the_index` |
-| Hamza: «ماء» ≠ «ما» with hamza; «الآخرة» = «الاخرة»; level per word | `test_hamza_levels`, `test_word_levels_are_chosen_per_word` |
+| Hamza: «ماء» ≠ «ما» with hamza; «الآخرة» = «الاخرة»; level per word; composed hamza queries strict | `test_hamza_levels`, `test_word_levels_are_chosen_per_word`, `test_composed_hamza_queries_are_hamza_preserving` |
 | NFC and NFD queries give the same results (word and exact) | `test_queries_in_nfc_and_nfd_give_the_same_results` |
 | Exact mode ignores only mark order/composition, matches whole letters | `test_exact_mode_ignores_only_mark_order`, `test_exact_matches_whole_letters_only` |
 | Swapped ayah numbers, damaged FTS index, missing lock | `test_swapped_references_are_refused`, `test_damaged_fts_index_is_refused_by_full_verification`, `test_missing_lock_is_a_clean_error` |
@@ -51,5 +51,9 @@ source or the rules change, the test fails.
   (normalised «السموت»). Query in Uthmani rasm or use `prefix`/`exact`.
 - A query word without hamza is hamza-insensitive by design: «ما» also finds «ماء» (918 ayat), «الله» also
   finds the interrogative «ءَآللَّهُ» (27:59). Type the hamza to match it exactly.
+- The hamza-preserving level ignores the seat of the hamza, so «إن» and «أن» are the same query
+  (1,351 ayat), as are «سئل» and «سأل». Use exact mode to distinguish seats.
+- Exact mode with a one-letter query scans most of the text (2–3 s); callers exposing it (the API)
+  should limit such queries.
 - `prefix` matches word beginnings only; it does not strip attached particles (و، ف، ب، ل، ال).
   Results are lexical, not root-based.

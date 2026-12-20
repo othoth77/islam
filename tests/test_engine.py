@@ -321,6 +321,13 @@ class EngineTests(unittest.TestCase):
                 self.assertNotIn("\u0651", m["form_original"])
                 self.assertEqual(x["text_original"][m["start"]:m["end"]], m["form_original"])
 
+    def test_composed_hamza_queries_are_hamza_preserving(self):
+        for q in ("إن", "سأل", "مؤمن", "شيئا", "ماء"):
+            for form in ("NFC", "NFD"):
+                r = search.search(self.con, unicodedata.normalize(form, q))
+                self.assertEqual(r["match_level"], "hamza-preserving", (q, form))
+        self.assertEqual(search.search(self.con, "آمنوا")["match_level"], "hamza-insensitive")  # madd only
+
     def test_word_levels_are_chosen_per_word(self):
         r = search.search(self.con, "ماء ما")
         self.assertEqual(r["match_level"], "mixed")
