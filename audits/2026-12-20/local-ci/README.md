@@ -40,3 +40,12 @@ In the "new first-level folder" case, the `git show` of the sample volume used a
 by the editorial-page case.
 
 The commit that adds this folder changes only `audits/`.
+
+## Engine branches
+
+The `run-engine-<sha>.log` files are the runs on the heads of PRs #3–#6, made with the harness in
+[harness/engine/](harness/engine/) (the same isolation, plus an `engine_checks` step: `build_index --check`,
+reference counts, a tamper test on a copy of the source, the `quran/` + `sources/` digest before and after, no
+tracked `build/` files, no GPL/QAC in engine code). Local paths in the stored harness are replaced by
+placeholders, so its sha256 differs from the one in the log header (`d84396bc…` for the unedited script). The host
+name and kernel are redacted in the log.
