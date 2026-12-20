@@ -19,8 +19,10 @@ knows nothing about the HTTP server; ``_Handler`` adapts it to http.server. A Fa
 adapter can call ``App.handle`` the same way once its dependencies have been reviewed (see engine/API.md).
 
 Every JSON response is UTF-8 (ensure_ascii=False) and carries the derived-data notice and the Tanzil
-attribution. Every response that contains ayah text is checked by assistant.validate_citations before it
-is sent; a response that fails is replaced by a 500 error and its content is not sent.
+attribution. Every response is checked by its route's validator (assistant.validate_answer, validate_search,
+validate_ayah, validate_surah: closed schemas with checked values, verbatim text against the start-up copy)
+before it is sent; a response that fails is replaced by a 500 error and its content is not sent. The index
+file is pinned at start-up (503 if it changes); connections have a total deadline and a bounded count.
 """
 from __future__ import annotations
 
@@ -31,7 +33,9 @@ import ipaddress
 import json
 import re
 import socket
+import os
 import sys
+import threading
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -41,8 +45,9 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "engine"
 
-from . import __version__  # noqa: E402
+from . import DEFAULT_INDEX, ROOT, __version__  # noqa: E402
 from . import assistant  # noqa: E402
+from .normalize import exact_form  # noqa: E402
 from .search import DERIVED_NOTICE, MODES, SearchError, get_ayah, open_index, search  # noqa: E402
 
 DEFAULT_HOST = "127.0.0.1"
@@ -54,7 +59,14 @@ MAX_OFFSET = 10000
 WEB_PAGE = Path(__file__).resolve().parent / "web" / "index.html"
 LOOPBACK_NAMES = ("localhost", "127.0.0.1", "[::1]")
 _BIDI = set("‪‫‬‭‮⁦⁧⁨⁩‎‏")
-_INT = re.compile(r"\d{1,5}")
+_INT = re.compile(r"[0-9]{1,5}")
+EXACT_MIN_LETTERS = 2        # exact mode: base letters required after removing marks
+EXACT_MAX_CANDIDATES = 1000  # exact mode: refuse queries whose substring occurs in more ayat (cost bound)
+EXPENSIVE_SLOTS = 2          # concurrent /search and /assistant requests; more wait up to EXPENSIVE_WAIT
+EXPENSIVE_WAIT = 2.0         # seconds, then 503
+DEADLINE = 10.0              # seconds: total lifetime of one connection (headers, handling, response)
+READ_TIMEOUT = 5.0           # seconds: one socket read
+MAX_CONNECTIONS = 32         # concurrent connections (handler threads); more get 503 at once
 ALLOWED_PARAMS = {"/search": {"q", "mode", "limit", "offset"}, "/assistant": {"q", "limit"},
                   "/health": set(), "/": set()}
 
@@ -135,20 +147,39 @@ class App:
     """Framework-independent request handling. No state is written; the index is opened read-only."""
 
     def __init__(self, index: Path | None = None, allowed_hosts: tuple[str, ...] | None = None):
-        self.index = index
+        self.index = Path(index or ROOT / DEFAULT_INDEX).resolve()
+        self.expensive = threading.BoundedSemaphore(EXPENSIVE_SLOTS)
         # Connection policy (measured, see API.md): the full verification (every ayah vs its sha256, the
         # pinned ayah-text digest and content_sha256 from engine/index-lock.json) runs ONCE here, and the
         # verified ayah texts are kept in memory for the citation validator. Each request then opens its
         # own read-only connection with verify="none" (metadata check only, a few ms): sqlite3 connections
         # are not shared across the server's per-request threads.
-        con = open_index(index, verify="full")
+        # The file is pinned by identity: requests are refused (503) if it is replaced or modified later,
+        # so derived data (tokens, FTS) cannot be swapped under the verified start-up copy.
+        before = self._identity()
+        con = open_index(self.index, verify="full")
         try:
             self.verified = assistant.VerifiedText(con)
             self.tanzil_notice = dict(con.execute("SELECT key, value FROM meta")).get("tanzil_notice")
         finally:
             con.close()
+        if self._identity() != before:
+            raise SearchError("index file changed during start-up verification")
+        self.pinned = before
         self.allowed_hosts = allowed_hosts  # None: no Host check; otherwise lower-case host names
         self.page, self.page_csp = _page_and_csp(WEB_PAGE.read_bytes())
+
+    def _identity(self) -> tuple:
+        st = os.stat(self.index)
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+
+    def _check_pinned(self) -> None:
+        try:
+            same = self._identity() == self.pinned
+        except OSError:
+            same = False
+        if not same:
+            raise ApiError(503, "index_changed", "the index file changed since start-up; restart the server")
 
     # -- response helpers -------------------------------------------------------------------------
     @staticmethod
@@ -167,12 +198,19 @@ class App:
         return status_out, headers, body
 
     # -- entry point --------------------------------------------------------------------------------
-    def handle(self, method: str, target: str, headers: dict | None = None):
-        """Return (status, [(header, value)], body bytes). Never raises."""
-        headers = {k.lower(): v for k, v in (headers or {}).items()}
+    def handle(self, method: str, target: str, headers=None):
+        """Return (status, [(header, value)], body bytes). Never raises.
+
+        ``headers`` is a dict or a list of (name, value) pairs (the latter lets duplicates be detected)."""
+        pairs = list(headers.items()) if isinstance(headers, dict) else list(headers or [])
+        names = [k.lower() for k, _ in pairs]
+        headers = {k.lower(): v for k, v in pairs}
         try:
             if method != "GET":
                 raise ApiError(405, "method_not_allowed", "this API is read-only: GET only")
+            for h in ("host", "content-length"):
+                if names.count(h) > 1:
+                    raise ApiError(400, "duplicate_header", f"{h} header given more than once")
             if self.allowed_hosts is not None:
                 host = headers.get("host", "").lower()
                 name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
@@ -213,25 +251,28 @@ class App:
             return 200, [("Content-Type", "text/html; charset=utf-8"), ("Content-Security-Policy", self.page_csp),
                          *BASE_HEADERS], self.page
         if path == "/health":
-            return self._emit(self._health())
+            return self._emit(self._health(), assistant.validate_citations)
         if path == "/search":
-            return self._emit(self._search(params))
+            return self._search(params)
         if path == "/assistant":
-            return self._emit(self._assistant(params), answer=True)
-        m = re.fullmatch(r"/ayah/(\d{1,3}):(\d{1,3})", path)
+            return self._assistant(params)
+        m = re.fullmatch(r"/ayah/([0-9]{1,3}):([0-9]{1,3})", path)
         if m:
-            return self._emit(self._ayah(int(m.group(1)), int(m.group(2))))
-        m = re.fullmatch(r"/surah/(\d{1,3})", path)
+            s, a = int(m.group(1)), int(m.group(2))
+            return self._emit(self._ayah(s, a), lambda v, p: assistant.validate_ayah(v, p, s, a))
+        m = re.fullmatch(r"/surah/([0-9]{1,3})", path)
         if m:
-            return self._emit(self._surah(int(m.group(1))))
+            n = int(m.group(1))
+            return self._emit(self._surah(n), lambda v, p: assistant.validate_surah(v, p, n))
         if path.startswith(("/ayah/", "/surah/")):
             raise ApiError(400, "bad_reference", "use /ayah/{surah}:{ayah} or /surah/{n} with decimal numbers")
         raise ApiError(404, "not_found", "no such route")
 
-    def _emit(self, payload: dict, answer: bool = False):
-        """Validate every citation against the start-up-verified text; refuse to send anything that fails."""
-        v = self.verified
-        problems = assistant.validate_answer(v, payload) if answer else assistant.validate_citations(v, payload)
+    def _emit(self, payload: dict, validator):
+        """Validate the complete payload against the start-up-verified text; refuse to send anything that fails."""
+        payload.setdefault("notice", DERIVED_NOTICE)
+        payload.setdefault("attribution", assistant.TANZIL_ATTRIBUTION)
+        problems = validator(self.verified, payload)
         if problems:
             return self.error(500, "citation_validation_failed",
                               "response withheld: an ayah text or hash did not match the canonical index")
@@ -239,13 +280,25 @@ class App:
 
     # -- routes ---------------------------------------------------------------------------------------
     def _with_index(self, fn):
+        self._check_pinned()
         con = open_index(self.index, verify="none")  # failure: internal error (500), never shown to the client
         try:
-            return fn(con)
+            out = fn(con)
         except SearchError as e:
             raise ApiError(400, "bad_query", str(e)) from None
         finally:
             con.close()
+        self._check_pinned()  # also after: a swap during the request is refused, not served
+        return out
+
+    def _expensive(self, fn):
+        """Bound concurrent search/assistant work (each holds the GIL for up to a few hundred ms)."""
+        if not self.expensive.acquire(timeout=EXPENSIVE_WAIT):
+            raise ApiError(503, "busy", "too many concurrent search requests; retry")
+        try:
+            return fn()
+        finally:
+            self.expensive.release()
 
     def _health(self) -> dict:
         def run(con):
@@ -260,22 +313,34 @@ class App:
                     "tanzil_notice": self.tanzil_notice}
         return self._with_index(run)
 
-    def _search(self, params: dict) -> dict:
+    def _search(self, params: dict):
         q = _clean_text(params.get("q", ""), "q")
         mode = params.get("mode", "word")
         if mode not in MODES:
             raise ApiError(400, "bad_parameter", f"mode must be one of {', '.join(MODES)}")
         limit = _int(params, "limit", 20, 1, MAX_LIMIT)
         offset = _int(params, "offset", 0, 0, MAX_OFFSET)
+        if mode == "exact":
+            needle = exact_form(q)[0]
+            if sum(1 for c in needle if c.isalpha() and not unicodedata.combining(c)) < EXACT_MIN_LETTERS:
+                raise ApiError(400, "query_too_short", f"exact mode needs at least {EXACT_MIN_LETTERS} letters")
 
         def run(con):
+            if mode == "exact":
+                # cost bound: count candidate ayat first (cheap substring scan of the derived column)
+                n = con.execute("SELECT count(*) FROM ayah_norm WHERE instr(text_marks, ?) > 0",
+                                (needle,)).fetchone()[0]
+                if n > EXACT_MAX_CANDIDATES:
+                    raise ApiError(400, "query_too_common", "exact query occurs in too many ayat; add letters "
+                                   "or use word, phrase or prefix mode")
             res = search(con, q, mode, limit, offset)
             names = dict(con.execute("SELECT number, name_ar FROM surah"))
             for r in res["results"]:
                 r["surah_name_ar"] = names[r["surah"]]
             res["limit"] = limit
             return res
-        return self._with_index(run)
+        payload = self._expensive(lambda: self._with_index(run))
+        return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset))
 
     def _ayah(self, s: int, a: int) -> dict:
         def run(con):
@@ -302,10 +367,11 @@ class App:
             return {"surah": surah, "ayat": ayat}
         return self._with_index(run)
 
-    def _assistant(self, params: dict) -> dict:
+    def _assistant(self, params: dict):
         q = _clean_text(params.get("q", ""), "q", assistant.MAX_QUESTION)
         limit = _int(params, "limit", assistant.DEFAULT_LIMIT, 1, assistant.MAX_LIMIT)
-        return self._with_index(lambda con: assistant.answer(con, q, limit))
+        payload = self._expensive(lambda: self._with_index(lambda con: assistant.answer(con, q, limit)))
+        return self._emit(payload, lambda v, p: assistant.validate_answer(v, p, q))
 
 
 # --- http.server adapter -------------------------------------------------------------------------------
@@ -313,9 +379,47 @@ class _Handler(BaseHTTPRequestHandler):
     server_version = "quran-engine-api"
     sys_version = ""
     protocol_version = "HTTP/1.1"
-    timeout = 15  # seconds per connection read (slow clients are dropped)
+    timeout = READ_TIMEOUT    # one socket read
+    deadline = DEADLINE       # whole connection: the socket is shut down when it expires
     app: App
     quiet = False
+
+    def setup(self) -> None:
+        super().setup()
+        self._timer = threading.Timer(self.deadline, self._expire)
+        self._timer.daemon = True
+        self._timer.start()
+
+    def _expire(self) -> None:
+        try:
+            self.connection.shutdown(socket.SHUT_RDWR)  # unblocks any pending read or write
+        except OSError:
+            pass
+
+    def finish(self) -> None:
+        self._timer.cancel()
+        try:
+            super().finish()
+        except OSError:
+            pass
+
+    def version_string(self) -> str:
+        return self.server_version  # no Python version, no trailing space
+
+    def parse_request(self) -> bool:
+        # HTTP/0.9 ("GET /path" without a version) is refused before any header is read (Python 3.12 would
+        # otherwise wait for headers a 0.9 client never sends).
+        if len(self.raw_requestline.split()) == 2:
+            self.command, self.request_version, self.close_connection = None, "HTTP/1.0", True
+            self.requestline = self.raw_requestline.decode("iso-8859-1").rstrip("\r\n")
+            self.send_error(400)
+            return False
+        if not super().parse_request():
+            return False
+        if self.request_version == "HTTP/0.9":
+            self.send_error(400)
+            return False
+        return True
 
     def _respond(self, status: int, headers: list[tuple[str, str]], body: bytes) -> None:
         self.send_response(status)
@@ -329,7 +433,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.close_connection = True
 
     def _dispatch(self) -> None:
-        self._respond(*self.app.handle(self.command, self.path, dict(self.headers.items())))
+        self._respond(*self.app.handle(self.command, self.path, list(self.headers.items())))
 
     def __getattr__(self, name: str):
         if name.startswith("do_"):  # every method other than GET reaches App.handle and gets 405
@@ -357,6 +461,40 @@ class _Handler(BaseHTTPRequestHandler):
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    max_connections = MAX_CONNECTIONS
+    app: App
+
+    def server_activate(self) -> None:
+        super().server_activate()
+        self.slots = threading.BoundedSemaphore(self.max_connections)
+
+    def process_request(self, request, client_address) -> None:
+        """At most max_connections handler threads; beyond that, answer 503 at once and close."""
+        if not self.slots.acquire(blocking=False):
+            status, headers, body = self.app.error(503, "busy", "too many connections; retry")
+            head = "".join(f"{k}: {v}\r\n" for k, v in headers)
+            try:
+                request.settimeout(1.0)
+                request.sendall(f"HTTP/1.1 503 Service Unavailable\r\n{head}Content-Length: {len(body)}\r\n"
+                                f"Connection: close\r\n\r\n".encode() + body)
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+    def handle_error(self, request, client_address) -> None:
+        pass  # connection errors (resets, expired deadlines) are not logged with tracebacks
 
 
 class _Server6(_Server):
@@ -364,19 +502,26 @@ class _Server6(_Server):
 
 
 def make_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, index: Path | None = None,
-                allow_remote: bool = False, quiet: bool = False,
-                extra_hosts: tuple[str, ...] = ()) -> ThreadingHTTPServer:
-    """Create (bind) the server. Refuses non-loopback hosts unless allow_remote is True."""
+                allow_remote: bool = False, quiet: bool = False, extra_hosts: tuple[str, ...] = (),
+                app: App | None = None, deadline: float = DEADLINE,
+                max_connections: int = MAX_CONNECTIONS) -> ThreadingHTTPServer:
+    """Create (bind) the server. Refuses non-loopback hosts unless allow_remote is True and at least one
+    allowed Host name is given (the Host check is never disabled)."""
     check_bind(host, allow_remote)
-    allowed = None
     if is_loopback(host):
         allowed = tuple(h.lower() for h in (*LOOPBACK_NAMES, *extra_hosts))
     elif extra_hosts:
         allowed = tuple(h.lower() for h in extra_hosts)
-    app = App(index, allowed)
-    handler = type("Handler", (_Handler,), {"app": app, "quiet": quiet})
+    else:
+        raise BindRefused("--allow-remote requires at least one --allowed-host (the Host check stays on)")
+    if app is None:
+        app = App(index, allowed)
+    else:
+        app.allowed_hosts = allowed
+    handler = type("Handler", (_Handler,), {"app": app, "quiet": quiet, "deadline": deadline})
     bare = host.strip("[]")
-    cls = _Server6 if ":" in bare else _Server
+    base = _Server6 if ":" in bare else _Server
+    cls = type("Server", (base,), {"app": app, "max_connections": max_connections})
     return cls((bare, port), handler)
 
 

@@ -14,6 +14,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -198,12 +199,28 @@ class ApiServerTests(unittest.TestCase):
         c.execute("UPDATE ayah SET text_original = ?, text_sha256 = ? WHERE id = 1", (bad, sha(bad)))
         c.commit()
         c.close()
-        st, _, body = app.handle("GET", "/ayah/1:1")
-        self.assertEqual(st, 500)
-        self.assertEqual(json.loads(body)["error"]["code"], "citation_validation_failed")
+        st, _, body = app.handle("GET", "/ayah/1:1")  # the file changed: refused before reading it
+        self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"))
+        self.assertNotIn(bad.encode(), body)
+        with mock.patch.object(app, "_check_pinned", lambda: None):  # second line: the validator
+            st, _, body = app.handle("GET", "/ayah/1:1")
+        self.assertEqual((st, json.loads(body)["error"]["code"]), (500, "citation_validation_failed"))
         self.assertNotIn(bad.encode(), body)
         with self.assertRaises(search.SearchError):  # and a restart refuses the tampered index
             api.App(db2, None)
+
+    def test_replaced_index_file_is_refused(self):
+        """P5-2: any replacement of the served file (even byte-identical) gives 503 until restart."""
+        db3 = self.tmp / "pinned.sqlite"
+        shutil.copy(self.db, db3)
+        app = api.App(db3, None)
+        self.assertEqual(app.handle("GET", "/search?q=" + quote("يعقلون"))[0], 200)
+        shutil.copy(self.db, self.tmp / "other.sqlite")
+        import os
+        os.replace(self.tmp / "other.sqlite", db3)
+        for path in ("/search?q=" + quote("يعقلون"), "/assistant?q=2:255", "/ayah/1:1", "/surah/1", "/health"):
+            st, _, body = app.handle("GET", path)
+            self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"), path)
 
     def test_validator_with_verified_text(self):
         v = assistant.VerifiedText(self.con)
@@ -213,23 +230,152 @@ class ApiServerTests(unittest.TestCase):
         self.assertTrue(assistant.validate_answer(v, good))
 
     def test_assistant_never_adds_free_text(self):
-        """Every string in an answer is verbatim Quran text, a fixed notice, the question, or a short token."""
+        """P5-1: free text injected into any field of an answer is rejected by validate_answer."""
+        q = "ما معنى يعقلون 2:255"
+        good = assistant.answer(self.con, q, limit=3)
+        v = assistant.VerifiedText(self.con)
+        self.assertEqual(assistant.validate_answer(v, good, q), [])
+        free = "معنى الآية: تفسير مضاف"
+
+        def c(i):
+            return lambda p: p["derived"]["citations"][i]
+        mutations = {
+            "question": lambda p: p.update(question=free),
+            "surah_name_ar": lambda p: p["quran"][0].update(surah_name_ar=free),
+            "ref zero-padded": lambda p: (p["quran"][0].update(ref="002:255"), c(0)(p).update(ref="002:255")),
+            "surah float": lambda p: p["quran"][0].update(surah=2.0),
+            "ayah bool": lambda p: p["quran"][1].update(ayah=True),
+            "duplicate ref": lambda p: (p["quran"].append(copy.deepcopy(p["quran"][0])),
+                                        p["derived"]["citations"].append(copy.deepcopy(c(0)(p))),
+                                        p["derived"].update(returned=len(p["quran"]))),
+            "references_requested": lambda p: p["derived"]["references_requested"].append(free),
+            "references_not_found": lambda p: p["derived"]["references_not_found"].append(free),
+            "references_truncated": lambda p: p["derived"]["references_truncated"].append("9:9"),
+            "query_words_norm": lambda p: p["derived"]["query_words_norm"].append(free),
+            "word_levels word": lambda p: p["derived"]["word_levels"][0].update(word=free),
+            "word_levels level": lambda p: p["derived"]["word_levels"][0].update(level=free),
+            "ignored_words": lambda p: p["derived"]["ignored_words"].append(free),
+            "retrieval_method": lambda p: p["derived"].update(retrieval_method=free),
+            "total_ayat_lexical": lambda p: p["derived"].update(total_ayat_lexical=True),
+            "returned": lambda p: p["derived"].update(returned=str(p["derived"]["returned"])),
+            "truncated": lambda p: p["derived"].update(truncated="no"),
+            "retrieved_by": lambda p: c(1)(p)["retrieved_by"].append(free),
+            "retrieved_by explicit": lambda p: c(1)(p).update(retrieved_by=["explicit_reference"]),
+            "matched_words_norm": lambda p: c(1)(p)["matched_words_norm"].append(free),
+            "lexical without spans": lambda p: c(1)(p).update(matches=[]),
+            "explicit with words": lambda p: c(0)(p).update(matched_words_norm=["يعقلون"]),
+            "match key": lambda p: c(1)(p)["matches"][0].update(note=free),
+            "extra derived key": lambda p: p["derived"].update(explanation=free),
+        }
+        for name, fn in mutations.items():
+            p = copy.deepcopy(good)
+            fn(p)
+            self.assertTrue(assistant.validate_answer(v, p, q), name)
+        self.assertTrue(assistant.validate_answer(v, good, "another question"))
+
+    def test_search_ayah_surah_payloads_are_closed(self):
+        """P5-1: /search, /ayah and /surah payloads have closed schemas and checked values."""
+        v = assistant.VerifiedText(self.con)
+        res = search.search(self.con, "يعقلون", "word", 3, 0)
+        for r in res["results"]:
+            r["surah_name_ar"] = v.names[r["surah"]][0]
+        res.update(limit=3, attribution=assistant.TANZIL_ATTRIBUTION)
+        ok = assistant.validate_search(v, res, "يعقلون", "word", 3, 0)
+        self.assertEqual(ok, [])
+        free = "تفسير مضاف"
+        for name, fn in {
+            "extra key": lambda p: p.update(explanation=free),
+            "result key": lambda p: p["results"][0].update(tafsir=free),
+            "query_norm": lambda p: p.update(query_norm=free),
+            "match_level": lambda p: p.update(match_level=free),
+            "word_levels": lambda p: p["word_levels"][0].update(word=free),
+            "surah_name_ar": lambda p: p["results"][0].update(surah_name_ar=free),
+            "no spans": lambda p: p["results"][0].update(matches=[]),
+            "unrelated span": lambda p: p["results"][0].update(matches=[{"start": 0, "end": 2, "form_original":
+                                                                         p["results"][0]["text_original"][:2]}]),
+            "order": lambda p: p["results"].reverse(),
+            "query": lambda p: p.update(query=free),
+            "total bool": lambda p: p.update(total_ayat=True),
+        }.items():
+            p = copy.deepcopy(res)
+            fn(p)
+            self.assertTrue(assistant.validate_search(v, p, "يعقلون", "word", 3, 0), name)
+        d, _, _ = self.get_json("/ayah/2:255")
+        self.assertEqual(assistant.validate_ayah(v, d, 2, 255), [])
+        self.assertTrue(assistant.validate_ayah(v, d, 2, 256))
+        bad = copy.deepcopy(d)
+        bad["ayah"]["text"] = bad["ayah"].pop("text_original")
+        self.assertTrue(assistant.validate_ayah(v, bad, 2, 255))
+        d, _, _ = self.get_json("/surah/1")
+        self.assertEqual(assistant.validate_surah(v, d, 1), [])
+        for fn in (lambda p: p["surah"].update(name_ar="x"), lambda p: p["ayat"].pop(),
+                   lambda p: p["ayat"][0].update(note="x")):
+            p = copy.deepcopy(d)
+            fn(p)
+            self.assertTrue(assistant.validate_surah(v, p, 1))
+
+    def test_api_withholds_search_hits_without_spans(self):
+        real = search.search
+
+        def no_spans(con, *a, **k):
+            r = real(con, *a, **k)
+            for x in r["results"]:
+                x["matches"] = []
+            return r
+        with mock.patch.object(api, "search", no_spans):
+            d, _, _ = self.get_json("/search?q=" + quote("يعقلون"), 500)
+        self.assertEqual(d["error"]["code"], "citation_validation_failed")
+
+    def test_answer_strings_are_verbatim_or_derived_tokens(self):
+        """Every string in a real answer is verbatim Quran text, a fixed notice, the question, or a token."""
         d, _, _ = self.get_json("/assistant?q=" + quote("الصبر 2:153"))
         fixed = {search.DERIVED_NOTICE, assistant.TANZIL_ATTRIBUTION, assistant.POLICY, d["question"]}
         verb = {q["text_original"] for q in d["quran"]}
 
         def strings(o):
             if isinstance(o, dict):
-                for v in o.values():
-                    yield from strings(v)
+                for x in o.values():
+                    yield from strings(x)
             elif isinstance(o, list):
-                for v in o:
-                    yield from strings(v)
+                for x in o:
+                    yield from strings(x)
             elif isinstance(o, str):
                 yield o
         for s in strings(d):
             ok = s in fixed or s in verb or any(s in t for t in verb) or len(s.split()) <= 1
             self.assertTrue(ok, s)
+
+    def test_number_overflow_and_reference_limits(self):
+        """P5-5 and P5-7: huge numbers never reach SQLite; references beyond the 10th are reported."""
+        d, _, _ = self.get_json("/assistant?q=" + quote("البقرة 99999999999999999999"))
+        self.assertIn("99999999999999999999", d["derived"]["ignored_words"])
+        self.assertEqual(d["derived"]["references_requested"], [])
+        refs = " ".join(f"1:{i}" for i in range(1, 8)) + " " + " ".join(f"2:{i}" for i in range(1, 6))
+        d, _, _ = self.get_json("/assistant?q=" + quote(refs) + "&limit=50")
+        self.assertEqual(len(d["derived"]["references_requested"]), 10)
+        self.assertEqual(d["derived"]["references_truncated"], ["2:4", "2:5"])
+
+    def test_exact_mode_cost_bounds(self):
+        """P5-3: exact queries that are too short or too common are refused before the costly scan."""
+        for q, code in (("ا", "query_too_short"), ("ٰ", "query_too_short"), ("ين", "query_too_common"),
+                        ("ون", "query_too_common")):
+            d, _, _ = self.get_json("/search?mode=exact&q=" + quote(q), 400)
+            self.assertEqual(d["error"]["code"], code, q)
+        d, _, _ = self.get_json("/search?mode=exact&q=" + quote("يَعْقِلُونَ"))
+        self.assertEqual(d["total_ayat"], 22)
+
+    def test_expensive_requests_are_bounded(self):
+        app = self.srv.app
+        taken = [app.expensive.acquire(timeout=1) for _ in range(api.EXPENSIVE_SLOTS)]
+        try:
+            with mock.patch.object(api, "EXPENSIVE_WAIT", 0.05):
+                d, _, _ = self.get_json("/search?q=" + quote("يعقلون"), 503)
+                self.assertEqual(d["error"]["code"], "busy")
+                self.get_json("/ayah/1:1")  # cheap routes are not affected
+        finally:
+            for t in taken:
+                if t:
+                    app.expensive.release()
 
     # --- input hardening -------------------------------------------------------------------------
     def test_bad_inputs(self):
@@ -382,6 +528,95 @@ class ApiServerTests(unittest.TestCase):
         self.assertNotIn(b"secret", body)
         self.assertNotIn(b"Traceback", body)
 
+    def raw(self, data: bytes, port: int | None = None) -> bytes:
+        s = socket.create_connection(("127.0.0.1", port or self.port), timeout=10)
+        try:
+            s.sendall(data)
+            out = b""
+            while chunk := s.recv(65536):
+                out += chunk
+            return out
+        finally:
+            s.close()
+
+    def test_duplicate_host_header(self):
+        """P5-6: two Host headers are refused, whatever their order."""
+        for hosts in ((b"evil.example", b"localhost"), (b"localhost", b"evil.example"), (b"localhost", b"localhost")):
+            out = self.raw(b"GET /health HTTP/1.1\r\nHost: " + hosts[0] + b"\r\nHost: " + hosts[1] + b"\r\n\r\n")
+            self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
+
+    def test_http09_refused_with_status_line(self):
+        out = self.raw(b"GET /health\r\n")
+        self.assertRegex(out[:20], rb"^HTTP/1\.[01] 400 ")
+        self.assertIn(b"application/json", out)
+        self.assertNotIn(b'"status":"ok"', out)
+
+    def test_head_405_has_no_body(self):
+        out = self.raw(b"HEAD /health HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        head, _, body = out.partition(b"\r\n\r\n")
+        self.assertTrue(head.startswith(b"HTTP/1.1 405"))
+        self.assertEqual(body, b"")
+
+    def test_server_header_exact(self):
+        _, h, _ = self.req("/health")
+        self.assertEqual(h["server"], "quran-engine-api")
+
+    def test_ascii_digits_only(self):
+        for p in ("/ayah/" + quote("٢:٢٥٥"), "/surah/" + quote("١"), "/search?q=x&limit=" + quote("٥")):
+            self.assertEqual(self.req(p)[0], 400, p)
+
+    def test_connection_deadline_is_total(self):
+        """P5-4: a client dripping bytes slower than nothing but faster than the read timeout is cut off
+        by the total deadline. Fails if the deadline is removed (the read timeout alone never fires)."""
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app, quiet=True, deadline=1.0)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            s = socket.create_connection(("127.0.0.1", srv.server_address[1]), timeout=10)
+            s.sendall(b"GET /health HTTP/1.1\r\n")
+            start, closed = time.monotonic(), False
+            while time.monotonic() - start < 4:
+                try:
+                    s.sendall(b"X-a: b\r\n")
+                    s.settimeout(0.3)
+                    if s.recv(1024) == b"":
+                        closed = True
+                        break
+                except socket.timeout:
+                    continue
+                except OSError:
+                    closed = True
+                    break
+            s.close()
+            self.assertTrue(closed, "slow client was not cut off by the deadline")
+            self.assertLess(time.monotonic() - start, 3)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(5)
+
+    def test_connection_limit(self):
+        """P5-4: beyond max_connections, new connections get 503 at once."""
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app, quiet=True, max_connections=2, deadline=5.0)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        port = srv.server_address[1]
+        idle = [socket.create_connection(("127.0.0.1", port), timeout=10) for _ in range(2)]
+        try:
+            time.sleep(0.3)
+            out = self.raw(b"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+            self.assertTrue(out.startswith(b"HTTP/1.1 503"), out[:40])
+            self.assertIn(b'"busy"', out)
+        finally:
+            for s in idle:
+                s.close()
+            time.sleep(0.3)
+            out = self.raw(b"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+            srv.shutdown()
+            srv.server_close()
+            t.join(5)
+        self.assertTrue(out.startswith(b"HTTP/1.1 200"), out[:40])  # slots are released
+
     def test_malformed_request_line_gets_json(self):
         s = socket.create_connection(("127.0.0.1", self.port), timeout=10)
         try:
@@ -408,6 +643,8 @@ class BindTests(unittest.TestCase):
             with self.assertRaises(api.BindRefused):
                 api.make_server(h, 0)  # refused before any socket is created
         api.check_bind("0.0.0.0", allow_remote=True)  # explicit opt-in only (not bound here)
+        with self.assertRaises(api.BindRefused):  # P5-7: --allow-remote without --allowed-host
+            api.make_server("0.0.0.0", 0, allow_remote=True)
 
     def test_cli_refuses_remote_bind(self):
         with mock.patch("sys.stderr"):
