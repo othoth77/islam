@@ -119,6 +119,16 @@ FM_FIELDS = {"licence_status": "licence", "provenance": "provenance", "integrity
 SHA40 = re.compile(r"[0-9a-f]{40}")
 
 
+def git_tracked_ignored_local() -> list[str]:
+    """Tracked files under build/ or any __pycache__/ (empty if git is unavailable or ROOT is not a checkout)."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--", *sorted(IGNORED_LOCAL),
+                              ":(glob)**/__pycache__/**"], capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [p for p in out.stdout.decode("utf-8", "replace").split("\0") if p] if out.returncode == 0 else []
+
+
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -587,8 +597,8 @@ def main() -> int:
         if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
             continue
         rel = f.relative_to(ROOT)
-        if rel.parts[0] == "build" or "__pycache__" in rel.parts:
-            continue
+        if rel.parts[0] in IGNORED_LOCAL or "__pycache__" in rel.parts:
+            continue  # local, git-ignored outputs; that they are not tracked is checked below
         size = f.stat().st_size
         problem = size_problem(rel.as_posix(), size)
         if problem:
@@ -598,6 +608,9 @@ def main() -> int:
                 errors.extend(content_problems(rel.as_posix(), f.read_bytes()))
             except OSError as exc:
                 errors.append(f"{rel}: cannot be read ({type(exc).__name__})")
+    tracked = git_tracked_ignored_local()
+    for rel in tracked:
+        errors.append(f"{rel}: tracked by git inside a local-output folder (build/ or __pycache__/ must not be committed)")
     for e in entries:
         texts = [json.dumps(e.get("licence_evidence", {}), ensure_ascii=False), e.get("notes", "")]
         if any(CLAIM_RE.search(t or "") for t in texts) and e.get("licence_evidence", {}).get("legal_review") != "done":
