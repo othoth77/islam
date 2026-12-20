@@ -21,6 +21,7 @@ Gates
 from __future__ import annotations
 
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -39,6 +40,28 @@ REQUIRED_LIMITATIONS = ["quran-qalun", "quran-warsh"]
 def run(cmd: list[str]) -> tuple[int, str]:
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def changelog_has(changelog: str, version: str) -> bool:
+    """G6: a level-2 heading '## [X.Y.Z]', not a mention of the version in a sentence."""
+    return re.search(rf"^## \[{re.escape(version)}\](\s|$)", changelog, re.M) is not None
+
+
+def github_ci(skip_github: bool, runner=None) -> tuple[bool, str]:
+    """G8, always read from GitHub: a successful check run named 'validate' created by the GitHub
+    Actions app (app id 15368, the app branch protection requires) on this exact commit. No
+    environment variable can stand in for it, and a local run never counts."""
+    runner = runner or run
+    if skip_github:
+        return False, "skipped (--skip-github): not evaluated"
+    if runner is run and not shutil.which("gh"):
+        return False, "gh not available: not evaluated"
+    _, sha = runner(["git", "rev-parse", "HEAD"])
+    rc, out = runner(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/check-runs?check_name=validate&app_id=15368",
+                      "--jq", '[.check_runs[] | select(.app.id==15368) | .conclusion // "pending"] | join(",")'])
+    if rc != 0:
+        return False, f"commit {sha[:12]}: GitHub API error: {out[:200]}"
+    return "success" in out.split(","), f"commit {sha[:12]}: {out or 'no GitHub Actions check run'}"
 
 
 def main() -> int:
@@ -86,7 +109,7 @@ def main() -> int:
 
     cl = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
     v = version.lstrip("v")
-    results.append(("G6 changelog entry", f"[{v}]" in cl or f"## {v}" in cl, f"looked for [{v}]"))
+    results.append(("G6 changelog entry", changelog_has(cl, v), f"looked for a heading '## [{v}]'"))
 
     ids = {w["id"]: w for w in works}
     lim = [i for i in REQUIRED_LIMITATIONS if i not in ids]
@@ -99,20 +122,7 @@ def main() -> int:
     results.append(("G7 scope limitations recorded", not lim, "missing: " + ", ".join(lim) if lim else
                     ", ".join(f"{i}={ids[i]['publication']}" for i in REQUIRED_LIMITATIONS)))
 
-    if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_WORKFLOW") == "validate":
-        results.append(("G8 GitHub CI 'validate' succeeded", True,
-                        f"running as the last step of GitHub Actions run {os.environ.get('GITHUB_RUN_ID')}; "
-                        "every earlier step passed"))
-    elif skip_github:
-        results.append(("G8 GitHub CI 'validate' succeeded", False, "skipped (--skip-github): not evaluated"))
-    elif shutil.which("gh"):
-        rc, sha = run(["git", "rev-parse", "HEAD"])
-        rc2, out = run(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/check-runs",
-                        "--jq", '[.check_runs[] | select(.name=="validate") | .conclusion] | join(",")'])
-        ok = rc2 == 0 and "success" in out.split(",")
-        results.append(("G8 GitHub CI 'validate' succeeded", ok, f"commit {sha[:12]}: {out or 'no check run'}"))
-    else:
-        results.append(("G8 GitHub CI 'validate' succeeded", False, "gh not available: not evaluated"))
+    results.append(("G8 GitHub CI 'validate' succeeded", *github_ci(skip_github)))
 
     for name, ok, ev in results:
         print(f"{'PASS' if ok else 'FAIL'}  {name}: {ev}")

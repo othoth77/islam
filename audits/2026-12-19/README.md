@@ -1,5 +1,7 @@
 # V1 trust audit — 2026-12-19
 
+> Follow-up release audit: [../2026-12-20/README.md](../2026-12-20/README.md).
+
 Evidence collected for [Issue #1](https://github.com/othoth77/islam/issues/1). Four independent audits
 were run by separate AI agents with no write access to the repository; their reports are kept here
 unchanged except that local file paths were replaced by `<repo>` / `<scratch>`. An independent review

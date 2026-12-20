@@ -85,6 +85,10 @@ def openiti_entries(assess: dict) -> list[dict]:
             raise SystemExit(f"REFUSED: {w['id']} has no entry in sources/rights-assessments.json")
         a = assess[w["id"]]
         pub = a["publication"]
+        if pub == "published" and (a.get("quarantine_reason") or a.get("last_published")):
+            raise SystemExit(f"REFUSED: {w['id']} is marked published but still has quarantine_reason / "
+                             "last_published; lifting a quarantine needs a recorded legal review and removal "
+                             "of those fields in a reviewed change")
         pinned_url = a["pinned_url"]
         e = {
             "id": w["id"], "title_ar": w["title_ar"], "title_en": w["title_en"],

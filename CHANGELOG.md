@@ -1,8 +1,18 @@
 # Changelog
 
-## [Unreleased] — V1 trust audit (Issue #1)
+## [1.0.0] — Hafs-only trust baseline (release candidate; not tagged)
 
-Not tagged: `scripts/release_gate.py v1.0.0` reports BLOCKED (see the PR description for the gate output).
+The date is set when the `v1.0.0` tag is made. The tag is made only when `scripts/release_gate.py v1.0.0` prints
+`ALLOWED`, which needs a successful GitHub CI `validate` check (G8). A local CI run does not satisfy G8.
+
+**What this release publishes:** the Quran, Hafs 'an 'Asim, Uthmani script, from Tanzil Uthmani v1.1
+(CC BY 3.0, verbatim), byte-identical to the pinned source: 114 surahs and 6,236 ayat in 114 surah files, plus a
+full-text file and metadata. It also publishes the project's own pages (overviews, policy, status, audits) and code.
+
+**What it does not publish:** no classical work. All 27 OpenITI works are quarantined: their texts are not in the
+tree, and their register entries, pinned upstream URLs, sha256 values and the 166 per-file `last_published`
+fingerprints are kept. 23 were quarantined by the owner's decision (2026-12-19) pending a legal review; 4 because of
+the audit's findings. Qalun and Warsh, Tafsir al-Sa'di, hadith gradings and translations are not included.
 
 **Owner decision (2026-12-19):** every classical work is temporarily quarantined pending a legal review.
 Only the Hafs Quran and the project's own pages are published. Git history is not rewritten for now.
@@ -32,14 +42,18 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
 **Checks**
 - Quran: hand-maintained source lock (build refuses a changed source; download options recorded),
   byte-for-byte comparison of every generated file, allow-list of files, full copyright-block check.
-- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 53-case
+- New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and a 64-case
   tamper/negative test suite; `check_sources.py` also enforces a top-level allow-list, size caps, front-matter
   agreement with the register and a clearance-wording lint; riwaya text requires an explicit licence.
 - `.github/CODEOWNERS` for sources, Quran metadata, scripts, tests and workflows.
-- CI: register reproducibility, duplicates, tests, release gate on tags.
+- CI: register reproducibility (whole tree), duplicates, tests, release gate on tags; full git history so the
+  166 `last_published` fingerprints are checked against the git objects.
+- Release gate: G8 reads only the GitHub Actions `validate` check run (app 15368) for the commit; no environment
+  variable can satisfy it. G6 needs a `## [version]` heading.
+- Independent review A2 (2026-12-20) findings F1–F7 fixed; F8 accepted (no secrets in the logs).
 - Audit evidence in `audits/2026-12-19/`.
 
-## 0.1.0 — 2026-12-19
+## [0.1.0] — 2026-12-19 (initial import on `main`; never tagged)
 
 - Quran, Hafs 'an 'Asim, Uthmani script, from Tanzil v1.1: 114 surah files, full file, surah and structure metadata; automated integrity checks.
 - 27 classical works imported from OpenITI (CC BY-NC-SA 4.0), status pending review: 7 hadith collections, 4 tafsirs, 4 aqeedah texts, 8 fiqh texts (4 Maliki), 1 seerah, 2 history, 1 biographical dictionary.

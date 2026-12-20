@@ -37,6 +37,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -67,6 +68,17 @@ TOP_LEVEL = {".git", ".github", "CHANGELOG.md", "CONTENT_STATUS.md", "CONTRIBUTI
              "QUALITY_POLICY.md", "README.md", "RESEARCH_BACKLOG.md", "ROADMAP.md", "SOURCES.md",
              "audits", "scripts", "sources", "tests", ".gitignore", *CONTENT_DIRS}
 README_MAX = 8 * 1024
+# Folders inside the content directories that are sections, not works. Any other folder must be
+# (or contain) a published work, so text cannot be parked in an unregistered folder.
+SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali", "fiqh/maliki", "fiqh/shafii",
+                "hadith", "tafsir", "tafsir/saadi", "seerah", "islamic-history", "scholars", "glossary",
+                "quran", "quran/metadata", "quran/metadata/source", "quran/surahs", "quran/riwayat",
+                "quran/riwayat/hafs", "quran/riwayat/qalun", "quran/riwayat/warsh"}
+# Arabic-letter budget for every file that is not part of a published, hash-locked work.
+# The largest such file had 3,230 letters on 2026-12-20; one quarantined volume has well over 100,000.
+ARABIC_LETTER = re.compile(r"[\u0621-\u064A]")
+ARABIC_MAX_CONTENT = 2000   # navigation and editorial pages in the content directories
+ARABIC_MAX_OTHER = 5000     # docs, audits, sources, scripts
 NONCONTENT_MAX = 128 * 1024
 LARGE_OK = {"sources/source-register.json"}  # generated and itself validated here
 # Claims that only a recorded review may support.
@@ -90,6 +102,46 @@ def files_under(rel: str) -> list[Path]:
     if p.is_file():
         return [p]
     return sorted(x for x in p.rglob("*") if x.is_file()) if p.exists() else []
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True)
+
+
+def check_last_published(e: dict, err) -> None:
+    """The per-file sha256 of a quarantined work at the last commit that contained it must be
+    recorded, complete and true: the commit is the parent of the commit that removed the work's
+    folder, every hash equals the git object, and the file set equals that commit's tree
+    (README files excepted). Needs full git history (CI: fetch-depth 0)."""
+    lp = e.get("last_published")
+    if not lp:
+        err("quarantined but last_published (commit + per-file sha256) is missing")
+        return
+    commit, hashes = lp.get("commit", ""), lp.get("sha256") or {}
+    if not SHA40.fullmatch(commit) or not hashes:
+        err("last_published needs a 40-hex commit and per-file sha256 values")
+        return
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() == b"true":
+        err("last_published cannot be verified in a shallow clone (fetch full history)")
+        return
+    if git("cat-file", "-e", f"{commit}^{{commit}}").returncode != 0:
+        err(f"last_published.commit {commit[:12]} is not in this repository's history")
+        return
+    paths = e.get("paths", [])
+    removed = git("log", "--format=%H", "-1", "--diff-filter=D", "--", *paths).stdout.decode().strip()
+    parent = git("rev-parse", f"{removed}^").stdout.decode().strip() if removed else ""
+    if parent != commit:
+        err(f"last_published.commit {commit[:12]} is not the last commit containing {paths} "
+            f"(expected {parent[:12] or 'none found'})")
+    listed = git("ls-tree", "-r", "--name-only", commit, "--", *paths).stdout.decode().split("\n")
+    want = {f for f in listed if f and not f.endswith("README.md")}
+    if want != set(hashes):
+        err(f"last_published file set differs from the tree at {commit[:12]}: "
+            f"{len(want - set(hashes))} missing, {len(set(hashes) - want)} extra")
+    for path, digest in hashes.items():
+        blob = git("show", f"{commit}:{path}")
+        if blob.returncode != 0 or hashlib.sha256(blob.stdout).hexdigest() != digest:
+            err(f"last_published sha256 wrong or file absent at {commit[:12]}: {path}")
 
 
 def check_entry(e: dict, errors: list[str]) -> None:
@@ -120,6 +172,10 @@ def check_entry(e: dict, errors: list[str]) -> None:
     ev = e.get("licence_evidence") or {}
     if ev.get("legal_review") not in LEGAL_REVIEW:
         err(f"licence_evidence.legal_review={ev.get('legal_review')!r} not in {sorted(LEGAL_REVIEW)}")
+    if ev.get("legal_review") == "done":
+        rec = (e.get("review_records") or {}).get("legal_review")
+        if not rec or not (ROOT / rec).is_file():
+            err("legal_review=done but no review record file in review_records.legal_review")
     if not ev.get("basis"):
         err("licence_evidence.basis is empty")
     prov = e.get("provenance_detail") or {}
@@ -150,6 +206,8 @@ def check_entry(e: dict, errors: list[str]) -> None:
             err(f"published but integrity is {dims.get('integrity')}")
         if not e.get("sha256"):
             err("published but no per-file sha256 recorded")
+        if e.get("quarantine") or e.get("last_published"):
+            err("published but still carries quarantine / last_published fields (lift a quarantine deliberately)")
     if pub == "quarantined":
         q = e.get("quarantine") or {}
         for k in ("reason", "required_action", "reproduce"):
@@ -162,6 +220,7 @@ def check_entry(e: dict, errors: list[str]) -> None:
                 err(f"quarantined but files are present in the tree under {rel}")
         if e.get("sha256"):
             err("quarantined entries must not list in-tree sha256 values")
+        check_last_published(e, err)
 
 
 def main() -> int:
@@ -207,8 +266,8 @@ def main() -> int:
         for f in base.rglob("*"):
             if f.is_file() and f.name not in NAV_NAMES and f not in covered:
                 errors.append(f"unregistered content file: {f.relative_to(ROOT)}")
-    work_dirs = {ROOT / p for e in entries for p in e.get("paths", [])
-                 if e.get("publication") in {"published", "quarantined", "editorial"}}
+    pub_dirs = {ROOT / p for e in entries for p in e.get("paths", [])
+                if e.get("publication") == "published" and (ROOT / p).is_dir()}
     for d in CONTENT_DIRS:
         base = ROOT / d
         if not base.exists():
@@ -216,8 +275,9 @@ def main() -> int:
         for sub in base.rglob("*"):
             if not sub.is_dir():
                 continue
-            ok = any(sub == w or w.is_relative_to(sub) or sub.is_relative_to(w) for w in work_dirs)
-            if not ok and len(sub.relative_to(base).parts) > 1:
+            ok = (any(sub == w or w.is_relative_to(sub) or sub.is_relative_to(w) for w in pub_dirs)
+                  or str(sub.relative_to(ROOT)) in SECTION_DIRS)
+            if not ok:
                 errors.append(f"unregistered folder: {sub.relative_to(ROOT)} (not a work folder or its parent)")
     for top in ROOT.iterdir():
         if top.name not in TOP_LEVEL:
@@ -231,6 +291,15 @@ def main() -> int:
             errors.append(f"{rel}: README.md larger than {README_MAX} bytes (text belongs in a registered work)")
         elif rel.parts[0] not in CONTENT_DIRS and str(rel) not in LARGE_OK and size > NONCONTENT_MAX:
             errors.append(f"{rel}: {size} bytes outside the content directories (limit {NONCONTENT_MAX})")
+        if f not in covered or covered[f] == "project-editorial":
+            try:
+                n = len(ARABIC_LETTER.findall(f.read_text(encoding="utf-8")))
+            except (UnicodeDecodeError, OSError):
+                n = 0
+            limit = ARABIC_MAX_CONTENT if rel.parts[0] in CONTENT_DIRS else ARABIC_MAX_OTHER
+            if n > limit:
+                errors.append(f"{rel}: {n} Arabic letters (limit {limit} for a file that is not a published, "
+                              "hash-locked work; long text belongs in a registered work)")
     for e in entries:
         texts = [json.dumps(e.get("licence_evidence", {}), ensure_ascii=False), e.get("notes", "")]
         if any(CLAIM_RE.search(t or "") for t in texts) and e.get("licence_evidence", {}).get("legal_review") != "done":

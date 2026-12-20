@@ -73,8 +73,8 @@ its legal review is recorded. Only the Hafs Quran (explicit licence) is publishe
 |---|---|
 | `scripts/validate_quran.py` | changed source (sha256 lock), wrong counts, missing/duplicate/unexpected ayah IDs, any text difference, altered copyright block |
 | `scripts/build_quran.py` + `git diff` | non-reproducible Quran files |
-| `scripts/build_register.py` + `git diff` | register, bibliography or CONTENT_STATUS.md edited by hand or out of date |
-| `scripts/check_sources.py` | missing fields or evidence, publication rule violations, quarantined text in tree, unrecorded review upgrades, sha256 mismatch, unregistered files, duplicate upstream, unknown top-level entries, oversized READMEs or non-content files, front matter disagreeing with the register, clearance/verification wording not backed by a recorded review |
+| `scripts/build_register.py` + `git diff` (whole tree) | register, bibliography, CONTENT_STATUS.md or a generated section index edited by hand or out of date |
+| `scripts/check_sources.py` | missing fields or evidence, publication rule violations, quarantined text in tree, unrecorded review upgrades, sha256 mismatch, unregistered files, duplicate upstream, unknown top-level entries, oversized READMEs or non-content files, front matter disagreeing with the register, clearance/verification wording not backed by a recorded review, `legal_review: done` without a review record file, a published entry still carrying quarantine fields, a folder in the content directories that is neither a section nor a published work, more Arabic letters than the budget in a file that is not a hash-locked published work (2,000 in the content directories, 5,000 elsewhere), and `last_published` fingerprints that are incomplete, untrue to the git objects or not at the last commit that contained the work (needs full git history) |
 | `scripts/check_duplicates.py` | byte-identical content files, duplicate work definitions |
 | `scripts/verify_upstream.py` | a published text that is not byte-identical to a fresh re-import of its pinned upstream file (catches hand edits, invented passages or grades, truncation, text moved between works); Tanzil sources differing from tanzil.net |
 | `scripts/validate_markdown.py` | invalid UTF-8, NUL/U+FFFD, unclosed front matter, unbalanced fences, broken internal links and anchors |
@@ -83,8 +83,8 @@ its legal review is recorded. Only the Hafs Quran (explicit licence) is publishe
 These scripts check recorded evidence and text integrity. They cannot establish who owns the
 rights in a text, and they cannot stop someone with write access from changing an assessment or the
 source lock itself: such changes are routed to the owner by `.github/CODEOWNERS` and must be reviewed.
-Known residual gaps: third-party text placed in small files under the size caps outside the content directories
-(e.g. `audits/`) is not detected; `verify_upstream.py` uses the repository's own importer as its reference, so
+Known residual gaps: third-party text placed in small amounts, under the Arabic-letter budgets, in pages that are
+not hash-locked is not detected; `verify_upstream.py` uses the repository's own importer as its reference, so
 a change to the importer must be reviewed on its own; the wording lint matches a fixed list of phrases.
 `verify_upstream.py` needs network access to raw.githubusercontent.com and tanzil.net.
 

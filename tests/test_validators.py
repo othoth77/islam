@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -243,12 +244,73 @@ class SourceRegisterTests(unittest.TestCase):
                   quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
         self.assertFails(self.make([e], files={}), "upstream evidence")
 
-    def test_valid_quarantine_passes(self):
+    def make_quarantined(self, **lp_over):
+        """A quarantined work with real git history: committed once, then removed."""
         e = entry(publication="quarantined", redistribution="uncertain",
                   quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
         e["dimensions"]["licence"] = "uncertain"
-        r = run("check_sources.py", self.make([e], files={}))
+        d = self.make([], files={"fiqh/w1/vol-01.md": "نص\n", "fiqh/w1/vol-02.md": "نص ثان\n"})
+        g = lambda *a: subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                                      check=True, capture_output=True, text=True).stdout.strip()
+        g("init", "-q"); g("add", "-A"); g("commit", "-qm", "import")
+        c = g("rev-parse", "HEAD")
+        lp = {"commit": c, "sha256": {f"fiqh/w1/vol-0{i}.md": sha(d / f"fiqh/w1/vol-0{i}.md") for i in (1, 2)}}
+        lp.update(lp_over)
+        g("rm", "-rq", "fiqh/w1"); g("commit", "-qm", "quarantine")
+        e["last_published"] = lp
+        (d / "sources/source-register.json").write_text(
+            json.dumps({"schema_version": 2, "works": [e]}), encoding="utf-8")
+        return d, lp
+
+    def test_valid_quarantine_passes(self):
+        d, _ = self.make_quarantined()
+        r = run("check_sources.py", d)
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_quarantine_without_last_published_fails(self):
+        e = entry(publication="quarantined", redistribution="uncertain",
+                  quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
+        self.assertFails(self.make([e], files={}), "last_published")
+
+    def test_last_published_altered_hash_fails(self):
+        d, lp = self.make_quarantined()
+        reg = json.loads((d / "sources/source-register.json").read_text(encoding="utf-8"))
+        reg["works"][0]["last_published"]["sha256"]["fiqh/w1/vol-01.md"] = "0" * 64
+        (d / "sources/source-register.json").write_text(json.dumps(reg), encoding="utf-8")
+        self.assertFails(d, "last_published sha256 wrong")
+
+    def test_last_published_incomplete_or_renamed_fails(self):
+        d, lp = self.make_quarantined()
+        reg = json.loads((d / "sources/source-register.json").read_text(encoding="utf-8"))
+        h = reg["works"][0]["last_published"]["sha256"]
+        h["fiqh/w1/vol-99.md"] = h.pop("fiqh/w1/vol-02.md")
+        (d / "sources/source-register.json").write_text(json.dumps(reg), encoding="utf-8")
+        self.assertFails(d, "file set differs")
+
+    def test_last_published_wrong_commit_fails(self):
+        d, lp = self.make_quarantined()
+        head = subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        reg = json.loads((d / "sources/source-register.json").read_text(encoding="utf-8"))
+        reg["works"][0]["last_published"]["commit"] = head
+        (d / "sources/source-register.json").write_text(json.dumps(reg), encoding="utf-8")
+        self.assertFails(d, "is not the last commit containing")
+
+    def test_legal_review_done_without_record_fails(self):
+        e = entry()
+        e["licence_evidence"]["legal_review"] = "done"
+        self.assertFails(self.make([e]), "review_records.legal_review")
+
+    def test_published_with_quarantine_fields_fails(self):
+        e = entry(quarantine={"reason": "r", "required_action": "a", "reproduce": "cmd"})
+        self.assertFails(self.make([e]), "still carries quarantine")
+
+    def test_text_in_unregistered_first_level_folder_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "نص\n", "hadith/extra/README.md": "نص\n"})
+        self.assertFails(d, "unregistered folder: hadith/extra")
+
+    def test_arabic_budget_on_editorial_page_fails(self):
+        d = self.make([entry()], files={"fiqh/w1/vol-01.md": "نص\n", "fiqh/README.md": "كتب " * 800})
+        self.assertFails(d, "Arabic letters")
 
     def test_review_done_without_record_fails(self):
         e = entry()
@@ -506,3 +568,34 @@ class RepositoryStateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReleaseGateTests(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import release_gate
+        self.g = release_gate
+        sys.path.pop(0)
+
+    def test_g6_needs_a_heading(self):
+        self.assertTrue(self.g.changelog_has("# C\n\n## [1.0.0] — x\n", "1.0.0"))
+        self.assertFalse(self.g.changelog_has("Planned for a later [1.0.0].\n", "1.0.0"))
+        self.assertFalse(self.g.changelog_has("## [1.0.01]\n", "1.0.0"))
+
+    def test_g8_ignores_actions_environment(self):
+        calls = []
+        def fake(cmd):
+            calls.append(cmd)
+            return (0, "abc123") if cmd[:2] == ["git", "rev-parse"] else (0, "")
+        env = dict(os.environ, GITHUB_ACTIONS="true", GITHUB_WORKFLOW="validate", GITHUB_RUN_ID="1")
+        with mock.patch.dict(os.environ, env):
+            ok, ev = self.g.github_ci(False, runner=fake)
+        self.assertFalse(ok, ev)
+        self.assertIn("app_id=15368", calls[-1][2])
+
+    def test_g8_failure_and_success(self):
+        fake = lambda out: (lambda cmd: (0, "abc") if cmd[0] == "git" else (0, out))
+        self.assertFalse(self.g.github_ci(False, runner=fake("failure"))[0])
+        self.assertTrue(self.g.github_ci(False, runner=fake("failure,success"))[0])
+        self.assertFalse(self.g.github_ci(True, runner=fake("success"))[0])
+

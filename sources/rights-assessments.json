@@ -23,7 +23,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "aqeedah/texts/ibana/vol-01.md": "548febe0ce86aae9d7b6c4043147973f293cfcda36b9de10a1a6c58db32cc327"
     }
@@ -51,7 +51,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "aqeedah/texts/lumat-itiqad/vol-01.md": "fb69455aac49ffbc1524ab7fa21ce8aa3ac02a6bbf9c8acdc390287da09543ba"
     }
@@ -79,7 +79,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "aqeedah/texts/maqalat-islamiyyin/vol-01.md": "0672582ecdef77f33ce3ca888f32d28bf5500b824d85526e1bce128177198afe"
     }
@@ -107,7 +107,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "aqeedah/texts/tahawiyya/vol-01.md": "05bd5021f13eb46db349910fe12f2f5bde101e904725df95ebd1875bff42f1c0"
     }
@@ -133,7 +133,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/hanafi/mukhtasar-quduri/vol-01.md": "8bf29126b4119bd319e6d5d9ad8f75f49423e6e26f6221a3843d45a6823f4787"
     }
@@ -154,11 +154,11 @@
    ],
    "publication": "quarantined",
    "quarantine_reason": "Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
-   "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import.",
+   "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished; a transformation alone is not enough.",
    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
    "last_published": {
     "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
-    "note": "last commit on main whose tree contained this work's files; per-file sha256 at that commit (README files not hashed)",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/hanbali/umdat-fiqh/vol-01.md": "dba3e1ec6be7daa3358d71c1f213cda351aabfe86c213b99f60ea2d391478a1d"
     }
@@ -184,7 +184,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/hanbali/zad-mustaqni/vol-01.md": "854029cd409bedf7b4111198ff166dd356fbe42a528eb09305474618c6ab893d"
     }
@@ -210,7 +210,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/maliki/durr-thamin/vol-01.md": "6357fabb3d7d75f2ae5c1d93258201bafa86d3fab5c12a9f2b786637a1892791"
     }
@@ -236,7 +236,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/maliki/mudawwana/vol-01.md": "f15967ad61ae8bd11531ed1532145e1d9ad00fdf5ea18f5c627279013ced2a56",
      "fiqh/maliki/mudawwana/vol-02.md": "e01e18243f9f87916b59b5c7f0797b7c581ed96f18f8e6e95ec8a28bfdf304cc",
@@ -277,7 +277,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/maliki/mukhtasar-khalil/vol-01.md": "a3541aa5a8c5aa86d88e787d9a2f2a8df83e9bc28e8bb538b0d64f2cfb5dc7b3"
     }
@@ -303,7 +303,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/maliki/risala/vol-01.md": "c85d0bb3c71b91641d53f7fe1f869e11ee0e2cf6722cace74ad36f602a70a6fe"
     }
@@ -329,7 +329,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "fiqh/shafii/matn-abi-shuja/vol-01.md": "61bef5839bd7eb52653589a4672d5e7b2986cf4feb72ef1b12aab3bd8a1f90a9"
     }
@@ -355,7 +355,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/abu-dawud/vol-01.md": "13a36ac8a9641b3b81db73150336a005685cd7fc08bd9425e1149bbf6f42f9bf",
      "hadith/abu-dawud/vol-02.md": "33a269019d5eb1c94b9e1a96602610889d6a012380b4d36b2c19f18c7687081c",
@@ -384,7 +384,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/bukhari/vol-01.md": "3ef2dd825ac8590de8f6960d3d2bbcf7254ecbf6628bba7bafcb6fd3f6f049f8",
      "hadith/bukhari/vol-02.md": "7e872856ea62f35dc29edcbca5aa4f56777ddb9e357576aab8c1b4b307b643ff",
@@ -415,7 +415,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/ibn-majah/vol-01.md": "fcda6bc7c69d6a009ffa9340a45240ceccab713ef3b1cd93282a53c9a2112d84",
      "hadith/ibn-majah/vol-02.md": "cc002abbcf849e8acb38730553cd668339c221bb72feb9233a4094030368f031"
@@ -442,7 +442,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/muslim/vol-01.md": "0fe3b186f1d7de0f5fc622126a24e878397d1286f0d0be83cde8e8c41b741fd9",
      "hadith/muslim/vol-02.md": "0fe01f2d61df6b27ca0942fee9b35872e71e4105b6bf2a8ce6a2714ddba0e4cf",
@@ -473,7 +473,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/muwatta-malik/vol-01.md": "8db6b4b75350187c475e2c07610b21f3409e05e846acdec62d65258caa15ada3",
      "hadith/muwatta-malik/vol-02.md": "ce6cd0f453fc1d7fc9cde02b91ac22a63e7c32ab54ae5124b3d1b435b1d1a701"
@@ -500,7 +500,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/nasai/vol-01.md": "f828e817c500970c54751465ae65d120572f0cce8a982227cffa35dcde55ae0d",
      "hadith/nasai/vol-02.md": "2f1240b78f834c5e8182b8307645b189420512718cb1ce08e5b49702c95eec46",
@@ -535,7 +535,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "hadith/tirmidhi/vol-01.md": "393cdda1c33493c26e914b9b96b09ee8fad7db7adaf0befcff1293dc9cbe1e56",
      "hadith/tirmidhi/vol-02.md": "eec187441ef3cc2b367b8a672c1264b2838f363dec0e5b30ed723f74aae55857",
@@ -567,7 +567,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "islamic-history/bidaya-nihaya/vol-01.md": "9e4e2710fdf7fb999f525d7114b2ee4b02994acd58246334760788693c6878a5",
      "islamic-history/bidaya-nihaya/vol-02.md": "64a707a4f0584ada3040b3454f260066ba9f7ae17a3abb82a9866f45f6bbb842",
@@ -612,7 +612,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "islamic-history/tarikh-tabari/vol-01.md": "6d623f73def1826b1284454a86d824ead2b3f4c30cfdf9ea21dc8414ced677ab",
      "islamic-history/tarikh-tabari/vol-02.md": "e4e78447e03d25eb873de35e1096fd065e60cf12e54f2a9e0cec176a513a55bb",
@@ -649,7 +649,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "scholars/siyar-alam-nubala/vol-01.md": "f537f722a2293ac420d9036f3773db5d824d33576d22586c1186fbdb42b6a168",
      "scholars/siyar-alam-nubala/vol-02.md": "5a95e4d3263bc13d9939353fadf69b67c20fdcd222b29cd2e4a77f1e54972fa6",
@@ -697,7 +697,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "seerah/sirat-ibn-hisham/vol-01.md": "075e1d3aab00c164befbaf651dc8ff91930c9431f696affbdf5b1ce68c721680",
      "seerah/sirat-ibn-hisham/vol-02.md": "bf7704df360d7cedb456e55b71a2869b627d7a380e37cb7a568164ad9f49bd74"
@@ -721,20 +721,20 @@
    ],
    "publication": "quarantined",
    "quarantine_reason": "Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
-   "required_action": "Human check of the bracketed material against the edition's apparatus, then either a documented transformation removing editorial restorations or a recorded legal review / owner decision.",
+   "required_action": "Human check of the bracketed material against the edition's apparatus, then either a documented transformation removing editorial restorations or a recorded legal review / owner decision. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished; a transformation alone is not enough.",
    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
    "last_published": {
-    "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
-    "note": "last commit on main whose tree contained this work's files; per-file sha256 at that commit (README files not hashed)",
+    "commit": "02dad7f777707357b4e6c1d549dfe2c67d875680",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
-     "tafsir/ibn-kathir/vol-01.md": "c9d43dc2cd3dbc4158028e82d2b3e307c9d39f740771acab8f74218e20b35aa9",
-     "tafsir/ibn-kathir/vol-02.md": "279fe874ee123579b5caf548ad5a776a074afe80e6b92e87f1e8f2b294f716a5",
-     "tafsir/ibn-kathir/vol-03.md": "6660db50c7d56ce8f47d923cc596686acbae1fa8a29e9726d121e3f7b6d6244b",
-     "tafsir/ibn-kathir/vol-04.md": "967639ff0e74b30b2a7f8b97aa5b3a92e4ddb550709788911411ad95b7f2643e",
-     "tafsir/ibn-kathir/vol-05.md": "d554abdd98eca3aa2fd7e3ea27248d68d02508f5c641664eab38e92efbfe18a7",
-     "tafsir/ibn-kathir/vol-06.md": "492080a8e1266d2f77603732f9d9735a41e5e702c1dd82f3a96a04fe765dee20",
-     "tafsir/ibn-kathir/vol-07.md": "ebdb68265036b64235cabdd5615c2e68b1f30115a4e730734c299a6af058e3c8",
-     "tafsir/ibn-kathir/vol-08.md": "0b25d54b5bd7b5bdcdb2b685152d6281c8c44fbe9f027ba97385e3c8e73b901c"
+     "tafsir/ibn-kathir/vol-01.md": "06a286bf772c8f27e2d1f6b69693fec4abeab28479199492afff030a10d9a840",
+     "tafsir/ibn-kathir/vol-02.md": "e113baa0fa8bcb12cba8f6c1fac4345e8662c6ddc044de86ba29937e7e43aae8",
+     "tafsir/ibn-kathir/vol-03.md": "6ee521abadf07e7f25fe99e91f1b88cafc9b5959089b99bb46160af7755c7273",
+     "tafsir/ibn-kathir/vol-04.md": "b5491a3dd61585a78d97f6718e79462517430f44e4e1907fdaef1c3f9c510038",
+     "tafsir/ibn-kathir/vol-05.md": "66b4a30ba1147f714e815ca98160704fb85c6b8c001dcb5f1ab3c896182edee0",
+     "tafsir/ibn-kathir/vol-06.md": "0a3efa0291cadd60874b10b49eb7eb5316c37e2d029bf4f0a3bbf1509ca17a08",
+     "tafsir/ibn-kathir/vol-07.md": "45b632a345075e42a96f0bb605c571ab895c1ff2d466a16f7b64da96994a3143",
+     "tafsir/ibn-kathir/vol-08.md": "3d26b96b2f8097fcb7497a1d9512525e604ef13fc5df6fda99e701e726ff1029"
     }
    }
   },
@@ -758,7 +758,7 @@
    "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
    "last_published": {
     "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
-    "note": "last commit whose tree contained this work's files; per-file sha256 at that commit",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "tafsir/jalalayn/vol-01.md": "6821b2891607f59df44d034737ea9a460ba2b19ac5e21d75d4717e92ef1a41b5"
     }
@@ -779,11 +779,11 @@
    ],
    "publication": "quarantined",
    "quarantine_reason": "Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
-   "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import.",
+   "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished; a transformation alone is not enough.",
    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
    "last_published": {
     "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
-    "note": "last commit on main whose tree contained this work's files; per-file sha256 at that commit (README files not hashed)",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "tafsir/qurtubi/vol-01.md": "dd64fc6c0263d7c2d54c6d0773b18974e1be7c4374aa2c7c14a5adfabb50e309",
      "tafsir/qurtubi/vol-02.md": "232fd1f0f5d66bacde1537f026cebee8442c19f99d70ee548e667f37d6b973c4",
@@ -827,7 +827,7 @@
    "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
    "last_published": {
     "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
-    "note": "last commit on main whose tree contained this work's files; per-file sha256 at that commit (README files not hashed)",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
     "sha256": {
      "tafsir/tabari/vol-01.md": "9a801dc4cb92355e7ddb2733cfd11ddf6c6306f99957dae12d23a01529810dfd",
      "tafsir/tabari/vol-02.md": "ac424935d4dd2a77f60d0034124b70437b3e7c34198f90e53715c67a1683e30c",
