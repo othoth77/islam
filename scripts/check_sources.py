@@ -205,9 +205,99 @@ def check_review_record(e: dict, kind: str, err) -> None:
         err(f"review_records.{kind}={rec!r}: front matter must say work_id: {e.get('id')}, review: {kind}, date: YYYY-MM-DD")
 
 
+# Attributes that make the working-tree bytes differ from what git stores and publishes.
+CONTENT_ATTRS = re.compile(r"(?<![\w-])-?(working-tree-encoding|filter|ident)(?![\w-])")
+
+
+def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
+    """What the leak check reads, as (path, bytes); a path can appear more than once.
+
+    - every blob git would publish or commit: the HEAD tree and the index (stage 0-3), read from the
+      object store, so attributes, filters, skip-worktree or a deleted working copy cannot hide them;
+    - the working copy of every indexed path, and every untracked file git does not ignore (one
+      `git add` away from a commit).
+    Local outputs that git ignores, such as an index built under build/, are not part of the tree and
+    are not read: they hold derived copies of the Quran in other spellings and would only raise false
+    alarms. No tracked or addable path is skipped, whatever its folder or name. Any git failure, an
+    empty index, a submodule or an attribute that rewrites content is an error (fail closed)."""
+    def run(*args: str) -> bytes | None:
+        r = git(*args)
+        if r.returncode:
+            errors.append(f"leak check: git {args[0]} failed: " + r.stderr.decode("utf-8", "replace").strip())
+            return None
+        return r.stdout
+    def paths(raw: bytes) -> list[str]:
+        return [p for p in raw.decode("utf-8", "surrogateescape").split("\0") if p]
+    index, head, others = run("ls-files", "-s", "-z"), run("ls-tree", "-r", "-z", "HEAD"), \
+        run("ls-files", "-z", "--others", "--exclude-standard")
+    if index is None or head is None or others is None:
+        return []
+    blobs: dict[str, list[str]] = {}
+    indexed: list[str] = []
+    for rec in paths(index):                      # "<mode> <oid> <stage>\t<path>"
+        meta, rel = rec.split("\t", 1)
+        mode, oid, _ = meta.split(" ")
+        indexed.append(rel)
+        if mode == "160000":
+            errors.append(f"{rel}: submodule (gitlink); its content cannot be checked")
+        else:
+            blobs.setdefault(oid, []).append(rel)
+    for rec in paths(head):                       # "<mode> <type> <oid>\t<path>"
+        meta, rel = rec.split("\t", 1)
+        mode, kind, oid = meta.split(" ")
+        if kind == "commit":
+            errors.append(f"{rel}: submodule (gitlink) in HEAD; its content cannot be checked")
+        else:
+            blobs.setdefault(oid, []).append(rel)
+    if not indexed:
+        errors.append("leak check: git tracks no files here; nothing could be checked")
+        return []
+    out: list[tuple[str, bytes]] = []
+    if blobs:
+        oids = sorted(blobs)
+        r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"], input="".join(o + "\n" for o in oids).encode(),
+                           capture_output=True)
+        if r.returncode:
+            errors.append("leak check: git cat-file failed: " + r.stderr.decode("utf-8", "replace").strip())
+            return []
+        buf, pos = r.stdout, 0
+        for oid in oids:
+            nl = buf.index(b"\n", pos)
+            header = buf[pos:nl].split(b" ")
+            if len(header) != 3 or header[1] != b"blob":
+                errors.append(f"leak check: cannot read object {oid} ({' / '.join(sorted(set(blobs[oid])))})")
+                pos = nl + 1
+                continue
+            size = int(header[2])
+            data = buf[nl + 1:nl + 1 + size]
+            pos = nl + 1 + size + 1
+            for rel in sorted(set(blobs[oid])):
+                out.append((rel, data))
+    have = {(rel, hashlib.sha256(data).digest()) for rel, data in out}
+    for rel in sorted(set(indexed) | set(paths(others))):
+        f = ROOT / rel
+        if f.is_file():
+            data = f.read_bytes()
+            if (rel, hashlib.sha256(data).digest()) not in have:   # usually the same bytes as the blob
+                out.append((rel, data))
+    attr_files = [(rel, data) for rel, data in out if rel.rsplit("/", 1)[-1] == ".gitattributes"]
+    info = git("rev-parse", "--git-path", "info/attributes")
+    if info.returncode == 0:
+        p = Path(info.stdout.decode("utf-8", "surrogateescape").strip())
+        p = p if p.is_absolute() else ROOT / p
+        if p.is_file():
+            attr_files.append(("$GIT_DIR/info/attributes", p.read_bytes()))
+    for rel, data in attr_files:
+        for line in data.decode("utf-8", errors="replace").splitlines():
+            if not line.lstrip().startswith("#") and CONTENT_ATTRS.search(line):
+                errors.append(f"{rel}: attribute that rewrites file content between git and the working tree "
+                              f"(working-tree-encoding, filter or ident) is not allowed: {line.strip()}")
+    return out
+
+
 def check_leaks(entries: list[dict], errors: list[str]) -> None:
-    """F2: no quarantined text may come back in a tracked file, whole, split across files, re-encoded or
-    re-shaped."""
+    """F2: no quarantined text may come back in what git tracks, stores or would add (see
+    leak_check_files), whole, split across files, re-encoded or re-shaped."""
     quarantined = [e for e in entries if e.get("publication") == "quarantined" and e.get("last_published")]
     if not quarantined:
         return
@@ -218,22 +308,12 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
                 p = ROOT / rel
                 if p.is_file():
                     quran |= windows(p.read_bytes().decode("utf-8", errors="replace"))
-    # Only files tracked by git (in the index) can be committed and published. Local outputs that git
-    # ignores, such as an index built under build/, are not part of the tree and are not read: they hold
-    # derived copies of the Quran in other spellings and would only raise false alarms. No tracked path
-    # is skipped, whatever its folder or name.
-    listed = git("ls-files", "-z", "--cached")
-    if listed.returncode:
-        errors.append("leak check: git ls-files failed: "
-                      + listed.stderr.decode("utf-8", "replace").strip())
-        return
     where: dict[int, list[str]] = {}
-    for rel in sorted({p for p in listed.stdout.decode("utf-8", "surrogateescape").split("\0") if p}):
-        f = ROOT / rel
-        if not f.is_file():
-            continue
-        for h in windows(f.read_bytes().decode("utf-8", errors="replace")) - quran:
-            where.setdefault(h, []).append(rel)
+    for rel, data in leak_check_files(errors):
+        for h in windows(data.decode("utf-8", errors="replace")) - quran:
+            seen = where.setdefault(h, [])
+            if rel not in seen:
+                seen.append(rel)
     per_file: dict[str, int] = {}
     total = 0
     for e in quarantined:

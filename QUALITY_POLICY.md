@@ -91,8 +91,9 @@ blocks, is not detected. In figures: a passage shorter than 48 letters (about 9 
 inserted or dropped letter every 47 letters or fewer (a visible change every 8 to 12 words) defeats the check; and
 about 700 contiguous letters (about 140 words) in one file, or about 2,400 letters across the tree, stay under the
 limits; the leak check reads the quarantined
-texts from git history, so it needs a full clone, and it reads only files tracked by git: a file is checked once it
-is added, and local outputs that git ignores (a built search index under `build/`) are not read; `verify_upstream.py` uses the repository's own importer as its reference, so
+texts from git history, so it needs a full clone, and it reads what git stores or would add (HEAD and index blobs from the
+object store, working copies, untracked files git does not ignore); local outputs that git ignores (a built search
+index under `build/`) are not read; `verify_upstream.py` uses the repository's own importer as its reference, so
 a change to the importer must be reviewed on its own; the wording lint matches a fixed list of phrases.
 `verify_upstream.py` needs network access to raw.githubusercontent.com and tanzil.net.
 
