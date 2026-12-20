@@ -82,23 +82,22 @@ SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali
 # Counted after NFKC (presentation forms U+FB50-U+FEFF fold to base letters) with diacritics and
 # tatweel removed, over the basic and extended Arabic letter ranges.
 ARABIC_LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
-# Before matching, words are separated only by ASCII space, tab, CR and LF (marked with NUL before
-# normalising, since NFKC turns hair spaces, no-break spaces and spacing accents into spaces). Then
-# everything that is not an Arabic letter is deleted: harakat and Quranic marks, tatweel, punctuation,
-# digits, letters of other scripts wedged inside words, and every invisible, control or non-ASCII space
-# character in any Unicode plane. HTML character references are decoded and the text NFKC-normalised.
-ASCII_SEPARATORS = re.compile(r"[ \t\r\n]+")
-NOT_ARABIC_LETTER_OR_SEP = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF\x00]+")
+NOT_ARABIC_LETTER = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]+")
 FOLD = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
                       "\u0629": "\u0647", "\u06C3": "\u0647", "\u06C1": "\u0647", "\u06BE": "\u0647",
                       "\u06D5": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06D2": "\u064A",
                       "\u06CD": "\u064A", "\u06D0": "\u064A", "\u06A9": "\u0643", "\u06AA": "\u0643"})
 # Leak check: every file in the tree is compared with the 166 files of the quarantined works as
-# they were last published (read from git). A shingle is 12 consecutive normalised words; shingles
-# that also occur in the published Hafs text are ignored, so quoting the Quran is not a leak.
-SHINGLE = 12
-LEAK_MAX_FILE = 40    # shared shingles allowed in one file (the tree had at most 8 on 2026-12-20)
-LEAK_MAX_TOTAL = 150  # distinct shared shingles allowed across the whole tree (splitting a text)
+# they were last published (read from git). Both sides are reduced to their run of Arabic letters with
+# every separator and every other character removed, so spaces of any kind, invisible or control
+# characters, marks, punctuation and entities cannot hide a passage. A passage is WINDOW consecutive
+# letters (about ten words); the tree is indexed at every position and the quarantined texts are probed
+# every STRIDE letters. Windows that occur in the published Hafs files are ignored, so quoting the
+# Quran is not a leak.
+WINDOW = 48
+STRIDE = 16
+LEAK_MAX_FILE = 40    # matched probes allowed in one file (about 150 words; the tree had 2 on 2026-12-20)
+LEAK_MAX_TOTAL = 150  # matched probes allowed across the whole tree (splitting a text over files)
 REVIEW_DIR = "sources/reviews"
 REVIEW_MIN_BYTES = 200
 REVIEW_FIELDS = ("work_id", "review", "reviewer", "date", "conclusion")
@@ -130,18 +129,13 @@ def normalise(text: str) -> str:
     return unicodedata.normalize("NFKC", unescape(text))
 
 
-def arabic_words(text: str) -> list[str]:
-    marked = ASCII_SEPARATORS.sub("\x00", unescape(text).replace("\x00", ""))
-    t = NOT_ARABIC_LETTER_OR_SEP.sub("", unicodedata.normalize("NFKC", marked))
-    return [w for w in t.translate(FOLD).split("\x00") if w]
+def letter_run(text: str) -> str:
+    """The text's Arabic letters only, entity-decoded, NFKC-normalised and folded, with nothing between."""
+    return NOT_ARABIC_LETTER.sub("", normalise(text)).translate(FOLD)
 
 
 def arabic_letters(text: str) -> int:
     return len(ARABIC_LETTER.findall(normalise(text)))
-
-
-def shingles(words: list[str]) -> set[str]:
-    return {" ".join(words[i:i + SHINGLE]) for i in range(len(words) - SHINGLE + 1)}
 
 
 def quarantined_body(text: str) -> str:
@@ -197,22 +191,24 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
     quarantined = [e for e in entries if e.get("publication") == "quarantined" and e.get("last_published")]
     if not quarantined:
         return
-    quran = set()
+    quran: set[int] = set()
     for e in entries:
         if e.get("publication") == "published" and e.get("id", "").startswith("quran-"):
             for rel in e.get("sha256") or {}:
                 p = ROOT / rel
-                if p.suffix == ".md" and p.is_file():
-                    quran |= shingles(arabic_words(p.read_text(encoding="utf-8", errors="replace")))
-    where: dict[str, list[str]] = {}
+                if p.is_file():
+                    run = letter_run(p.read_bytes().decode("utf-8", errors="replace"))
+                    quran.update(hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1))
+    where: dict[int, list[str]] = {}
     for f in ROOT.rglob("*"):
         if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
             continue
         rel = str(f.relative_to(ROOT))
-        for sh in shingles(arabic_words(f.read_bytes().decode("utf-8", errors="replace"))) - quran:
-            where.setdefault(sh, []).append(rel)
-    per_file: dict[str, set] = {}
-    total: set[str] = set()
+        run = letter_run(f.read_bytes().decode("utf-8", errors="replace"))
+        for h in {hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1)} - quran:
+            where.setdefault(h, []).append(rel)
+    per_file: dict[str, int] = {}
+    total = 0
     for e in quarantined:
         lp = e["last_published"]
         for path in lp.get("sha256") or {}:
@@ -220,19 +216,19 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
             if blob.returncode:
                 errors.append(f"{e.get('id')}: cannot read {path} at last_published commit for the leak check")
                 continue
-            words = arabic_words(quarantined_body(blob.stdout.decode("utf-8", errors="replace")))
-            for i in range(len(words) - SHINGLE + 1):
-                sh = " ".join(words[i:i + SHINGLE])
-                if sh in where:
-                    total.add(sh)
-                    for rel in where[sh]:
-                        per_file.setdefault(rel, set()).add(sh)
-    for rel, shs in sorted(per_file.items()):
-        if len(shs) > LEAK_MAX_FILE:
-            errors.append(f"{rel}: {len(shs)} 12-word passages from quarantined works (limit {LEAK_MAX_FILE})")
-    if len(total) > LEAK_MAX_TOTAL:
-        errors.append(f"tree holds {len(total)} distinct 12-word passages from quarantined works "
-                      f"across {len(per_file)} files (limit {LEAK_MAX_TOTAL})")
+            run = letter_run(quarantined_body(blob.stdout.decode("utf-8", errors="replace")))
+            for i in range(0, len(run) - WINDOW + 1, STRIDE):
+                hit = where.get(hash(run[i:i + WINDOW]))
+                if hit:
+                    total += 1
+                    for rel in hit:
+                        per_file[rel] = per_file.get(rel, 0) + 1
+    for rel, n in sorted(per_file.items()):
+        if n > LEAK_MAX_FILE:
+            errors.append(f"{rel}: {n} letter passages from quarantined works (limit {LEAK_MAX_FILE})")
+    if total > LEAK_MAX_TOTAL:
+        errors.append(f"tree holds {total} letter passages from quarantined works across {len(per_file)} files "
+                      f"(limit {LEAK_MAX_TOTAL})")
 
 
 def files_under(rel: str) -> list[Path]:

@@ -381,7 +381,7 @@ class SourceRegisterTests(unittest.TestCase):
         d, words = self.leak_repo()
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/page.md").write_text("".join(f"&#{ord(c)};" for c in " ".join(words[:400])) + "\n", encoding="utf-8")
-        self.assertFails(d, "12-word passages from quarantined works (limit")
+        self.assertFails(d, "letter passages from quarantined works (limit")
 
     def test_leak_with_invisible_characters_split_across_files_fails(self):
         """N2: ZWNJ/ZWJ/RLM inside words, spread over files under the letter budget."""
@@ -391,7 +391,7 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + inv[(i + k) % 4] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "distinct 12-word passages from quarantined works")
+        self.assertFails(d, "letter passages from quarantined works across")
 
     def test_leak_with_invisible_characters_beyond_bmp_fails(self):
         """N2b: tag characters, variation selectors 17-256, musical format controls, Hangul fillers and
@@ -402,7 +402,7 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + inv[(i + k) % len(inv)] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "distinct 12-word passages from quarantined works")
+        self.assertFails(d, "letter passages from quarantined works across")
 
     def test_leak_with_separators_inside_words_fails(self):
         """N8: hair space, no-break space, control characters and spacing accents inside words (they
@@ -414,11 +414,16 @@ class SourceRegisterTests(unittest.TestCase):
         for i in range(0, 1200, 60):
             chunk = " ".join(w[:2] + seps[(i + k) % len(seps)] + w[2:] for k, w in enumerate(words[i:i + 60]))
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
-        self.assertFails(d, "distinct 12-word passages from quarantined works")
+        self.assertFails(d, "letter passages from quarantined works across")
         d, words = self.leak_repo()
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/entities.md").write_text("&#32;".join(words[:400]) + "\n", encoding="utf-8")
         self.assertFails(d, "audits/entities.md:")
+        for sep in ("&nbsp;", "\u00a0", "\u2003", " \u200b "):
+            d, words = self.leak_repo()
+            (d / "audits").mkdir(exist_ok=True)
+            (d / "audits/joined.md").write_text(sep.join(words[:400]) + "\n", encoding="utf-8")
+            self.assertFails(d, "audits/joined.md:")
 
     def test_leak_with_letter_variants_and_latin_fails(self):
         """N3: Persian/Urdu letter variants and Latin letters wedged inside words."""
@@ -427,7 +432,7 @@ class SourceRegisterTests(unittest.TestCase):
         text = " ".join((w[:1] + "x" + w[1:]).translate(swap) for w in words[:400])
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/page.md").write_text(text + "\n", encoding="utf-8")
-        self.assertFails(d, "12-word passages from quarantined works (limit")
+        self.assertFails(d, "letter passages from quarantined works (limit")
 
     def test_review_record_front_matter_must_be_well_formed(self):
         """N6: unclosed front matter, duplicate keys, impossible dates and a symlinked reviews dir."""
@@ -458,7 +463,7 @@ class SourceRegisterTests(unittest.TestCase):
         (d / "audits/notes").mkdir(parents=True)
         for i in range(0, 1200, 60):
             (d / f"audits/notes/n{i:04d}.md").write_text(" ".join(words[i:i + 60]) + "\n", encoding="utf-8")
-        self.assertFails(d, "distinct 12-word passages from quarantined works")
+        self.assertFails(d, "letter passages from quarantined works across")
 
     def test_leak_in_one_file_with_reshaped_letters_fails(self):
         """F2-R2: diacritics, tatweel and presentation forms do not hide a pasted passage."""
@@ -469,7 +474,7 @@ class SourceRegisterTests(unittest.TestCase):
         text = " ".join("\u0640".join(forms.get(ch, ch) for ch in w) + "\u064e" for w in words[:400])
         (d / "audits").mkdir(exist_ok=True)
         (d / "audits/page.md").write_text(text + "\n", encoding="utf-8")
-        self.assertFails(d, "12-word passages from quarantined works (limit")
+        self.assertFails(d, "letter passages from quarantined works (limit")
 
     def test_review_done_without_record_fails(self):
         e = entry()

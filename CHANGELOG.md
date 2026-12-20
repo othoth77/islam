@@ -52,10 +52,9 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
   repository othoth77/islam on github.com, and the most recent such run decides; no environment variable, git
   remote or fork can satisfy it. Only completed runs count, so the gate also works inside the tag's own run.
   G6 needs a visible `## [version]` heading (not in a code block, `<pre>` or comment).
-- Leak check: every file in the tree is compared with the 166 quarantined files as last published (12-word
-  passages after HTML-entity decoding and Unicode NFKC; words are separated only by ASCII whitespace, every
-  other character that is not an Arabic letter is deleted and letter variants are folded; Quran passages
-  ignored), per file and across the tree.
+- Leak check: every file in the tree is compared with the 166 quarantined files as last published, as runs of
+  Arabic letters (HTML entities decoded, Unicode NFKC, letter variants folded, every other character and every
+  separator removed) in 48-letter passages; Quran passages are ignored; limits per file and across the tree.
   Files outside published works must be UTF-8. Review records must sit in `sources/reviews/` with front matter.
 - Independent review A2 (2026-12-20) findings F1–F7 fixed; F8 accepted (no secrets in the logs). The
   re-review of those fixes found F2-R1..R4, F3-R1, F4-R1, F5-R1 and F1-R1, and its later rounds N1–N9;
