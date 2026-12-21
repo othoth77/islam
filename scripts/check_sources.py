@@ -157,6 +157,40 @@ def arabic_letters(text: str) -> int:
     return len(ARABIC_LETTER.findall(normalise(text)))
 
 
+# Every tracked or addable path must be plain ASCII, so no text can be stored in file names.
+PLAIN_PATH = re.compile(r"[A-Za-z0-9._/-]+")
+
+
+def content_problems(rel: str, data: bytes) -> list[str]:
+    """Why these bytes may not stand at this path, unless they are a file of a published work: they
+    must be plain UTF-8 text without control characters (UTF-16 Arabic without a byte-order mark is
+    also valid UTF-8, but full of them) and hold few Arabic letters."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return [f"{rel}: not readable as UTF-8 text ({type(exc).__name__}); "
+                "every file outside a published work must be plain UTF-8"]
+    out = []
+    bad = sorted({f"U+{ord(c):04X}" for c in text if unicodedata.category(c) == "Cc" and c not in "\t\n\r"})
+    if bad:
+        out.append(f"{rel}: control characters {', '.join(bad[:5])}; "
+                   "every file outside a published work must be plain UTF-8 text (UTF-16 or binary?)")
+    n = arabic_letters(text)
+    limit = ARABIC_MAX_CONTENT if rel.split("/", 1)[0] in CONTENT_DIRS else ARABIC_MAX_OTHER
+    if n > limit:
+        out.append(f"{rel}: {n} Arabic letters (limit {limit} for a file that is not a published, "
+                   "hash-locked work; long text belongs in a registered work)")
+    return out
+
+
+def size_problem(rel: str, size: int) -> str | None:
+    if rel.endswith("/README.md") and size > README_MAX:
+        return f"{rel}: README.md larger than {README_MAX} bytes (text belongs in a registered work)"
+    if rel.split("/", 1)[0] not in CONTENT_DIRS and rel not in LARGE_OK and size > NONCONTENT_MAX:
+        return f"{rel}: {size} bytes outside the content directories (limit {NONCONTENT_MAX})"
+    return None
+
+
 def quarantined_body(text: str) -> str:
     """Body text of a quarantined file as committed: no OpenITI header, front matter or note."""
     text = text.split("#META#Header#End#", 1)[-1]
@@ -227,8 +261,8 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
       `git add` away from a commit).
     Local outputs that git ignores, such as an index built under build/, are not part of the tree and
     are not read: they hold derived copies of the Quran in other spellings and would only raise false
-    alarms. No tracked or addable path is skipped, whatever its folder or name. Any git failure, an
-    empty index, a submodule or an attribute that rewrites content is an error (fail closed)."""
+    alarms. No tracked or addable path is skipped, whatever its folder or name. Paths themselves must be
+    plain ASCII. Local `git replace` refs are ignored (see git()). Any git failure, an empty index, a submodule or an attribute that rewrites content is an error (fail closed)."""
     def run(*args: str) -> bytes | None:
         r = git(*args)
         if r.returncode:
@@ -261,11 +295,14 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
     if not indexed:
         errors.append("leak check: git tracks no files here; nothing could be checked")
         return []
+    for rel in sorted({r for rels in blobs.values() for r in rels} | set(indexed) | set(paths(others))):
+        if not PLAIN_PATH.fullmatch(rel):
+            errors.append(f"path {ascii(rel)}: only A-Z a-z 0-9 . _ / - are allowed in file and folder names")
     out: list[tuple[str, bytes]] = []
     if blobs:
         oids = sorted(blobs)
         r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"], input="".join(o + "\n" for o in oids).encode(),
-                           capture_output=True)
+                           capture_output=True, env=GIT_ENV)
         if r.returncode:
             errors.append("leak check: git cat-file failed: " + r.stderr.decode("utf-8", "replace").strip())
             return []
@@ -306,10 +343,19 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
 
 def check_leaks(entries: list[dict], errors: list[str]) -> None:
     """F2: no quarantined text may come back in what git tracks, stores or would add (see
-    leak_check_files), whole, split across files, re-encoded or re-shaped."""
+    leak_check_files), whole, split across files, re-encoded or re-shaped. The rules on encoding, size
+    and Arabic letters hold for the same bytes, not only for the working copies main() reads."""
     quarantined = [e for e in entries if e.get("publication") == "quarantined" and e.get("last_published")]
     if not quarantined:
         return
+    files = leak_check_files(errors)
+    locked = {(rel, digest) for e in entries if e.get("publication") == "published"
+              for rel, digest in (e.get("sha256") or {}).items()}
+    for rel, data in files:
+        found = [size_problem(rel, len(data))]
+        if (rel, hashlib.sha256(data).hexdigest()) not in locked:
+            found += content_problems(rel, data)
+        errors.extend(m for m in found if m and m not in errors)
     quran: set[int] = set()
     for e in entries:
         if e.get("publication") == "published" and e.get("id", "").startswith("quran-"):
@@ -318,7 +364,7 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
                 if p.is_file():
                     quran |= windows(p.read_bytes().decode("utf-8", errors="replace"))
     where: dict[int, list[str]] = {}
-    for rel, data in leak_check_files(errors):
+    for rel, data in files:
         for h in windows(data.decode("utf-8", errors="replace")) - quran:
             seen = where.setdefault(h, [])
             if rel not in seen:
@@ -354,8 +400,12 @@ def files_under(rel: str) -> list[Path]:
     return sorted(x for x in p.rglob("*") if x.is_file()) if p.exists() else []
 
 
+# A local replacement ref (`git replace`) shows other bytes than the object that is pushed.
+GIT_ENV = dict(os.environ, GIT_NO_REPLACE_OBJECTS="1")
+
+
 def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True)
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, env=GIT_ENV)
 
 
 def check_last_published(e: dict, err) -> None:
@@ -533,21 +583,14 @@ def main() -> int:
             continue
         rel = f.relative_to(ROOT)
         size = f.stat().st_size
-        if f.name == "README.md" and f.parent != ROOT and size > README_MAX:
-            errors.append(f"{rel}: README.md larger than {README_MAX} bytes (text belongs in a registered work)")
-        elif rel.parts[0] not in CONTENT_DIRS and str(rel) not in LARGE_OK and size > NONCONTENT_MAX:
-            errors.append(f"{rel}: {size} bytes outside the content directories (limit {NONCONTENT_MAX})")
+        problem = size_problem(rel.as_posix(), size)
+        if problem:
+            errors.append(problem)
         if f not in covered or covered[f] == "project-editorial":
             try:
-                n = arabic_letters(f.read_text(encoding="utf-8"))
-            except (UnicodeDecodeError, OSError) as exc:
-                errors.append(f"{rel}: not readable as UTF-8 text ({type(exc).__name__}); "
-                              "every file outside a published work must be plain UTF-8")
-                continue
-            limit = ARABIC_MAX_CONTENT if rel.parts[0] in CONTENT_DIRS else ARABIC_MAX_OTHER
-            if n > limit:
-                errors.append(f"{rel}: {n} Arabic letters (limit {limit} for a file that is not a published, "
-                              "hash-locked work; long text belongs in a registered work)")
+                errors.extend(content_problems(rel.as_posix(), f.read_bytes()))
+            except OSError as exc:
+                errors.append(f"{rel}: cannot be read ({type(exc).__name__})")
     for e in entries:
         texts = [json.dumps(e.get("licence_evidence", {}), ensure_ascii=False), e.get("notes", "")]
         if any(CLAIM_RE.search(t or "") for t in texts) and e.get("licence_evidence", {}).get("legal_review") != "done":

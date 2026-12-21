@@ -64,6 +64,10 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
   re-review of those fixes found F2-R1..R4, F3-R1, F4-R1, F5-R1 and F1-R1, and its later rounds N1–N13
   (seven rounds); all fixed except N5/N12 (paraphrase and short excerpts, documented with
   figures in QUALITY_POLICY §4) and N9 (look-alike letters, visible), see `audits/2026-12-20/`.
+- Leak check, stack review 2026-12-21: encoding, size and Arabic-letter limits now hold for HEAD and index blobs, not
+  only working copies (L1); control characters are refused, because a whole volume saved as UTF-16 without a
+  byte-order mark passed as valid UTF-8 even in a fresh clone; local `git replace` refs are ignored; file and
+  folder names must be plain ASCII (L2).
 - Audit evidence in `audits/2026-12-19/`.
 
 ## [0.1.0] — 2026-12-19 (initial import on `main`; never tagged)

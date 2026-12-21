@@ -555,6 +555,82 @@ class SourceRegisterTests(unittest.TestCase):
                     (d / "audits/leak.md").write_text("clean\n", encoding="utf-8")
                 self.assertFails(d, "audits/leak.md: ")
 
+    def hide(self, d: Path, how: str, rel: str) -> None:
+        """Commit rel, then make the working copy look harmless."""
+        self.git(d, "add", rel)
+        self.git(d, "commit", "-qm", "x")
+        if how == "skip-worktree":
+            self.git(d, "update-index", "--skip-worktree", rel)
+            (d / rel).write_text("clean\n", encoding="utf-8")
+        elif how == "deleted":
+            self.git(d, "update-index", "--skip-worktree", rel)
+            (d / rel).unlink()
+        if how != "plain":
+            st = subprocess.run(["git", "-C", str(d), "status", "--porcelain", "--", rel], check=True,
+                                capture_output=True).stdout
+            self.assertEqual(st, b"")          # nothing to see locally
+
+    def test_non_utf8_or_control_character_blob_fails(self):
+        """L1 (stack review 2026-12-21): text stored as UTF-16 is refused in what git stores, also behind a
+        harmless working copy. Without a byte-order mark, UTF-16 Arabic is valid UTF-8 with control
+        characters and used to pass even in a plain checkout."""
+        for enc in ("utf-16", "utf-16-le", "utf-16-be", "utf-32-le"):
+            for how in ("plain", "skip-worktree", "deleted"):
+                with self.subTest(enc=enc, how=how):
+                    d, words = self.leak_repo()
+                    (d / "audits").mkdir(exist_ok=True)
+                    (d / "audits/x.md").write_bytes(" ".join(words[:400]).encode(enc))
+                    self.hide(d, how, "audits/x.md")
+                    r = run("check_sources.py", d)
+                    self.assertNotEqual(r.returncode, 0, r.stdout)
+                    self.assertRegex(r.stdout, r"audits/x\.md: (not readable as UTF-8|control characters)")
+
+    def test_letter_and_size_limits_hold_for_stored_blobs(self):
+        """L1: Arabic text of no quarantined work, or an oversized file, behind a harmless working copy."""
+        for text, msg in (("\u0628\u062a \u062b\u062c\n" * 2000, "Arabic letters (limit"),
+                          ("x" * 200_000, "bytes outside the content directories")):
+            with self.subTest(msg):
+                d, _ = self.leak_repo()
+                (d / "audits").mkdir(exist_ok=True)
+                (d / "audits/x.md").write_text(text, encoding="utf-8")
+                self.hide(d, "skip-worktree", "audits/x.md")
+                r = run("check_sources.py", d)
+                self.assertNotEqual(r.returncode, 0, r.stdout)
+                self.assertRegex(r.stdout, r"audits/x\.md: \d+ " + re.escape(msg))
+
+    def test_replace_ref_does_not_hide_a_blob(self):
+        """L1: `git replace` swaps the object locally; the original is what gets pushed."""
+        d, words = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/x.md").write_text(" ".join(words[:400]) + "\n", encoding="utf-8")
+        self.git(d, "add", "audits/x.md")
+        self.git(d, "commit", "-qm", "x")
+        def out(*a, **kw):
+            return subprocess.run(["git", "-C", str(d), *a], check=True, capture_output=True, **kw).stdout.decode().strip()
+        self.git(d, "replace", out("rev-parse", "HEAD:audits/x.md"), out("hash-object", "-w", "--stdin", input=b"clean\n"))
+        (d / "audits/x.md").write_text("clean\n", encoding="utf-8")
+        self.assertEqual(out("show", "HEAD:audits/x.md"), "clean")
+        self.assertFails(d, "audits/x.md: ")
+
+    def test_text_in_path_names_fails(self):
+        """L2: file and folder names are plain ASCII, so text cannot be split over them."""
+        names = ["audits/\u0628\u062a.md", "audits/\u0628\u062a/x.md", "audits/%D8%A8.md", "audits/&#1576;.md",
+                 "audits/a b.md", "audits/a\nb.md"]
+        for name in names:
+            for state in ("untracked", "staged", "committed, then removed from the index"):
+                with self.subTest(name=ascii(name), state=state):
+                    d, _ = self.leak_repo()
+                    (d / name).parent.mkdir(parents=True, exist_ok=True)
+                    (d / name).write_text("x\n", encoding="utf-8")
+                    if state != "untracked":
+                        self.git(d, "add", name)
+                    if state.startswith("committed"):
+                        self.git(d, "commit", "-qm", "x")
+                        self.git(d, "rm", "-q", name)
+                    r = run("check_sources.py", d)
+                    self.assertNotEqual(r.returncode, 0, r.stdout)
+                    self.assertIn(f"path {ascii(name)}: only", r.stdout)
+
     def test_leak_committed_then_unstaged_fails(self):
         """F1 review: a leak in HEAD is read from the commit even after `git rm --cached`."""
         d, words = self.leak_repo()
