@@ -18,6 +18,12 @@ The owner's requirements:
 
 Nothing under `quran/`, `sources/` or the licence files changed. Nothing was merged, tagged or released.
 
+**Correction (2026-12-21).** A later review of the whole stack showed that reading blobs closes the hidden-copy cases
+only for UTF-8 text. A quarantined text committed as UTF-16 and hidden with skip-worktree behind a harmless working
+copy still passes check_sources in that checkout; a fresh clone, as in CI, catches it. File names are not scanned
+either. Both are low-severity and open: see L1 and L2 in [merge-readiness.md](merge-readiness.md). Read the review
+rounds and tests below with that limit.
+
 ## Commits on PR #2 (`v1-trust-audit`)
 
 | Commit | Content |
@@ -56,7 +62,7 @@ These are errors (fail closed):
 | `test_leak_check_with_empty_index_fails` | Nothing tracked is an error. |
 | `test_attribute_check_reads_attributes_not_path_patterns` | `filter.md -text` and similar lines are not errors; `-filter`, `!ident` and `[attr]` macros are. |
 
-The 12 earlier leak tests (entities, invisible characters, markup, letter variants, split files, and so on) were left
+The earlier leak tests (entities, invisible characters, markup, letter variants, split files, and so on) were left
 as they were. They write untracked files.
 
 PR #3 adds `test_built_index_raises_no_leak_alarm` to `tests/test_engine.py`. It builds the real index with
@@ -69,7 +75,7 @@ by the author and by the reviewer.
 | Mutation | Result |
 |---|---|
 | old `check_leaks` (100549a) | the ignored-database test fails (`build/quran-index.sqlite: 361 letter passages`) |
-| `--cached` only (a5846f6 logic) | 13 tests fail, including all 12 earlier leak tests |
+| `--cached` only (a5846f6 logic) | 13 failures, counting subtests: 9 earlier leak tests (12 failures) and the ignored-database test |
 | scan nothing / skip `audits/` / skip `build/` / skip `quran/` / skip top-level files | the 27-works test fails |
 | do not read index blobs | the staged test fails (3 cases) |
 | do not read `HEAD` blobs | the committed-then-unstaged test fails |

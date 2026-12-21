@@ -52,8 +52,10 @@ name and kernel are redacted in the log.
 
 ## Merge readiness (final runs after the restack)
 
-[merge-readiness/](merge-readiness/) holds one log per PR head, #2–#6, in three rounds.
-- The final round is on #2's F1 fix and the rebased engine heads: `pr2-bfb2fc0`, `pr3-2eac4aa`, `pr5-7748be7`,
+[merge-readiness/](merge-readiness/) holds one log per PR head, in four rounds.
+- The final round is on #2's evidence commit and the rebased engine heads: `pr2-23e7b38`, `pr3-180a7f8`,
+  `pr5-23cbe4d`, `pr4-d9bc5c0`, `pr6-c67a07e` and `pr7-6216f5a`.
+- The third round is on #2's F1 fix and the rebased engine heads: `pr2-bfb2fc0`, `pr3-2eac4aa`, `pr5-7748be7`,
   `pr4-cf8b2b4` and `pr6-2a57e3f`.
 - Two runs did not pass and are kept as they are: `pr5-7748be7-run1-network-fail` (a download reset) and
   `pr2-0e40d73` (the release gate's host-side `verify_upstream` resolved 26/27).
