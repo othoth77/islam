@@ -88,7 +88,8 @@ Known residual gaps: third-party text that is not one of the quarantined works, 
 Arabic-letter budgets in pages that are not hash-locked, is not detected; quarantined text re-encoded beyond these
 normalisations (base64, transliteration, images), paraphrased, or written with look-alike letters from the Arabic Supplement or Extended
 blocks, is not detected. In figures: a passage shorter than 48 letters (about 9 words) is never matched; one changed,
-inserted or dropped letter every 47 letters or fewer (a visible change every 8 to 12 words) defeats the check; and
+inserted or dropped letter every 47 letters or fewer (one every 8 to 12 words; it can be
+invisible when rendered, such as a letter in a link target or in a tag that spans lines) defeats the check; and
 about 700 contiguous letters (about 140 words) in one file, or about 2,400 letters across the tree, stay under the
 limits; the leak check reads the quarantined
 texts from git history, so it needs a full clone, and it reads what git stores or would add (HEAD and index blobs from the

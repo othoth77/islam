@@ -351,10 +351,13 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
     files = leak_check_files(errors)
     locked = {(rel, digest) for e in entries if e.get("publication") == "published"
               for rel, digest in (e.get("sha256") or {}).items()}
+    locked_paths = {rel for rel, _ in locked}
     for rel, data in files:
         found = [size_problem(rel, len(data))]
         if (rel, hashlib.sha256(data).hexdigest()) not in locked:
-            found += content_problems(rel, data)
+            note = " [published path, bytes from HEAD or the index: commit an intended change first]" \
+                if rel in locked_paths else ""
+            found += [m + note for m in content_problems(rel, data)]
         errors.extend(m for m in found if m and m not in errors)
     quran: set[int] = set()
     for e in entries:

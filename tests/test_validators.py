@@ -598,6 +598,31 @@ class SourceRegisterTests(unittest.TestCase):
                 self.assertNotEqual(r.returncode, 0, r.stdout)
                 self.assertRegex(r.stdout, r"audits/x\.md: \d+ " + re.escape(msg))
 
+    def test_published_path_is_exempt_only_with_its_registered_bytes(self):
+        """L1: other bytes stored at a published path, behind the true working copy, are refused."""
+        d, words = self.leak_repo()
+        rel = "fiqh/w2/vol-01.md"
+        (d / rel).parent.mkdir(parents=True)
+        true = ("\u0628\u062a \u062b\u062c\n" * 2000).encode("utf-8")      # over the budget for other files
+        (d / rel).write_bytes(true)
+        w2 = entry(id="w2", paths=["fiqh/w2"], sha256={rel: hashlib.sha256(true).hexdigest()})
+        w2["provenance_detail"]["upstream_id"] = "U2"
+        reg = json.loads((d / "sources/source-register.json").read_text(encoding="utf-8"))
+        reg["works"].append(w2)
+        (d / "sources/source-register.json").write_text(json.dumps(reg), encoding="utf-8")
+        self.git(d, "add", "-A")
+        self.git(d, "commit", "-qm", "publish w2")
+        r = run("check_sources.py", d)
+        self.assertEqual(r.returncode, 0, r.stdout)          # registered bytes are exempt from the budget
+        (d / rel).write_bytes(" ".join(words[:400]).encode("utf-16-le"))
+        self.git(d, "add", rel)
+        self.git(d, "commit", "-qm", "x")
+        self.git(d, "update-index", "--skip-worktree", rel)
+        (d / rel).write_bytes(true)
+        r = run("check_sources.py", d)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertRegex(r.stdout, re.escape(rel) + r": control characters .*bytes from HEAD or the index")
+
     def test_replace_ref_does_not_hide_a_blob(self):
         """L1: `git replace` swaps the object locally; the original is what gets pushed."""
         d, words = self.leak_repo()
