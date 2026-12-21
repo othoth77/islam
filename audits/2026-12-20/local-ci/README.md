@@ -52,9 +52,13 @@ name and kernel are redacted in the log.
 
 ## Merge readiness (final runs after the restack)
 
-[merge-readiness/](merge-readiness/) holds one log per PR head, #2–#6, in two rounds. The final round is on #2's
-final head and the rebased engine heads: `pr2-100549a`, `pr3-cbedf03`, `pr5-d5ca413`, `pr4-6da3f3f` and
-`pr6-b911a91`. The first round (`pr2-5df8462`, `pr3-53bb303`, `pr5-0ee9243`, `pr4-5483ea1` and `pr6-560c2d5`) was
+[merge-readiness/](merge-readiness/) holds one log per PR head, #2–#6, in three rounds.
+- The final round is on #2's F1 fix and the rebased engine heads: `pr2-bfb2fc0`, `pr3-2eac4aa`, `pr5-7748be7`,
+  `pr4-cf8b2b4` and `pr6-2a57e3f`.
+- Two runs did not pass and are kept as they are: `pr5-7748be7-run1-network-fail` (a download reset) and
+  `pr2-0e40d73` (the release gate's host-side `verify_upstream` resolved 26/27).
+- `pr2-a5846f6` is the first F1 commit.
+- The second round is `pr2-100549a`, `pr3-cbedf03`, `pr5-d5ca413`, `pr4-6da3f3f` and `pr6-b911a91`. The first round (`pr2-5df8462`, `pr3-53bb303`, `pr5-0ee9243`, `pr4-5483ea1` and `pr6-560c2d5`) was
 made after the first restack into the merge order #2 → #3 → #5 → #4 → #6 → #7, and is kept as superseded evidence. The harness is in [harness/merge-readiness/](harness/merge-readiness/).
 It is the same as before, plus an `origin_sha_match` row and a G8 classification (`g8_classify.sh`): G8 is BLOCKED
 only when GitHub's own check run shows the billing-lock annotation, and FAIL otherwise. Results and SHA checks are

@@ -1,0 +1,234 @@
+[23:20:42] harness sha256: abf74cd10e83b9ed 8b8ae80763bd4bad 179e9a4183687717 
+[23:20:42] Local CI run for othoth77/islam, requested SHA 0e40d73bb4ad94049ef34ef38a63d989c6b4247d
+[23:20:42] host: <host> (redacted); image localhost/mlci-py314-candidate:1222 id e0e55534c9f0
+[23:20:42] mlci-direct status (read-only):
+  "enabled": false,
+  "timer_enabled": "disabled",
+  "timer_active": "inactive",
+  "heavy_lock": "/var/tmp/lci/heavy.lock: free",
+  "mem_available_mib": 19700,
+[23:20:42] == SHA before: local checkout and GitHub
+local HEAD:      100549a422a65543f25790bc86e9663b6b022eea
+local porcelain: ''
+origin branch:   0e40d73bb4ad94049ef34ef38a63d989c6b4247d
+PR #2 head:      0e40d73bb4ad94049ef34ef38a63d989c6b4247d
+[23:20:55] == fresh clone from GitHub into /var/tmp/lci-islam/20261220T232042Z/src
+checked out: 0e40d73bb4ad94049ef34ef38a63d989c6b4247d
+porcelain before: ''
+[23:21:37] == waiting for /var/tmp/lci/heavy.lock (shared with other agents)
+[23:21:37] gate: io psi avg60=1.30 mem=19821MiB load1=0.93
+[23:21:37] lock acquired
+[23:21:37] -- validate_quran (network=none)
+hafs: 114 surah files, 6236 ayat checked against source
+rendered: 118 generated files compared byte-for-byte
+hafs: published — skipped
+qalun: not-imported — skipped
+warsh: not-imported — skipped
+validate_quran: OK
+exit=0
+[23:21:39] -- validate_markdown (network=none)
+validate_markdown: 176 files, 0 error(s)
+exit=0
+[23:21:40] -- build_quran_rebuild (network=none)
+built 118 files under quran/
+exit=0
+[23:21:41] -- build_register_rebuild (network=none)
+register: 35 entries
+exit=0
+[23:21:42] -- check_sources (network=none)
+check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+exit=0
+[23:22:01] -- check_duplicates (network=none)
+check_duplicates: 128 content files, 0 duplicate(s)
+exit=0
+[23:22:02] -- verify_upstream_online (network=pasta)
+verify_upstream: 0/0 published works re-derived from pinned upstream; 27/27 quarantined works' pinned evidence resolves; 0 error(s)
+exit=0
+[23:24:29] -- unittest (network=none)
+test_broken_link_fails (test_validators.DuplicateAndMarkdownTests.test_broken_link_fails) ... ok
+test_identical_files_fail (test_validators.DuplicateAndMarkdownTests.test_identical_files_fail) ... ok
+test_invalid_utf8_fails (test_validators.DuplicateAndMarkdownTests.test_invalid_utf8_fails) ... ok
+test_missing_ayah_anchor_fails (test_validators.DuplicateAndMarkdownTests.test_missing_ayah_anchor_fails) ... ok
+test_unbalanced_fence_fails (test_validators.DuplicateAndMarkdownTests.test_unbalanced_fence_fails) ... ok
+test_added_line_fails (test_validators.QuranValidatorTests.test_added_line_fails) ... ok
+test_altered_basmala_fails (test_validators.QuranValidatorTests.test_altered_basmala_fails) ... ok
+test_altered_copyright_block_fails (test_validators.QuranValidatorTests.test_altered_copyright_block_fails) ... ok
+test_build_is_deterministic (test_validators.QuranValidatorTests.test_build_is_deterministic) ... ok
+test_build_refuses_changed_source (test_validators.QuranValidatorTests.test_build_refuses_changed_source) ... ok
+test_diacritic_change_in_full_file_fails (test_validators.QuranValidatorTests.test_diacritic_change_in_full_file_fails) ... ok
+test_duplicate_ayah_fails (test_validators.QuranValidatorTests.test_duplicate_ayah_fails) ... ok
+test_edited_structure_metadata_fails (test_validators.QuranValidatorTests.test_edited_structure_metadata_fails) ... ok
+test_extra_copy_fails (test_validators.QuranValidatorTests.test_extra_copy_fails) ... ok
+test_missing_ayah_fails (test_validators.QuranValidatorTests.test_missing_ayah_fails) ... ok
+test_modified_source_fails_lock (test_validators.QuranValidatorTests.test_modified_source_fails_lock) ... ok
+test_one_character_change_fails (test_validators.QuranValidatorTests.test_one_character_change_fails) ... ok
+test_pristine_passes (test_validators.QuranValidatorTests.test_pristine_passes) ... ok
+test_text_in_not_imported_riwaya_fails (test_validators.QuranValidatorTests.test_text_in_not_imported_riwaya_fails) ... ok
+test_g6_ignores_hidden_headings (test_validators.ReleaseGateTests.test_g6_ignores_hidden_headings) ... ok
+test_g6_needs_a_heading (test_validators.ReleaseGateTests.test_g6_needs_a_heading) ... ok
+test_g8_ignores_actions_environment (test_validators.ReleaseGateTests.test_g8_ignores_actions_environment) ... ok
+test_g8_ignores_runs_in_progress (test_validators.ReleaseGateTests.test_g8_ignores_runs_in_progress)
+N4: on a tag push the gate runs inside a 'validate' run that is still in progress; only ... ok
+test_g8_latest_run_decides (test_validators.ReleaseGateTests.test_g8_latest_run_decides) ... ok
+test_g8_repository_is_pinned (test_validators.ReleaseGateTests.test_g8_repository_is_pinned)
+F3-R1: GH_REPO, GH_HOST or the clone's remote cannot point G8 at a fork. ... ok
+test_content_status_lists_every_work (test_validators.RepositoryStateTests.test_content_status_lists_every_work) ... ok
+test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review)
+F7. ... ok
+test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) ... ok
+test_last_published_fingerprints_kept (test_validators.RepositoryStateTests.test_last_published_fingerprints_kept) ... ok
+test_no_single_verified_label (test_validators.RepositoryStateTests.test_no_single_verified_label) ... ok
+test_published_scope_is_owner_decision (test_validators.RepositoryStateTests.test_published_scope_is_owner_decision)
+Owner decision 2026-12-19: only the Hafs Quran is published. Republishing a work must change ... ok
+test_quarantined_works_keep_evidence_and_no_text (test_validators.RepositoryStateTests.test_quarantined_works_keep_evidence_and_no_text) ... ok
+test_register_is_schema_2 (test_validators.RepositoryStateTests.test_register_is_schema_2) ... ok
+test_section_indexes_match_register (test_validators.RepositoryStateTests.test_section_indexes_match_register)
+Hand edits to generated section READMEs (e.g. marking a work as published) must fail. ... ok
+test_tanzil_sources_match_independent_pin (test_validators.RiwayaAndPinTests.test_tanzil_sources_match_independent_pin) ... ok
+test_unlicensed_riwaya_text_fails (test_validators.RiwayaAndPinTests.test_unlicensed_riwaya_text_fails) ... ok
+test_arabic_budget_on_editorial_page_fails (test_validators.SourceRegisterTests.test_arabic_budget_on_editorial_page_fails) ... ok
+test_clearance_wording_in_docs_fails (test_validators.SourceRegisterTests.test_clearance_wording_in_docs_fails) ... ok
+test_clearance_wording_without_review_fails (test_validators.SourceRegisterTests.test_clearance_wording_without_review_fails) ... ok
+test_duplicate_upstream_fails (test_validators.SourceRegisterTests.test_duplicate_upstream_fails) ... ok
+test_front_matter_disagreeing_with_register_fails (test_validators.SourceRegisterTests.test_front_matter_disagreeing_with_register_fails) ... ok
+test_large_file_outside_content_fails (test_validators.SourceRegisterTests.test_large_file_outside_content_fails) ... ok
+test_last_published_altered_hash_fails (test_validators.SourceRegisterTests.test_last_published_altered_hash_fails) ... ok
+test_last_published_incomplete_or_renamed_fails (test_validators.SourceRegisterTests.test_last_published_incomplete_or_renamed_fails) ... ok
+test_last_published_wrong_commit_fails (test_validators.SourceRegisterTests.test_last_published_wrong_commit_fails) ... ok
+test_leak_check_baseline_passes (test_validators.SourceRegisterTests.test_leak_check_baseline_passes) ... ok
+test_leak_check_ignores_local_build_outputs (test_validators.SourceRegisterTests.test_leak_check_ignores_local_build_outputs)
+F1 (2026-12-20): a derived local database that git ignores (like the engine's ... ok
+test_leak_check_refuses_submodules (test_validators.SourceRegisterTests.test_leak_check_refuses_submodules)
+F1 review: a gitlink's content is outside this repository and cannot be checked. ... ok
+test_leak_check_with_empty_index_fails (test_validators.SourceRegisterTests.test_leak_check_with_empty_index_fails)
+F1 review: nothing tracked means nothing was checked; that is an error, not a pass. ... ok
+test_leak_committed_then_unstaged_fails (test_validators.SourceRegisterTests.test_leak_committed_then_unstaged_fails)
+F1 review: a leak in HEAD is read from the commit even after `git rm --cached`. ... ok
+test_leak_hidden_by_working_tree_encoding_fails (test_validators.SourceRegisterTests.test_leak_hidden_by_working_tree_encoding_fails)
+F1 review: with `working-tree-encoding=UTF-16LE`, git stores and publishes UTF-8 Arabic while ... ok
+test_leak_in_one_file_with_reshaped_letters_fails (test_validators.SourceRegisterTests.test_leak_in_one_file_with_reshaped_letters_fails)
+F2-R2: diacritics, tatweel and presentation forms do not hide a pasted passage. ... ok
+test_leak_split_across_small_files_fails (test_validators.SourceRegisterTests.test_leak_split_across_small_files_fails)
+F2-R3: pieces each under the letter budget still add up to a leak. ... ok
+test_leak_staged_but_gone_from_working_copy_fails (test_validators.SourceRegisterTests.test_leak_staged_but_gone_from_working_copy_fails)
+F1 review: a leak staged for commit is found even when the working copy is deleted or cleaned, ... ok
+test_leak_with_html_entities_fails (test_validators.SourceRegisterTests.test_leak_with_html_entities_fails)
+N1: HTML character references render as Arabic, so they are decoded before matching. ... ok
+test_leak_with_invisible_characters_beyond_bmp_fails (test_validators.SourceRegisterTests.test_leak_with_invisible_characters_beyond_bmp_fails)
+N2b: tag characters, variation selectors 17-256, musical format controls, Hangul fillers and ... ok
+test_leak_with_invisible_characters_split_across_files_fails (test_validators.SourceRegisterTests.test_leak_with_invisible_characters_split_across_files_fails)
+N2: ZWNJ/ZWJ/RLM inside words, spread over files under the letter budget. ... ok
+test_leak_with_letter_variants_and_latin_fails (test_validators.SourceRegisterTests.test_leak_with_letter_variants_and_latin_fails)
+N3: Persian/Urdu letter variants and Latin letters wedged inside words. ... ok
+test_leak_with_letters_hidden_in_markup_fails (test_validators.SourceRegisterTests.test_leak_with_letters_hidden_in_markup_fails)
+N11: an Arabic letter inside an HTML comment or tag every few letters renders as nothing. ... ok
+test_leak_with_separators_inside_words_fails (test_validators.SourceRegisterTests.test_leak_with_separators_inside_words_fails)
+N8: hair space, no-break space, control characters and spacing accents inside words (they ... ok
+test_leak_wrapped_in_hidden_markup_fails (test_validators.SourceRegisterTests.test_leak_wrapped_in_hidden_markup_fails)
+N13: text wrapped in HTML comments, an unclosed comment or tag attributes is hidden on the ... ok
+test_legal_review_done_without_record_fails (test_validators.SourceRegisterTests.test_legal_review_done_without_record_fails) ... ok
+test_missing_legal_review_field_fails (test_validators.SourceRegisterTests.test_missing_legal_review_field_fails) ... ok
+test_openiti_pin_inside_openiti_passes (test_validators.SourceRegisterTests.test_openiti_pin_inside_openiti_passes) ... ok
+test_openiti_pin_outside_openiti_fails (test_validators.SourceRegisterTests.test_openiti_pin_outside_openiti_fails) ... ok
+test_oversized_readme_fails (test_validators.SourceRegisterTests.test_oversized_readme_fails) ... ok
+test_pinned_url_without_commit_fails (test_validators.SourceRegisterTests.test_pinned_url_without_commit_fails) ... ok
+test_presentation_forms_are_counted (test_validators.SourceRegisterTests.test_presentation_forms_are_counted)
+F2-R2: Arabic presentation forms (U+FB50-U+FEFF) count as letters. ... ok
+test_published_unpinned_fails (test_validators.SourceRegisterTests.test_published_unpinned_fails) ... ok
+test_published_with_quarantine_fields_fails (test_validators.SourceRegisterTests.test_published_with_quarantine_fields_fails) ... ok
+test_published_with_uncertain_licence_fails (test_validators.SourceRegisterTests.test_published_with_uncertain_licence_fails) ... ok
+test_published_without_evidence_urls_fails (test_validators.SourceRegisterTests.test_published_without_evidence_urls_fails) ... ok
+test_quarantine_without_last_published_fails (test_validators.SourceRegisterTests.test_quarantine_without_last_published_fails) ... ok
+test_quarantined_text_in_a_tracked_file_fails (test_validators.SourceRegisterTests.test_quarantined_text_in_a_tracked_file_fails)
+F1 negative test on the real repository: an excerpt of each of the 27 quarantined works, ... ok
+test_quarantined_with_files_in_tree_fails (test_validators.SourceRegisterTests.test_quarantined_with_files_in_tree_fails) ... ok
+test_quarantined_without_evidence_fails (test_validators.SourceRegisterTests.test_quarantined_without_evidence_fails) ... ok
+test_readme_in_unregistered_folder_fails (test_validators.SourceRegisterTests.test_readme_in_unregistered_folder_fails) ... ok
+test_review_done_without_record_fails (test_validators.SourceRegisterTests.test_review_done_without_record_fails) ... ok
+test_review_record_front_matter_must_be_well_formed (test_validators.SourceRegisterTests.test_review_record_front_matter_must_be_well_formed)
+N6: unclosed front matter, duplicate keys, impossible dates and a symlinked reviews dir. ... ok
+test_review_record_must_be_confined_and_structured (test_validators.SourceRegisterTests.test_review_record_must_be_confined_and_structured)
+F4-R1. ... ok
+test_silent_edit_fails (test_validators.SourceRegisterTests.test_silent_edit_fails) ... ok
+test_text_in_unregistered_first_level_folder_fails (test_validators.SourceRegisterTests.test_text_in_unregistered_first_level_folder_fails) ... ok
+test_undecodable_file_fails_closed (test_validators.SourceRegisterTests.test_undecodable_file_fails_closed)
+F2-R1: a file that is not UTF-8 is an error, not 0 letters. ... ok
+test_unexpected_top_level_fails (test_validators.SourceRegisterTests.test_unexpected_top_level_fails) ... ok
+test_unknown_dimension_value_fails (test_validators.SourceRegisterTests.test_unknown_dimension_value_fails) ... ok
+test_unregistered_file_fails (test_validators.SourceRegisterTests.test_unregistered_file_fails) ... ok
+test_valid_published_passes (test_validators.SourceRegisterTests.test_valid_published_passes) ... ok
+test_valid_quarantine_passes (test_validators.SourceRegisterTests.test_valid_quarantine_passes) ... ok
+test_wider_clearance_wording_fails (test_validators.SourceRegisterTests.test_wider_clearance_wording_fails) ... ok
+test_rederivation (test_validators.UpstreamRederivationTests.test_rederivation) ... ok
+
+----------------------------------------------------------------------
+Ran 90 tests in 46.282s
+
+OK
+exit=0
+[23:25:16] -- c1_section_indexes (network=none)
+11 generated section indexes; 0 differ: []
+indexes listing a published work: []
+ hadith/README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+FAILED (failures=1)
+unit test exit=1 (expect non-zero); rebuild diff exit=1 (expect 1, as in CI)
+tamper detected by both
+exit=0
+[23:25:18] -- tamper_more (network=none)
+caught: F1 zeroed last_published hash :: ERROR: lumat-itiqad: last_published sha256 wrong or file absent at 23535ce9b24c: aqeedah/texts/lumat-itiqad/vol-01.md
+caught: F1 last_published moved to another commit :: ERROR: lumat-itiqad: last_published.commit f09c6d4eef2f is not the last commit containing ['aqeedah/texts/lumat-itiqad'] (expected 23535ce9b24c)
+caught: F2 quarantined volume appended to an editorial page :: ERROR: aqeedah/athari.md: 14939 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered wor
+fatal: path 'hadith/sahih-bukhari/vol-01.md' does not exist in '23535ce'
+caught: F2 text in a new first-level folder :: ERROR: unregistered folder: hadith/extra (not a work folder or its parent)
+caught: F4 flip a quarantined work to published :: 
+caught: F3 G8 with GITHUB_ACTIONS env and no API access :: 
+caught: F5 G6 without a heading :: 
+exit=0
+[23:26:45] -- c2_last_published (network=none)
+quarantined: 27 hashes by commit: {'23535ce': 113, 'f09c6d4': 45, '02dad7f': 8} total: 166 invalid: []
+exit=0
+[23:26:51] lock released
+[23:26:51] == C2 cross-check on the host: every last_published hash equals the file in that commit
+166 last_published hashes checked against git objects, 0 mismatch(es)
+exit=0
+[23:26:53] == release_gate v1.0.0 on the host (G8 needs read-only gh API; no token enters a container)
+FAIL  G1 validators and tests: verify_upstream.py: verify_upstream: 0/0 published works re-derived from pinned upstream; 26/27 quarantined works' pinned evidence resolves; 1 error(s)
+PASS  G2 required documentation: all present
+PASS  G3 reproducible generated files: rebuild gives zero diff
+PASS  G4 redistribution basis of published works: all 1 defended
+PASS  G5 quarantine respected: no quarantined files in tree
+PASS  G6 changelog entry: looked for a heading '## [1.0.0]'
+PASS  G7 scope limitations recorded: quran-qalun=not-imported, quran-warsh=not-imported
+FAIL  G8 GitHub CI 'validate' succeeded: othoth77/islam@0e40d73bb4ad: failure (latest completed run decides)
+
+release v1.0.0: BLOCKED
+works that individually meet G4: quran-hafs-uthmani
+exit=1
+[23:30:14] == G8 classification (reads the gate lines above and GitHub's check-run annotations; changes no result)
+gate lines: 8 (PASS 6, FAIL 2)
+release_gate state: FAIL (not passed or malformed: G1)
+[23:30:14] == SHA and tree after
+clone HEAD after: 0e40d73bb4ad94049ef34ef38a63d989c6b4247d
+porcelain after: ''
+local HEAD after: 100549a422a65543f25790bc86e9663b6b022eea; local porcelain: ''
+origin after:     0e40d73bb4ad94049ef34ef38a63d989c6b4247d
+SHA unchanged
+origin branch = tested SHA before and after
+[23:30:16] == summary (exit codes as returned; nothing set by hand)
+validate_quran           PASS (exit 0)
+validate_markdown        PASS (exit 0)
+build_quran_rebuild      PASS (exit 0)
+build_register_rebuild   PASS (exit 0)
+check_sources            PASS (exit 0)
+check_duplicates         PASS (exit 0)
+verify_upstream_online   PASS (exit 0)
+unittest                 PASS (exit 0)
+c1_section_indexes       PASS (exit 0)
+tamper_more              PASS (exit 0)
+c2_last_published        PASS (exit 0)
+c2_hashes_vs_git         PASS (exit 0)
+origin_sha_match         PASS (exit 0)
+release_gate             FAIL (exit 1; not passed or malformed: G1)
+GitHub Actions: not run by this harness and never counted as passed; G8 is read from GitHub only
+log: /var/tmp/lci-islam/20261220T232042Z/local-ci.log

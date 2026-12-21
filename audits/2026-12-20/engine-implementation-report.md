@@ -21,16 +21,16 @@ review are outside what this work could do or claim.
 
 ## Pull requests and commits
 
-The PRs form one linear stack on #2 (the V1 trust audit, final head `100549a`), which is not merged:
+The PRs form one linear stack on #2 (the V1 trust audit, head `bfb2fc0`, after the owner-approved F1 fix), which is not merged:
 #2 ← #3 ← #5 ← #4 ← #6 ← #7. Each PR's base is the previous PR's branch (restacked on 2026-12-20, then rebased onto
 #2's final head; see [merge-readiness.md](merge-readiness.md)).
 
 | PR | Branch | Head | Commits | Content |
 |---|---|---|---|---|
-| [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` | `cbedf03` (was `53bb303`) | 12 | P1: index, normalisation, search, integrity, lock, docs, MIT licence |
-| [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` | `d5ca413` (was `0ee9243`) | 5 | P2 and P3: golden queries, affix heuristic, statistics |
-| [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` | `6da3f3f` (was `5483ea1`, `1096da2`) | 8 | P5: local API, cite-only assistant, page |
-| [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `b911a91` (was `560c2d5`, `e3bcea0`) | 1 (squashed, see Risks) | P4: semantic evaluation (no model added) |
+| [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` | `2eac4aa` (was `cbedf03`, `53bb303`) | 13 | P1: index, normalisation, search, integrity, lock, docs, MIT licence |
+| [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` | `7748be7` (was `d5ca413`, `0ee9243`) | 5 | P2 and P3: golden queries, affix heuristic, statistics |
+| [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` | `cf8b2b4` (was `6da3f3f`, `5483ea1`, `1096da2`) | 8 | P5: local API, cite-only assistant, page |
+| [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `2a57e3f` (was `b911a91`, `560c2d5`, `e3bcea0`) | 1 (squashed, see Risks) | P4: semantic evaluation (no model added) |
 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` | see PR | 2 | this file, the Local CI logs and harness, merge-readiness evidence |
 
 Merge order, if the owner approves: #2 → #3 → #5 → #4 → #6 → #7. The stack was rebased into that order so that
@@ -54,7 +54,7 @@ commit adds `engine/` before its second commit allows the new top-level folder, 
 | 6 | Source files unchanged | PASS | digest of `quran/` and `sources/` identical before and after every Local CI run; no diff under `quran/` or `sources/` in any PR |
 | 7 | No unauthorised GPL | PASS | stdlib only (test); tests scan code and data for GPL licence texts and SPDX lines; reviewers found none |
 | 8 | No QAC | PASS | no QAC file or data; MORPHOLOGY.md only quotes figures from the 2026-12-20 study, labelled as such; test scans code and data |
-| 9 | Unit and integration tests pass | PASS locally; GitHub BLOCKED | on the final heads: #3 130, #5 153, #4 200, #6 201 tests (on #2's earlier head `5df8462`: 111, 134, 181, 182; before the first restack: P5 158, P4 112), all OK on Python 3.14 (P1 and P5 also on 3.12); Local CI in a network-less container. GitHub Actions does not start (billing lock) |
+| 9 | Unit and integration tests pass | PASS locally; GitHub BLOCKED | on the final heads: #3 139, #5 162, #4 209, #6 210 tests (on #2's head `100549a`: 130, 153, 200, 201; on `5df8462`: 111, 134, 181, 182; before the first restack: P5 158, P4 112), all OK on Python 3.14 (P1 and P5 also on 3.12); Local CI in a network-less container. GitHub Actions does not start (billing lock) |
 | 10 | No secrets, no critical vulnerabilities | PASS, with one limit | engine runtime has no third-party dependency; reviewers' secret scans found nothing; logs redacted. The P4 evaluation-only wheels are pinned with hashes, but no CVE scan was run on them (they never enter the engine runtime) |
 | 11 | Components documented | PASS | `engine/README.md`, `LICENSE`, `ARCHITECTURE.md`, `DATA_SOURCES.md`, `SECURITY.md`, `BUILD.md`, `TESTING.md`, `CHANGELOG.md`, plus `QUALITY.md`, `STATISTICS.md`, `MORPHOLOGY.md`, `API.md`, `SEMANTIC.md`; root `LICENSES.md` updated |
 | 12 | Independent review before merge | PASS | #3, #4, #5, #6 all approved (with nits) after their findings were fixed; reviews and responses in this folder and in each PR |
@@ -114,9 +114,9 @@ finding has a response row (change and test) in the stored review.
 **Local CI** (the owner's host, MLCI Direct primitives: shared heavy lock, rootless podman, `--network=none`
 except the upstream check; the project is **not registered** and nothing was changed in its configuration):
 
-Final runs, after the second restack onto #2's final head, on the head of every PR (2026-12-20; evidence and SHA
-checks in [merge-readiness.md](merge-readiness.md)): all 12 checks PASS on #2 `100549a`, #3 `cbedf03`, #5 `d5ca413`,
-#4 `6da3f3f` and #6 `b911a91` (83, 130, 153, 200 and 201 tests); release gate G1–G7 PASS and **G8 BLOCKED** (GitHub Actions did not start: billing
+Final runs, after the third restack onto #2's F1 fix, on the head of every PR (2026-12-20/21; evidence and SHA
+checks in [merge-readiness.md](merge-readiness.md)): all 12 checks PASS on #2 `bfb2fc0`, #3 `2eac4aa`, #5 `7748be7`
+(rerun after a network reset), #4 `cf8b2b4` and #6 `2a57e3f` (91, 139, 162, 209 and 210 tests); release gate G1–G7 PASS and **G8 BLOCKED** (GitHub Actions did not start: billing
 lock), so the release stays refused. #7's own head is covered in its PR comment.
 
 Earlier runs, before the restacks (superseded heads):

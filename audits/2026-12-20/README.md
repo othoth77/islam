@@ -45,4 +45,5 @@ The engine work stacked on PR #2 is reported in
 the code they review: P1 rounds 1–3 in #3 (`engine-p1-review-round*.md`), P5 in #4, P2/P3 in #5 and P4 in #6.
 The Local CI logs for the four PR heads are `local-ci/run-engine-*.log` (before the restack). The final runs on the
 head of every PR, #2–#6, after the restack into one merge order, are in
-[merge-readiness.md](merge-readiness.md) and `local-ci/merge-readiness/`.
+[merge-readiness.md](merge-readiness.md) and `local-ci/merge-readiness/`. The owner-approved F1 fix to #2's leak check, with its
+tests, reviews and runs, is in [f1-leak-check-fix.md](f1-leak-check-fix.md).
