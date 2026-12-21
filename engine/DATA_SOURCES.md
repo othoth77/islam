@@ -33,6 +33,12 @@ the canonical text 77,433. Word counts agree in 6,232 of 6,236 ayat; the four ex
 and 13:37 (QAC «بعدما» as one word, canonical «بعد ما») and 37:130 («إل ياسين»). QAC embeds a notice for
 Tanzil Uthmani **1.0.2**; the repository's source is **1.1**. See the engine's morphology notes when added.
 
+## Quran quotes committed with the evaluation (P4)
+
+[eval/questions_public.json](eval/questions_public.json) holds 72 short quotes copied verbatim from Tanzil Quran Text
+(Uthmani, version 1.1), Tanzil Project, https://tanzil.net. They are CC BY 3.0 under the Tanzil terms, verbatim copies
+only, and are not covered by the engine's MIT licence. The questions and annotations in the same file are MIT.
+
 ## Evaluation-only inputs (P4, not used by the engine runtime)
 
 | Input | Version | Licence | Where |
