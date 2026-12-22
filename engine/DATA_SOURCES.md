@@ -32,3 +32,21 @@ Measured during the 2026-12-20 ecosystem study (not used by the engine): QAC v0.
 the canonical text 77,433. Word counts agree in 6,232 of 6,236 ayat; the four exceptions are 2:181, 8:6
 and 13:37 (QAC «بعدما» as one word, canonical «بعد ما») and 37:130 («إل ياسين»). QAC embeds a notice for
 Tanzil Uthmani **1.0.2**; the repository's source is **1.1**. See the engine's morphology notes when added.
+
+## Quran quotes committed with the evaluation (P4)
+
+[eval/questions_public.json](eval/questions_public.json) holds 72 short quotes copied verbatim from Tanzil Quran Text
+(Uthmani, version 1.1), Tanzil Project, https://tanzil.net. They are CC BY 3.0 under the Tanzil terms, verbatim copies
+only, and are not covered by the engine's MIT licence. The questions and annotations in the same file are MIT.
+
+The engine's documentation, code comments, golden files and tests also hold isolated words and short phrases of the
+same Quran text, under the same Tanzil terms. Some carry the vowel marks in another Unicode order: they illustrate or
+test a rule and are not a source of the text.
+
+## Evaluation-only inputs (P4, not used by the engine runtime)
+
+| Input | Version | Licence | Where |
+|---|---|---|---|
+| intfloat/multilingual-e5-small, -base; BAAI/bge-m3 (ONNX) | commits and sha256 in [eval/models.json](eval/models.json) | MIT | scratch only, never committed |
+| numpy, onnxruntime, tokenizers, flatbuffers, packaging, protobuf | [eval/requirements.lock](eval/requirements.lock) (hashed) | BSD-3 / MIT / Apache-2.0 / Apache-2.0 / Apache-2.0 or BSD-2 / BSD-3 | container venv only |
+| Qur'an QA 2023 Task A (AyaTEC v1.2, Thematic QPC) | gitlab bigirqu/quran-qa-2023 @ 24bce063cd52087e62e42d0e5cb7abee26aa2845 | CC BY-NC-ND 4.0 | local only; only aggregate metrics committed |

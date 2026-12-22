@@ -568,8 +568,21 @@ class LicenceTests(unittest.TestCase):
     def test_engine_uses_standard_library_only(self):
         allowed = set(sys.stdlib_module_names) | {"engine"}
         for f in sorted((REPO / "engine").rglob("*.py")):
+            if (REPO / "engine" / "eval" / "container") in f.parents:
+                continue  # P4 evaluation step run only inside a container; never imported by the engine
             for m in re.finditer(r"^\s*(?:from|import)\s+([A-Za-z_][\w]*)", f.read_text(encoding="utf-8"), re.M):
                 self.assertIn(m.group(1), allowed | {"__future__"}, f"{f}: imports {m.group(1)}")
+
+    def test_nothing_outside_engine_eval_imports_the_evaluation_harness(self):
+        # engine/eval/ (and its container step with third-party imports) is evaluation-only: no runtime
+        # module, script or other test may reach it through the package (review P4 round 1, N1).
+        pattern = re.compile(r"engine\s*\.\s*eval\b|from\s+\.+\s*eval\b|from\s+\.+\s+import\s+[^\n]*\beval\b")
+        evaldir = REPO / "engine" / "eval"
+        for f in sorted(REPO.rglob("*.py")):
+            rel = f.relative_to(REPO)
+            if rel.parts[0] in (".git", "build") or evaldir in f.parents:
+                continue
+            self.assertIsNone(pattern.search(f.read_text(encoding="utf-8")), f"{rel} references the engine evaluation package")
 
 
 if __name__ == "__main__":
