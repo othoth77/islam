@@ -37,3 +37,13 @@ The owner asked for Local CI on `5df8462` itself, an independent re-review of th
 integrity recheck. The re-review found further bypasses. They were fixed and reviewed again over eight rounds, ending
 with **APPROVE on the final code head `be6df8e`**. Local CI passes every check on `5df8462` and on `be6df8e`; the
 release gate is BLOCKED on G8 only (GitHub Actions billing lock). See [rereview/](rereview/README.md).
+
+## Quran Research Engine (PRs #3–#6)
+
+The engine work stacked on PR #2 is reported in
+[engine-implementation-report.md](engine-implementation-report.md). Its independent reviews are stored next to
+the code they review: P1 rounds 1–3 in #3 (`engine-p1-review-round*.md`), P5 in #4, P2/P3 in #5 and P4 in #6.
+The Local CI logs for the four PR heads are `local-ci/run-engine-*.log` (before the restack). The final runs on the
+head of every PR, #2–#6, after the restack into one merge order, are in
+[merge-readiness.md](merge-readiness.md) and `local-ci/merge-readiness/`. The owner-approved F1 fix to #2's leak check, with its
+tests, reviews and runs, is in [f1-leak-check-fix.md](f1-leak-check-fix.md).

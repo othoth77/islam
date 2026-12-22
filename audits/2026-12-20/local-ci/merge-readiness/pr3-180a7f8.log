@@ -1,0 +1,526 @@
+[01:33:04] harness sha256: c6cf67c392c379ff 8b8ae80763bd4bad b56f7cae9f74262b 179e9a4183687717 
+[01:33:04] Local CI run for othoth77/islam, requested SHA 180a7f88cbbc577e55d78c65a08819fdf2d1c87c
+[01:33:04] host: <host> (redacted); image localhost/mlci-py314-candidate:1222 id e0e55534c9f0
+[01:33:04] mlci-direct status (read-only):
+  "enabled": false,
+  "timer_enabled": "disabled",
+  "timer_active": "inactive",
+  "heavy_lock": "/var/tmp/lci/heavy.lock: free",
+  "mem_available_mib": 18879,
+[01:33:04] == SHA before: local checkout and GitHub
+local HEAD:      23e7b38b7701ba057177f3850060982b6b889622
+local porcelain: ''
+origin branch:   180a7f88cbbc577e55d78c65a08819fdf2d1c87c
+PR head:           180a7f88cbbc577e55d78c65a08819fdf2d1c87c
+[01:33:05] == fresh clone from GitHub into /var/tmp/lci-islam/20261221T013304Z-engine/src
+checked out: 180a7f88cbbc577e55d78c65a08819fdf2d1c87c
+porcelain before: ''
+[01:34:15] == waiting for /var/tmp/lci/heavy.lock (shared with other agents)
+[01:34:15] gate: io psi avg60=70.63 mem=18822MiB load1=11.36
+[01:34:35] gate: io psi avg60=72.80 mem=19006MiB load1=11.34
+[01:34:55] gate: io psi avg60=71.88 mem=17855MiB load1=11.87
+[01:35:15] gate: io psi avg60=67.43 mem=17550MiB load1=15.19
+[01:35:35] gate: io psi avg60=64.00 mem=18357MiB load1=16.06
+[01:35:55] gate: io psi avg60=66.20 mem=18507MiB load1=14.91
+[01:36:15] gate: io psi avg60=68.71 mem=18421MiB load1=14.49
+[01:36:35] gate: io psi avg60=70.33 mem=18647MiB load1=13.64
+[01:36:55] gate: io psi avg60=69.89 mem=18298MiB load1=13.55
+[01:37:16] gate: io psi avg60=71.58 mem=18363MiB load1=14.17
+[01:37:36] gate: io psi avg60=73.25 mem=18517MiB load1=14.15
+[01:37:56] gate: io psi avg60=75.47 mem=18502MiB load1=14.37
+[01:38:16] gate: io psi avg60=78.47 mem=18527MiB load1=15.09
+[01:38:36] gate: io psi avg60=79.56 mem=18381MiB load1=15.18
+[01:38:56] gate: io psi avg60=76.99 mem=18399MiB load1=15.17
+[01:39:16] gate: io psi avg60=77.03 mem=18544MiB load1=14.36
+[01:39:36] gate: io psi avg60=77.30 mem=18483MiB load1=13.83
+[01:39:56] gate: io psi avg60=74.79 mem=18292MiB load1=15.90
+[01:40:16] gate: io psi avg60=69.41 mem=18387MiB load1=15.99
+[01:40:36] gate: io psi avg60=70.52 mem=18422MiB load1=17.46
+[01:40:56] gate: io psi avg60=70.36 mem=18369MiB load1=17.30
+[01:41:16] gate: io psi avg60=69.94 mem=18365MiB load1=16.61
+[01:41:36] gate: io psi avg60=69.49 mem=18366MiB load1=16.26
+[01:41:56] gate: io psi avg60=69.57 mem=18195MiB load1=17.23
+[01:42:16] gate: io psi avg60=69.44 mem=17998MiB load1=18.17
+[01:42:36] gate: io psi avg60=71.39 mem=18135MiB load1=20.03
+[01:42:56] gate: io psi avg60=75.41 mem=18273MiB load1=21.57
+[01:43:16] gate: io psi avg60=79.36 mem=18008MiB load1=23.79
+[01:43:36] gate: io psi avg60=80.99 mem=17937MiB load1=25.55
+[01:43:56] gate: io psi avg60=82.39 mem=18273MiB load1=28.50
+[01:44:16] gate: io psi avg60=79.97 mem=17847MiB load1=31.75
+[01:44:36] gate: io psi avg60=76.27 mem=17437MiB load1=34.20
+[01:44:56] gate: io psi avg60=71.61 mem=15982MiB load1=35.28
+[01:45:16] gate: io psi avg60=70.44 mem=16868MiB load1=34.63
+[01:45:36] gate: io psi avg60=69.19 mem=17905MiB load1=34.49
+[01:45:56] gate: io psi avg60=68.91 mem=17654MiB load1=33.94
+[01:46:16] gate: io psi avg60=69.09 mem=17524MiB load1=33.36
+[01:46:36] gate: io psi avg60=70.49 mem=17553MiB load1=31.42
+[01:46:56] gate: io psi avg60=72.98 mem=18068MiB load1=29.57
+[01:47:17] gate: io psi avg60=76.37 mem=18410MiB load1=27.54
+[01:47:37] gate: io psi avg60=79.34 mem=18338MiB load1=25.17
+[01:47:57] gate: io psi avg60=80.34 mem=18160MiB load1=24.01
+[01:48:17] gate: io psi avg60=81.59 mem=18326MiB load1=23.00
+[01:48:37] gate: io psi avg60=83.90 mem=18424MiB load1=22.81
+[01:48:57] gate: io psi avg60=83.82 mem=18486MiB load1=22.15
+[01:49:17] gate: io psi avg60=83.48 mem=18515MiB load1=21.25
+[01:49:37] gate: io psi avg60=83.24 mem=18497MiB load1=20.09
+[01:49:57] gate: io psi avg60=84.22 mem=18479MiB load1=19.80
+[01:50:17] gate: io psi avg60=85.13 mem=18586MiB load1=20.04
+[01:50:37] gate: io psi avg60=84.67 mem=18558MiB load1=19.68
+[01:50:57] gate: io psi avg60=83.28 mem=18577MiB load1=18.01
+[01:51:17] gate: io psi avg60=80.43 mem=18568MiB load1=16.41
+[01:51:37] gate: io psi avg60=78.53 mem=18671MiB load1=14.74
+[01:51:57] gate: io psi avg60=78.37 mem=18790MiB load1=13.88
+[01:52:17] gate: io psi avg60=78.08 mem=18798MiB load1=12.87
+[01:52:37] gate: io psi avg60=79.28 mem=18761MiB load1=11.98
+[01:52:57] gate: io psi avg60=80.65 mem=18749MiB load1=11.37
+[01:53:17] gate: io psi avg60=80.27 mem=18723MiB load1=11.27
+[01:53:37] gate: io psi avg60=80.29 mem=18689MiB load1=10.98
+[01:53:57] gate: io psi avg60=78.63 mem=18727MiB load1=10.90
+[01:54:18] gate: io psi avg60=78.44 mem=18786MiB load1=10.56
+[01:54:38] gate: io psi avg60=77.82 mem=18728MiB load1=10.54
+[01:54:58] gate: io psi avg60=79.72 mem=18723MiB load1=10.71
+[01:55:18] gate: io psi avg60=81.72 mem=18641MiB load1=10.87
+[01:55:38] gate: io psi avg60=78.39 mem=18338MiB load1=11.32
+[01:55:58] gate: io psi avg60=75.47 mem=18353MiB load1=12.02
+[01:56:18] gate: io psi avg60=74.07 mem=18608MiB load1=11.58
+[01:56:38] gate: io psi avg60=72.76 mem=18441MiB load1=11.18
+[01:56:58] gate: io psi avg60=72.92 mem=18527MiB load1=10.93
+[01:57:18] gate: io psi avg60=74.20 mem=18668MiB load1=10.28
+[01:57:38] gate: io psi avg60=75.75 mem=18439MiB load1=9.86
+[01:57:58] gate: io psi avg60=75.13 mem=18288MiB load1=9.86
+[01:58:18] gate: io psi avg60=69.55 mem=18023MiB load1=11.94
+[01:58:38] gate: io psi avg60=69.46 mem=18373MiB load1=11.44
+[01:58:58] gate: io psi avg60=69.82 mem=18121MiB load1=12.26
+[01:59:18] gate: io psi avg60=72.38 mem=18572MiB load1=11.60
+[01:59:38] gate: io psi avg60=75.28 mem=18575MiB load1=10.93
+[01:59:58] gate: io psi avg60=76.14 mem=18487MiB load1=10.98
+[02:00:18] gate: io psi avg60=77.61 mem=18512MiB load1=11.28
+[02:00:38] gate: io psi avg60=75.45 mem=17912MiB load1=11.62
+[02:00:58] gate: io psi avg60=75.94 mem=17991MiB load1=11.83
+[02:01:18] gate: io psi avg60=74.53 mem=18263MiB load1=12.18
+[02:01:38] gate: io psi avg60=75.80 mem=18169MiB load1=11.48
+[02:01:58] gate: io psi avg60=75.93 mem=18286MiB load1=11.91
+[02:02:18] gate: io psi avg60=73.30 mem=17970MiB load1=12.30
+[02:02:38] gate: io psi avg60=72.49 mem=18219MiB load1=13.41
+[02:02:58] gate: io psi avg60=71.18 mem=18144MiB load1=13.66
+[02:03:18] gate: io psi avg60=68.10 mem=18053MiB load1=14.16
+[02:03:39] gate: io psi avg60=67.88 mem=18242MiB load1=14.15
+[02:03:59] gate: io psi avg60=66.85 mem=18010MiB load1=15.36
+[02:04:19] gate: io psi avg60=68.95 mem=17605MiB load1=16.39
+[02:04:39] gate: io psi avg60=71.75 mem=18408MiB load1=17.75
+[02:04:59] gate: io psi avg60=73.20 mem=17808MiB load1=18.37
+[02:05:19] gate: io psi avg60=71.23 mem=18392MiB load1=17.54
+[02:05:39] gate: io psi avg60=69.70 mem=18517MiB load1=16.31
+[02:05:59] gate: io psi avg60=69.21 mem=18434MiB load1=16.07
+[02:06:19] gate: io psi avg60=72.65 mem=18504MiB load1=16.52
+[02:06:39] gate: io psi avg60=72.71 mem=18309MiB load1=17.08
+[02:06:59] gate: io psi avg60=71.02 mem=18384MiB load1=16.00
+[02:07:19] gate: io psi avg60=73.16 mem=17999MiB load1=15.94
+[02:07:39] gate: io psi avg60=74.89 mem=17847MiB load1=16.64
+[02:07:59] gate: io psi avg60=75.72 mem=17929MiB load1=16.93
+[02:08:19] gate: io psi avg60=75.99 mem=17931MiB load1=16.66
+[02:08:39] gate: io psi avg60=76.56 mem=17750MiB load1=17.33
+[02:08:59] gate: io psi avg60=75.92 mem=17683MiB load1=17.95
+[02:09:20] gate: io psi avg60=74.96 mem=18733MiB load1=18.42
+[02:09:40] gate: io psi avg60=73.73 mem=18226MiB load1=18.17
+[02:10:00] gate: io psi avg60=74.67 mem=18932MiB load1=17.56
+[02:10:20] gate: io psi avg60=77.72 mem=18722MiB load1=19.33
+[02:10:40] gate: io psi avg60=79.36 mem=18926MiB load1=19.71
+[02:11:00] gate: io psi avg60=80.54 mem=19211MiB load1=19.81
+[02:11:20] gate: io psi avg60=79.46 mem=19051MiB load1=19.70
+[02:11:40] gate: io psi avg60=78.66 mem=19049MiB load1=19.62
+[02:12:00] gate: io psi avg60=79.06 mem=19119MiB load1=18.93
+[02:12:20] gate: io psi avg60=76.74 mem=18693MiB load1=18.81
+[02:12:40] gate: io psi avg60=74.17 mem=18043MiB load1=19.44
+[02:13:00] gate: io psi avg60=74.47 mem=19213MiB load1=18.16
+[02:13:20] gate: io psi avg60=74.35 mem=19245MiB load1=18.17
+[02:13:40] gate: io psi avg60=74.51 mem=18951MiB load1=18.99
+[02:14:00] gate: io psi avg60=74.69 mem=19249MiB load1=18.25
+[02:14:20] gate: io psi avg60=76.11 mem=19250MiB load1=18.18
+[02:14:40] gate: io psi avg60=77.59 mem=19234MiB load1=19.15
+[02:15:00] gate: io psi avg60=77.98 mem=19296MiB load1=18.59
+[02:15:20] gate: io psi avg60=79.16 mem=19346MiB load1=18.68
+[02:15:40] gate: io psi avg60=80.38 mem=19366MiB load1=18.04
+[02:16:00] gate: io psi avg60=82.24 mem=19244MiB load1=18.49
+[02:16:20] gate: io psi avg60=81.36 mem=19278MiB load1=20.14
+[02:16:41] gate: io psi avg60=81.03 mem=19204MiB load1=19.84
+[02:17:01] gate: io psi avg60=78.35 mem=19091MiB load1=18.85
+[02:17:21] gate: io psi avg60=74.70 mem=19136MiB load1=18.24
+[02:17:41] gate: io psi avg60=73.74 mem=19282MiB load1=17.69
+[02:18:01] gate: io psi avg60=70.49 mem=18852MiB load1=17.28
+[02:18:21] gate: io psi avg60=67.51 mem=17913MiB load1=16.61
+[02:18:41] gate: io psi avg60=65.96 mem=19200MiB load1=16.54
+[02:19:01] gate: io psi avg60=67.48 mem=19352MiB load1=15.66
+[02:19:21] gate: io psi avg60=72.24 mem=19385MiB load1=16.20
+[02:19:41] gate: io psi avg60=74.77 mem=19419MiB load1=17.71
+[02:20:01] gate: io psi avg60=73.86 mem=19384MiB load1=16.74
+[02:20:21] gate: io psi avg60=75.81 mem=19238MiB load1=17.38
+[02:20:41] gate: io psi avg60=74.20 mem=19270MiB load1=16.66
+[02:21:01] gate: io psi avg60=71.83 mem=19246MiB load1=16.06
+[02:21:21] gate: io psi avg60=69.67 mem=19038MiB load1=16.11
+[02:21:41] gate: io psi avg60=65.69 mem=18811MiB load1=15.51
+[02:22:01] gate: io psi avg60=62.62 mem=19117MiB load1=16.22
+[02:22:21] gate: io psi avg60=65.25 mem=19094MiB load1=16.48
+[02:22:41] gate: io psi avg60=63.31 mem=18543MiB load1=15.73
+[02:23:01] gate: io psi avg60=62.95 mem=19153MiB load1=15.31
+[02:23:21] gate: io psi avg60=62.98 mem=19114MiB load1=14.83
+[02:23:41] gate: io psi avg60=64.40 mem=19123MiB load1=14.81
+[02:24:01] gate: io psi avg60=63.03 mem=19087MiB load1=14.11
+[02:24:21] gate: io psi avg60=62.94 mem=18655MiB load1=13.89
+[02:24:41] gate: io psi avg60=65.08 mem=18897MiB load1=14.42
+[02:25:01] gate: io psi avg60=65.86 mem=18769MiB load1=14.18
+[02:25:21] gate: io psi avg60=67.29 mem=18532MiB load1=16.43
+[02:25:41] gate: io psi avg60=72.51 mem=18792MiB load1=17.71
+[02:26:01] gate: io psi avg60=76.03 mem=18527MiB load1=19.10
+[02:26:22] gate: io psi avg60=78.19 mem=18404MiB load1=20.92
+[02:26:42] gate: io psi avg60=81.76 mem=18668MiB load1=21.72
+[02:27:02] gate: io psi avg60=84.00 mem=19223MiB load1=22.35
+[02:27:22] gate: io psi avg60=86.54 mem=19188MiB load1=22.51
+[02:27:42] gate: io psi avg60=87.91 mem=19178MiB load1=22.01
+[02:28:02] gate: io psi avg60=85.39 mem=19007MiB load1=20.73
+[02:28:22] gate: io psi avg60=85.13 mem=19136MiB load1=19.55
+[02:28:42] gate: io psi avg60=84.22 mem=19204MiB load1=17.97
+[02:29:02] gate: io psi avg60=82.78 mem=19091MiB load1=18.00
+[02:29:22] gate: io psi avg60=84.49 mem=19059MiB load1=19.83
+[02:29:42] gate: io psi avg60=87.64 mem=19218MiB load1=21.11
+[02:30:02] gate: io psi avg60=89.71 mem=19110MiB load1=22.33
+[02:30:22] gate: io psi avg60=88.13 mem=18955MiB load1=21.56
+[02:30:42] gate: io psi avg60=87.18 mem=19044MiB load1=20.31
+[02:31:02] gate: io psi avg60=87.89 mem=18948MiB load1=20.82
+[02:31:22] gate: io psi avg60=85.96 mem=18991MiB load1=19.30
+[02:31:42] gate: io psi avg60=87.13 mem=19192MiB load1=18.82
+[02:32:02] gate: io psi avg60=83.70 mem=18849MiB load1=18.63
+[02:32:22] gate: io psi avg60=79.04 mem=18834MiB load1=17.02
+[02:32:42] gate: io psi avg60=74.29 mem=18210MiB load1=16.32
+[02:33:02] gate: io psi avg60=70.79 mem=19335MiB load1=15.02
+[02:33:22] gate: io psi avg60=70.34 mem=19148MiB load1=14.36
+[02:33:42] gate: io psi avg60=70.51 mem=19276MiB load1=13.41
+[02:34:02] gate: io psi avg60=71.78 mem=19327MiB load1=12.54
+[02:34:22] gate: io psi avg60=71.92 mem=19211MiB load1=12.43
+[02:34:42] gate: io psi avg60=73.52 mem=19232MiB load1=12.22
+[02:35:02] gate: io psi avg60=72.75 mem=19255MiB load1=11.54
+[02:35:22] gate: io psi avg60=72.69 mem=19330MiB load1=11.62
+[02:35:43] gate: io psi avg60=76.37 mem=19601MiB load1=11.67
+[02:36:03] gate: io psi avg60=77.69 mem=19564MiB load1=11.20
+[02:36:23] gate: io psi avg60=77.49 mem=19464MiB load1=11.06
+[02:36:43] gate: io psi avg60=72.62 mem=19438MiB load1=10.33
+[02:37:03] gate: io psi avg60=63.67 mem=19054MiB load1=10.17
+[02:37:23] gate: io psi avg60=50.02 mem=19288MiB load1=7.83
+[02:37:43] gate: io psi avg60=43.83 mem=19351MiB load1=6.50
+[02:38:03] gate: io psi avg60=47.79 mem=19502MiB load1=6.67
+[02:38:23] gate: io psi avg60=62.00 mem=19618MiB load1=13.35
+[02:38:43] gate: io psi avg60=68.55 mem=19667MiB load1=13.87
+[02:39:03] gate: io psi avg60=73.86 mem=19768MiB load1=13.86
+[02:39:23] gate: io psi avg60=73.68 mem=19248MiB load1=11.62
+[02:39:43] gate: io psi avg60=60.83 mem=19942MiB load1=9.32
+[02:40:03] gate: io psi avg60=64.67 mem=20212MiB load1=8.87
+[02:40:23] gate: io psi avg60=72.09 mem=20054MiB load1=10.12
+[02:40:43] gate: io psi avg60=74.84 mem=20366MiB load1=10.99
+[02:41:03] gate: io psi avg60=77.01 mem=20343MiB load1=12.01
+[02:41:23] gate: io psi avg60=68.37 mem=19875MiB load1=9.97
+[02:41:43] gate: io psi avg60=57.62 mem=20232MiB load1=8.54
+[02:42:03] gate: io psi avg60=51.58 mem=20377MiB load1=9.33
+[02:42:23] gate: io psi avg60=44.83 mem=19746MiB load1=8.04
+[02:42:43] gate: io psi avg60=34.89 mem=20073MiB load1=7.26
+[02:43:03] gate: io psi avg60=34.43 mem=20448MiB load1=6.84
+[02:43:23] gate: io psi avg60=31.84 mem=19697MiB load1=5.91
+[02:43:43] gate: io psi avg60=32.80 mem=20446MiB load1=5.17
+[02:44:03] gate: io psi avg60=30.33 mem=20536MiB load1=4.28
+[02:44:23] gate: io psi avg60=28.63 mem=20382MiB load1=3.26
+[02:44:43] gate: io psi avg60=22.26 mem=20644MiB load1=2.39
+[02:45:04] gate: io psi avg60=17.47 mem=20612MiB load1=1.78
+[02:45:04] lock acquired
+[02:45:04] -- validate_quran (network=none)
+hafs: 114 surah files, 6236 ayat checked against source
+rendered: 118 generated files compared byte-for-byte
+hafs: published — skipped
+qalun: not-imported — skipped
+warsh: not-imported — skipped
+validate_quran: OK
+exit=0
+[02:45:09] -- validate_markdown (network=none)
+validate_markdown: 187 files, 0 error(s)
+exit=0
+[02:45:12] -- build_quran_rebuild (network=none)
+built 118 files under quran/
+exit=0
+[02:45:14] -- build_register_rebuild (network=none)
+register: 35 entries
+exit=0
+[02:45:16] -- check_sources (network=none)
+check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+exit=0
+[02:45:37] -- check_duplicates (network=none)
+check_duplicates: 128 content files, 0 duplicate(s)
+exit=0
+[02:45:38] -- verify_upstream_online (network=pasta)
+verify_upstream: 0/0 published works re-derived from pinned upstream; 27/27 quarantined works' pinned evidence resolves; 0 error(s)
+exit=0
+[02:47:13] -- unittest (network=none)
+test_build_does_not_modify_sources (test_engine.EngineTests.test_build_does_not_modify_sources) ... ok
+test_composed_hamza_queries_are_hamza_preserving (test_engine.EngineTests.test_composed_hamza_queries_are_hamza_preserving) ... ok
+test_counts_114_and_6236 (test_engine.EngineTests.test_counts_114_and_6236) ... ok
+test_damaged_fts_index_is_refused_by_full_verification (test_engine.EngineTests.test_damaged_fts_index_is_refused_by_full_verification) ... ok
+test_diacritised_query_equals_plain_query (test_engine.EngineTests.test_diacritised_query_equals_plain_query) ... ok
+test_every_ayah_verbatim_and_hashed (test_engine.EngineTests.test_every_ayah_verbatim_and_hashed) ... ok
+test_exact_matches_whole_letters_only (test_engine.EngineTests.test_exact_matches_whole_letters_only)
+«عَلَ» must not match inside «عَلَّ» (the shadda belongs to the letter). ... ok
+test_exact_mode_ignores_only_mark_order (test_engine.EngineTests.test_exact_mode_ignores_only_mark_order) ... ok
+test_failed_build_keeps_previous_index (test_engine.EngineTests.test_failed_build_keeps_previous_index) ... ok
+test_fts_definition_is_part_of_the_content_digest (test_engine.EngineTests.test_fts_definition_is_part_of_the_content_digest)
+Changing the FTS tokenizer must change content_sha256 (so --check catches it). ... ok
+test_fts_syntax_is_not_interpreted (test_engine.EngineTests.test_fts_syntax_is_not_interpreted) ... ok
+test_get_ayah (test_engine.EngineTests.test_get_ayah) ... /work/tests/test_engine.py:40: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7bac8b0d1210>
+  out.append((int(sm.group(1)), int(am.group(1)), html.unescape(am.group(2))))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_hamza_levels (test_engine.EngineTests.test_hamza_levels)
+A query with hamza keeps hamza distinct (ماء is not ما); a query without hamza ignores it. ... ok
+test_hardlinked_outputs_are_replaced_not_written_through (test_engine.EngineTests.test_hardlinked_outputs_are_replaced_not_written_through) ... ok
+test_index_carries_full_tanzil_notice (test_engine.EngineTests.test_index_carries_full_tanzil_notice) ... ok
+test_index_from_other_source_or_version_is_refused (test_engine.EngineTests.test_index_from_other_source_or_version_is_refused) ... ok
+test_index_is_opened_read_only (test_engine.EngineTests.test_index_is_opened_read_only) ... ok
+test_mid_build_error_is_not_masked_and_leaves_no_temp_dir (test_engine.EngineTests.test_mid_build_error_is_not_masked_and_leaves_no_temp_dir) ... ok
+test_missing_lock_is_a_clean_error (test_engine.EngineTests.test_missing_lock_is_a_clean_error) ... ok
+test_no_duplicate_or_missing_ayah (test_engine.EngineTests.test_no_duplicate_or_missing_ayah) ... /work/tests/test_engine.py:171: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7bac8aff5f30>
+  rows = self.con.execute("SELECT surah, ayah FROM ayah ORDER BY id").fetchall()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_normalised_index_matches_tokens (test_engine.EngineTests.test_normalised_index_matches_tokens) ... ok
+test_offset_and_limit (test_engine.EngineTests.test_offset_and_limit) ... ok
+test_path_with_uri_characters (test_engine.EngineTests.test_path_with_uri_characters) ... ok
+test_phrase_and_prefix (test_engine.EngineTests.test_phrase_and_prefix) ... ok
+test_queries_in_nfc_and_nfd_give_the_same_results (test_engine.EngineTests.test_queries_in_nfc_and_nfd_give_the_same_results) ... ok
+test_raw_uthmani_is_not_searchable_without_normalisation (test_engine.EngineTests.test_raw_uthmani_is_not_searchable_without_normalisation)
+Documents why the derived index exists: FTS5 over the verbatim text finds nothing. ... ok
+test_rebuild_is_identical_and_matches_lock (test_engine.EngineTests.test_rebuild_is_identical_and_matches_lock) ... ok
+test_reference_counts (test_engine.EngineTests.test_reference_counts) ... ok
+test_refuses_modified_source (test_engine.EngineTests.test_refuses_modified_source) ... ok
+test_refuses_to_write_into_repository_outside_build (test_engine.EngineTests.test_refuses_to_write_into_repository_outside_build) ... ok
+test_refuses_to_write_through_symlinks (test_engine.EngineTests.test_refuses_to_write_through_symlinks)
+A symlinked manifest or index path must not redirect a write into the sources. ... ok
+test_search_hit_maps_back_to_original (test_engine.EngineTests.test_search_hit_maps_back_to_original) ... ok
+test_separators_in_query_split_words_like_the_index (test_engine.EngineTests.test_separators_in_query_split_words_like_the_index) ... ok
+test_source_sha256_is_the_pinned_value (test_engine.EngineTests.test_source_sha256_is_the_pinned_value) ... ok
+test_strict_forms_never_keep_a_seat_before_a_hamza (test_engine.EngineTests.test_strict_forms_never_keep_a_seat_before_a_hamza)
+Every indexed strict form equals an independent derivation: keep base characters (combining ... ok
+test_swapped_references_are_refused (test_engine.EngineTests.test_swapped_references_are_refused) ... ok
+test_tampered_ayah_text_is_refused (test_engine.EngineTests.test_tampered_ayah_text_is_refused) ... ok
+test_tampered_derived_data_is_refused_by_full_verification (test_engine.EngineTests.test_tampered_derived_data_is_refused_by_full_verification) ... ok
+test_token_round_trip_rebuilds_every_ayah (test_engine.EngineTests.test_token_round_trip_rebuilds_every_ayah) ... ok
+test_word_levels_are_chosen_per_word (test_engine.EngineTests.test_word_levels_are_chosen_per_word) ... ok
+test_build_output_is_never_committed (test_engine.LicenceTests.test_build_output_is_never_committed) ... ok
+test_built_index_raises_no_leak_alarm (test_engine.LicenceTests.test_built_index_raises_no_leak_alarm)
+F1 (2026-12-20): the real index built by `python3 -m engine.build_index` into the gitignored ... hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+ok
+test_check_sources_reports_tracked_local_outputs (test_engine.LicenceTests.test_check_sources_reports_tracked_local_outputs) ... ok
+test_engine_licence_is_mit (test_engine.LicenceTests.test_engine_licence_is_mit) ... ok
+test_engine_uses_standard_library_only (test_engine.LicenceTests.test_engine_uses_standard_library_only) ... ok
+test_no_gpl_or_qac_material_in_engine (test_engine.LicenceTests.test_no_gpl_or_qac_material_in_engine) ... ok
+test_mark_only_tokens (test_engine.NormalizeTests.test_mark_only_tokens) ... ok
+test_rules (test_engine.NormalizeTests.test_rules) ... ok
+test_broken_link_fails (test_validators.DuplicateAndMarkdownTests.test_broken_link_fails) ... ok
+test_identical_files_fail (test_validators.DuplicateAndMarkdownTests.test_identical_files_fail) ... ok
+test_invalid_utf8_fails (test_validators.DuplicateAndMarkdownTests.test_invalid_utf8_fails) ... ok
+test_missing_ayah_anchor_fails (test_validators.DuplicateAndMarkdownTests.test_missing_ayah_anchor_fails) ... ok
+test_unbalanced_fence_fails (test_validators.DuplicateAndMarkdownTests.test_unbalanced_fence_fails) ... ok
+test_added_line_fails (test_validators.QuranValidatorTests.test_added_line_fails) ... ok
+test_altered_basmala_fails (test_validators.QuranValidatorTests.test_altered_basmala_fails) ... ok
+test_altered_copyright_block_fails (test_validators.QuranValidatorTests.test_altered_copyright_block_fails) ... ok
+test_build_is_deterministic (test_validators.QuranValidatorTests.test_build_is_deterministic) ... ok
+test_build_refuses_changed_source (test_validators.QuranValidatorTests.test_build_refuses_changed_source) ... ok
+test_diacritic_change_in_full_file_fails (test_validators.QuranValidatorTests.test_diacritic_change_in_full_file_fails) ... ok
+test_duplicate_ayah_fails (test_validators.QuranValidatorTests.test_duplicate_ayah_fails) ... ok
+test_edited_structure_metadata_fails (test_validators.QuranValidatorTests.test_edited_structure_metadata_fails) ... ok
+test_extra_copy_fails (test_validators.QuranValidatorTests.test_extra_copy_fails) ... ok
+test_missing_ayah_fails (test_validators.QuranValidatorTests.test_missing_ayah_fails) ... ok
+test_modified_source_fails_lock (test_validators.QuranValidatorTests.test_modified_source_fails_lock) ... ok
+test_one_character_change_fails (test_validators.QuranValidatorTests.test_one_character_change_fails) ... ok
+test_pristine_passes (test_validators.QuranValidatorTests.test_pristine_passes) ... ok
+test_text_in_not_imported_riwaya_fails (test_validators.QuranValidatorTests.test_text_in_not_imported_riwaya_fails) ... ok
+test_g6_ignores_hidden_headings (test_validators.ReleaseGateTests.test_g6_ignores_hidden_headings) ... ok
+test_g6_needs_a_heading (test_validators.ReleaseGateTests.test_g6_needs_a_heading) ... ok
+test_g8_ignores_actions_environment (test_validators.ReleaseGateTests.test_g8_ignores_actions_environment) ... ok
+test_g8_ignores_runs_in_progress (test_validators.ReleaseGateTests.test_g8_ignores_runs_in_progress)
+N4: on a tag push the gate runs inside a 'validate' run that is still in progress; only ... ok
+test_g8_latest_run_decides (test_validators.ReleaseGateTests.test_g8_latest_run_decides) ... ok
+test_g8_repository_is_pinned (test_validators.ReleaseGateTests.test_g8_repository_is_pinned)
+F3-R1: GH_REPO, GH_HOST or the clone's remote cannot point G8 at a fork. ... ok
+test_content_status_lists_every_work (test_validators.RepositoryStateTests.test_content_status_lists_every_work) ... ok
+test_every_quarantine_requires_recorded_legal_review (test_validators.RepositoryStateTests.test_every_quarantine_requires_recorded_legal_review)
+F7. ... ok
+test_last_published_commits_pinned (test_validators.RepositoryStateTests.test_last_published_commits_pinned) ... ok
+test_last_published_fingerprints_kept (test_validators.RepositoryStateTests.test_last_published_fingerprints_kept) ... ok
+test_no_single_verified_label (test_validators.RepositoryStateTests.test_no_single_verified_label) ... ok
+test_published_scope_is_owner_decision (test_validators.RepositoryStateTests.test_published_scope_is_owner_decision)
+Owner decision 2026-12-19: only the Hafs Quran is published. Republishing a work must change ... ok
+test_quarantined_works_keep_evidence_and_no_text (test_validators.RepositoryStateTests.test_quarantined_works_keep_evidence_and_no_text) ... ok
+test_register_is_schema_2 (test_validators.RepositoryStateTests.test_register_is_schema_2) ... ok
+test_section_indexes_match_register (test_validators.RepositoryStateTests.test_section_indexes_match_register)
+Hand edits to generated section READMEs (e.g. marking a work as published) must fail. ... ok
+test_tanzil_sources_match_independent_pin (test_validators.RiwayaAndPinTests.test_tanzil_sources_match_independent_pin) ... ok
+test_unlicensed_riwaya_text_fails (test_validators.RiwayaAndPinTests.test_unlicensed_riwaya_text_fails) ... ok
+test_arabic_budget_on_editorial_page_fails (test_validators.SourceRegisterTests.test_arabic_budget_on_editorial_page_fails) ... ok
+test_attribute_check_reads_attributes_not_path_patterns (test_validators.SourceRegisterTests.test_attribute_check_reads_attributes_not_path_patterns)
+F1 review nit: only attributes after the path pattern count. ... ok
+test_clearance_wording_in_docs_fails (test_validators.SourceRegisterTests.test_clearance_wording_in_docs_fails) ... ok
+test_clearance_wording_without_review_fails (test_validators.SourceRegisterTests.test_clearance_wording_without_review_fails) ... ok
+test_duplicate_upstream_fails (test_validators.SourceRegisterTests.test_duplicate_upstream_fails) ... ok
+test_front_matter_disagreeing_with_register_fails (test_validators.SourceRegisterTests.test_front_matter_disagreeing_with_register_fails) ... ok
+test_large_file_outside_content_fails (test_validators.SourceRegisterTests.test_large_file_outside_content_fails) ... ok
+test_last_published_altered_hash_fails (test_validators.SourceRegisterTests.test_last_published_altered_hash_fails) ... ok
+test_last_published_incomplete_or_renamed_fails (test_validators.SourceRegisterTests.test_last_published_incomplete_or_renamed_fails) ... ok
+test_last_published_wrong_commit_fails (test_validators.SourceRegisterTests.test_last_published_wrong_commit_fails) ... ok
+test_leak_check_baseline_passes (test_validators.SourceRegisterTests.test_leak_check_baseline_passes) ... ok
+test_leak_check_ignores_local_build_outputs (test_validators.SourceRegisterTests.test_leak_check_ignores_local_build_outputs)
+F1 (2026-12-20): a derived local database that git ignores (like the engine's ... ok
+test_leak_check_refuses_submodules (test_validators.SourceRegisterTests.test_leak_check_refuses_submodules)
+F1 review: a gitlink's content is outside this repository and cannot be checked. ... ok
+test_leak_check_with_empty_index_fails (test_validators.SourceRegisterTests.test_leak_check_with_empty_index_fails)
+F1 review: nothing tracked means nothing was checked; that is an error, not a pass. ... ok
+test_leak_committed_then_unstaged_fails (test_validators.SourceRegisterTests.test_leak_committed_then_unstaged_fails)
+F1 review: a leak in HEAD is read from the commit even after `git rm --cached`. ... ok
+test_leak_hidden_by_working_tree_encoding_fails (test_validators.SourceRegisterTests.test_leak_hidden_by_working_tree_encoding_fails)
+F1 review: with `working-tree-encoding=UTF-16LE`, git stores and publishes UTF-8 Arabic while ... ok
+test_leak_in_one_file_with_reshaped_letters_fails (test_validators.SourceRegisterTests.test_leak_in_one_file_with_reshaped_letters_fails)
+F2-R2: diacritics, tatweel and presentation forms do not hide a pasted passage. ... ok
+test_leak_split_across_small_files_fails (test_validators.SourceRegisterTests.test_leak_split_across_small_files_fails)
+F2-R3: pieces each under the letter budget still add up to a leak. ... ok
+test_leak_staged_but_gone_from_working_copy_fails (test_validators.SourceRegisterTests.test_leak_staged_but_gone_from_working_copy_fails)
+F1 review: a leak staged for commit is found even when the working copy is deleted or cleaned, ... ok
+test_leak_with_html_entities_fails (test_validators.SourceRegisterTests.test_leak_with_html_entities_fails)
+N1: HTML character references render as Arabic, so they are decoded before matching. ... ok
+test_leak_with_invisible_characters_beyond_bmp_fails (test_validators.SourceRegisterTests.test_leak_with_invisible_characters_beyond_bmp_fails)
+N2b: tag characters, variation selectors 17-256, musical format controls, Hangul fillers and ... ok
+test_leak_with_invisible_characters_split_across_files_fails (test_validators.SourceRegisterTests.test_leak_with_invisible_characters_split_across_files_fails)
+N2: ZWNJ/ZWJ/RLM inside words, spread over files under the letter budget. ... ok
+test_leak_with_letter_variants_and_latin_fails (test_validators.SourceRegisterTests.test_leak_with_letter_variants_and_latin_fails)
+N3: Persian/Urdu letter variants and Latin letters wedged inside words. ... ok
+test_leak_with_letters_hidden_in_markup_fails (test_validators.SourceRegisterTests.test_leak_with_letters_hidden_in_markup_fails)
+N11: an Arabic letter inside an HTML comment or tag every few letters renders as nothing. ... ok
+test_leak_with_separators_inside_words_fails (test_validators.SourceRegisterTests.test_leak_with_separators_inside_words_fails)
+N8: hair space, no-break space, control characters and spacing accents inside words (they ... ok
+test_leak_wrapped_in_hidden_markup_fails (test_validators.SourceRegisterTests.test_leak_wrapped_in_hidden_markup_fails)
+N13: text wrapped in HTML comments, an unclosed comment or tag attributes is hidden on the ... ok
+test_legal_review_done_without_record_fails (test_validators.SourceRegisterTests.test_legal_review_done_without_record_fails) ... ok
+test_missing_legal_review_field_fails (test_validators.SourceRegisterTests.test_missing_legal_review_field_fails) ... ok
+test_openiti_pin_inside_openiti_passes (test_validators.SourceRegisterTests.test_openiti_pin_inside_openiti_passes) ... ok
+test_openiti_pin_outside_openiti_fails (test_validators.SourceRegisterTests.test_openiti_pin_outside_openiti_fails) ... ok
+test_oversized_readme_fails (test_validators.SourceRegisterTests.test_oversized_readme_fails) ... ok
+test_pinned_url_without_commit_fails (test_validators.SourceRegisterTests.test_pinned_url_without_commit_fails) ... ok
+test_presentation_forms_are_counted (test_validators.SourceRegisterTests.test_presentation_forms_are_counted)
+F2-R2: Arabic presentation forms (U+FB50-U+FEFF) count as letters. ... ok
+test_published_unpinned_fails (test_validators.SourceRegisterTests.test_published_unpinned_fails) ... ok
+test_published_with_quarantine_fields_fails (test_validators.SourceRegisterTests.test_published_with_quarantine_fields_fails) ... ok
+test_published_with_uncertain_licence_fails (test_validators.SourceRegisterTests.test_published_with_uncertain_licence_fails) ... ok
+test_published_without_evidence_urls_fails (test_validators.SourceRegisterTests.test_published_without_evidence_urls_fails) ... ok
+test_quarantine_without_last_published_fails (test_validators.SourceRegisterTests.test_quarantine_without_last_published_fails) ... ok
+test_quarantined_text_in_a_tracked_file_fails (test_validators.SourceRegisterTests.test_quarantined_text_in_a_tracked_file_fails)
+F1 negative test on the real repository: an excerpt of each of the 27 quarantined works, ... ok
+test_quarantined_with_files_in_tree_fails (test_validators.SourceRegisterTests.test_quarantined_with_files_in_tree_fails) ... ok
+test_quarantined_without_evidence_fails (test_validators.SourceRegisterTests.test_quarantined_without_evidence_fails) ... ok
+test_readme_in_unregistered_folder_fails (test_validators.SourceRegisterTests.test_readme_in_unregistered_folder_fails) ... ok
+test_review_done_without_record_fails (test_validators.SourceRegisterTests.test_review_done_without_record_fails) ... ok
+test_review_record_front_matter_must_be_well_formed (test_validators.SourceRegisterTests.test_review_record_front_matter_must_be_well_formed)
+N6: unclosed front matter, duplicate keys, impossible dates and a symlinked reviews dir. ... ok
+test_review_record_must_be_confined_and_structured (test_validators.SourceRegisterTests.test_review_record_must_be_confined_and_structured)
+F4-R1. ... ok
+test_silent_edit_fails (test_validators.SourceRegisterTests.test_silent_edit_fails) ... ok
+test_text_in_unregistered_first_level_folder_fails (test_validators.SourceRegisterTests.test_text_in_unregistered_first_level_folder_fails) ... ok
+test_undecodable_file_fails_closed (test_validators.SourceRegisterTests.test_undecodable_file_fails_closed)
+F2-R1: a file that is not UTF-8 is an error, not 0 letters. ... ok
+test_unexpected_top_level_fails (test_validators.SourceRegisterTests.test_unexpected_top_level_fails) ... ok
+test_unknown_dimension_value_fails (test_validators.SourceRegisterTests.test_unknown_dimension_value_fails) ... ok
+test_unregistered_file_fails (test_validators.SourceRegisterTests.test_unregistered_file_fails) ... ok
+test_valid_published_passes (test_validators.SourceRegisterTests.test_valid_published_passes) ... ok
+test_valid_quarantine_passes (test_validators.SourceRegisterTests.test_valid_quarantine_passes) ... ok
+test_wider_clearance_wording_fails (test_validators.SourceRegisterTests.test_wider_clearance_wording_fails) ... ok
+test_rederivation (test_validators.UpstreamRederivationTests.test_rederivation) ... ok
+
+----------------------------------------------------------------------
+Ran 139 tests in 122.068s
+
+OK
+exit=0
+[02:49:18] -- c1_section_indexes (network=none)
+11 generated section indexes; 0 differ: []
+indexes listing a published work: []
+ hadith/README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+FAILED (failures=1)
+unit test exit=1 (expect non-zero); rebuild diff exit=1 (expect 1, as in CI)
+tamper detected by both
+exit=0
+[02:49:20] -- engine_checks (network=none)
+quran/ + sources/ digest before: 716f82fa5b532ad7e884b39ce68866635807e94aee75bc561f20f5f8ea6dbf26
+build_index --check: content_sha256 be4a1176f7323a5b..., 114 surahs, 6236 ayat, 0 difference(s)
+built /tmp/idx/quran-index.sqlite: {'surahs': 114, 'ayat': 6236, 'tokens': 81812, 'words': 77433, 'marks': 4379}, content_sha256 be4a1176f7323a5b...
+reference counts: {'يعقلون': 22, 'تعقلون': 24}
+surahs 114 ayat 6236
+-- tamper: one changed character in a COPY of the canonical XML must stop the build
+ERROR: quran/metadata/source/tanzil-quran-uthmani-v1.1.xml: sha256 3f31528ba82d4995e0e81b0687f567026b403bc18e871f555ce3435218c24669 != pinned 8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417
+tamper detected (exit 1), no index written
+quran/ + sources/ digest after:  716f82fa5b532ad7e884b39ce68866635807e94aee75bc561f20f5f8ea6dbf26
+-- tracked files under build/ or *.sqlite: ''
+-- GPL/QAC markers in engine/ code and data (docs may quote the QAC header; they are checked for licence texts/SPDX only):
+none in code/data
+no GPL licence text in docs
+exit=0
+[02:49:29] -- c2_last_published (network=none)
+quarantined: 27 hashes by commit: {'23535ce': 113, 'f09c6d4': 45, '02dad7f': 8} total: 166 invalid: []
+exit=0
+[02:49:30] lock released
+[02:49:30] == C2 cross-check on the host: every last_published hash equals the file in that commit
+166 last_published hashes checked against git objects, 0 mismatch(es)
+exit=0
+[02:49:32] == release_gate v1.0.0 on the host (G8 needs read-only gh API; no token enters a container)
+PASS  G1 validators and tests: all pass
+PASS  G2 required documentation: all present
+PASS  G3 reproducible generated files: rebuild gives zero diff
+PASS  G4 redistribution basis of published works: all 1 defended
+PASS  G5 quarantine respected: no quarantined files in tree
+PASS  G6 changelog entry: looked for a heading '## [1.0.0]'
+PASS  G7 scope limitations recorded: quran-qalun=not-imported, quran-warsh=not-imported
+FAIL  G8 GitHub CI 'validate' succeeded: othoth77/islam@180a7f88cbbc: failure (latest completed run decides)
+
+release v1.0.0: BLOCKED
+works that individually meet G4: quran-hafs-uthmani
+exit=1
+[02:52:47] == G8 classification (reads the gate lines above and GitHub's check-run annotations; changes no result)
+gate lines: 8 (PASS 7, FAIL 1)
+GitHub Actions 'validate' check runs on 180a7f88cbbc: '156472554930:failure'
+  run 156472554930 (failure): annotations: 'The job was not started because your account is locked due to a billing issue.|'
+release_gate state: BLOCKED (G1-G7 pass; G8 BLOCKED: GitHub Actions job not started (account billing lock))
+[02:52:48] == SHA and tree after
+clone HEAD after: 180a7f88cbbc577e55d78c65a08819fdf2d1c87c
+porcelain after: ''
+local HEAD after: 23e7b38b7701ba057177f3850060982b6b889622; local porcelain: ''
+origin after:     180a7f88cbbc577e55d78c65a08819fdf2d1c87c
+SHA unchanged
+origin branch = tested SHA before and after
+[02:52:49] == summary (exit codes as returned; nothing set by hand)
+validate_quran           PASS (exit 0)
+validate_markdown        PASS (exit 0)
+build_quran_rebuild      PASS (exit 0)
+build_register_rebuild   PASS (exit 0)
+check_sources            PASS (exit 0)
+check_duplicates         PASS (exit 0)
+verify_upstream_online   PASS (exit 0)
+unittest                 PASS (exit 0)
+engine_checks            PASS (exit 0)
+c1_section_indexes       PASS (exit 0)
+c2_last_published        PASS (exit 0)
+c2_hashes_vs_git         PASS (exit 0)
+origin_sha_match         PASS (exit 0)
+release_gate             BLOCKED (exit 1; G1-G7 pass; G8 BLOCKED: GitHub Actions job not started (account billing lock))
+GitHub Actions: not run by this harness and never counted as passed; G8 is read from GitHub only
+log: /var/tmp/lci-islam/20261221T013304Z-engine/local-ci.log

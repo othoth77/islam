@@ -40,3 +40,30 @@ In the "new first-level folder" case, the `git show` of the sample volume used a
 by the editorial-page case.
 
 The commit that adds this folder changes only `audits/`.
+
+## Engine branches
+
+The `run-engine-<sha>.log` files are the runs on the heads of PRs #3–#6, made with the harness in
+[harness/engine/](harness/engine/) (the same isolation, plus an `engine_checks` step: `build_index --check`,
+reference counts, a tamper test on a copy of the source, the `quran/` + `sources/` digest before and after, no
+tracked `build/` files, no GPL/QAC in engine code). Local paths in the stored harness are replaced by
+placeholders, so its sha256 differs from the one in the log header (`d84396bc…` for the unedited script). The host
+name and kernel are redacted in the log.
+
+## Merge readiness (final runs after the restack)
+
+[merge-readiness/](merge-readiness/) holds one log per PR head, in five rounds.
+- The final round is on #2's L1 and L2 fixes and the rebased engine heads: `pr2-45d8a02`, `pr3-d59dfb4`, `pr5-663028a`,
+  `pr4-5f02368` and `pr6-91e73c9`. The engine runs use `lci-engine2.sh`, which waits without holding the shared lock.
+- The fourth round is on #2's evidence commit and the rebased engine heads: `pr2-23e7b38`, `pr3-180a7f8`,
+  `pr5-23cbe4d`, `pr4-d9bc5c0`, `pr6-c67a07e` and `pr7-6216f5a`.
+- The third round is on #2's F1 fix and the rebased engine heads: `pr2-bfb2fc0`, `pr3-2eac4aa`, `pr5-7748be7`,
+  `pr4-cf8b2b4` and `pr6-2a57e3f`.
+- Two runs did not pass and are kept as they are: `pr5-7748be7-run1-network-fail` (a download reset) and
+  `pr2-0e40d73` (the release gate's host-side `verify_upstream` resolved 26/27).
+- `pr2-a5846f6` is the first F1 commit.
+- The second round is `pr2-100549a`, `pr3-cbedf03`, `pr5-d5ca413`, `pr4-6da3f3f` and `pr6-b911a91`. The first round (`pr2-5df8462`, `pr3-53bb303`, `pr5-0ee9243`, `pr4-5483ea1` and `pr6-560c2d5`) was
+made after the first restack into the merge order #2 → #3 → #5 → #4 → #6 → #7, and is kept as superseded evidence. The harness is in [harness/merge-readiness/](harness/merge-readiness/).
+It is the same as before, plus an `origin_sha_match` row and a G8 classification (`g8_classify.sh`): G8 is BLOCKED
+only when GitHub's own check run shows the billing-lock annotation, and FAIL otherwise. Results and SHA checks are
+in [../merge-readiness.md](../merge-readiness.md).
