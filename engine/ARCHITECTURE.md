@@ -97,5 +97,5 @@ Nothing under `quran/`, `sources/` or the existing build scripts changes.
 |---|---|---|
 | Roots, lemmas, POS | Not implemented | The best-known complete dataset (Quranic Arabic Corpus) has a contradictory licence and is built on Tanzil 1.0.2; owner decision: not before written clarification |
 | Semantic search | Separate evaluation (P4) | Must be measured locally first; never required for lexical search |
-| REST API | Separate phase (P5) | Read-only, local only until a security review |
+| REST API | Implemented in P5 ([API.md](API.md)), loopback only | Read-only, local only until a security review for exposure |
 | Statistics | Implemented (P3) | [`stats.py`](stats.py), [STATISTICS.md](STATISTICS.md); each figure with an independent test |
