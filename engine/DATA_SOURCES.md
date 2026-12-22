@@ -39,6 +39,10 @@ Tanzil Uthmani **1.0.2**; the repository's source is **1.1**. See the engine's m
 (Uthmani, version 1.1), Tanzil Project, https://tanzil.net. They are CC BY 3.0 under the Tanzil terms, verbatim copies
 only, and are not covered by the engine's MIT licence. The questions and annotations in the same file are MIT.
 
+The engine's documentation, code comments, golden files and tests also hold isolated words and short phrases of the
+same Quran text, under the same Tanzil terms. Some carry the vowel marks in another Unicode order: they illustrate or
+test a rule and are not a source of the text.
+
 ## Evaluation-only inputs (P4, not used by the engine runtime)
 
 | Input | Version | Licence | Where |
