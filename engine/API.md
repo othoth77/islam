@@ -60,7 +60,7 @@ Errors: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Cod
 {
  "question": "البقرة 255",
  "quran": [{"ref": "2:255", "surah": 2, "ayah": 255, "surah_name_ar": "البقرة",
-            "text_original": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ...", "text_sha256": "f1f9b8cd...e3a"}],
+            "text_original": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ...", "text_sha256": "f1f9b8cd...e3a"}],
  "derived": {"references_requested": ["2:255"], "references_not_found": [], "query_words_norm": [],
              "word_levels": [], "ignored_words": [], "retrieval_method": null, "total_ayat_lexical": null, "returned": 1,
              "truncated": false,

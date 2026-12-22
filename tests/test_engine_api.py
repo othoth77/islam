@@ -692,5 +692,17 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(assistant.parse_question("آل عمران آية 7", self.SURAHS)["refs"], [(3, 7)])
 
 
+class DocumentationTests(unittest.TestCase):
+    def test_api_md_example_is_byte_identical_to_the_source(self):
+        """The `text_original` example in engine/API.md is the start of 2:255, code point for code point."""
+        doc = (REPO / "engine/API.md").read_text(encoding="utf-8")
+        quoted = re.findall(r'"text_original": "([^"]*) \.\.\."', doc)
+        self.assertEqual(len(quoted), 1)
+        xml = (REPO / "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml").read_text(encoding="utf-8")
+        sura = re.search(r'<sura index="2" .*?</sura>', xml, re.S).group()
+        ayah = re.search(r'<aya index="255" text="([^"]*)"', sura).group(1)
+        self.assertTrue(ayah.startswith(quoted[0] + " "))
+
+
 if __name__ == "__main__":
     unittest.main()
