@@ -48,6 +48,8 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`__init__.py`](__init__.py) | Pinned paths, sha256, counts, versions |
 | [`normalize.py`](normalize.py) | Normalisation rules (v4) and tokenisation; used for the index and for queries |
 | [`build_index.py`](build_index.py) | Verify sources, parse, validate, build the index, write the manifest, compare with the lock |
+| [`affix.py`](affix.py) | P2: optional HEURISTIC clitic mode over the index (separate from `search.MODES`; results marked `"heuristic": true`) |
+| [`stats.py`](stats.py) | P3: reproducible statistics from the index, JSON with the index `content_sha256` |
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
 
 ## Normalisation (v4)
@@ -96,4 +98,4 @@ Nothing under `quran/`, `sources/` or the existing build scripts changes.
 | Roots, lemmas, POS | Not implemented | The best-known complete dataset (Quranic Arabic Corpus) has a contradictory licence and is built on Tanzil 1.0.2; owner decision: not before written clarification |
 | Semantic search | Separate evaluation (P4) | Must be measured locally first; never required for lexical search |
 | REST API | Separate phase (P5) | Read-only, local only until a security review |
-| Statistics | Separate phase (P3) | Counts computed from the index, each with a test |
+| Statistics | Implemented (P3) | [`stats.py`](stats.py), [STATISTICS.md](STATISTICS.md); each figure with an independent test |

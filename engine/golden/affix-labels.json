@@ -1,0 +1,278 @@
+{
+ "schema": 1,
+ "title": "Hand labels for the HEURISTIC affix mode (engine/affix.py), used to measure over- and under-matching",
+ "labelled_by": "AI agent (A4), 2026-12-20, from each matched form read in its ayah. Not a scholarly or linguistic review.",
+ "affix_version": 1,
+ "min_stem": 2,
+ "definitions": {
+  "true_forms": "matched forms that are the core word with attached clitics",
+  "false_forms": "matched forms that are a different word (over-matching)",
+  "missed_forms": "forms in the text that are the core word with an affix the rules do not handle (under-matching); examples found by inspection, NOT exhaustive: missed counts are lower bounds",
+  "measured": "heuristic_ayat and exact_word_ayat as returned; ayat_only_via_false_forms = ayat reached only through false forms; ayat_only_via_missed_forms = ayat containing the word only in a missed form"
+ },
+ "cores": [
+  {
+   "core": "رحمة",
+   "true_forms": [
+    "الرحمة",
+    "برحمة",
+    "برحمتك",
+    "برحمتنا",
+    "برحمته",
+    "رحمة",
+    "رحمتك",
+    "رحمتنا",
+    "رحمته",
+    "رحمتي",
+    "لرحمة",
+    "وبرحمته",
+    "ورحمة",
+    "ورحمته",
+    "ورحمتي"
+   ],
+   "false_forms": [],
+   "false_form_reasons": {},
+   "missed_forms": [
+    "رحمت",
+    "ورحمت"
+   ],
+   "note": "Uthmani open teh without a suffix (رَحْمَتَ) is not mapped to ة: under-match.",
+   "measured": {
+    "heuristic_ayat": 107,
+    "exact_word_ayat": 34,
+    "ayat_only_via_false_forms": 0,
+    "ayat_only_via_missed_forms": 6
+   }
+  },
+  {
+   "core": "الله",
+   "true_forms": [
+    "الله",
+    "بالله",
+    "فالله",
+    "فلله",
+    "لله",
+    "والله",
+    "ولله"
+   ],
+   "false_forms": [],
+   "false_form_reasons": {},
+   "missed_forms": [
+    "تالله",
+    "وتالله",
+    "ابالله",
+    "اللهم"
+   ],
+   "note": "Oath تـ, interrogative أ and vocative ـم are not handled: under-match.",
+   "measured": {
+    "heuristic_ayat": 1812,
+    "exact_word_ayat": 1567,
+    "ayat_only_via_false_forms": 0,
+    "ayat_only_via_missed_forms": 13
+   }
+  },
+  {
+   "core": "اله",
+   "true_forms": [
+    "اله",
+    "الهك",
+    "الهكم",
+    "الهه",
+    "فالهكم",
+    "واله",
+    "والهكم",
+    "والهنا"
+   ],
+   "false_forms": [
+    "فلله",
+    "لله",
+    "ولله"
+   ],
+   "false_form_reasons": {
+    "لله": "ل + الله read as ل + اله (contraction rule)",
+    "فلله": "ف + ل + الله, same",
+    "ولله": "و + ل + الله, same"
+   },
+   "missed_forms": [
+    "الها"
+   ],
+   "note": "The لل contraction makes لله match the core اله (false positives); accusative tanwin alef (إِلَـٰهًا) is not handled.",
+   "measured": {
+    "heuristic_ayat": 223,
+    "exact_word_ayat": 72,
+    "ayat_only_via_false_forms": 144,
+    "ayat_only_via_missed_forms": 13
+   }
+  },
+  {
+   "core": "ارض",
+   "true_forms": [
+    "ارض",
+    "ارضكم",
+    "ارضنا",
+    "ارضهم",
+    "ارضي",
+    "الارض",
+    "وارض",
+    "والارض",
+    "وللارض"
+   ],
+   "false_forms": [
+    "فارض"
+   ],
+   "false_form_reasons": {
+    "فارض": "فَارِضٌ (2:68, an old cow): ف is a root letter, not the conjunction"
+   },
+   "missed_forms": [
+    "ارضا",
+    "وارضا",
+    "يارض"
+   ],
+   "note": "Root letter read as a clitic (false positive); tanwin alef and vocative يا not handled.",
+   "measured": {
+    "heuristic_ayat": 439,
+    "exact_word_ayat": 4,
+    "ayat_only_via_false_forms": 1,
+    "ayat_only_via_missed_forms": 2
+   }
+  },
+  {
+   "core": "قوم",
+   "true_forms": [
+    "القوم",
+    "بقوم",
+    "قوم",
+    "قومك",
+    "قومنا",
+    "قومه",
+    "قومها",
+    "قومهم",
+    "قومي",
+    "لقوم",
+    "لقومكما",
+    "لقومه",
+    "لقومهم",
+    "للقوم",
+    "وقوم",
+    "وقومك",
+    "وقومه",
+    "وقومها",
+    "وقومهم",
+    "وقومهما",
+    "ولقومك"
+   ],
+   "false_forms": [],
+   "false_form_reasons": {},
+   "missed_forms": [
+    "قوما",
+    "يقومنا"
+   ],
+   "note": "Tanwin alef and vocative يا not handled (يَـٰقَوْمَنَآ 46:30-31); vocative يَـٰقَوْمِ normalises to يقوم, a homograph of يَقُومُ, and is not listed.",
+   "measured": {
+    "heuristic_ayat": 274,
+    "exact_word_ayat": 73,
+    "ayat_only_via_false_forms": 0,
+    "ayat_only_via_missed_forms": 38
+   }
+  },
+  {
+   "core": "رب",
+   "true_forms": [
+    "الربك",
+    "برب",
+    "بربك",
+    "بربكم",
+    "بربنا",
+    "بربه",
+    "بربهم",
+    "بربي",
+    "رب",
+    "ربك",
+    "ربكم",
+    "ربكما",
+    "ربنا",
+    "ربه",
+    "ربها",
+    "ربهم",
+    "ربهما",
+    "ربي",
+    "فربكم",
+    "لرب",
+    "لربك",
+    "لربكم",
+    "لربه",
+    "لربها",
+    "لربهم",
+    "ورب",
+    "وربك",
+    "وربكم",
+    "وربنا",
+    "وربي",
+    "ولربك"
+   ],
+   "false_forms": [
+    "كرب"
+   ],
+   "false_form_reasons": {
+    "كرب": "كَرْبٍ (6:64, distress): ك is a root letter, not the particle"
+   },
+   "missed_forms": [
+    "فورب",
+    "فوربك"
+   ],
+   "note": "Two-letter core: root letters read as clitics; the chain ف + و (oath) is not in the rules. الربك (37:149 أَلِرَبِّكَ) is the right word reached through a wrong reading: the heuristic reports article ال + ربك, the text is interrogative أ + ل + ربك.",
+   "measured": {
+    "heuristic_ayat": 858,
+    "exact_word_ayat": 124,
+    "ayat_only_via_false_forms": 1,
+    "ayat_only_via_missed_forms": 3
+   }
+  },
+  {
+   "core": "نار",
+   "true_forms": [
+    "النار",
+    "فالنار",
+    "نار",
+    "والنار"
+   ],
+   "false_forms": [],
+   "false_form_reasons": {},
+   "missed_forms": [
+    "نارا",
+    "ينار"
+   ],
+   "note": "Tanwin alef and vocative يا (يَـٰنَارُ 21:69) not handled.",
+   "measured": {
+    "heuristic_ayat": 122,
+    "exact_word_ayat": 20,
+    "ayat_only_via_false_forms": 0,
+    "ayat_only_via_missed_forms": 16
+   }
+  },
+  {
+   "core": "الناس",
+   "true_forms": [
+    "الناس",
+    "بالناس",
+    "للناس",
+    "والناس"
+   ],
+   "false_forms": [],
+   "false_form_reasons": {},
+   "missed_forms": [],
+   "note": "Article-initial core: ب, ل (contracted لل) and و readings.",
+   "measured": {
+    "heuristic_ayat": 225,
+    "exact_word_ayat": 172,
+    "ayat_only_via_false_forms": 0,
+    "ayat_only_via_missed_forms": 0
+   }
+  }
+ ],
+ "totals": {
+  "true_forms": 99,
+  "false_forms": 5,
+  "missed_forms": 16
+ }
+}
