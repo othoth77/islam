@@ -21,8 +21,9 @@ Nothing under `quran/`, `sources/` or the licence files changed. Nothing was mer
 **Correction (2026-12-21).** A later review of the whole stack showed that reading blobs closes the hidden-copy cases
 only for UTF-8 text. A quarantined text committed as UTF-16 and hidden with skip-worktree behind a harmless working
 copy still passes check_sources in that checkout; a fresh clone, as in CI, catches it. File names are not scanned
-either. Both are low-severity and open: see L1 and L2 in [merge-readiness.md](merge-readiness.md). Read the review
-rounds and tests below with that limit.
+either. Both were fixed later on #2 (`df7fee8`, `45d8a02`), with a related
+gap for UTF-16 without a byte-order mark: see [merge-readiness.md](merge-readiness.md). The review rounds and tests below
+are for the commits they name, before those fixes.
 
 ## Commits on PR #2 (`v1-trust-audit`)
 

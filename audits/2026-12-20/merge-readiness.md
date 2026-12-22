@@ -8,12 +8,12 @@ was merged, tagged, released or deployed.** Local CI is not GitHub CI, and no Gi
 
 | Order | PR | Branch ← base | Head tested | Tests | 12 checks | Release gate | Review |
 |---|---|---|---|---|---|---|---|
-| 1 | [#2](https://github.com/othoth77/islam/pull/2) | `v1-trust-audit` ← `main` | `23e7b38` | 91 | PASS | G1–G7 PASS, **G8 BLOCKED** | earlier history: eight re-review rounds by the #2 session, APPROVE on `be6df8e`; F1 fix (`a5846f6`, `0e40d73`, `bfb2fc0`): CHANGES REQUESTED, then APPROVE WITH NITS, then APPROVE ([f1-leak-check-fix.md](f1-leak-check-fix.md)); stack review: APPROVE WITH CONDITIONS (L1, L2) |
-| 2 | [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` ← `v1-trust-audit` | `180a7f8` | 139 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restacks APPROVE (the third adds the F1 end-to-end test); stack review: APPROVE |
-| 3 | [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` ← `engine/p1-core` | `23cbe4d` | 162 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE |
-| 4 | [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` ← `engine/p2-p3-quality-stats` | `d9bc5c0` | 209 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restacks APPROVE; stack review: APPROVE |
-| 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `c67a07e` | 210 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE WITH CONDITIONS (L3) |
-| 6 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` ← `engine/p4-semantic-eval` | `6216f5a`, then this update (see the PR comment) | 210 | PASS on `6216f5a` | G1–G7 PASS, **G8 BLOCKED** | changes only `audits/`; stack review: APPROVE WITH CONDITIONS (L4, addressed by this update) |
+| 1 | [#2](https://github.com/othoth77/islam/pull/2) | `v1-trust-audit` ← `main` | `45d8a02` | 96 | PASS | G1–G7 PASS, **G8 BLOCKED** | earlier history: eight re-review rounds by the #2 session, APPROVE on `be6df8e`; F1 fix (`a5846f6`, `0e40d73`, `bfb2fc0`): CHANGES REQUESTED, then APPROVE WITH NITS, then APPROVE ([f1-leak-check-fix.md](f1-leak-check-fix.md)); stack review: APPROVE WITH CONDITIONS (L1, L2); fixes (`df7fee8`, `45d8a02`): APPROVE |
+| 2 | [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` ← `v1-trust-audit` | `d59dfb4` | 144 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restacks APPROVE (the third adds the F1 end-to-end test); stack review: APPROVE; fifth restack: APPROVE |
+| 3 | [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` ← `engine/p1-core` | `663028a` | 167 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE; fifth restack: APPROVE |
+| 4 | [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` ← `engine/p2-p3-quality-stats` | `5f02368` | 215 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE WITH NITS; restacks APPROVE; stack review: APPROVE; fifth restack and N1 fix: APPROVE |
+| 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `91e73c9` | 216 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE WITH CONDITIONS (L3); fifth restack, L3 and N1 fixes: APPROVE |
+| 6 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` ← `engine/p4-semantic-eval` | this update (see the PR comment) | see the PR comment | see the PR comment | see the PR comment | changes only `audits/`; review of `3374433`: APPROVE WITH CONDITIONS (record the current heads, done by this update) |
 
 All six PRs show `MERGEABLE` on GitHub. A head that contains its own Local CI log cannot exist, so #7's own run is
 recorded in a PR comment rather than in this file.
@@ -22,7 +22,36 @@ recorded in a PR comment rather than in this file.
 id 15368). Each run has conclusion `failure` and one annotation: "The job was not started because your account is
 locked due to a billing issue." No job ran. The release gate itself still exits 1 and refuses release v1.0.0.
 
-## Fourth restack: onto #2's evidence commit (`bfb2fc0` → `23e7b38`)
+## Fifth restack: review findings fixed (`23e7b38` → `45d8a02`)
+
+The owner answered "Fix all three" for L1, L2 and L3. The #2 session received that answer and fixed L1 and L2 on #2,
+in `df7fee8` and `45d8a02` (reviewed: APPROVE). The engine branches were rebased onto `45d8a02` and pushed with
+`--force-with-lease`. The old heads are kept as `refs/backup/pre-restack5-20261221/*`.
+
+| PR | Before | After | What changed |
+|---|---|---|---|
+| #3 | `180a7f8` | `d59dfb4` | 13 commits. Conflict in `scripts/check_sources.py` in two of them, resolved by keeping #2's new content and size rules and #3's local-output skip and tracked-file check. Net change in every other file identical |
+| #5 | `23cbe4d` | `663028a` | 5 commits, all `=` in `git range-diff` |
+| #4 | `d9bc5c0` | `5f02368` | 8 commits, all `=`, plus the N1 fix |
+| #6 | `c67a07e` | `91e73c9` | 1 commit, `=`, plus the L3 and N1 fixes |
+| #7 | `f011281` | this update | 5 commits, all `=`, plus this update |
+
+`quran/` and `sources/` are identical to `45d8a02` on every head. The review of the rebased heads (arranged by the
+#2 session) gave APPROVE for #3, #5, #4 and #6.
+
+| Finding | PR | What it is | State |
+|---|---|---|---|
+| L1 (low) | #2 | Quarantined text committed as UTF-16 and hidden behind a harmless working copy, or hidden by a local `git replace` ref, passed check_sources in that checkout | **fixed** in `df7fee8` and `45d8a02`: the encoding, control-character, letter and size rules apply to HEAD and index blobs, and replace refs are ignored |
+| L2 (low) | #2 | File names were not scanned | **fixed** in `df7fee8`: tracked and addable paths may use only `A-Z a-z 0-9 . _ / -` |
+| UTF-16 without a byte-order mark | #2 | Missed by the stack review and found while fixing L1: a whole volume saved this way passed in a plain commit, even in a fresh clone, because its bytes are also valid UTF-8 | **fixed** in `df7fee8`: control characters are refused |
+| L3 (low) | #6 | The `LICENSES.md` row for `engine/` did not name the Tanzil quotes, nor the packages the evaluation container installs | **fixed** in `ea48be5`, completed by N1 |
+| N1 (low) | #4, #6 | The 2:255 example in `engine/API.md` had the right letters in a normalised code-point order, not Tanzil's bytes. The first L3 wording did not name the isolated Quran words and short phrases in documentation, golden files and tests | **fixed** in `5f02368` (with a test that pins the bytes) and `91e73c9` |
+| L4 (low) | #7 | This file and the engine report named superseded heads | fixed; the heads above are current |
+| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | **open** |
+| I2 (info) | #2 | `export-subst` is not refused, so text in a commit message can appear in `git archive` output | **open** |
+| Documented limit | #2 | Changing, inserting or dropping a letter every 47 letters or fewer defeats the leak check. The change can be invisible when rendered, such as a letter in a link target | **open**, recorded in `QUALITY_POLICY.md` section 4 |
+
+## Fourth restack: onto #2's evidence commit (`bfb2fc0` → `23e7b38`, superseded)
 
 The #2 session committed its own Local CI evidence for `bfb2fc0` as `23e7b38` (two files under `audits/2026-12-21/`,
 nothing else). On the owner's instruction, the engine branches were rebased onto it with no conflict and pushed with
@@ -42,6 +71,8 @@ and #4: APPROVE. #2, #6 and #7: APPROVE WITH CONDITIONS. The reviewer ran the va
 gate on every head, and confirmed that `quran/` and `sources/` are identical on all six and that 166/166
 `last_published` fingerprints match. It did not rerun the P4 model evaluation or scan the evaluation packages for
 CVEs.
+
+The states below are as of that review; the current ones are in the fifth-restack section.
 
 | Finding | PR | What it is | State |
 |---|---|---|---|
@@ -216,7 +247,28 @@ shows `enabled: false`. The repository is not registered.
 
 ## Results per run
 
-### Final runs (fourth restack, on `23e7b38`)
+### Final runs (fifth restack, on `45d8a02`)
+
+| PR | Commit (full) | Lock acquired (2026-12-22) | Gate at start | SHA before = after | GitHub branch = SHA before and after | `quran/`+`sources/` digest | Tests | Log |
+|---|---|---|---|---|---|---|---|---|
+| #2 | `45d8a02d076d8eca121e0094b964e508d7e9353b` | 00:15:16 | io 12.89, 19,270 MiB free | yes | yes | not part of this harness (C2 hashes 166/166 checked) | 96 | [pr2-45d8a02.log](local-ci/merge-readiness/pr2-45d8a02.log) |
+| #3 | `d59dfb4f6e71883bae1e635ab76e6c63bd334e12` | 04:58:01 | io 11.85, 16,751 MiB | yes | yes | `716f82fa…` before = after | 144 | [pr3-d59dfb4.log](local-ci/merge-readiness/pr3-d59dfb4.log) |
+| #5 | `663028a6d75675449b8d1b2c27fa877560ad8eb1` | 05:35:03 | io 2.80, 16,911 MiB | yes | yes | `716f82fa…` before = after | 167 | [pr5-663028a.log](local-ci/merge-readiness/pr5-663028a.log) |
+| #4 | `5f02368c6c3b396c8ce47c3e10c4595a03cb1669` | 06:07:27 | io 4.30, 16,501 MiB | yes | yes | `716f82fa…` before = after | 215 | [pr4-5f02368.log](local-ci/merge-readiness/pr4-5f02368.log) |
+| #6 | `91e73c9ce2211ae8fb5028f3062704799307538a` | 06:34:30 | io 4.70, 16,857 MiB | yes | yes | `716f82fa…` before = after | 216 | [pr6-91e73c9.log](local-ci/merge-readiness/pr6-91e73c9.log) |
+
+Every check returned exit 0 in these five runs. The release gate exits 1 with G1–G7 PASS and G8 BLOCKED. #2's run was
+made by the #2 session with its own harness, whose summary prints `FAIL (exit 1)` for the gate; the only failing gate
+is G8. Its log is stored unmodified (sha256 `eedbbe8269e386e8b0cfde63f1461c69077999fbf6a7c50610d2ed97ba95993a`).
+
+**Harness change.** The first run on #3 held the shared heavy lock for about 20 minutes while it only waited for disk
+pressure to drop, which blocked other jobs. It was stopped before any check started. The engine harness
+([lci-engine2.sh](local-ci/harness/merge-readiness/lci-engine2.sh)) now waits without holding the lock, re-checks once it
+has it, and gives up after 3 hours. The limits (io avg60 ≤ 20, 4,096 MiB free) and the checks are unchanged. The next attempt on #3 reached the
+3-hour limit without running a check, and the one after it is the run above. None of the attempts that ran no check
+counts as a result.
+
+### Fourth-round runs (on `23e7b38`, superseded)
 
 The harnesses are unchanged.
 
@@ -311,7 +363,7 @@ decision alone.
 
 ## Merge procedure for the owner (not executed)
 
-1. Restore GitHub Actions (billing), and let `validate` run on #2's head `23e7b38`. Then merge #2 into `main`.
+1. Restore GitHub Actions (billing), and let `validate` run on #2's head `45d8a02`. Then merge #2 into `main`.
 2. Use **Create a merge commit**, or Rebase and merge, for each PR, not Squash. A squash would make the next PR's
    diff against `main` show the squashed commits again.
 3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Then let

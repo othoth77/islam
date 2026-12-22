@@ -21,17 +21,17 @@ review are outside what this work could do or claim.
 
 ## Pull requests and commits
 
-The PRs form one linear stack on #2 (the V1 trust audit, head `23e7b38`, after the owner-approved F1 fix), which is not merged:
+The PRs form one linear stack on #2 (the V1 trust audit, head `45d8a02`, after the owner-approved F1, L1 and L2 fixes), which is not merged:
 #2 ← #3 ← #5 ← #4 ← #6 ← #7. Each PR's base is the previous PR's branch (restacked on 2026-12-20, then rebased onto
 #2's final head; see [merge-readiness.md](merge-readiness.md)).
 
 | PR | Branch | Head | Commits | Content |
 |---|---|---|---|---|
-| [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` | `180a7f8` (was `2eac4aa`, `cbedf03`, `53bb303`) | 13 | P1: index, normalisation, search, integrity, lock, docs, MIT licence |
-| [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` | `23cbe4d` (was `7748be7`, `d5ca413`, `0ee9243`) | 5 | P2 and P3: golden queries, affix heuristic, statistics |
-| [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` | `d9bc5c0` (was `cf8b2b4`, `6da3f3f`, `5483ea1`, `1096da2`) | 8 | P5: local API, cite-only assistant, page |
-| [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `c67a07e` (was `2a57e3f`, `b911a91`, `560c2d5`, `e3bcea0`) | 1 (squashed, see Risks) | P4: semantic evaluation (no model added) |
-| [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` | see PR | 5 | this file, the Local CI logs and harness, merge-readiness evidence |
+| [#3](https://github.com/othoth77/islam/pull/3) | `engine/p1-core` | `d59dfb4` (was `180a7f8`, `2eac4aa`, `cbedf03`, `53bb303`) | 13 | P1: index, normalisation, search, integrity, lock, docs, MIT licence |
+| [#5](https://github.com/othoth77/islam/pull/5) | `engine/p2-p3-quality-stats` | `663028a` (was `23cbe4d`, `7748be7`, `d5ca413`, `0ee9243`) | 5 | P2 and P3: golden queries, affix heuristic, statistics |
+| [#4](https://github.com/othoth77/islam/pull/4) | `engine/p5-api` | `5f02368` (was `d9bc5c0`, `cf8b2b4`, `6da3f3f`, `5483ea1`, `1096da2`) | 9 | P5: local API, cite-only assistant, page |
+| [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `91e73c9` (was `c67a07e`, `2a57e3f`, `b911a91`, `560c2d5`, `e3bcea0`) | 3 (P4 itself squashed into one, see Risks) | P4: semantic evaluation (no model added) |
+| [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` | see PR | 6 | this file, the Local CI logs and harness, merge-readiness evidence |
 
 Merge order, if the owner approves: #2 → #3 → #5 → #4 → #6 → #7. The stack was rebased into that order so that
 each merge applies without conflict; the shared lines in `engine/CHANGELOG.md`, `engine/ARCHITECTURE.md` and
@@ -114,9 +114,9 @@ finding has a response row (change and test) in the stored review.
 **Local CI** (the owner's host, MLCI Direct primitives: shared heavy lock, rootless podman, `--network=none`
 except the upstream check; the project is **not registered** and nothing was changed in its configuration):
 
-Final runs, after the fourth restack, on the head of every PR (2026-12-21; evidence and SHA checks in
-[merge-readiness.md](merge-readiness.md)): all 12 checks PASS on #2 `23e7b38`, #3 `180a7f8`, #5 `23cbe4d`,
-#4 `d9bc5c0` and #6 `c67a07e` (91, 139, 162, 209 and 210 tests); release gate G1–G7 PASS and **G8 BLOCKED** (GitHub Actions did not start: billing
+Final runs, after the fifth restack, on the head of every PR (2026-12-22; evidence and SHA checks in
+[merge-readiness.md](merge-readiness.md)): all 12 checks PASS on #2 `45d8a02`, #3 `d59dfb4`, #5 `663028a`,
+#4 `5f02368` and #6 `91e73c9` (96, 144, 167, 215 and 216 tests); release gate G1–G7 PASS and **G8 BLOCKED** (GitHub Actions did not start: billing
 lock), so the release stays refused. #7's own head is covered in its PR comment.
 
 Earlier runs, before the restacks (superseded heads):
