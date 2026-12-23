@@ -28,7 +28,7 @@
 - Fixed: `affix` checks `limit` and `offset` like the other modes.
 - `verify_upstream.py` retries transient network errors only (3 attempts per file, 10 retries per run), https only, 64 MB per file;
   the importer refuses to delete folders it did not write; `backup.py` accepts relative folders on Python 3.10 and 3.11.
-- `stats --out` replaces a hard link instead of writing through it.
+- `stats --out` replaces a hard link instead of writing through it, keeps the file mode, and refuses devices, pipes and folders.
 - Documentation: Arabic [user guide](USER_GUIDE.ar.md), [developer guide](DEVELOPER_GUIDE.md), restore checklist and list of what is
   untested in [OPERATIONS.md](OPERATIONS.md), module and test tables completed.
 - Heavy tests of this round are postponed: [list](../audits/2026-12-23/build-round/deferred-tests.md).

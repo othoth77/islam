@@ -54,7 +54,7 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
 | [`spelling.py`](spelling.py) | Optional derived modern-spelling mode, separate from `search.MODES`, served as `mode=modern`; see [`SPELLING.md`](SPELLING.md). Its keys exist in memory only: index, schema, lock and normalisation are unchanged |
 | [`rank.py`](rank.py) | Ranked any-word search, separate from `search.MODES`, served as `mode=ranked`; a score is lexical closeness, not relevance. Has its own validator |
-| [`provenance.py`](provenance.py) | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files; writes nothing |
+| [`provenance.py`](provenance.py) | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files. Writes nothing in the repository; `--all` also builds a temporary index outside it and removes it |
 | [`assistant.py`](assistant.py) | P5: cite-only assistant, and the validators that check the answers of the API routes |
 | [`api.py`](api.py) | P5: read-only HTTP API on loopback. `App.handle` holds the request logic; `http.server` is a thin adapter around it |
 | [`openapi.py`](openapi.py) | P5: the OpenAPI 3.1 description, built from the API's own route, mode and error tables. A difference from the validators' key sets stops the server from starting |

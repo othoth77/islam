@@ -27,6 +27,10 @@ Rules:
 | D-14 | `build/api` at `36e6f67`: `engine/openapi.py` | `/openapi.json` checked by an independent OpenAPI 3.1 validator | Needs a third-party tool that the project does not use | network | NOT RUN |
 | D-15 | `build/spelling` at `ff1ab77`: modern-spelling mode; changes to `search.py` and `affix.py` | `python3 -m unittest tests.test_engine_spelling tests.test_engine_search_modes tests.test_engine tests.test_engine_quality tests.test_engine_stats tests.test_engine_api` | Owner's decision | none | NOT RUN |
 | D-16 | `build/spelling` at `ff1ab77` with the reference set of `build/ranking` | Comparison of `engine.spelling` with all 99 entries of `engine/golden/modern-spelling.json`; no committed test exists yet | The two were on separate branches | none | NOT RUN |
+| D-17 | `build/security` at `838aa86`: download retries, time and size limits, redirects | `scripts/verify_upstream.py` against the real 27 files; so far it has run against fake servers only | The owner postponed the downloads | network, shared lock | NOT RUN |
+| D-18 | `build/security`: `backup.py`, `import_openiti.py`, `stats.py`, example unit | `python3 -m unittest tests.test_backup tests.test_validators tests.test_engine_stats`; the unit loaded by systemd | Only parts were run | none | NOT RUN |
+| D-19 | `build/provenance` at `862d740`: evidence tool | `scripts/validate_quran.py`, `python3 -m engine.build_index --check`, `tests.test_engine_provenance` on the merged commit | Owner's decision | none | NOT RUN |
+| D-20 | `build/api-modes` at `060f5e5`: `modern` and `ranked` over HTTP; start-up is slower (about 2.6 s instead of 1.0 s) | The whole of `tests.test_engine_api`, `ShutdownTests` first; benchmark and soak test (D-11, D-12) with both modes | Owner's decision | shared lock for the benchmark | NOT RUN |
 
 ## What is known about D-01
 
