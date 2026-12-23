@@ -525,7 +525,7 @@ def validate_answer(con, payload: dict, question: str | None = None, limit: int 
             if words or matches:
                 errors.append(f"{p}: an explicit reference carries no words or spans")
             continue
-        if not words or not matches or len(set(words)) != len(words) or any(w not in word_level for w in words):
+        if not words or not _distinct_spans(matches, MATCH_KEYS) or len(set(words)) != len(words) or any(w not in word_level for w in words):
             errors.append(f"{p}: a lexical citation needs spans and words taken from the question")
             continue
         pairs = [(w, word_level[w]) for w in words]
@@ -557,6 +557,20 @@ def _expected_level(plan: list[tuple[str, str]], mode: str) -> str:
     return LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed"
 
 
+def _check_count(src: VerifiedText, total: object, returned: int, limit: int, offset: int) -> list[str]:
+    if not _is_int(total) or not 0 <= total <= len(src.ayat):
+        return ["search: total_ayat is not a possible count"]
+    if returned != min(limit, max(0, total - offset)):
+        return ["search: the number of results does not fit total_ayat, limit and offset"]
+    return []
+
+
+def _distinct_spans(matches: list, keys: frozenset) -> bool:
+    """At least one match, each with exactly these keys, and no span twice. Read after validate_citations."""
+    return bool(matches) and all(isinstance(m, dict) and set(m) == keys for m in matches) and \
+        len({(m["start"], m["end"]) for m in matches}) == len(matches)
+
+
 def validate_search(con, payload: dict, query: str, mode: str, limit: int, offset: int) -> list[str]:
     """Closed schema and values of a /search response for the given request parameters.
 
@@ -582,46 +596,52 @@ def validate_search(con, payload: dict, query: str, mode: str, limit: int, offse
     errors += _check_items(src, results, SEARCH_RESULT_KEYS, "search.results")
     if errors:
         return errors
-    total = payload["total_ayat"]
-    if not _is_int(total) or not 0 <= total <= len(src.ayat):
-        errors.append("search: total_ayat is not a possible count")
-    elif len(results) != min(limit, max(0, total - offset)):
-        errors.append("search: the number of results does not fit total_ayat, limit and offset")
+    errors += _check_count(src, payload["total_ayat"], len(results), limit, offset)
     keys = [(r["surah"], r["ayah"]) for r in results]
     if keys != sorted(keys):
         errors.append("search: results are not in mushaf order")
     for i, r in enumerate(results):
         ms = r["matches"]
-        if not ms or any(not isinstance(m, dict) or set(m) != MATCH_KEYS for m in ms):
-            errors.append(f"search.results[{i}]: a hit must carry at least one span")
+        if not _distinct_spans(ms, MATCH_KEYS):
+            errors.append(f"search.results[{i}]: a hit must carry at least one span, each once")
         elif any(not _span_matches(m["form_original"], plan, mode, q) for m in ms):
             errors.append(f"search.results[{i}]: a span does not match the query")
     return errors
 
 
-def validate_optional_mode(con, payload: dict, mode: str, limit: int, check: Callable) -> list[str]:
+def validate_optional_mode(con, payload: dict, query: str, mode: str, limit: int, offset: int,
+                           extra: tuple, check: Callable) -> list[str]:
     """A /search response of a mode that lives in its own module.
 
-    The API adds ``limit``, ``attribution`` and each result's ``surah_name_ar`` to what the module returned. These
-    are checked here; the rest, as the module returned it, goes to its own closed validator ``check(src, payload)``.
+    ``extra`` holds the names of the fields the mode adds to the response, to each result and to each match. The key
+    sets are closed here, and so are the request's values, the fixed texts, the references and the counts, whatever
+    the module's validator does. Then the response as the module returned it, without what the API adds (``limit``,
+    ``attribution``, ``surah_name_ar``), goes to that closed validator, ``check(src, payload)``.
     """
     src = _source(con)
     errors = validate_citations(src, payload)
-    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list) or \
-            not all(isinstance(r, dict) for r in payload["results"]):
-        return errors + ["search: not a search response"]
-    if payload.get("mode") != mode or mode in MODES:
+    top, row, match = (frozenset(x) for x in extra)
+    if not isinstance(payload, dict) or set(payload) != SEARCH_KEYS | top:
+        return errors + ["search: keys differ from the mode's closed schema"]
+    if payload["mode"] != mode or mode in MODES:
         errors.append("search: the response is not labelled with the requested optional mode")
-    if not _same(payload.get("limit"), limit) or payload.get("attribution") != TANZIL_ATTRIBUTION:
-        errors.append("search: limit or attribution is not the expected one")
-    for i, r in enumerate(payload["results"]):
-        ref = _ref(r.get("ref"))
-        if ref is None or ref[0] not in src.names or r.get("surah_name_ar") != src.names[ref[0]][0]:
-            errors.append(f"search.results[{i}]: surah_name_ar differs from the index")
+    if not (_same(payload["query"], query.strip()) and _same(payload["limit"], limit) and
+            _same(payload["offset"], offset)):
+        errors.append("search: query, limit or offset differ from the request")
+    if not _fixed_texts(payload):
+        errors.append("search: notice or attribution text was altered")
+    results = payload["results"]
+    errors += _check_items(src, results, SEARCH_RESULT_KEYS | row, "search.results")
+    if errors:
+        return errors
+    errors += _check_count(src, payload["total_ayat"], len(results), limit, offset)
+    for i, r in enumerate(results):
+        if not _distinct_spans(r["matches"], MATCH_KEYS | match):
+            errors.append(f"search.results[{i}]: a hit must carry distinct spans with the mode's closed fields")
     if errors:
         return errors
     own = {k: v for k, v in payload.items() if k not in ("limit", "attribution")}
-    own["results"] = [{k: v for k, v in r.items() if k != "surah_name_ar"} for r in payload["results"]]
+    own["results"] = [{k: v for k, v in r.items() if k != "surah_name_ar"} for r in results]
     return list(check(src, own))
 
 

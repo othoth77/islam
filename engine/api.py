@@ -73,6 +73,7 @@ EXACT_MIN_LETTERS = 2        # exact mode: base letters required after removing 
 EXACT_MAX_CANDIDATES = 1000  # exact mode: refuse queries whose substring occurs in more ayat (cost bound)
 EXPENSIVE_SLOTS = 2          # concurrent /search and /assistant requests; more wait up to EXPENSIVE_WAIT
 EXPENSIVE_WAIT = 2.0         # seconds, then 503
+STATS_WAIT = 5.0             # seconds a first /stats request waits for another one's computation, then 503
 DEADLINE = 10.0              # seconds: total lifetime of one connection (headers, handling, response)
 READ_TIMEOUT = 5.0           # seconds: one socket read
 MAX_CONNECTIONS = 32         # concurrent connections (handler threads); more get 503 at once
@@ -198,7 +199,8 @@ class SearchMode(NamedTuple):
 
     A mode of engine.search leaves ``validate`` None and is checked by assistant.validate_search. An optional mode
     lives in its own module and names its own closed validator, which gets the response as ``run`` returned it, and
-    describes the fields it adds or changes (JSON schemas) for /openapi.json."""
+    names every field it adds or changes, with its JSON schema: /openapi.json shows them, and a response with any
+    other field is withheld (assistant.validate_optional_mode)."""
     about: str
     run: Callable[[object, str, int, int], dict]             # (con, query, limit, offset)
     check: Callable[[str], None] | None = None               # refuse a query before it takes a search slot
@@ -473,7 +475,10 @@ class App:
     def _search(self, q: str, mode: str, limit: int, offset: int):
         m = SEARCH_MODES[mode]
         if m.check:
-            m.check(q)
+            try:
+                m.check(q)
+            except SearchError as e:
+                raise ApiError("bad_query", str(e)) from None
 
         def run(con):
             res = m.run(con, q, limit, offset)
@@ -486,7 +491,8 @@ class App:
         if m.validate is None:
             return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset))
         return self._emit(payload, lambda v, p: assistant.validate_optional_mode(
-            v, p, mode, limit, lambda src, own: m.validate(src, own, q, limit, offset)))
+            v, p, q, mode, limit, offset, (m.schema, m.result_schema, m.match_schema),
+            lambda src, own: m.validate(src, own, q, limit, offset)))
 
     def _ayah(self, s: int, a: int):
         def run(con):
@@ -536,12 +542,14 @@ class App:
                     "revelation": full["revelation"],
                     "surahs": [{k: x[k] for k in assistant.STATS_SURAH_KEYS} for x in full["surahs"]]}
 
-        def once():
-            with self.stats_lock:
+        if self.stats is None:  # the lock before the slot: requests that only wait do not keep a search out
+            if not self.stats_lock.acquire(timeout=STATS_WAIT):
+                raise ApiError("busy", "the counts are being computed; retry")
+            try:
                 if self.stats is None:
-                    self.stats = self._with_index(run)
-        if self.stats is None:
-            self._expensive(once)
+                    self.stats = self._expensive(lambda: self._with_index(run))
+            finally:
+                self.stats_lock.release()
         self._check_pinned()
         return self._emit(dict(self.stats), assistant.validate_stats)
 

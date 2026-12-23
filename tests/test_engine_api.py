@@ -591,6 +591,63 @@ class ApiServerTests(unittest.TestCase):
             d, _, _ = self.get_json("/stats", 500)
             self.assertEqual(d["error"]["code"], "citation_validation_failed")
 
+    def test_waiting_for_stats_takes_no_search_slot(self):
+        """Review L1: while one request computes the counts, others wait without holding the second slot."""
+        app, inside, go = self.srv.app, threading.Event(), threading.Event()
+        real = stats.compute
+
+        def slow(*a, **k):
+            inside.set()
+            go.wait(8)
+            return real(*a, **k)
+        with mock.patch.object(app, "stats", None), mock.patch.object(stats, "compute", slow), \
+                mock.patch.object(api, "EXPENSIVE_WAIT", 0.2):
+            threads = [threading.Thread(target=self.req, args=("/stats",)) for _ in range(4)]
+            try:
+                threads[0].start()
+                self.assertTrue(inside.wait(5))
+                for t in threads[1:]:
+                    t.start()
+                time.sleep(0.3)
+                self.get_json("/search?q=" + quote("يعقلون"))
+                with mock.patch.object(api, "STATS_WAIT", 0.05):
+                    self.assertEqual(self.get_json("/stats", 503)[0]["error"]["code"], "busy")
+            finally:
+                go.set()
+                for t in threads:
+                    if t.ident:
+                        t.join()
+
+    def test_cached_stats_still_need_the_verified_index(self):
+        copy_db = self.tmp / "stats-pinned.sqlite"
+        shutil.copy(self.db, copy_db)
+        app = api.App(copy_db, None)
+        self.assertEqual(app.handle("GET", "/stats")[0], 200)
+        self.assertIsNotNone(app.stats)
+        shutil.copy(self.db, self.tmp / "stats-other.sqlite")
+        (self.tmp / "stats-other.sqlite").replace(copy_db)
+        status, _, body = app.handle("GET", "/stats")
+        self.assertEqual((status, json.loads(body)["error"]["code"]), (503, "index_changed"))
+
+    def test_a_span_given_twice_is_refused(self):
+        v, q = self.srv.app.verified, "يعقلون"
+        d, _, _ = self.get_json("/search?limit=1&q=" + quote(q))
+        d["results"][0]["matches"] *= 2
+        self.assertTrue(assistant.validate_search(v, d, q, "word", 1, 0))
+        d, _, _ = self.get_json("/assistant?limit=1&q=" + quote(q))
+        d["derived"]["citations"][0]["matches"] *= 2
+        self.assertTrue(assistant.validate_answer(v, d, q, 1))
+
+    def test_explicit_reference_must_be_marked(self):
+        """2:44 is asked for and also holds the word: dropping the mark 'explicit_reference' alone is refused."""
+        v, q = self.srv.app.verified, "2:44 تعقلون"
+        d, _, _ = self.get_json("/assistant?limit=50&q=" + quote(q))
+        cite = d["derived"]["citations"][0]
+        self.assertEqual(cite["retrieved_by"], ["explicit_reference", "lexical_all_words"])
+        cite["retrieved_by"].remove("explicit_reference")
+        self.assertEqual(assistant.validate_answer(v, d, q, 50),
+                         ["answer: an ayah asked for by reference is not marked as such"])
+
     def test_health_payload_is_closed(self):
         d, _, _ = self.get_json("/health")
         v = self.srv.app.verified
@@ -778,7 +835,9 @@ class ApiServerTests(unittest.TestCase):
             v = self.srv.app.verified
 
             def problems(p):
-                return assistant.validate_optional_mode(v, p, "fixture", 5, lambda s, own: validate(s, own, q, 5, 0))
+                names = (mode.schema, mode.result_schema, mode.match_schema)
+                return assistant.validate_optional_mode(v, p, q, "fixture", 5, 0, names,
+                                                        lambda s, own: validate(s, own, q, 5, 0))
             self.assertEqual(problems(d), [])
             text = d["results"][0]["text_original"]
             for fn in (lambda p: p.update(counted=1), lambda p: p.update(note="x"), lambda p: p.update(limit=6),
@@ -788,9 +847,30 @@ class ApiServerTests(unittest.TestCase):
                 p = copy.deepcopy(d)
                 fn(p)
                 self.assertTrue(problems(p))
-            broken = mode._replace(run=lambda *a: {**run(*a), "comment": "free text"})
-            with mock.patch.dict(api.SEARCH_MODES, {"fixture": broken}):
-                self.assertEqual(self.get_json(path, 500)[0]["error"]["code"], "citation_validation_failed")
+            # review M1: even with a validator that checks nothing, the wrapper keeps the response closed
+            def first(p):
+                return p["results"][0]
+            for name, fn in {
+                "field": lambda p: p.update(commentary="free text"), "query": lambda p: p.update(query="x"),
+                "result field": lambda p: first(p).update(commentary="x"), "offset": lambda p: p.update(offset=1),
+                "match field": lambda p: first(p)["matches"][0].update(commentary="x"),
+                "duplicate result": lambda p: p["results"].__setitem__(1, first(p)),
+                "duplicate span": lambda p: first(p)["matches"].append(first(p)["matches"][0]),
+                "no span": lambda p: first(p).update(matches=[]), "notice": lambda p: p.update(notice="x"),
+                "missing result": lambda p: p["results"].pop(), "total": lambda p: p.update(total_ayat=4),
+                "mode": lambda p: p.update(mode="word")}.items():
+                def altered(*a, fn=fn):
+                    p = run(*a)
+                    fn(p)
+                    return p
+                lax = mode._replace(run=altered, validate=lambda *a: [])
+                with mock.patch.dict(api.SEARCH_MODES, {"fixture": lax}):
+                    self.assertEqual(self.get_json(path, 500)[0]["error"]["code"], "citation_validation_failed", name)
+
+            def refuse(query):
+                raise search.SearchError("refused by the mode")
+            with mock.patch.dict(api.SEARCH_MODES, {"fixture": mode._replace(check=refuse)}):  # review N1
+                self.assertEqual(self.get_json(path, 400)[0]["error"]["code"], "bad_query")
 
     # --- input hardening -------------------------------------------------------------------------
     def test_bad_inputs(self):

@@ -88,8 +88,8 @@ the complete list (`api.ERRORS`; the server cannot raise a code that is not in i
 ### Statistics
 
 `/stats` serves the counts of [`stats.py`](stats.py), with the definitions of [STATISTICS.md](STATISTICS.md). They are
-computed by the first request (about a second; it uses one of the two search slots, and concurrent first requests wait
-for the same computation) and kept until the server stops. Before each response, every figure is compared with a
+computed by the first request (about a second; it uses one of the two search slots; concurrent first requests wait
+without a slot for the same computation, at most 5 s, then `busy`) and kept until the server stops. Before each response, every figure is compared with a
 second count made from the start-up copy of the verbatim text instead of the token table. The word-form frequencies
 and the numbers of distinct forms are **not** served, because checking them the same way would need the whole text to be
 normalised again; `python3 -m engine.stats` prints them.
@@ -110,7 +110,8 @@ follow from the entry. It has:
 - `run(con, query, limit, offset)`: returns the shape of `engine.search.search`, with `mode` set to the new name.
 - `validate(src, payload, query, limit, offset)`: the module's own closed validator. It gets the response exactly as `run`
   returned it. The API itself checks what it adds (`limit`, `attribution`, `surah_name_ar`), the mode label, and all
-  verbatim text (`assistant.validate_optional_mode`).
+  verbatim text, the closed key sets, the request's values, the fixed texts, unique references and the counts
+  (`assistant.validate_optional_mode`). So a validator that checks too little still cannot let a new field through.
 - `schema`, `result_schema`, `match_schema`: a JSON schema for each field the mode adds or changes.
 - `check(query)` (optional): refuses a query before it takes a search slot.
 
