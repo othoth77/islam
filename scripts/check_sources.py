@@ -262,14 +262,15 @@ def check_review_record(e: dict, kind: str, err) -> None:
         err(f"review_records.{kind}={rec!r}: front matter must say work_id: {e.get('id')}, review: {kind}, date: YYYY-MM-DD")
 
 
-# Attributes that make the working-tree bytes differ from what git stores and publishes.
-CONTENT_ATTRS = {"working-tree-encoding", "filter", "ident"}
+# Attributes that make the working tree or a `git archive` (GitHub's source downloads) differ from what git
+# stores: export-subst writes commit messages into files, export-ignore leaves files (a licence) out.
+CONTENT_ATTRS = {"working-tree-encoding", "filter", "ident", "export-subst", "export-ignore"}
 
 
 def content_attrs(line: str) -> list[str]:
     """The content-rewriting attributes a .gitattributes line sets or unsets (its first token is the
     path pattern, or '[attr]name' for a macro, and is not an attribute)."""
-    if line.lstrip().startswith("#"):
+    if line.lstrip(" \t\r").startswith("#"):
         return []
     tokens = line.split()[1:]
     return [t for t in tokens if t.lstrip("-!").split("=", 1)[0] in CONTENT_ATTRS]
@@ -357,10 +358,12 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
         if p.is_file():
             attr_files.append(("$GIT_DIR/info/attributes", p.read_bytes()))
     for rel, data in attr_files:
-        for line in data.decode("utf-8", errors="replace").splitlines():
+        # Split at LF only, as git does: splitlines() also splits at U+2028, which could turn the rest of
+        # a rule into an apparent comment.
+        for line in data.decode("utf-8", errors="replace").split("\n"):
             if content_attrs(line):
-                errors.append(f"{rel}: attribute that rewrites file content between git and the working tree "
-                              f"(working-tree-encoding, filter or ident) is not allowed: {line.strip()}")
+                errors.append(f"{rel}: attribute that rewrites file content between git and the working tree or "
+                              f"an archive ({', '.join(sorted(CONTENT_ATTRS))}) is not allowed: {line.strip()}")
     return out
 
 

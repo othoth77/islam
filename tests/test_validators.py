@@ -695,8 +695,27 @@ class SourceRegisterTests(unittest.TestCase):
                      "*.md text eol=lf"):
             self.assertEqual(cs.content_attrs(line), [], line)
         for line in ("leak.md working-tree-encoding=UTF-16LE", "*.md filter=lfs", "* ident", "x -filter",
-                     "x !ident", "[attr]bin filter=y"):
+                     "x !ident", "[attr]bin filter=y", "a.md export-subst", "LICENSES.md export-ignore"):
             self.assertTrue(cs.content_attrs(line), line)
+
+    def test_export_subst_and_line_separator_in_attributes_fail(self):
+        """I2: export-subst puts commit-message text into `git archive` output, and export-ignore drops files
+        from it. A U+2028 inside a bracket pattern must not hide the rest of the rule as a comment."""
+        d, words = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/.gitattributes").write_text("[n\u2028#]ote.md export-subst\n", encoding="utf-8")
+        (d / "audits/note.md").write_text("$Format:%B$\n", encoding="utf-8")
+        self.git(d, "add", "audits")
+        self.git(d, "commit", "-qm", " ".join(words[:400]))
+        tar = subprocess.run(["git", "-C", str(d), "archive", "HEAD", "audits/note.md"], check=True,
+                             capture_output=True).stdout
+        self.assertIn(words[0].encode("utf-8"), tar)      # git does publish the message
+        self.assertFails(d, "audits/.gitattributes: attribute that rewrites file content")
+        for attr in ("export-subst", "export-ignore"):
+            d, _ = self.leak_repo()
+            (d / ".git/info").mkdir(exist_ok=True)
+            (d / ".git/info/attributes").write_text(f"*.md {attr}\n", encoding="utf-8")
+            self.assertFails(d, "$GIT_DIR/info/attributes: attribute that rewrites file content")
 
     def test_quarantined_text_in_a_tracked_file_fails(self):
         """F1 negative test on the real repository: an excerpt of each of the 27 quarantined works,
