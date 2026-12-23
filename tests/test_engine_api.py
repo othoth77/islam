@@ -296,12 +296,15 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"))
 
     def test_cross_site_browser_requests_refused(self):
-        """P5R2-2: a page on another site cannot use the search slots (Sec-Fetch-Site: cross-site)."""
+        """P5R2-2: a page on another site cannot use the search slots, nor can one on another local port (same-site)."""
         q = "/search?q=" + quote("يعقلون")
-        st, _, body = self.req(q, headers={"Sec-Fetch-Site": "cross-site"})
-        self.assertEqual((st, json.loads(body)["error"]["code"]), (403, "cross_site"))
-        for site in ("same-origin", "none", "same-site"):
-            self.assertEqual(self.req(q, headers={"Sec-Fetch-Site": site})[0], 200, site)
+        for site in ("cross-site", "same-site", " Same-Site "):
+            st, _, body = self.req(q, headers={"Sec-Fetch-Site": site})
+            self.assertEqual((st, json.loads(body)["error"]["code"]), (403, "cross_site"), site)
+        for path in (q, "/"):
+            self.assertEqual(self.req(path)[0], 200)
+            for site in ("same-origin", "none"):
+                self.assertEqual(self.req(path, headers={"Sec-Fetch-Site": site})[0], 200, site)
 
     def test_validator_with_verified_text(self):
         v = assistant.VerifiedText(self.con)
@@ -1183,7 +1186,7 @@ class DocumentationTests(unittest.TestCase):
         doc = (REPO / "engine/API.md").read_text(encoding="utf-8")
         table = dict(re.findall(r"^\| `(\w+)` \| ([0-9, ]+) \|", doc, re.M))
         self.assertEqual(table, {c: ", ".join(map(str, st)) for c, (st, _) in api.ERRORS.items()})
-        rows = dict(re.findall(r"^\| `(/[^`]*)`[^|]* \| (.*?) \|", doc, re.M))
+        rows = dict(re.findall(r"^\| `(/[^`]*)`[^|]* \| (.*?) \|", doc[doc.index("## Routes"):doc.index("### Errors")], re.M))
         self.assertEqual(set(rows), {r.path for r in api.ROUTES})
         for r in api.ROUTES:
             for p in r.params:

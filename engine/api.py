@@ -117,7 +117,7 @@ ERRORS: dict[str, tuple[tuple[int, ...], str]] = {
     "too_long": ((400,), "q is longer than allowed"),
     "query_too_short": ((400,), "exact mode: too few letters"),
     "query_too_common": ((400,), "exact mode: the text occurs in too many ayat"),
-    "cross_site": ((403,), "a browser request from another site"),
+    "cross_site": ((403,), "a browser request from another site, or from another origin (port) of this one"),
     "not_found": ((404,), "no such route, surah or ayah"),
     "method_not_allowed": ((405,), "a method other than GET"),
     "target_too_long": ((414,), "the request target is longer than allowed"),
@@ -372,9 +372,9 @@ class App:
                 name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
                 if name not in self.allowed_hosts:
                     raise ApiError("bad_host", "Host header not allowed for this server")
-            if headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
+            if headers.get("sec-fetch-site", "").strip().lower() in ("cross-site", "same-site"):
                 # a page on another site (browser fetch, even no-cors) must not use the local API's slots
-                raise ApiError("cross_site", "cross-site browser requests are refused")
+                raise ApiError("cross_site", "browser requests from another site or origin are refused")
             if headers.get("content-length", "0") not in ("", "0") or "transfer-encoding" in headers:
                 raise ApiError("body_not_allowed", "GET requests must not carry a body")
             if len(target) > MAX_TARGET:

@@ -75,7 +75,7 @@ the complete list (`api.ERRORS`; the server cannot raise a code that is not in i
 | `too_long` | 400 | Q is longer than allowed |
 | `query_too_short` | 400 | Exact mode: too few letters |
 | `query_too_common` | 400 | Exact mode: the text occurs in too many ayat |
-| `cross_site` | 403 | A browser request from another site |
+| `cross_site` | 403 | A browser request from another site, or from another origin (port) of this one |
 | `not_found` | 404 | No such route, surah or ayah |
 | `method_not_allowed` | 405 | A method other than GET |
 | `target_too_long` | 414 | The request target is longer than allowed |
@@ -296,7 +296,7 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
 | Loopback bind | Default `127.0.0.1`. A non-loopback host (`0.0.0.0`, LAN address, any name other than `localhost`) is refused unless `--allow-remote` is given. Host names are not resolved |
 | Public exposure | **Not permitted before an independent security review.** `--allow-remote` exists only for that later step, requires at least one `--allowed-host` (the Host check is never off) and prints a warning |
 | DNS rebinding | When bound to loopback, the `Host` header must be `localhost`, `127.0.0.1` or `[::1]` (any port), else `421`; extra names only with `--allowed-host`; two `Host` headers give `400` |
-| Cross-site pages | A browser request marked `Sec-Fetch-Site: cross-site` gets `403 cross_site`, so a page on another site cannot use the two search slots (requests without the header, such as curl, are unaffected) |
+| Cross-site pages | A browser request marked `Sec-Fetch-Site: cross-site` or `same-site` gets `403 cross_site`, so neither a page on another site nor one served from another local port can use the two search slots. The page itself (`same-origin`), a typed address or bookmark (`none`) and requests without the header, such as curl, are unaffected; a link on another site or port that leads here is refused too |
 | Input limits | `q` at most 200 characters; control, unassigned, private-use and bidirectional-override characters refused; strict UTF-8; `limit`, `offset`, `from` and `to` decimal and bounded; at most 8 query fields; request target at most 2048 characters; no body |
 | Query injection | Unchanged from P1: bound SQL parameters and quoted FTS5 terms |
 | Errors | JSON only, also for malformed request lines; no tracebacks or internal messages |
