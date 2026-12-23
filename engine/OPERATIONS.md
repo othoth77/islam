@@ -51,24 +51,25 @@ Healthy means HTTP 200, `"status":"ok"`, 114 surahs, 6,236 ayat, and `source_sha
 
 | Signal | Effect (measured) |
 |---|---|
-| SIGINT (Ctrl-C) | stops, exit code 0. Requests in progress are dropped |
-| SIGTERM, SIGHUP | stops at once through the default action (Python reports -15 and -1) |
+| SIGTERM, SIGINT (Ctrl-C) | stops accepting within 0.5 s, finishes accepted requests (at most 10 s), exit code 0. A second signal stops at once |
+| SIGHUP | stops at once through the default action (Python reports -1) |
+| during start-up | SIGTERM: -15, SIGINT: 130 |
 
 The server writes no files, so stopping it at any moment loses nothing. There is no reload signal: restart instead. A
 shell without job control starts `&` jobs with SIGINT ignored; stop those with SIGTERM.
 
 ## Logs and data protection
 
-- **By default every request line goes to stderr, with the full search text** (percent-encoded) and the client address.
-  Under systemd it would reach the journal. **`--quiet` turns the request log off completely**, failed requests
-  included. Use `--quiet` for anything other than debugging, and do not keep debug logs.
+- By default each request writes one line to stderr with the client address, method, path and status. **The search text
+  is never logged**, and control characters are escaped. `--quiet` turns these lines off; use it for anything other than
+  debugging, because `/ayah/...` and `/surah/...` paths still show what was read.
 - Questions about religion can reveal a person's beliefs, which many privacy laws treat as sensitive. Do not collect them.
 - The API stores no queries, sets no cookies and makes no outgoing connections. Answers carry `Cache-Control: no-store`.
   The page keeps nothing in browser storage.
 - Search text is part of the URL (`?q=`). Any proxy in front of the API logs it unless its access log is off or drops
   the query string.
-- An unexpected internal error gives a bare `500 internal_error`, with no cause in any log. To investigate, reproduce
-  the request locally with `App.handle`.
+- Server failures always write one `ERROR:` line, also with `--quiet`: the kind of failure only, never the query. To
+  investigate, reproduce the request locally with `App.handle`.
 
 ## Upgrade and rollback
 
@@ -172,7 +173,7 @@ Not allowed today. All of these are needed first:
    gets `--allowed-host <domain>`.
 4. **Rate and connection limits per client in the proxy.** The API has only global limits (32 connections, 2 searches at
    once), so one client can block all others.
-5. **Logs without search text**, in the proxy and the API, and a short privacy notice.
+5. **Logs without search text** in the proxy as well as the API, and a short privacy notice.
 6. **The licence notice.** Keep the Tanzil attribution and link that every answer carries.
 7. **Operations:** the health check watched by someone, a backup off the machine that has passed `restore-test`, a
    rehearsed rollback, and a named person for incidents.

@@ -186,7 +186,7 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
 | `/search` prefix, `limit=100` | 33.8 | 41.0 | 46.2 | 48.0 |
 | `/search` exact, 22 ayat | 47.6 | 54.1 | 54.6 | 55.0 |
 | `/search` exact, common word, `limit=100` * | 249 | 269 | - | 269 |
-| `/search` prefix, one letter repeated 100 times (slowest query found) * | 437 | 471 | - | 471 |
+| `/search` prefix, one letter repeated 100 times (slowest query found; before repeated words were searched once) * | 437 | 471 | - | 471 |
 | `/assistant` one reference | 2.1 | 4.6 | 5.0 | 5.2 |
 | `/assistant` word, `limit=50` | 5.9 | 12.7 | 13.1 | 30.1 |
 | `/assistant` 8 words, any-word fallback, `limit=50` | 60.2 | 65.7 | 68.6 | 70.8 |

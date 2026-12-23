@@ -168,7 +168,7 @@ def _fts_query(plan: list[tuple[str, str]], mode: str) -> str:
     if mode == "phrase":
         return f"{COLUMN[plan[0][1]]} : (" + _q(" ".join(w for w, _ in plan)) + ")"
     star = "*" if mode == "prefix" else ""
-    return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in plan)
+    return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in dict.fromkeys(plan))  # each word once
 
 
 def _exact_matches(text: str, needle: str) -> list[dict]:

@@ -21,9 +21,9 @@ WorkingDirectory=/opt/quran-engine/current
 # The index is derived. It is rebuilt from the pinned source at every start, into /run, and the API then checks
 # it in full against engine/index-lock.json. If either step fails, the service does not start.
 ExecStartPre=/usr/bin/python3 -B -m engine.build_index --out /run/quran-engine/quran-index.sqlite
-# --quiet: without it every request line, search text included, goes to the journal.
+# --quiet: no request lines (client address and path) in the journal. Failures are still logged, by kind only.
 ExecStart=/usr/bin/python3 -B -m engine.api --host 127.0.0.1 --port 8723 --quiet --index /run/quran-engine/quran-index.sqlite
-KillSignal=SIGINT
+# SIGTERM (the default) lets accepted requests finish, at most 10 s.
 TimeoutStartSec=120
 TimeoutStopSec=15
 Restart=on-failure
