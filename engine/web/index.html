@@ -31,15 +31,18 @@ h1{font-size:1.6rem}h2{font-size:1.15rem;margin:1rem 0 .25rem}
 <h2 id="h-search">بحث</h2>
 <form id="f" aria-labelledby="h-search">
 <input type="text" id="q" aria-label="نص البحث" maxlength="200" required placeholder="كلمة، عبارة، 2:255، البقرة 255" autocomplete="off">
-<select id="mode" aria-label="طريقة البحث">
+<select id="mode" aria-label="طريقة البحث" aria-describedby="mode-note">
 <option value="assistant">استشهاد (مراجع + كلمات)</option>
 <option value="word">كلمة</option>
 <option value="phrase">عبارة</option>
 <option value="prefix">بادئة</option>
 <option value="exact">مطابقة حرفية</option>
+<option value="modern">الإملاء الحديث</option>
+<option value="ranked">الأقرب لفظًا</option>
 </select>
 <button type="submit">بحث</button>
 </form>
+<p id="mode-note" class="note" aria-live="polite"></p>
 <h2 id="h-browse">تصفّح سورة</h2>
 <form id="b" aria-labelledby="h-browse">
 <label for="surah">السورة</label>
@@ -81,16 +84,23 @@ function english(cls, text) {
   e.lang = "en"; e.dir = "ltr";
   return e;
 }
+function derived(info) {
+  $("status").replaceChildren(english("", "derived: " + JSON.stringify(info)));
+}
 function card(q, name, derivedInfo, matches) {
   const d = el("article", "item");
   d.setAttribute("aria-label", name + " " + q.ref);
   d.append(el("span", "ref", q.ref), " ", el("span", "", name));
   d.append(verbatim(q.text_original, matches));
   d.append(el("div", "note", "المصدر: Tanzil Uthmani 1.1 — سورة " + name + "، الآية " + q.ayah));
-  d.append(el("div", "derived", (derivedInfo ? "derived: " + JSON.stringify(derivedInfo) + "\n" : "") +
+  d.append(english("derived", (derivedInfo ? "derived: " + JSON.stringify(derivedInfo) + "\n" : "") +
     "sha256: " + q.text_sha256));
   return d;
 }
+const NOTES = {
+  modern: "نتائج مشتقة: قواعد الإملاء الحديث وضعها ذكاء اصطناعي ولم يراجعها لغوي. قد تطابق كلمة أخرى لها الإملاء نفسه، وقد تفوتها كلمات، فلا تنقل العدد على أنه إحصاء. القاعدة المستعملة (rules) تظهر مع كل آية.",
+  ranked: "تكفي كلمة واحدة من كلماتك، والترتيب بحسب تقارب الألفاظ فقط، لا بحسب الصلة بالسؤال أو المعنى أو أهمية الآية."
+};
 let last = 0;  // number of the newest request: an answer to an older one is dropped, never mixed in
 async function load(url, show) {
   const mine = ++last;
@@ -109,8 +119,8 @@ async function load(url, show) {
 }
 function showAnswer(data, out) {
   const dv = data.derived;
-  $("status").textContent = "derived: " + JSON.stringify({returned: dv.returned, method: dv.retrieval_method,
-    words: dv.query_words_norm, ignored: dv.ignored_words, not_found: dv.references_not_found, truncated: dv.truncated});
+  derived({returned: dv.returned, method: dv.retrieval_method, words: dv.query_words_norm, ignored: dv.ignored_words,
+    not_found: dv.references_not_found, truncated: dv.truncated});
   data.quran.forEach((item, i) => {
     const c = dv.citations[i];
     out.append(card(item, item.surah_name_ar, {retrieved_by: c.retrieved_by, words: c.matched_words_norm}, c.matches));
@@ -118,11 +128,14 @@ function showAnswer(data, out) {
   out.append(english("note", data.policy));
 }
 function showSearch(data, out) {
-  $("status").textContent = "derived: " + JSON.stringify({total_ayat: data.total_ayat, query_norm: data.query_norm,
-    mode: data.mode, shown: data.results.length});
-  for (const item of data.results) {
-    out.append(card(item, item.surah_name_ar, {matches: item.matches.length}, item.matches));
+  derived({total_ayat: data.total_ayat, exact_word_total_ayat: data.exact_word_total_ayat, query_norm: data.query_norm,
+    ignored: data.ignored_words, mode: data.mode, shown: data.results.length});
+  for (const item of data.results) {  // JSON leaves out what the mode does not return
+    out.append(card(item, item.surah_name_ar,
+      {matches: item.matches.length, rules: item.rules, rank: item.rank, score: item.score}, item.matches));
   }
+  const notice = data.spelling_notice || data.rank_notice;
+  if (notice) out.append(english("note", notice));
 }
 function showSurah(data, out) {
   const s = data.surah;
@@ -144,8 +157,11 @@ $("b").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const range = new URLSearchParams();
   for (const k of ["from", "to"]) if ($(k).value) range.set(k, String(Number($(k).value)));
-  load("/surah/" + $("surah").value + (range.size ? "?" + range : ""), showSurah);
+  const query = range.toString();
+  load("/surah/" + $("surah").value + (query ? "?" + query : ""), showSurah);
 });
+$("mode").addEventListener("change", () => { $("mode-note").textContent = NOTES[$("mode").value] || ""; });
+$("mode").dispatchEvent(new Event("change"));  // a reload may restore the last choice
 $("surah").addEventListener("change", () => {
   for (const k of ["from", "to"]) { $(k).value = ""; $(k).max = $("surah").selectedOptions[0].dataset.ayat; }
 });

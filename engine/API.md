@@ -35,7 +35,7 @@ are ASCII digits only.
 |---|---|---|
 | `/` (also `/index.html`) | none | The static page |
 | `/health` | none | `status`, `engine_version`, `read_only`, `index` (surah/ayah counts, source sha256, schema and normalisation versions, `verified_at_startup`), `tanzil_notice` (the full Tanzil copyright block stored in the index) |
-| `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`; `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
+| `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`, `ranked`, `modern` (see [Optional modes](#optional-modes)); `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
 | `/ayah/{surah}:{ayah}` | none | `{"ayah": {ref, surah, ayah, surah_name_ar, text_original, text_sha256}}`; `404` if the ayah does not exist |
 | `/surahs` | none | `{"surahs": [{number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count}, ...], "metadata_source"}`: all 114, no Quran text (the basmala is left out too). `metadata_source` credits Tanzil Quran Metadata |
 | `/surah/{surah}` | `from`, `to` (both optional) | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...], "tanzil_notice"}`: the full Tanzil copyright block comes with it. With `from` or `to`, only those ayat and `"range": {"from", "to"}`; an open end is the first or last ayah. Both are 1-286 without leading zeros (`bad_parameter`) and must satisfy `from <= to <= ayah_count` (`bad_range`); nothing is clipped silently |
@@ -74,6 +74,8 @@ the complete list (`api.ERRORS`; the server cannot raise a code that is not in i
 | `empty` | 400 | Q is missing or blank |
 | `too_long` | 400 | Q is longer than allowed |
 | `query_too_short` | 400 | Exact mode: too few letters |
+| `no_searchable_word` | 400 | Q has no word left after normalisation, in any mode but exact |
+| `too_many_words` | 400 | Ranked or modern mode: more words than the mode accepts |
 | `query_too_common` | 400 | Exact mode: the text occurs in too many ayat |
 | `cross_site` | 403 | A browser request from another site, or from another origin (port) of this one |
 | `not_found` | 404 | No such route, surah or ayah |
@@ -97,9 +99,26 @@ normalised again; `python3 -m engine.stats` prints them.
 ### OpenAPI
 
 `/openapi.json` is built at start-up from the tables the handlers themselves use: `api.ROUTES` (paths, parameters,
-limits, defaults), `api.SEARCH_MODES` and `api.ERRORS`. The response schemas are in `openapi.py`; each names the closed
+limits, defaults), `api.SEARCH_MODES` and `api.ERRORS`. The response schemas are in [`openapi.py`](openapi.py); each names the closed
 key set its validator checks, and any difference stops the server from starting. Tests check real responses and refusals
 of every route against it, and try each parameter at and just beyond its described limits.
+
+### Optional modes
+
+They are separate from the four strict modes and never share their counts. Both accept the parameters of `/search`, use
+the same two slots, and return the usual fields plus their own:
+
+| Mode | What it does | Extra fields |
+|---|---|---|
+| `ranked` ([`rank.py`](rank.py)) | Ayat with **any** of the words, by lexical closeness (BM25). A score is not relevance, authority or meaning, and scores compare within one answer only. Question and function words are left out | `ranked`, `rank_version`, `ignored_words`, `only_stopwords`, `unmatchable_words`, `rank_notice`; per result `rank`, `score`, `matched_words_norm`. `query_norm` and `match_level` are null when no word can occur in the text |
+| `modern` ([`spelling.py`](spelling.py), [SPELLING.md](SPELLING.md)) | Every word, also in modern spelling («الصلاة»: 55 ayat, 0 in word mode). **Derived:** the rules were written by an AI agent and no linguist has reviewed them. `total_ayat` is not an exact-word count | `phrase` (always false here), `derived`, `spelling_version`, `exact_word_total_ayat`, `matched_forms`, `spelling_notice`; per result `rules`, `derived`; per match `rules` |
+
+Refusals: `empty`, `too_long`, `no_searchable_word`, and `too_many_words` (more than 100 different words in `ranked`, 200
+words in `modern`; 200 characters cannot hold that many, so this is a second line). The phrase form of modern
+spelling is available on the command line only.
+
+Their word tables are built and checked once at start-up, before the first request, because the first call would
+otherwise take that time while holding a slot. See [Performance](#performance) for the cost.
 
 ### Adding a search mode
 
@@ -114,9 +133,11 @@ follow from the entry. It has:
   (`assistant.validate_optional_mode`). So a validator that checks too little still cannot let a new field through.
 - `schema`, `result_schema`, `match_schema`: a JSON schema for each field the mode adds or changes.
 - `check(query)` (optional): refuses a query before it takes a search slot.
+- `prepare(con, src)` (optional): builds at start-up what the first call would otherwise build.
 
-A mode outside `engine.search` without a validator of its own stops the server from starting. Add a test that checks a
-real response of the mode against `/openapi.json`, and an `<option>` in the page.
+A mode outside `engine.search` without a validator of its own stops the server from starting. A test
+checks real responses of every entry against `/openapi.json` and drops each described field once; another one requires an
+`<option>` in the page.
 
 ### Example
 
@@ -283,7 +304,10 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
   one client (that run also left out the common exact query). Python runs one request at a time (GIL), so more clients add waiting, not throughput.
 - Start-up (full verification, in-memory copy): 0.85-1.1 s. Opening the index: 0.2 ms with `none`, 22 ms with
   `text`, 0.7 s with `full` (medians).
-- Memory (RSS): 34 MiB after start-up, 45 MiB after about 2,700 requests, peak 48 MiB. Threads and file descriptors
+- **With the optional modes** (added later; one light run each on 2026-12-23, not a benchmark): start-up 2.6 s instead of
+  1.0 s, about 1.6 s of it for the word tables, and about 70 MiB RSS (peak 85 MiB) instead of 40 MiB. After that, a `modern` query took
+  4-42 ms and a `ranked` one 1-58 ms with `limit=100`. The tables are never built during a request.
+- Memory (RSS) before that: 34 MiB after start-up, 45 MiB after about 2,700 requests, peak 48 MiB. Threads and file descriptors
   returned to their start values (1 and 4). A long soak has **not** been run, so slow growth is not excluded.
 
 ## Running and stopping

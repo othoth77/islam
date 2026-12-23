@@ -50,7 +50,7 @@ def schema_errors(value, schema: dict, defs: dict, path: str = "$") -> list[str]
 
     def same(a, b):
         return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
-    kinds = {"object": dict, "array": list, "string": str, "integer": int, "boolean": bool, "null": type(None)}
+    kinds = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "boolean": bool, "null": type(None)}
     types = schema.get("type", [])
     types = [types] if isinstance(types, str) else types
     if types and not any(isinstance(value, kinds[t]) and (t == "boolean" or not isinstance(value, bool)) for t in types):
@@ -61,7 +61,7 @@ def schema_errors(value, schema: dict, defs: dict, path: str = "$") -> list[str]
         out.append(f"{path}: not one of the listed values")
     if isinstance(value, str) and "pattern" in schema and not re.search(schema["pattern"], value):
         out.append(f"{path}: pattern")
-    if isinstance(value, int) and not schema.get("minimum", value) <= value <= schema.get("maximum", value):
+    if isinstance(value, (int, float)) and not schema.get("minimum", value) <= value <= schema.get("maximum", value):
         out.append(f"{path}: out of range")
     if isinstance(value, list):
         if not schema.get("minItems", 0) <= len(value) <= schema.get("maxItems", len(value)):
@@ -71,10 +71,11 @@ def schema_errors(value, schema: dict, defs: dict, path: str = "$") -> list[str]
     if isinstance(value, dict):
         props = schema.get("properties", {})
         out += [f"{path}: {k} missing" for k in schema.get("required", []) if k not in value]
-        if schema.get("additionalProperties") is False:
+        rest = schema.get("additionalProperties", {})
+        if rest is False:
             out += [f"{path}: {k} not described" for k in value if k not in props]
         for k, x in value.items():
-            out += schema_errors(x, props.get(k, {}), defs, f"{path}.{k}")
+            out += schema_errors(x, props.get(k, rest or {}), defs, f"{path}.{k}")
     return out
 
 
@@ -872,6 +873,91 @@ class ApiServerTests(unittest.TestCase):
             with mock.patch.dict(api.SEARCH_MODES, {"fixture": mode._replace(check=refuse)}):  # review N1
                 self.assertEqual(self.get_json(path, 400)[0]["error"]["code"], "bad_query")
 
+    # --- the optional modes, ranked and modern -----------------------------------------------------
+    def test_every_mode_describes_every_field_it_returns(self):
+        """For each entry of SEARCH_MODES: real responses fit /openapi.json, and leaving any one field out of the
+        entry's schemas is noticed by the schema check and by the server, which withholds the response."""
+        app = self.srv.app
+        queries = ("يعقلون", "الصلاة", "ماء يعقلون", "من", "abc", "ما قصة أصحاب الكهف", "يَعْقِلُونَ")
+
+        def answers(mode):
+            for q in queries:
+                for page in ("limit=3", "limit=2&offset=1"):
+                    st, _, body = app.handle("GET", f"/search?mode={mode}&{page}&q=" + quote(q), {"Host": "localhost"})
+                    yield st, json.loads(body)
+
+        def misfits(mode, payload):
+            doc = openapi.document(api.ROUTES, api.SEARCH_MODES, api.ERRORS)
+            schemas = doc["components"]["schemas"]
+            return schema_errors(payload, schemas.get(f"Search_{mode}", schemas["Search"]), schemas)
+        for name, mode in api.SEARCH_MODES.items():
+            real = [p for st, p in answers(name) if st == 200]
+            self.assertGreater(sum(bool(p["results"]) for p in real), 1, name)
+            for p in real:
+                self.assertEqual((misfits(name, p), p["mode"]), ([], name))
+            if mode.validate is None:
+                continue
+            for part, common in (("schema", assistant.SEARCH_KEYS), ("result_schema", assistant.SEARCH_RESULT_KEYS),
+                                 ("match_schema", assistant.MATCH_KEYS)):
+                for key in getattr(mode, part):
+                    if key in common:  # a narrower schema for a common field, not a new one
+                        continue
+                    less = {k: v for k, v in getattr(mode, part).items() if k != key}
+                    with mock.patch.dict(api.SEARCH_MODES, {name: mode._replace(**{part: less})}), \
+                            mock.patch("sys.stderr"):
+                        self.assertTrue(any(misfits(name, p) for p in real), (name, part, key))
+                        self.assertIn(500, {st for st, _ in answers(name)}, (name, part, key))
+
+    def test_optional_modes_find_what_word_mode_does_not(self):
+        q = quote("الصلاة")
+        self.assertEqual(self.get_json("/search?q=" + q)[0]["total_ayat"], 0)
+        d, _, _ = self.get_json("/search?mode=modern&limit=100&q=" + q)
+        self.assertEqual((d["total_ayat"], len(d["results"]), d["exact_word_total_ayat"]), (55, 55, 0))
+        self.assertTrue(d["derived"] and all(r["derived"] and r["rules"] for r in d["results"]))
+        for r in d["results"]:
+            self.assertEqual(r["text_original"], self.index_text(r["surah"], r["ayah"]))
+        d, _, _ = self.get_json("/search?mode=ranked&q=" + quote("ما قصة أصحاب الكهف؟"))
+        self.assertGreater(d["total_ayat"], 0)
+        self.assertEqual([r["rank"] for r in d["results"]], list(range(1, len(d["results"]) + 1)))
+        d, _, _ = self.get_json("/search?mode=ranked&q=abc")  # letters, but none the text can hold
+        self.assertEqual((d["match_level"], d["query_norm"], d["total_ayat"]), (None, None, 0))
+
+    def test_refusals_of_every_mode(self):
+        from engine import rank, spelling
+        for mode in api.SEARCH_MODES:
+            path = f"/search?mode={mode}&q="
+            for q, code in (("", "empty"), (quote("ب" * 201), "too_long"),
+                            (quote("؟ !"), "query_too_short" if mode == "exact" else "no_searchable_word")):
+                self.assertEqual(self.get_json(path + q, 400)[0]["error"]["code"], code, (mode, q))
+            for q in ("a " * 100, "ﷺ" * 200, " ".join(chr(0x621 + i % 26) + chr(0x641 + i // 26) for i in range(66)),
+                      "\u19b0", "ما\u19b0", "0", "-", '"*"', "ٱ"):  # longest and oddest input: refused or answered
+                st, _, body = self.req(path + quote(q))
+                self.assertIn(st, (200, 400), (mode, q, body[:200]))
+        # 200 characters hold at most 100 words, so the limits are lowered to reach the refusal
+        with mock.patch.object(rank, "MAX_WORDS", 1), mock.patch.object(spelling, "MAX_WORDS", 1):
+            for mode in ("ranked", "modern"):
+                d, _, _ = self.get_json(f"/search?mode={mode}&q=" + quote("يعقلون لقوم"), 400)
+                self.assertEqual(d["error"]["code"], "too_many_words")
+
+    def test_optional_modes_are_ready_and_safe_for_concurrent_requests(self):
+        from engine import rank, spelling
+        app = api.App(self.db, None)
+        paths = [f"/search?mode={m}&limit=20&q=" + quote(q) for m in ("modern", "ranked")
+                 for q in ("الصلاة", "السماوات", "يا أيها الذين آمنوا")]
+        out: dict = {}
+        with mock.patch.object(spelling, "KeyTable", side_effect=AssertionError("built after start-up")), \
+                mock.patch.object(rank, "_Postings", side_effect=AssertionError("built after start-up")), \
+                mock.patch.object(api, "EXPENSIVE_WAIT", 30):
+            threads = [threading.Thread(target=lambda i=i: out.__setitem__(i, app.handle("GET", paths[i % 6])))
+                       for i in range(18)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual({r[0] for r in out.values()}, {200})
+        for i in range(18):
+            self.assertEqual(out[i][2], out[i % 6][2])
+
     # --- input hardening -------------------------------------------------------------------------
     def test_bad_inputs(self):
         cases = [
@@ -1038,6 +1124,12 @@ class ApiServerTests(unittest.TestCase):
         for control in ("surah", "from", "to"):
             self.assertIn(f'<label for="{control}">', text)
             self.assertRegex(text, rf'<(?:input|select)[^>]*id="{control}"')
+        options = re.findall(r'<option value="(\w+)">', text)
+        self.assertEqual(sorted(options), sorted([*api.SEARCH_MODES, "assistant"]))
+        for mode in ("modern", "ranked"):  # each optional mode says what it is not
+            self.assertRegex(text, rf'\n  {mode}: "[^"]{{60,}}"')
+        self.assertIn('aria-describedby="mode-note"', text)
+        self.assertNotRegex(text, r'textContent = "derived|\.size\b')  # English text needs lang; old browsers: no .size
         self.assertIsNone(re.search(r"outerHTML|insertAdjacentHTML|document\.write|\son\w+=|javascript:", text))
         # each await is followed by the check that this is still the newest search, so two answers never mix
         self.assertEqual(text.count("if (mine !== last) return;"), 2)
@@ -1244,6 +1336,13 @@ class BindTests(unittest.TestCase):
         with mock.patch("sys.stderr"):
             self.assertEqual(api.main(["--host", "0.0.0.0", "--port", "0"]), 2)
 
+
+    def test_missing_index_says_how_to_build_it(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(api.main(["--port", "0", "--index", str(Path(d) / "none.sqlite")]), 2)
+        self.assertIn("index not found", err.getvalue())
+        self.assertIn("python3 -m engine.build_index", err.getvalue())
+        self.assertNotIn("Errno", err.getvalue())
 
     def test_cli_refuses_impossible_port(self):
         with mock.patch("sys.stderr"), mock.patch.object(api, "App"):
