@@ -390,7 +390,9 @@ class ProvenanceTests(unittest.TestCase):
                  ({"ayah": 999, "ref": f"{s}:999"}, "result.reference"), ({"surah": True}, "result.reference"),
                  ({"matches": [{"start": 0, "end": 1, "form_original": "x"}]}, "result.matches"),
                  ({"matches": [{"start": -1, "end": 10 ** 9, "form_original": ""}]}, "result.matches"),
-                 ({"matches": None}, "result.matches"))
+                 ({"matches": None}, "result.matches"), ({"matches": []}, "result.matches"),
+                 ({"matches": [{**first["matches"][0], "note": bad}]}, "result.matches"),
+                 ({"note": bad}, "result.fields"))
         for change, check in cases:
             res = copy.deepcopy(good)
             res["results"][0].update(change)
@@ -400,11 +402,42 @@ class ProvenanceTests(unittest.TestCase):
             self.assertNotIn(bad, json.dumps(rep, ensure_ascii=False))
         rep = ev.report({**good, "results": [first, first]})
         self.assertIn("result.reference", failed(rep["results"][1]))
-        self.assertFailed(ev.report({**good, "total_ayat": 0}), "response.total")
+        for total in (0, AYAH_COUNT + 1, True, "5"):
+            self.assertFailed(ev.report({**good, "total_ayat": total}), "response.total")
+        for change in ({"note": bad}, {"notice": bad}, {"query": None}):
+            rep = ev.report({**good, **change})
+            self.assertFailed(rep, "response.fields")
+            self.assertNotIn(bad, json.dumps(rep, ensure_ascii=False))
+        rep = ev.report({**good, "query": "x"})  # not detected, so it must be disclosed
+        self.assertEqual(rep["claims"], {"note": provenance.CLAIMS_NOTE, "mode": "word", "query": "x",
+                                         "total_ayat": good["total_ayat"]})
+        self.assertIn("belong to the query", " ".join(rep["not_checked"]))
         self.assertEqual(ev.report({**good, "results": ["x"]})["status"], "FAILED")
-        for junk in ({}, None, {"results": None}):
+        for junk in ({}, None, {"results": None}, {**good, "mode": "affix"}, {**good, "mode": None},
+                     {**good, "mode": ["word"]}):
             with self.assertRaises(provenance.ProvenanceError):
                 ev.report(junk)
+
+    def test_ranked_and_modern_shapes(self):
+        """Responses built here in the shape of engine.rank and engine.spelling."""
+        good = search.search(self.con, self.ref[1, 6].split()[1])
+        ranked = {**good, "mode": "ranked", "ranked": True, "rank_version": 1, "ignored_words": [],
+                  "only_stopwords": False, "unmatchable_words": [], "rank_notice": "n",
+                  "results": [{**r, "rank": n, "score": 1.0, "matched_words_norm": []}
+                              for n, r in enumerate(reversed(good["results"]), 1)]}
+        modern = {**good, "mode": "modern", "phrase": False, "derived": True, "spelling_version": 1,
+                  "exact_word_total_ayat": 1, "matched_forms": {}, "spelling_notice": "n",
+                  "results": [{**r, "rules": [], "derived": True, "matches": [{**m, "rules": []} for m in r["matches"]]}
+                              for r in good["results"]]}
+        ev = provenance.Evidence(self.con)
+        for res in (ranked, modern):
+            rep = ev.report(res)
+            self.assertEqual(rep["status"], "VERIFIED", res["mode"])
+            self.assertIn(f"mode {res['mode']}:", rep["not_checked"][-1])
+            bad = copy.deepcopy(res)
+            bad["results"][0]["text_original"] = self.altered(res["results"][0]["surah"], res["results"][0]["ayah"])
+            self.assertEqual(ev.report(bad)["results_failed"], 1)
+            self.assertFailed(ev.report({**res, "mode": "word"}), "response.fields")
 
     def test_report_does_not_trust_a_changed_index(self):
         bad = self.altered(112, 1)

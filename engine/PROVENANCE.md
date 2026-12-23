@@ -57,15 +57,25 @@ to match.
 | `versions.*` | engine, schema and normalisation versions in the index and the lock with this engine |
 | `licence.recorded` | `LICENSES.md` has the row for the Quran text and the register states a licence (presence, not correctness) |
 | `*.references` | `--all` only: the index and the Markdown files list the XML's references, in order, and no others |
-| `result.*`, `response.total` | search report only: reference, text, sha256 and every match span of each result with the XML; no result twice; the total is not smaller than the results shown |
+| `result.*` | search report only: reference, text, sha256 and every match span of each result with the XML; at least one match; no result twice; no unknown field |
+| `response.*` | search report only: no unknown field, the source and licence notice, a total between the results shown and 6,236 |
 
 The location can be checked without this code: the bytes `byte_start` to `byte_end` (end excluded) of the XML have the
 sha256 given as `text_sha256`.
 
+## Search modes
+
+A report accepts responses of `word`, `phrase`, `prefix`, `exact`, `ranked` (`engine/rank.py`) and `modern`
+(`engine/spelling.py`), as the search function returns them, before fields are added. Any other mode, such as the heuristic `affix`, is refused with
+an error. For `ranked` and `modern` only the common part (reference, text, sha256, spans) is verified, and the report says so
+under `not_checked`; `rank.validate_rank` and `spelling.validate_spelling` check the rest.
+
+`claims` repeats the response's query, mode and total. They are not verified: a changed query passes.
+
 ## What it does not show
 
 * That Tanzil's file is free of errors. The record shows agreement with the pinned file only.
-* That a search returned every ayah it should, or that a match is relevant.
+* That a search returned every ayah it should, that its results belong to the query, or that a match is relevant.
 * For one ayah or a search report: that the index's derived words are right if `engine/index-lock.json` was changed to match
   them. The verbatim texts and basmalas are compared with the XML in every record; the derived data only by `--all`.
 * That the full-text (FTS5) tables are intact: they hold no verbatim text and are outside `content_sha256`. Use

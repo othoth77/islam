@@ -35,7 +35,7 @@ from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QU
                SOURCE_LOCK, SURAH_COUNT, __version__)
 from .build_index import LOCK_FILE, BuildError, ayah_text_digest, build, content_digest  # noqa: E402
 from .normalize import NORMALIZATION_VERSION  # noqa: E402
-from .search import LIMIT_MAX, MODES, SearchError, search  # noqa: E402
+from .search import DERIVED_NOTICE, LIMIT_MAX, MODES, SearchError, search  # noqa: E402
 
 VERIFIED, FAILED, NOTHING = "VERIFIED", "FAILED", "NOTHING_TO_VERIFY"
 PASS, FAIL, NOT_RUN = "PASS", "FAIL", "NOT_RUN"
@@ -51,9 +51,30 @@ SAFE = re.compile(r"[0-9a-f]{64}|[0-9]{1,6}(?:\.[0-9]{1,6}){0,3}|yes|no|unreadab
 MAX_LISTED = 50
 METADATA_XML_SHA256 = "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
 RENDERER = "scripts/build_quran.py"
+# The closed response shapes that can be reported on: (response keys, result keys, match keys). A response with any
+# other field is refused, because a text in an unknown field would look verified.
+_RESPONSE = frozenset({"query", "query_norm", "mode", "match_level", "word_levels", "total_ayat", "offset", "results",
+                       "notice"})
+_RESULT = frozenset({"ref", "surah", "ayah", "text_original", "text_sha256", "matches"})
+_MATCH = frozenset({"start", "end", "form_original"})
+SHAPES = {
+    **{mode: (_RESPONSE, _RESULT, _MATCH) for mode in MODES},
+    "ranked": (_RESPONSE | {"ranked", "rank_version", "ignored_words", "only_stopwords", "unmatchable_words",
+                            "rank_notice"}, _RESULT | {"rank", "score", "matched_words_norm"}, _MATCH),
+    "modern": (_RESPONSE | {"phrase", "derived", "spelling_version", "exact_word_total_ayat", "matched_forms",
+                            "spelling_notice"}, _RESULT | {"rules", "derived"}, _MATCH | {"rules"}),
+}
+CLAIMS_NOTE = "Copied from the response, not verified."
+MODE_NOT_CHECKED = {
+    "ranked": "mode ranked: the order, ranks, scores, ignored and matched words (engine.rank.validate_rank checks them)",
+    "modern": "mode modern: matched_forms, the spelling rules and the other totals (engine.spelling.validate_spelling "
+              "checks them)",
+}
 NOT_CHECKED = (
     "whether the pinned Tanzil file is itself free of errors (that review is Tanzil's, not this project's)",
     "whether a search returned every ayah it should, or whether its matches are relevant",
+    "search reports: whether the results belong to the query and mode shown, whether total_ayat is right, and the fields "
+    "derived from the query (query_norm, word_levels, match_level)",
     "one ayah or a search report: the index's derived words and surah data beyond their digest in engine/index-lock.json; "
     "if that record was changed to match, only --all, which rebuilds the index, shows it",
     "the SQLite full-text (FTS5) tables, which hold no verbatim text (engine.search verify level 'full' checks them)",
@@ -398,29 +419,45 @@ class Evidence:
                 "checks": checks, "results": [], **self.base()}
 
     def report(self, response: dict) -> dict:
-        """Re-verify every result of a search.search response against the XML."""
+        """Re-verify every result of a search response (a mode of SHAPES) against the XML."""
         results = response.get("results") if isinstance(response, dict) else None
         if not isinstance(results, list):
             raise ProvenanceError("not a search response: no list of results")
+        mode = response.get("mode")
+        if not isinstance(mode, str) or mode not in SHAPES:
+            raise ProvenanceError(f"this search mode is not covered; covered: {', '.join(SHAPES)}")
+        keys, result_keys, match_keys = SHAPES[mode]
         total, offset = response.get("total_ayat"), response.get("offset")
         plausible = type(total) is int and type(offset) is int and offset >= 0 and \
-            (not results or offset + len(results) <= total)
-        checks = [*self.checks, _check("response.total", "offset + number of results is not above total_ayat (the "
-                                       "total itself is the index's claim)", "yes", "yes" if plausible else "no")]
+            (offset + len(results) if results else 0) <= total <= AYAH_COUNT
+        checks = [*self.checks, _check("response.total", "total_ayat is between offset + number of results "
+                                       f"and {AYAH_COUNT} (whether it is right is not checked)", "yes",
+                                       "yes" if plausible else "no"),
+                  _check("response.fields", f"the response has exactly the fields of mode {mode}, a text as query, and the "
+                         "engine's source and licence notice", "yes",
+                         "yes" if set(response) == keys and isinstance(response["query"], str)
+                         and response["notice"] == DERIVED_NOTICE else "no")]
         seen: set = set()
-        out = [self._result(r, seen) for r in results]
+        out = [self._result(r, seen, result_keys, match_keys) for r in results]
         good = sum(r["status"] == VERIFIED for r in out)
         status = FAILED if _status(checks) != VERIFIED or good != len(out) else VERIFIED if out else NOTHING
-        return {"status": status, "query": response.get("query"), "mode": response.get("mode"),
+        base = self.base()
+        if mode in MODE_NOT_CHECKED:
+            base["not_checked"].append(MODE_NOT_CHECKED[mode])
+        query = response.get("query")
+        return {"status": status, "claims": {"note": CLAIMS_NOTE, "mode": mode, "total_ayat": _show(total),
+                                             "query": query if isinstance(query, str) else _show(query)},
                 "results_checked": len(out), "results_verified": good, "results_failed": len(out) - good,
-                "checks": checks, "results": out, **self.base()}
+                "checks": checks, "results": out, **base}
 
-    def _result(self, r, seen: set) -> dict:
+    def _result(self, r, seen: set, keys: frozenset, match_keys: frozenset) -> dict:
         r = r if isinstance(r, dict) else {}
         s, a = r.get("surah"), r.get("ayah")
         exists = self.exists(s, a)
         checks = [_check("result.reference", "surah and ayah exist in the XML and ref says the same; no result twice",
-                         "yes", "yes" if exists and r.get("ref") == f"{s}:{a}" and (s, a) not in seen else "no")]
+                         "yes", "yes" if exists and r.get("ref") == f"{s}:{a}" and (s, a) not in seen else "no"),
+                  _check("result.fields", "the result has exactly the fields of its mode", "yes",
+                         "yes" if set(r) == keys else "no")]
         if not exists:
             return {"ref": f"{s}:{a}" if type(s) is int and type(a) is int else "(no reference)", "status": FAILED, "text_original": None, "checks": checks}
         seen.add((s, a))
@@ -431,15 +468,16 @@ class Evidence:
                    rec["text_sha256"], _sha(_bytes(r.get("text_original"))), ok),
             _check("result.text_sha256", "the result's text_sha256 = sha256 of the text in the XML",
                    rec["text_sha256"], r.get("text_sha256"), ok),
-            _check("result.matches", "each match's form_original = the XML text at start:end", "yes",
-                   "yes" if ok and self._spans_ok(text, r.get("matches")) else "no", ok)]
+            _check("result.matches", "at least one match, each with exactly the fields of its mode, and each "
+                   "form_original = the XML text at start:end", "yes",
+                   "yes" if ok and self._spans_ok(text, r.get("matches"), match_keys) else "no", ok)]
         checks += rec["checks"]
         return {**rec, "status": _status(self.checks + checks), "checks": checks}
 
     @staticmethod
-    def _spans_ok(text: str, matches) -> bool:
-        return isinstance(matches, list) and all(
-            isinstance(m, dict) and type(m.get("start")) is int and type(m.get("end")) is int
+    def _spans_ok(text: str, matches, keys: frozenset) -> bool:
+        return isinstance(matches, list) and bool(matches) and all(
+            isinstance(m, dict) and set(m) == keys and type(m.get("start")) is int and type(m.get("end")) is int
             and 0 <= m["start"] < m["end"] <= len(text) and m.get("form_original") == text[m["start"]:m["end"]]
             for m in matches)
 
@@ -450,8 +488,10 @@ def provenance(con: sqlite3.Connection, surah: int, ayah: int, root: Path = ROOT
 
 
 def evidence_report(con: sqlite3.Connection, response: dict, root: Path = ROOT) -> dict:
-    """Re-verify every result of a search.search response against the XML; nothing in the response or in the
-    index is taken as true. It does not show that the response lists every ayah it should."""
+    """Re-verify every result of a response of search.search, rank.rank_search or spelling.spelling_search, as returned
+    and without added fields. Reference, text, sha256 and spans are compared with the XML. The rest is listed under
+    ``not_checked``: above all, that the results belong to the query and that none is missing. Any other mode raises
+    ProvenanceError."""
     return Evidence(con, root).report(response)
 
 
@@ -487,7 +527,8 @@ def _print(rep: dict) -> None:
               f"copies in the XML, the index and the Markdown files; {rep['ayat_failed']} failed")
         entries = rep["failures"]
     elif "results" in rep:
-        print(f"{rep['status']}: {rep['results_verified']} of {rep['results_checked']} results verified")
+        print(f"{rep['status']}: {rep['results_verified']} of {rep['results_checked']} results verified "
+              "(reference, text and match positions; not whether they answer the query)")
         entries = rep["results"]
     else:
         print(f"{rep['ref']} {rep['status']}")
