@@ -1,0 +1,122 @@
+# Modern-spelling mode (derived, optional)
+
+The Uthmani rasm writes many words without letters that modern Arabic spelling has. Word mode does not
+rewrite spellings, so a reader who types الصلاة, السماوات or إبراهيم finds 0 ayat (see "Expected misses" in
+[QUALITY.md](QUALITY.md)). [`spelling.py`](spelling.py) adds a separate mode for such queries.
+
+```bash
+python3 -m engine.spelling الصلاة                          # 55 ayat; word mode finds 0
+python3 -m engine.spelling "يا أيها الذين آمنوا" --phrase   # 89 ayat; phrase mode finds 0
+python3 -m engine.spelling السماوات --json --limit 5
+```
+
+**What it is not.** It is not a transliteration of the Quran into modern spelling: no rewritten text is stored or
+shown. It is not morphology and it does not remove attached particles. The rules, the exception list and the
+judgements on this page were made by an AI agent reading the forms in the Tanzil text; **no linguist or
+scholar of the orthography has reviewed them**.
+
+## Contract
+
+`spelling_search(con, query, limit=None, offset=0, phrase=False)` returns the shape of `search.search` with:
+
+| Key | Meaning |
+|---|---|
+| `mode`, `derived`, `phrase` | `"modern"`, `true`, whether the words had to be consecutive |
+| `spelling_notice` | what is derived and what can go wrong; show it with the results |
+| `exact_word_total_ayat` | the count of word (or phrase) mode for the same query; `total_ayat` is not that count |
+| `matched_forms` | per query word, the verbatim forms it matched and the rules used |
+| `results[].rules`, `results[].matches[].rules` | the rules behind each hit; `as_written` means word mode finds it too |
+
+- `text_original`, `text_sha256` and the spans are verbatim, as in every other mode. A span covers a whole token.
+- `search.MODES`, the index schema, the normalisation version and `index-lock.json` are unchanged.
+- **Superset:** every ayah and every span of word mode (or phrase mode) is also returned here. There is no
+  exception: the form word mode uses is always looked up first. Tested on every word and phrase query of the golden set.
+- Bad input raises `SearchError` as in `search.search`, and so do more than 200 words. FTS5 is not used for the
+  matching, so characters its tokenizer drops cannot widen a query.
+- The hamza level is chosen per query word as in word mode, also inside a phrase.
+
+## How it works
+
+For each of the 18,993 distinct word forms, the rules give the modern spellings the form may have. Each rule may be
+applied or not at every place it fits, so ٱلسَّمَـٰوَٰتِ is reachable as السموت, السموات, السماوت and السماوات. The
+spellings are normalised like the index (strict and loose) and kept in memory as a table from key to form.
+A query word is looked up in the index as word mode does, then in this table.
+
+The table is built on first use (0.4 s on the development machine) and shared by all connections to the same text in the
+process, for at most two different texts. Hits are read from the caller's own index, so a table
+can never invent a match.
+
+## Rules
+
+| Rule | What it does | Example (typed ← text) |
+|---|---|---|
+| `as_written` | no rule: word mode's own form | الصلوة ← ٱلصَّلَوٰةَ |
+| `dagger_alef` | dagger alef written as alef | العالمين ← ٱلْعَـٰلَمِينَ |
+| `alef_seat` | unvowelled waw, or yeh inside the word, that only carries a dagger alef → alef | الصلاة ← ٱلصَّلَوٰةَ |
+| `silent_letter` | a letter marked silent (U+06DF) left out, except the waw of أولئك and أولي, which modern spelling keeps | العلماء ← ٱلْعُلَمَـٰٓؤُا۟ |
+| `silent_final_alef` | silent alef after a final waw left out, only after a u-sound or in ٱلرِّبَوٰا۟ | الربا ← ٱلرِّبَوٰا۟ |
+| `small_letter` | small waw, yeh or noon standing for a letter written in full; not the long vowel of the pronoun ـه | النبيين ← ٱلنَّبِيِّـۧنَ |
+| `small_seen` | sad with a small seen above → seen | بسطة ← بَصْۜطَةً |
+| `double_lam` | alef wasla + one doubled lam written with two; not in ٱلَّذِى, ٱلَّذِينَ, ٱلَّتِى | الليل ← ٱلَّيْلِ |
+| `plural_alef` | final waw after hamza gets the alef of the plural | جاءوا ← جَآءُو |
+| `open_teh` | open teh → teh marbuta, for 17 listed nouns | رحمة ← رَحْمَتَ |
+| `wasl_alef` | alef of the imperative "ask" after و or ف | فاسألوا ← فَسْـَٔلُوٓا۟ |
+| `vocative_split` | joined vocative read as two words (64 forms) | يا قوم ← يَـٰقَوْمِ |
+| `exception` | a single listed form | الأقصى ← ٱلْأَقْصَا |
+| `query_madda` | query side: آ read as hamza + alef in a word with another hamza | آباؤنا ← ءَابَآؤُنَا |
+| `query_hamza_omitted` | query side, only when the word as typed matches nothing: one bare alef read as a hamza | اسرائيل ← إِسْرَٰٓءِيلَ |
+
+**Why open teh is a closed list.** Feminine verbs end in the same letters (قَالَتِ), so no sign in the text separates
+noun from verb. The 17 nouns are those the text writes with an open teh where modern spelling has ة. Plurals
+in ـٰت are excluded, so جنة does not find جَنَّـٰتٍ.
+
+**Exceptions.** 29 forms in `EXCEPTIONS`, each with its reason: final alef for alef maksura (رَءَا → رأى), the second
+yeh of "gives life" (يُحْىِ → يحيي), ابن → بن, and single words such as لَتَّخَذْتَ → لاتخذت and يَبْنَؤُمَّ → يا ابن أم.
+
+## Over-matching, measured
+
+`spelling.collisions(con)` recomputes these figures; a test pins them.
+
+| Figure | Value | Meaning |
+|---|---|---|
+| `forms_with_added_key` | 3,517 | word forms a rule applies to (11,183 of 77,433 words) |
+| `keys_added` | 3,211 | loose keys reached by rules |
+| `merged` | 101 | keys that join forms word mode keeps apart |
+| `different_sound` | 41 | of these, keys where an added form is vocalised differently from every written one |
+| `split_forms` | 67 | forms also read as several words |
+
+Joining is mostly the purpose: 60 of the 101 keys join two writings that sound the same (سُبْحَانَ and سُبْحَـٰنَ).
+Reading the other 41, the AI agent found **7 that join different words**; the rest are the same word or another
+inflection of it (نِعْمَةَ and نِعْمَتَ).
+
+<!-- different words -->
+| Key | Written so | Added by a rule |
+|---|---|---|
+| الولدان | ٱلْوَٰلِدَانِ (the two parents) | ٱلْوِلْدَٰنِ (children, youths) |
+| اولو | أَوَلَوْ (even if) | أُو۟لُوا۟ (possessors of) |
+| وراي | وَرَآءِى (behind me) | وَرَءَا (and saw) |
+| جملة | جُمْلَةً (all at once) | جِمَـٰلَتٌ (camels) |
+| فاوا | فَأْوُۥٓا۟ (so take refuge) | فَآءُو (they returned) |
+| يحيي | يَحْيَىٰ (the name, or "lives") | يُحْىِۦ (gives life) |
+| ويحيي | وَيَحْيَىٰ (the name, or "lives") | وَيُحْىِ (gives life) |
+<!-- end -->
+
+These add to the conflations word mode already has (QUALITY.md): سنة finds both "year" and "sunna" there too.
+Splitting the vocative also widens a query, as intended: قوم 73 → 118 ayat, موسى 101 → 124.
+The figures count forms of the index. They do not bound what an arbitrary typed word can match.
+
+## Limits
+
+- Attached particles are not removed: والصلاة and الصلاة are different words here, as in word mode.
+- Two words of the text that modern spelling joins are not joined: فيما does not find فِى followed by مَا.
+- باسم does not find بِسْمِ.
+- The hamza-free spelling keeps the letter the text has under the hamza: العلماء is found, العلما is not.
+- A hamza typed where the text has alef wasla (إبن), and ه for ة (الصلاه), are not repaired.
+- Endings the text leaves out, as in فَٱرْهَبُونِ, are not completed.
+- One spelling can hide a rare second one: read `rules` and `matched_forms`, and use exact mode to separate words.
+
+Tests: `python3 -m unittest tests.test_engine_spelling`. Expected ayat there are computed from the XML, not by this module.
+
+Quran words on this page are from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0,
+https://tanzil.net, and are not covered by the engine's MIT licence. The meanings in brackets only tell
+words apart; they are not a translation.

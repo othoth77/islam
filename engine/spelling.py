@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Modern-spelling search: an optional, separate mode for queries typed in everyday Arabic spelling.
 
-    python3 -m engine.spelling الصلاة                          # finds ٱلصَّلَوٰةَ
-    python3 -m engine.spelling "يا أيها الذين آمنوا" --phrase   # finds يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟
+    python3 -m engine.spelling الصلاة                          # finds ٱلصَّلَوٰةَ
+    python3 -m engine.spelling "يا أيها الذين آمنوا" --phrase   # finds يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟
     python3 -m engine.spelling السماوات --json
 
 The Uthmani rasm writes many words without letters that modern spelling has. Word mode does not guess, so
@@ -65,7 +65,7 @@ RULES = {
     "vocative_split": "the vocative joined to its word is written as a separate word",
     "exception": "a single form from the exception list",
     "query_madda": "query side: alef madda is read as hamza + alef",
-    "query_hamza_omitted": "query side: one bare alef is read as a hamza (or hamza + alef) the user left out",
+    "query_hamza_omitted": "query side: one bare alef is read as a hamza (or hamza + alef) the user left out; only if nothing else matches",
 }
 SPELLING_NOTICE = ("DERIVED: modern mode matches modern spellings computed from the Uthmani word forms by rules made by "
                    "an AI agent, not reviewed by a linguist. It can match a different word that has the same modern "
@@ -91,22 +91,22 @@ _FINAL_YEH = "modern spelling ends in alef maksura, this rasm in alef"
 _YUHYI = "modern spelling writes both yehs; here the second is neither written nor marked"
 _IBN = "between two names modern spelling drops the alef"
 EXCEPTIONS = (
-    ("رَءَا", "رأى", _FINAL_YEH), ("رَّءَا", "رأى", _FINAL_YEH), ("وَرَءَا", "ورأى", _FINAL_YEH),
-    ("وَنَـَٔا", "ونأى", _FINAL_YEH), ("تَرَٰٓءَا", "تراءى", _FINAL_YEH), ("لَدَا", "لدى", _FINAL_YEH),
+    ("رَءَا", "رأى", _FINAL_YEH), ("رَّءَا", "رأى", _FINAL_YEH), ("وَرَءَا", "ورأى", _FINAL_YEH),
+    ("وَنَـَٔا", "ونأى", _FINAL_YEH), ("تَرَٰٓءَا", "تراءى", _FINAL_YEH), ("لَدَا", "لدى", _FINAL_YEH),
     ("ٱلْأَقْصَا", "الأقصى", _FINAL_YEH), ("أَقْصَا", "أقصى", _FINAL_YEH), ("طَغَا", "طغى", _FINAL_YEH),
     ("تَتْرَا", "تترى", _FINAL_YEH),
     ("يُحْىِ", "يحيي", _YUHYI), ("وَيُحْىِ", "ويحيي", _YUHYI), ("تُحْىِ", "تحيي", _YUHYI),
     ("وَأُحْىِ", "وأحيي", _YUHYI), ("نُحْىِ", "نحيي", _YUHYI), ("لَمُحْىِ", "لمحيي", _YUHYI),
     ("ٱبْنَ", "بن", _IBN), ("ٱبْنِ", "بن", _IBN), ("ٱبْنُ", "بن", _IBN),
-    ("أَيُّهَ", "أيها", "final alef not written"),
+    ("أَيُّهَ", "أيها", "final alef not written"),
     ("سَعَوْ", "سعوا", "alef of the plural not written"), ("وَعَتَوْ", "وعتوا", "alef of the plural not written"),
-    ("لْـَٔيْكَةِ", "الأيكة", "the article's alef is not written"),
-    ("لَتَّخَذْتَ", "لاتخذت", "alef not written after the lam"),
-    ("بِأَييِّكُمُ", "بأيكم", "second yeh not written in modern spelling"),
-    ("ءَا۬عْجَمِىٌّ", "أأعجمي", "the second hamza is written as a plain alef"),
-    ("يَبْنَؤُمَّ", "يا ابن أم", "three words joined in one"),
+    ("لْـَٔيْكَةِ", "الأيكة", "the article's alef is not written"),
+    ("لَتَّخَذْتَ", "لاتخذت", "alef not written after the lam"),
+    ("بِأَييِّكُمُ", "بأيكم", "second yeh not written in modern spelling"),
+    ("ءَا۬عْجَمِىٌّ", "أأعجمي", "the second hamza is written as a plain alef"),
+    ("يَبْنَؤُمَّ", "يا ابن أم", "three words joined in one"),
     ("هَـٰٓأَنتُمْ", "ها أنتم", "two words joined in one"),
-    ("وَأَلَّوِ", "وأن لو", "two words joined in one"),
+    ("وَأَلَّوِ", "وأن لو", "two words joined in one"),
 )
 
 
@@ -152,7 +152,7 @@ def _options(units: Units, i: int) -> list[tuple[str, str | None]]:
     if SILENT in marks:
         before, before_marks = units[i - 1] if i else ("", "")
         if base == ALEF and last and before in (WAW, SMALL_WAW) and HAMZA_ABOVE not in before_marks:
-            # After an a-sound (وَلَّوْا۟) or a small waw the ending is always the plural, whose alef modern spelling keeps.
+            # After an a-sound (وَلَّوْا۟) or a small waw the ending is always the plural, whose alef modern spelling keeps.
             if before == WAW and (DAGGER in before_marks or (i > 1 and DAMMA in units[i - 2][1])):
                 out.append(("", "silent_final_alef"))
         elif not (base == WAW and not last and units[i + 1][0] == LAM):     # modern spelling keeps the waw of أولئك, أولي
@@ -302,7 +302,20 @@ _COLUMN = {"strict": "form_strict", "loose": "form_loose"}
 
 def _lookup(con: sqlite3.Connection, table: KeyTable, level: str,
             keys: dict[str, tuple[str, ...]]) -> tuple[dict[Place, tuple[str, ...]], set[int]]:
-    """Where a query word matches (place -> rules) and the ayat that contain it."""
+    """Where a query word matches (place -> rules) and the ayat that contain it.
+
+    A guessed missing hamza is tried only if the word as typed matches nothing: otherwise «وراء» would also find
+    «ورئاء», a different word.
+    """
+    guesses = {k: r for k, r in keys.items() if r == ("query_hamza_omitted",)}
+    if guesses:
+        found = _lookup(con, table, level, {k: r for k, r in keys.items() if k not in guesses})
+        return found if found[1] else _lookup_keys(con, table, level, guesses)
+    return _lookup_keys(con, table, level, keys)
+
+
+def _lookup_keys(con: sqlite3.Connection, table: KeyTable, level: str,
+                 keys: dict[str, tuple[str, ...]]) -> tuple[dict[Place, tuple[str, ...]], set[int]]:
     places: dict[Place, tuple[str, ...]] = {}
     ids: set[int] = set()
     for key, query_rules in keys.items():
@@ -323,7 +336,7 @@ def _lookup(con: sqlite3.Connection, table: KeyTable, level: str,
 def _phrase_hits(forms: list[str], table: KeyTable, hits: list[dict[Place, tuple[str, ...]]]) -> dict[int, set[str]]:
     """Token positions (with rules) covered by consecutive occurrences of the query words.
 
-    A phrase may begin or end inside a split token («أيها الذين» begins inside يَـٰٓأَيُّهَا); the whole token is
+    A phrase may begin or end inside a split token («أيها الذين» begins inside يَـٰٓأَيُّهَا); the whole token is
     then the match, because spans always cover verbatim tokens.
     """
     n = len(hits)
@@ -451,16 +464,12 @@ def collisions(con: sqlite3.Connection) -> dict:
     * ``different_sound``: the merged keys where a form added by a rule has a vocalised skeleton that no written
       form has. These are candidates for different words; many are other inflections of one word. The sorting is
       mechanical, not a linguistic judgement.
-    * ``query_side``: strict word forms of the index that, typed as a query, reach another strict form
-      through a query-side rule.
     * ``split_forms``: forms that are also read as several words.
     """
     table = key_table(con)
     written: dict[str, set[str]] = defaultdict(set)
-    strict = set()
     for form, loose in table.loose.items():
         written[loose].add(form)
-        strict.add(normalize(form, "strict"))
     merged: dict[str, dict[str, list[str]]] = {}
     different = []
     for (level, key), places in sorted(table.places.items()):
@@ -473,15 +482,10 @@ def collisions(con: sqlite3.Connection) -> dict:
         merged[key] = {"written": sorted(direct), "by_rule": sorted(by_rule)}
         if {_sound(f) for f in by_rule} - {_sound(f) for f in direct or by_rule}:
             different.append(key)
-    query_side = {}
-    for word in sorted(w for w in strict if HAMZA in w and ALEF in w):
-        reached = sorted(k for k in _query_plan(word, table.max_key)[0][2] if k != word and k in strict)
-        if reached:
-            query_side[word] = reached
     return {"keys_added": sum(1 for level, _ in table.places if level == "loose"),
             "forms_with_added_key": len({place[0] for (level, _), places in table.places.items() if level == "loose"
                                          for place, _ in places}),
-            "merged": merged, "different_sound": different, "query_side": query_side, "split_forms": len(table.splits)}
+            "merged": merged, "different_sound": different, "split_forms": len(table.splits)}
 
 
 def main(argv: list[str] | None = None) -> int:
