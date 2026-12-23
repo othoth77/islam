@@ -13,8 +13,8 @@ the recorded sha256, so the preserved evidence stays reproducible.
 This catches hand edits, invented passages or grades, truncation and text moved
 between works, even when the register hashes were regenerated afterwards.
 
-Downloads: https only (redirects too), at most MAX_BYTES per file. A transient network error (timeout, reset,
-unreachable, truncated body, HTTP 502/503/504) is tried again after a pause, at most ATTEMPTS times per file and
+Downloads: https only (redirects too), at most MAX_BYTES per file. A transient network error (timeout, refused or
+reset connection, unreachable, truncated body, HTTP 502/503/504) is tried again after a pause, at most ATTEMPTS times per file and
 RETRIES_PER_RUN times per run, and every retry is printed. Everything else fails at once, HTTP 4xx, a file that
 is too large and a wrong sha256 included: the hash is compared once, after the download, and never retried.
 
@@ -31,12 +31,14 @@ import hashlib
 import http.client
 import json
 import os
+import queue
 import shutil
 import socket
 import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -48,7 +50,7 @@ ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.pare
 
 MAX_BYTES = 64 * 1024 * 1024   # the largest pinned work is about 29 MB
 TIMEOUT = 60.0                 # seconds without any data
-ATTEMPT_SECONDS = 300.0        # one attempt at one file, so that a trickle of bytes also ends
+ATTEMPT_SECONDS = 300.0        # one attempt at one file, everything included (DNS, redirects, headers, body)
 ATTEMPTS = 3
 PAUSES = (2.0, 8.0)            # seconds before attempts 2 and 3
 RETRIES_PER_RUN = 10           # with the network down, the run must still end soon
@@ -77,6 +79,7 @@ def require_https(url: str) -> None:
 class HttpsRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         require_https(newurl)
+        fp.read = lambda *a: b""      # urllib would now read the whole body of the redirect, of any size
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -124,15 +127,35 @@ class Downloader:
             raise Truncated(f"{len(data)} of {want} bytes")
         return bytes(data)
 
+    def _bounded(self, url: str) -> bytes:
+        """_once in a thread, given up after ATTEMPT_SECONDS: a socket timeout restarts with every byte, so a server
+        that trickles its headers would otherwise not end. A thread given up holds one connection until the server
+        stops or the script exits."""
+        done: queue.SimpleQueue = queue.SimpleQueue()
+
+        def work() -> None:
+            try:
+                done.put((self._once(url), None))
+            except BaseException as exc:  # noqa: BLE001 - raised again below, in the caller's thread
+                done.put((None, exc))
+        threading.Thread(target=work, daemon=True).start()
+        try:
+            data, exc = done.get(timeout=ATTEMPT_SECONDS)
+        except queue.Empty:
+            raise TimeoutError(f"no complete answer after {ATTEMPT_SECONDS:g} s") from None
+        if exc is not None:
+            raise exc
+        return data
+
     def fetch(self, name: str, url: str) -> bytes:
         require_https(url)
         for attempt in range(1, ATTEMPTS + 1):
             try:
-                return self._once(url)
+                return self._bounded(url)
             except Exception as exc:  # noqa: BLE001
                 if isinstance(exc, urllib.error.HTTPError):
                     exc.close()     # it holds the connection
-                if attempt == ATTEMPTS or self.retries_left == 0 or not transient(exc):
+                if attempt == ATTEMPTS or self.retries_left <= 0 or not transient(exc):
                     raise
                 self.retries_left -= 1
                 pause = PAUSES[attempt - 1]

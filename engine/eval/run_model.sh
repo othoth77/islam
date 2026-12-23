@@ -21,10 +21,15 @@ while [ $# -gt 0 ]; do
   esac
 done
 B=/var/tmp/islam-p4
-# The area is in a world-writable directory: refuse a symbolic link or another user's directory.
+# The area is in a world-writable directory: refuse a symbolic link, another user's directory, and one that
+# group or others can write to. Its mode is reported, never changed here.
 if [ -L "$B" ] || [ ! -d "$B" ] || [ ! -O "$B" ]; then
   echo "refusing $B: missing, a symbolic link, or not owned by the current user" >&2; exit 4
 fi
+if [ -n "$(find "$B" -maxdepth 0 -perm /022)" ]; then
+  echo "refusing $B: group or others can write to it. Check its content, then run: chmod go-w $B" >&2; exit 4
+fi
+# end of the guard
 IMG=docker.io/library/python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd
 exec flock /var/tmp/lci/heavy.lock bash -c '
   B=$1 IMG=$2 NAME=$3 MDIR=$4 POOL=$5 PREFIX=$6; shift 6

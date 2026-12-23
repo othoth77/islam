@@ -80,7 +80,9 @@ MemoryMax=256M
 MemorySwapMax=0
 TasksMax=96
 LimitNOFILE=256
-# No core dumps: the memory of a crashed process can hold what people searched for.
+# The memory of a crashed process can hold what people searched for, so ask for no core file. This is not enough
+# where /proc/sys/kernel/core_pattern starts with "|": the kernel then starts that program anyway, and the program
+# decides what it keeps. Check it on the machine.
 LimitCORE=0
 CPUQuota=100%
 

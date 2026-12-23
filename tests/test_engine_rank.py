@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: MIT
-"""Ranked any-word search (engine/rank.py) and the evaluation's metric code, checked by hand-computed cases.
+"""Ranked any-word search and its validator (engine/rank.py).
 
 Quran words quoted here are verbatim from Tanzil Quran Text (Uthmani, version 1.1), CC BY 3.0, https://tanzil.net.
 """
 import contextlib
 import copy
 import hashlib
-import importlib.util
 import io
 import json
 import math
@@ -20,16 +19,6 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import assistant, build_index, rank, search  # noqa: E402
-
-EVAL = REPO / "engine" / "eval"
-
-
-def load_tool(name: str):
-    """Load an evaluation script from its file, as its command line does (it is no part of the engine)."""
-    spec = importlib.util.spec_from_file_location(f"islam_tool_{name}", EVAL / f"{name}.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def setUpModule():
@@ -219,86 +208,68 @@ class ValidateRankTests(unittest.TestCase):
         for junk in (None, [], "x", {}):
             self.assertTrue(self.check(junk))
 
+    def first_page(self):
+        return copy.deepcopy(rank.rank_search(CON, self.Q, 5))
 
-class MetricTests(unittest.TestCase):
-    """evaluate.py against values worked out by hand."""
+    def test_one_ayah_repeated_with_falling_scores_is_refused(self):
+        p = self.first_page()
+        row = p["results"][0]
+        p["results"] = [{**copy.deepcopy(row), "rank": n, "score": row["score"] - n + 1} for n in range(1, 6)]
+        errors = self.check(p, offset=0)
+        self.assertFalse(any("results[0]" in e for e in errors))
+        for n in range(1, 5):
+            self.assertIn(f"rank.results[{n}]: ref is not the expected value", errors)
 
-    @classmethod
-    def setUpClass(cls):
-        cls.ev = load_tool("evaluate")
+    def test_a_left_out_closer_ayah_is_refused(self):
+        p, longer = self.first_page(), rank.rank_search(CON, self.Q, 6)
+        p["results"] = [{**r, "rank": n} for n, r in enumerate(longer["results"][1:], 1)]
+        self.assertTrue(self.check(p, offset=0))
 
-    def one(self, ids, rel):
-        return self.ev.metrics_one([(d, -i) for i, d in enumerate(ids)], rel)
+    def test_only_the_true_total_passes(self):
+        true = self.good["total_ayat"]
+        self.assertGreater(true, 5)
+        for total in (0, 1, 5, true - 1, true + 1, 6236, 6237, -1, float(true), None):
+            p = self.first_page()
+            p["total_ayat"] = total
+            with self.subTest(total):
+                self.assertIn("rank: total_ayat is not the expected value", self.check(p, offset=0))
+        empty = {**self.first_page(), "total_ayat": 0, "results": []}
+        self.assertTrue(self.check(empty, offset=0))
+        self.assertTrue(self.check({**self.first_page(), "results": []}, offset=0))
+        none = rank.rank_search(CON, "abc")  # no searchable word: no ayah may be counted
+        self.assertEqual(self.check(none, "abc", 20, 0), [])
+        self.assertTrue(self.check({**none, "total_ayat": 1}, "abc", 20, 0))
+        beyond = rank.rank_search(CON, self.Q, 5, true + 10)
+        self.assertEqual(self.check(beyond, offset=true + 10), [])
+        self.assertTrue(self.check({**beyond, "offset": 0}, offset=true + 10))
 
-    def test_binary_case(self):
-        m = self.one(["x", "a", "y", "b"], {"a": 1, "b": 1})
-        self.assertEqual((m["hit@1"], m["hit@5"], m["hit@10"], m["mrr@10"], m["rr"]), (0.0, 1.0, 1.0, 0.5, 0.5))
-        self.assertAlmostEqual(m["map@10"], (1 / 2 + 2 / 4) / 2)
-        self.assertAlmostEqual(m["ndcg@10"], 0.650921, places=6)  # (0.630930 + 0.430677) / (1 + 0.630930)
+    def test_hostile_values_are_reported_not_raised(self):
+        for key, value in (("text_original", "\ud800"), ("text_original", None), ("ref", "\udc80"), ("ref", []),
+                           ("matches", None), ("matches", []), ("score", -0.0), ("score", -1.0), ("score", 10 ** 400),
+                           ("score", float("inf")), ("rank", True), ("surah", 18.0)):
+            p = self.first_page()
+            p["results"][0][key] = value
+            with self.subTest(key, value=str(value)[:9].encode("unicode_escape")):
+                self.assertIn(f"rank.results[0]: {key} is not the expected value", self.check(p, offset=0))
+        self.assertFalse(rank._same(-0.0, 0.0))
 
-    def test_graded_gain(self):
-        m = self.one(["b", "a"], {"a": 2, "b": 1})
-        self.assertAlmostEqual(m["ndcg@10"], 0.859719, places=6)  # (1 + 2*0.630930) / (2 + 0.630930)
+    def test_requests_that_ranked_search_refuses_are_refused(self):
+        letters = "بتثجحخدذرزسش"
+        many = " ".join([a + b for a in letters for b in letters][:rank.MAX_WORDS + 1])
+        for q, limit, offset in ((many, 5, 0), (self.Q, search.LIMIT_MAX + 1, 0), (self.Q, -1, 0), (self.Q, 5, -1),
+                                 (self.Q + " \udc80", 5, 0), ("", 5, 0)):
+            with self.subTest(limit=limit, offset=offset, words=len(q.split())):
+                with self.assertRaises(search.SearchError):
+                    rank.rank_search(CON, q, limit, offset)
+                self.assertIn("refuses this request", self.check(self.first_page(), q, limit, offset)[0])
 
-    def test_cut_offs(self):
-        m = self.one([*"0123456789", "a"], {"a": 1})  # first relevant document at rank 11
-        self.assertEqual((m["hit@10"], m["mrr@10"], m["ndcg@10"], m["map@10"]), (0.0, 0.0, 0.0, 0.0))
-        self.assertAlmostEqual(m["rr"], 1 / 11)
-        self.assertEqual(self.one([*"01234", "a"], {"a": 1})["hit@5"], 0.0)  # rank 6
-        rel = {str(i): 1 for i in range(12)}  # 12 relevant, 10 places: the ideal list is cut at 10 too
-        m = self.one(list(rel), rel)
-        self.assertAlmostEqual(m["ndcg@10"], 1.0)
-        self.assertAlmostEqual(m["map@10"], 10 / 12)
-
-    def test_aggregation_counts_unanswered_and_skips_unjudged_questions(self):
-        agg, per = self.ev.evaluate({"q1": [["a", 1]]}, {"q1": {"a": 1}, "q2": {"b": 1}, "q3": {}})
-        self.assertEqual((agg["n"], len(per), agg["hit@1"], agg["ndcg@10"]), (2, 2, 0.5, 0.5))
-
-    def test_paired_bootstrap(self):
-        def rows(*v):
-            return [{"m": x} for x in v]
-        b = self.ev.bootstrap_diff
-        self.assertEqual(b(rows(1, 0, 1), rows(1, 0, 1), "m"), [0.0, 0.0])
-        self.assertEqual(b(rows(.75, .5), rows(.5, .25), "m"), [0.25, 0.25])  # paired: a constant difference
-        self.assertEqual(b(rows(1, 0), rows(0, 0), "m"), [0.0, 1.0])  # means 0, .5, 1 with p = 1/4, 1/2, 1/4
-        many = rows(*[i % 3 == 0 for i in range(60)]), rows(*[i % 5 == 0 for i in range(60)])
-        self.assertEqual(b(*many, "m", seed=7), b(*many, "m", seed=7))
-        lo, hi = b(*many, "m", seed=7)
-        self.assertLess(lo, 20 / 60 - 12 / 60)
-        self.assertGreater(hi, 20 / 60 - 12 / 60)
-
-
-class CompareToolTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.cmp = load_tool("compare")
-
-    def test_difference_is_b_minus_a(self):
-        r = self.cmp.compare(None, lambda c, t: ["x"], lambda c, t: [t], {"1": "a", "2": "b"}, {"1": {"a": 1}, "2": {"b": 1}})
-        self.assertEqual((r["n"], r["a"]["hit@1"], r["b"]["hit@1"]), (2, 0.0, 1.0))
-        self.assertEqual(r["b-a"]["hit@1"], {"diff": 1.0, "ci95": [1.0, 1.0]})
-
-    def test_sets(self):
-        public = self.cmp.load_public(CON)
-        self.assertEqual({k: len(q) for k, (_, q) in public.items()},
-                         {"public": 36, "public:word_overlap": 24, "public:no_word_overlap": 12})
-        queries, qrels = self.cmp.load_golden(CON)["golden"]
-        self.assertEqual(set(queries), set(qrels))
-        self.assertTrue(all(qrels.values()))
-        self.assertIn("2:33", qrels["G36"])  # an expected miss is judged against the ayat its author wanted
-        self.assertTrue(all(self.cmp.load_modern(CON)["modern"][1].values()))
-
-    def test_baselines_reproduce_the_recorded_results(self):
-        """lex_or, lex_or_sw and the engine's word mode give the public numbers recorded on 2026-12-20."""
-        recorded = json.loads((EVAL / "results/2026-12-20-results.json").read_text(encoding="utf-8"))
-        recorded = recorded["collections"]["ayah"]["systems"]
-        queries, qrels = self.cmp.load_public(CON)["public"]
-        s = self.cmp.SYSTEMS
-        for a, b, name_a, name_b in (("lex_or", "lex_or_sw", "lex_or", "lex_or_sw"),
-                                     ("word", "word", "engine_word_and", "engine_word_and")):
-            r = self.cmp.compare(CON, s[a], s[b], queries, qrels, n=10)
-            for key, name in (("a", name_a), ("b", name_b)):
-                self.assertEqual(r[key], {m: recorded[name]["public"][m] for m in self.cmp.METRICS}, name)
+    def test_python_and_sqlite_scores_agree_over_many_queries(self):
+        words = [w for (w,) in CON.execute("SELECT DISTINCT form_loose FROM token WHERE kind = 'word' AND "
+                                           "form_loose != '' ORDER BY form_loose")]
+        for i in range(0, len(words) - 5, len(words) // 60):
+            q = " ".join(words[i:i + 4]) + " الله ما ماء"
+            with self.subTest(i):
+                self.assertEqual(self.check(rank.rank_search(CON, q, 1000), q, 1000, 0), [])
 
 
 if __name__ == "__main__":

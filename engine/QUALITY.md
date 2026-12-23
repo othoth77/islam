@@ -139,12 +139,14 @@ Word mode needs every word of the query in one ayah, so a question typed as a se
 Ranked search takes the same words at the same levels, needs only one of them, leaves out the assistant's
 fixed list of question words (reported in `ignored_words`), and orders by BM25. It is not one of `search.MODES`.
 Order: score rounded to 4 decimals, highest first; equal scores in mushaf order. Every response says
-(`rank_notice`) that a score is lexical closeness, not relevance, authority or meaning. `validate_rank` checks
-a response against the verified text; it does not recompute scores or `total_ayat`.
+(`rank_notice`) that a score is lexical closeness, not relevance, authority or meaning. `validate_rank`
+recomputes the whole response from the verified text, without FTS5: `total_ayat`, which ayat, their scores and
+their order must all be equal, so a wrong total, a repeated ayah or a left-out closer ayah is refused. It shares
+the normalisation, the stop words and the level rule with the search, so it cannot find an error in those.
 
 Measured on 2026-12-23 with `python3 -m engine.eval.compare` (nothing was tuned on these sets; the metric
 functions are those of [`eval/evaluate.py`](eval/evaluate.py), checked by hand-computed cases in
-`tests/test_engine_rank.py`, where the baselines also reproduce the public numbers recorded on 2026-12-20).
+`tests/test_engine_eval_metrics.py`, where the baselines also reproduce the public numbers recorded on 2026-12-20).
 Intervals: 95 % paired bootstrap, 2,000 resamples, seed 20261223, difference ranked - other.
 
 | Set | n | System | Hit@1 | Hit@5 | Hit@10 | MRR@10 | nDCG@10 |
@@ -205,11 +207,26 @@ an attached particle, article or suffix is another word:
 - ة = ة; with the flag `open-teh` also ت;
 - لل = two lams, or one lam with a shadda; و and ن may be the small letters U+06E5 and U+06E8;
 - a letter carrying U+06DF is silent and may be read or skipped (مائة and مئة both match);
+- the small waw U+06E5 and small yeh U+06E6 may be read or skipped: داود needs the small waw of the text skipped,
+  because modern spelling leaves it out. The small high yeh U+06E7 and small noon U+06E8 are never skipped;
 - vowels, shadda, madd, pause signs and tatweel are skipped; يا is joined to the next word.
 
 Limits: homographs stay together (سنة is year, practice and slumber); the two places where الأيكة is written
 without its first alef (26:176, 38:13) are not covered by any rule, so the word was left out of the set;
 typing habits such as ه for ة are negatives by decision.
+
+**Doubtful entries, for a human linguist** (listed by the independent reviewer; the entries are unchanged):
+
+| Entry | Expected ayat | Question |
+|---|---:|---|
+| M79 ملاك | 0 | Is a negative right, or does a reader who types it want the word for angel, which the text writes without the long alef? |
+| M86 الحياه | 0 | ه for ة is common in typing. Should a spelling-aware search accept it? |
+| M77 علي | 16 | Many people type final ي for ى, and then mean على. Is the strict reading the wanted one? |
+| M56 الرحمان | 45 | Not the standard modern spelling. Should it count as a spelling variant at all? |
+| M60 سنة | 17 | Merged homographs: year, practice, slumber |
+| M61 ملك | 31 | Merged homographs: angel, king, dominion |
+| M63 علم | 58 | Merged homographs: knew, taught, knowledge |
+| M40 آمنوا | 254 | Merged homographs: the perfect (they believed) and the imperative (believe) |
 
 **Found with this set:** the golden entry for إبراهيم (G40) names ابرهيم as the query that finds it instead, and that finds
 40 ayat. The text has the word in 52: in the other 12 every occurrence is written with a small high yeh,
