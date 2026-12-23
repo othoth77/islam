@@ -27,6 +27,8 @@ tree on top of it; P4 was an evaluation only. No version of the engine has been 
 - P2/P3 (separate modules that only read the index): a golden query set cross-checked independently
   against the XML, an optional **heuristic** clitic mode (every response marked `"heuristic": true`), and
   reproducible statistics carrying the index `content_sha256`.
+- `engine/spelling.py`: optional derived modern-spelling mode, separate from `search.MODES`; see `SPELLING.md`. Its rules were made
+  by an AI agent and no linguist has reviewed them.
 - `engine/rank.py`: ranked any-word search, separate from `search.MODES`; a score is lexical closeness, not relevance.
 - `engine/provenance.py`: source evidence for an ayah, compared with the pinned XML.
 - Local API routes for the surah list, a surah or a range of it, and checked counts, with an OpenAPI 3.1 description.
@@ -46,6 +48,7 @@ python3 -m engine.search ماء            # hamza-preserving: 34 ayat (ما, wi
 python3 -m engine.build_index --check    # rebuild in a temp dir and compare with engine/index-lock.json
 python3 -m engine.stats --top 20         # statistics as JSON (P3)
 python3 -m engine.affix رحمة             # HEURISTIC clitic mode (P2), not an exact count
+python3 -m engine.spelling الصلاة       # modern spelling, derived: 55 ayat (word mode: 0)
 python3 -m engine.rank "أصحاب الكهف"    # any of the words, closest first; not a measure of relevance
 python3 -m engine.provenance 2:255       # source evidence; --all checks every ayah
 python3 -m engine.api                    # local API and page: http://127.0.0.1:8723/ (P5)
@@ -56,6 +59,7 @@ python3 -m engine.assistant "البقرة 255"  # cite-only assistant, JSON (P5)
 |---|---|
 | [USER_GUIDE.ar.md](USER_GUIDE.ar.md) | For users, in Arabic: install, search, read a result, common mistakes |
 | [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) | Repo and module map, adding a mode, route or golden query, checks, what may never change |
+| `SPELLING.md` | Modern-spelling mode: contract, rules, measured over-matching, limits |
 | `PROVENANCE.md` | Source evidence: where an ayah comes from and whether every copy agrees with the pinned XML |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, data flow, schema, interfaces, integration points |
 | [DATA_SOURCES.md](DATA_SOURCES.md) | Every input, its licence, version and sha256; excluded sources |

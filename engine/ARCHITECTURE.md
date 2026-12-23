@@ -13,7 +13,7 @@
    version, the same file bytes). The expected value is pinned in [`index-lock.json`](index-lock.json).
 4. **Local and dependency-free.** Python 3 standard library and the SQLite library it ships with
    (FTS5 required). No third-party packages. No outgoing network access; only the API opens a port, on loopback.
-5. **Optional layers stay optional.** The affix mode, ranked search, statistics, source evidence, the assistant and the API
+5. **Optional layers stay optional.** The affix mode, modern spelling, ranked search, statistics, source evidence, the assistant and the API
    are separate modules that read the index, and so would be any later morphology or embeddings. The core build and lexical
    search never depend on them.
 
@@ -52,6 +52,7 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`affix.py`](affix.py) | P2: optional HEURISTIC clitic mode over the index (separate from `search.MODES`; results marked `"heuristic": true`) |
 | [`stats.py`](stats.py) | P3: reproducible statistics from the index, JSON with the index `content_sha256` |
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
+| `spelling.py` | Optional derived modern-spelling mode, separate from `search.MODES`; see `SPELLING.md`. Its keys exist in memory only: index, schema, lock and normalisation are unchanged |
 | `rank.py` | Ranked any-word search, separate from `search.MODES`; a score is lexical closeness, not relevance. Has its own validator |
 | `provenance.py` | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files; writes nothing |
 | [`assistant.py`](assistant.py) | P5: cite-only assistant, and the validators that check the answers of the API routes |
@@ -76,7 +77,8 @@ alef, Quranic annotation signs (U+06D6–U+06ED) and tatweel, and map ٱ → ا,
 level per query word (per phrase in phrase mode) and reports it (`match_level`, `word_levels`). Teh
 marbuta and all other letters stay. Uthmani spellings are not rewritten into modern spelling, so a
 modern-spelling query can miss a word whose Uthmani rasm differs (for example السموات vs. السمٰوٰت,
-which normalises to السموت). This is a known limit, reported, not hidden: see [TESTING.md](TESTING.md).
+which normalises to السموت). This is a known limit of the strict modes, reported, not hidden: see [TESTING.md](TESTING.md). For such
+queries use the separate, derived mode `engine.spelling`.
 
 Tokens consisting only of annotation signs (4,379 standalone pause/sajdah marks) are stored with
 `kind = 'mark'` and are not indexed.
@@ -86,6 +88,7 @@ Tokens consisting only of annotation signs (4,379 standalone pause/sajdah marks)
 - **CLI:** `python3 -m engine.build_index [--check|--out PATH|--update-lock]`,
   `python3 -m engine.search QUERY [--mode word|phrase|prefix|exact] [--json] [--limit N]`,
   `python3 -m engine.affix QUERY [--json] [--limit N] [--min-stem N]`,
+  `python3 -m engine.spelling QUERY [--phrase] [--json] [--limit N]`,
   `python3 -m engine.rank QUERY [--json] [--limit N] [--offset N]`,
   `python3 -m engine.provenance REF|--all|--query TEXT [--json]`, `python3 -m engine.stats [--top N] [--out PATH]`,
   `python3 -m engine.assistant QUESTION [--limit N]`, `python3 -m engine.api [--port N] [--quiet]`. All except the build

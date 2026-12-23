@@ -45,6 +45,9 @@ graph TD
   BI -. schema and digests .-> SE
   SE --> AF[affix: heuristic]
   NORM --> AF
+  SE --> SP[spelling: derived]
+  NORM --> SP
+  AS --> SP
   SE --> RK[rank: ranked]
   NORM --> RK
   AS -. stop words .-> RK
@@ -78,21 +81,21 @@ There is no import cycle at load time: `rank` imports the assistant's stop words
 
 First decide which kind it is.
 
-- **Heuristic or ranked (the usual case): a module of its own**, like [`affix.py`](affix.py) or `rank.py`. `search.MODES` stays the
+- **Heuristic, derived or ranked (the usual case): a module of its own**, like [`affix.py`](affix.py), `spelling.py` or `rank.py`. `search.MODES` stays the
   four strict modes; a test pins it.
   1. Write the search function. Read the index through `search.open_index`; return the verbatim ayah, its reference, its
      sha256 and the matched spans, as `search` does.
   2. Label the answer so that nobody takes it for an exact count: `"heuristic": true` on the answer **and every row** (`affix`),
-     or an own mode name and flag (`rank`). Add a fixed notice that says what the result is not.
-  3. Write a `validate` function beside it, like `rank.validate_rank`: closed keys, `assistant.validate_citations` first, then recompute from the
+     or an own mode name and flag (`spelling`, `rank`). Add a fixed notice that says what the result is not.
+  3. Write a `validate` function beside it, like `rank.validate_rank` or `spelling.validate_spelling`: closed keys, `assistant.validate_citations` first, then recompute from the
      query whatever can be recomputed.
-  4. Check `limit` and `offset` as `search.search` does.
+  4. Check `limit` and `offset` with `search.check_page`.
   5. To serve it over HTTP, add one entry to `api.SEARCH_MODES` with its `validate` function. API.md, "Adding a search mode",
      lists what the entry needs. A mode without its own validator stops the server from starting.
 - **Strict: a change to `search.py`**, only after agreement in the pull request. Every place that tells modes apart must
   change together: `MODES`, `_plan`, `_fts_query` and `_row` in `search.py`; `_span_matches`, `_expected_level` and
   `validate_search` in `assistant.py`; `SEARCH_MODES` in `api.py`; the page. Test a new mode with a query where word mode gives
-  another result: up to `851d9b6` a name added only to `MODES` was silently served as word search.
+  another result: up to `851d9b6` a name added only to `MODES` was silently served as word search. Now it is refused.
 
 Then add golden queries, tests, a section in [QUALITY.md](QUALITY.md) with measured errors, and an entry in
 [CHANGELOG.md](CHANGELOG.md).
@@ -140,9 +143,9 @@ If the engine and the independent value differ, find out which is wrong before c
 |---|---|
 | A document | `python3 scripts/validate_markdown.py`, `python3 scripts/check_sources.py` |
 | `normalize.py`, `build_index.py` | `python3 -m engine.build_index --check` and all engine tests |
-| `search.py`, `affix.py`, `stats.py` | `tests.test_engine`, `tests.test_engine_quality`, `tests.test_engine_stats`, `tests.test_engine_api` |
+| `search.py`, `affix.py`, `stats.py` | `tests.test_engine`, `tests.test_engine_search_modes`, `tests.test_engine_spelling`, `tests.test_engine_quality`, `tests.test_engine_stats`, `tests.test_engine_api` |
 | `api.py`, `openapi.py`, `assistant.py`, the page | `tests.test_engine_api` |
-| `rank.py`, `provenance.py` | `tests.test_engine_rank`, `tests.test_engine_provenance` |
+| `spelling.py`, `rank.py`, `provenance.py` | `tests.test_engine_spelling`, `tests.test_engine_rank`, `tests.test_engine_provenance` |
 | `scripts/` | `tests.test_validators`, `tests.test_backup`, `tests.test_security_hardening` |
 | Before any merge | The full list in [CONTRIBUTING.md](../CONTRIBUTING.md#local-checks), then `validate` on GitHub |
 

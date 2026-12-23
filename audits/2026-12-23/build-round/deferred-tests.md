@@ -25,6 +25,8 @@ Rules:
 | D-12 | `build/api` at `36e6f67`: long operation | Soak test: mixed requests for hours, watching memory, threads and open files; no script exists yet | Heavy; owner's decision | shared lock | NOT RUN |
 | D-13 | `build/api` at `36e6f67`: `engine/web/index.html` | Use of the page with a screen reader and the keyboard only | Cannot be automated here | person (screen-reader user or accessibility tester) | NOT RUN |
 | D-14 | `build/api` at `36e6f67`: `engine/openapi.py` | `/openapi.json` checked by an independent OpenAPI 3.1 validator | Needs a third-party tool that the project does not use | network | NOT RUN |
+| D-15 | `build/spelling` at `ff1ab77`: modern-spelling mode; changes to `search.py` and `affix.py` | `python3 -m unittest tests.test_engine_spelling tests.test_engine_search_modes tests.test_engine tests.test_engine_quality tests.test_engine_stats tests.test_engine_api` | Owner's decision | none | NOT RUN |
+| D-16 | `build/spelling` at `ff1ab77` with the reference set of `build/ranking` | Comparison of `engine.spelling` with all 99 entries of `engine/golden/modern-spelling.json`; no committed test exists yet | The two were on separate branches | none | NOT RUN |
 
 ## What is known about D-01
 

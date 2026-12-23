@@ -51,12 +51,15 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 | Statistics equal independent counts (6,236 ayat, 77,433 words, 4,379 marks, 325,386 letters, metadata, word frequency at both levels, every figure in STATISTICS.md) | `tests/test_engine_stats.py` |
 
 `ModernSpellingSetTests` (5 tests, same file as the golden set) recomputes the modern-spelling reference set from the verbatim
-words. The set is a target written by an AI agent and awaits human review; the engine does not reach it.
+words. The set is a target written by an AI agent and awaits human review. Word mode does not reach it, and no test compares
+`engine.spelling` with it yet.
 
-## Ranked search and source evidence tests
+## Tests of the separate modes and of source evidence
 
 | File | What is tested |
 |---|---|
+| `tests/test_engine_spelling.py` (21 tests) | Modern spelling: expected ayat computed from the XML, superset of word and phrase mode, words that must stay apart, pinned over-matching figures, its validator |
+| `tests/test_engine_search_modes.py` (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
 | `tests/test_engine_rank.py` (20 tests) | Order, scores and labels of ranked search, its validator, and the metric functions against hand-computed cases |
 | `tests/test_engine_provenance.py` (19 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
 
@@ -89,8 +92,8 @@ source or the rules change, the test fails.
 
 ## Known limits (reported, not hidden)
 
-- Uthmani rasm is not converted to modern spelling, so «السموات» (modern) does not match «ٱلسَّمَـٰوَٰتِ»
-  (normalised «السموت»). Type the Uthmani rasm; [QUALITY.md](QUALITY.md#expected-misses-recorded-not-hidden) lists examples.
+- In word, phrase, prefix and exact mode the Uthmani rasm is not converted to modern spelling, so «السموات» (modern) does not match «ٱلسَّمَـٰوَٰتِ»
+  (normalised «السموت»). Use `engine.spelling` (derived, limits in `SPELLING.md`) or type the Uthmani rasm; [QUALITY.md](QUALITY.md#expected-misses-recorded-not-hidden) lists examples.
 - A query word without hamza is hamza-insensitive by design: «ما» also finds «ماء» (918 ayat), «الله» also
   finds the interrogative «ءَآللَّهُ» (27:59). Type the hamza to match it exactly.
 - The hamza-preserving level ignores the seat of the hamza, so «إن» and «أن» are the same query
