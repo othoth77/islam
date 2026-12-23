@@ -477,6 +477,7 @@ class _Handler(BaseHTTPRequestHandler):
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 128  # listen backlog; the default of 5 made bursts wait 1-3 s for a SYN retransmission
     max_connections = MAX_CONNECTIONS
     app: App
 

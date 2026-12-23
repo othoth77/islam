@@ -724,6 +724,20 @@ class ApiServerTests(unittest.TestCase):
             t.join(5)
         self.assertTrue(out.startswith(b"HTTP/1.1 200"), out[:40])  # slots are released
 
+    def test_listen_backlog_covers_the_connection_limit(self):
+        """A burst of connections must reach the server (200 or 503 at once), not wait in SYN retransmission."""
+        self.assertGreaterEqual(self.srv.request_queue_size, api.MAX_CONNECTIONS)
+        # without an accepting thread, more connections than the old backlog of 5 still complete at once
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app, quiet=True)
+        conns = []
+        try:
+            for _ in range(20):
+                conns.append(socket.create_connection(("127.0.0.1", srv.server_address[1]), timeout=0.5))
+        finally:
+            for c in conns:
+                c.close()
+            srv.server_close()
+
     def test_malformed_request_line_gets_json(self):
         s = socket.create_connection(("127.0.0.1", self.port), timeout=10)
         try:
