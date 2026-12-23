@@ -13,7 +13,8 @@ Modes:
 * prefix - each query word matches normalised words starting with it (wider, approximate).
 * exact  - the query (surrounding whitespace removed) must occur in the verbatim ayah covering whole letters
            with all their marks. Tolerated: composed vs decomposed characters (NFC/NFD) and the order
-           of marks on one letter (shadda+fatha = fatha+shadda).
+           of marks on one letter (shadda+fatha = fatha+shadda). A query that itself starts with a mark is
+           the one exception: its first match position may lie inside a letter's marks.
 
 Word and prefix: each query word containing a hamza is matched hamza-preserving (ماء ≠ ما); a word
 without hamza is matched hamza-insensitive (ما also finds ماء). Phrase: one level for the whole phrase.
@@ -26,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 import unicodedata
@@ -50,6 +52,10 @@ class SearchError(Exception):
 
 
 LIMIT_MAX = 1000
+# Every normalised word of the index consists of these letters only (tested). A query word with any other
+# character cannot match, and must not reach FTS5: its tokenizer silently drops characters it does not
+# know (e.g. U+19B0), so «ما» + U+19B0 would match every ayah containing «ما».
+INDEX_WORD = re.compile("[\u0621-\u064A]+")
 VERIFY_LEVELS = ("text", "full", "none")
 
 
@@ -60,20 +66,37 @@ def _lock(root: Path = ROOT) -> dict:
         raise SearchError(f"cannot read engine/index-lock.json: {e}") from e
 
 
+def _objects(con: sqlite3.Connection) -> set[tuple]:
+    return set(con.execute("SELECT type, name, tbl_name, sql FROM sqlite_master"))
+
+
+def _expected_objects() -> set[tuple]:
+    from .build_index import SCHEMA
+    mem = sqlite3.connect(":memory:")
+    try:
+        mem.executescript(SCHEMA)
+        return _objects(mem)
+    finally:
+        mem.close()
+
+
 def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     """Check that an open index matches this engine and the pinned text. Raises SearchError.
 
-    * ``text`` (default): metadata (source sha256, schema and normalisation versions); 6,236 ayat; every
+    * ``text`` (default): the tables and indexes are exactly those of the engine's schema (a view in place
+      of a table could change its rows after the check); metadata (source sha256, schema and normalisation versions); 6,236 ayat; every
       ``text_sha256`` equals the sha256 of its ``text_original``; the digest of all verbatim ayat equals
       ``ayah_text_sha256`` in engine/index-lock.json. A changed character in any ayah is refused.
     * ``full``: also recomputes ``content_sha256`` (schema, tokens, normalised text) against the lock and
-      runs the FTS5 integrity check (on an in-memory copy, since the file is open read-only), so
+      runs SQLite's integrity check and the FTS5 integrity check (on an in-memory copy, since the file is open read-only), so
       tampering with derived data or the full-text index is refused too (slower: about a second).
     * ``none``: metadata only (for tests that inspect broken indexes).
     """
     from .build_index import ayah_text_digest, content_digest  # local import: build_index imports search-free
     if level not in VERIFY_LEVELS:
         raise SearchError(f"unknown verify level {level!r}")
+    if level != "none" and _objects(con) != _expected_objects():
+        raise SearchError("the index's tables differ from the engine's schema; rebuild the index")
     meta = dict(con.execute("SELECT key, value FROM meta"))
     if meta.get("source_sha256") != QURAN_XML_SHA256:
         raise SearchError("index was built from a different source text; rebuild it")
@@ -87,7 +110,7 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     if len(rows) != AYAH_COUNT:
         raise SearchError(f"index has {len(rows)} ayat, expected {AYAH_COUNT}")
     for _, _, text, digest in rows:
-        if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
+        if not isinstance(text, str) or hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
             raise SearchError("an ayah's text does not match its recorded sha256; rebuild the index")
     if ayah_text_digest((s, a, t) for s, a, t, _ in rows) != lock.get("ayah_text_sha256"):
         raise SearchError("the index's ayat (references or text) differ from the pinned text; rebuild the index")
@@ -97,6 +120,8 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
         mem = sqlite3.connect(":memory:")
         try:
             con.backup(mem)
+            if mem.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:  # e.g. an index b-tree of other rows
+                raise SearchError("the index file is internally inconsistent; rebuild the index")
             mem.execute("INSERT INTO ayah_fts(ayah_fts, rank) VALUES ('integrity-check', 1)")
         except sqlite3.DatabaseError as e:
             raise SearchError(f"the full-text index does not match the indexed text: {e}") from e
@@ -145,7 +170,7 @@ def _fts_query(plan: list[tuple[str, str]], mode: str) -> str:
     if mode == "phrase":
         return f"{COLUMN[plan[0][1]]} : (" + _q(" ".join(w for w, _ in plan)) + ")"
     star = "*" if mode == "prefix" else ""
-    return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in plan)
+    return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in dict.fromkeys(plan))  # each word once
 
 
 def _exact_matches(text: str, needle: str) -> list[dict]:
@@ -205,6 +230,10 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
     query = query.strip()
     if not query:
         raise SearchError("empty query")
+    try:
+        query.encode("utf-8")
+    except UnicodeEncodeError as e:  # lone surrogate, e.g. an undecodable byte in a command-line argument
+        raise SearchError("query is not valid Unicode text") from e
     plan: list[tuple[str, str]] = []
     needle = ""
     if mode == "exact":
@@ -220,7 +249,8 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
         if not plan:
             raise SearchError("query has no searchable letters after normalisation")
         ids = [r[0] for r in con.execute(
-            "SELECT rowid FROM ayah_fts WHERE ayah_fts MATCH ? ORDER BY rowid", (_fts_query(plan, mode),))]
+            "SELECT rowid FROM ayah_fts WHERE ayah_fts MATCH ? ORDER BY rowid", (_fts_query(plan, mode),))] \
+            if all(INDEX_WORD.fullmatch(w) for w, _ in plan) else []
         levels = {lv for _, lv in plan}
         level_desc = LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed"
     page = ids[offset:offset + limit if limit is not None else None]
@@ -255,6 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{res['total_ayat']} ayat ({res['mode']}: {res['query_norm'] or res['query']})")
     for r in res["results"]:
         print(f"{r['ref']}\t{r['text_original']}")
+    print(f"# {res['notice']}")  # source and licence travel with the text, also through a redirect
     return 0
 
 

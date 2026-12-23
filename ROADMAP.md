@@ -13,6 +13,7 @@ Goal: every text in the tree has recorded provenance, a licence basis and honest
 - [x] Works with modern editorial material quarantined (text removed from the tree, evidence kept)
 - [x] Owner decision 2026-12-19: all classical works quarantined pending legal review; limited scope = Hafs Quran
 - [x] Validators with tamper tests; release gate script
+- [x] Quran search engine ([engine/](engine/README.md)): index, search, statistics, loopback-only API; not deployed
 - [ ] GitHub Actions running (blocked: the owner's GitHub account is locked for billing)
 - [ ] Legal review of the quarantined OpenITI works, then a per-work owner decision to republish
 - [ ] `v1.0.0` tag: only when `scripts/release_gate.py v1.0.0` prints `ALLOWED`
@@ -32,4 +33,5 @@ Goal: every text in the tree has recorded provenance, a licence basis and honest
 - [ ] Missing foundational works listed in [RESEARCH_BACKLOG.md](RESEARCH_BACKLOG.md), Maliki first
 - [ ] Hadith gradings, only from a dataset with an explicit licence, stored separately from the text
 - [ ] Glossary
+- [ ] Public exposure of the engine API: only after an independent security review ([engine/API.md](engine/API.md#security))
 - [ ] Optional: per-hadith anchors and cross-references, when numbering is verified per edition

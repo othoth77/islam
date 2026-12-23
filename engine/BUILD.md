@@ -40,7 +40,7 @@ Current lock (engine 0.1.0, schema 2, normalisation 4): 114 surahs, 6,236 ayat, 
 (77,433 words, 4,379 marks), `ayah_text_sha256 = eecd1afc48473fedc7f6630604e214b286d72e5ba37fec5f5212afbf24d4aaf5`,
 `content_sha256 = be4a1176f7323a5bfbf05651d649d56d69efbcde6812c7b0dc22ad79425b1934`.
 
-## Measured cost (Haddad, Python 3.14.4, SQLite 3.46.1, 2026-12-20)
+## Measured cost (6-core desktop CPU of 2017, Python 3.14.4, SQLite 3.46.1, 2026-12-20)
 
 | Measure | Value |
 |---|---|

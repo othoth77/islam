@@ -2,6 +2,7 @@
  "schema": 1,
  "title": "Hand labels for the HEURISTIC affix mode (engine/affix.py), used to measure over- and under-matching",
  "labelled_by": "AI agent (A4), 2026-12-20, from each matched form read in its ayah. Not a scholarly or linguistic review.",
+ "text_source": "The word forms are from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, verbatim copies only, https://tanzil.net; not covered by the engine's MIT licence. Some forms in notes carry the marks in another Unicode order.",
  "affix_version": 1,
  "min_stem": 2,
  "definitions": {

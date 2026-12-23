@@ -21,9 +21,10 @@ review are outside what this work could do or claim.
 
 ## Pull requests and commits
 
-The PRs form one linear stack on #2 (the V1 trust audit, head `45d8a02`, after the owner-approved F1, L1 and L2 fixes), which is not merged:
+The PRs form one linear stack on #2 (the V1 trust audit, head `45d8a02` with the owner-approved F1, L1 and L2 fixes when this was
+written; `22f2a37` since 2026-12-23, which adds only a two-line workflow fix), which is not merged:
 #2 ← #3 ← #5 ← #4 ← #6 ← #7. Each PR's base is the previous PR's branch (restacked on 2026-12-20, then rebased onto
-#2's final head; see [merge-readiness.md](merge-readiness.md)).
+#2's head `45d8a02`; see [merge-readiness.md](merge-readiness.md)).
 
 | PR | Branch | Head | Commits | Content |
 |---|---|---|---|---|
@@ -33,7 +34,7 @@ The PRs form one linear stack on #2 (the V1 trust audit, head `45d8a02`, after t
 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` | `91e73c9` (was `c67a07e`, `2a57e3f`, `b911a91`, `560c2d5`, `e3bcea0`) | 3 (P4 itself squashed into one, see Risks) | P4: semantic evaluation (no model added) |
 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` | see PR | 6 | this file, the Local CI logs and harness, merge-readiness evidence |
 
-Merge order, if the owner approves: #2 → #3 → #5 → #4 → #6 → #7. The stack was rebased into that order so that
+Merge order, if the owner approves: #2 → #3 → #5 → #4 → #6 → #7, then #8 (added on 2026-12-23). The stack was rebased into that order so that
 each merge applies without conflict; the shared lines in `engine/CHANGELOG.md`, `engine/ARCHITECTURE.md` and
 `engine/README.md` were resolved by keeping every line of every branch (independently reviewed:
 [merge-readiness.md](merge-readiness.md)).
@@ -54,7 +55,7 @@ commit adds `engine/` before its second commit allows the new top-level folder, 
 | 6 | Source files unchanged | PASS | digest of `quran/` and `sources/` identical before and after every Local CI run; no diff under `quran/` or `sources/` in any PR |
 | 7 | No unauthorised GPL | PASS | stdlib only (test); tests scan code and data for GPL licence texts and SPDX lines; reviewers found none |
 | 8 | No QAC | PASS | no QAC file or data; MORPHOLOGY.md only quotes figures from the 2026-12-20 study, labelled as such; test scans code and data |
-| 9 | Unit and integration tests pass | PASS locally; GitHub BLOCKED | on the final heads: #3 139, #5 162, #4 209, #6 210 tests (on #2's head `100549a`: 130, 153, 200, 201; on `5df8462`: 111, 134, 181, 182; before the first restack: P5 158, P4 112), all OK on Python 3.14 (P1 and P5 also on 3.12); Local CI in a network-less container. GitHub Actions does not start (billing lock) |
+| 9 | Unit and integration tests pass | PASS locally; GitHub BLOCKED | on the final heads: #3 144, #5 167, #4 215, #6 216 tests (before the fifth restack: 139, 162, 209, 210; on #2's head `100549a`: 130, 153, 200, 201; on `5df8462`: 111, 134, 181, 182; before the first restack: P5 158, P4 112), all OK on Python 3.14 (P1 and P5 also on 3.12); Local CI in a network-less container. GitHub Actions does not start (billing lock) |
 | 10 | No secrets, no critical vulnerabilities | PASS, with one limit | engine runtime has no third-party dependency; reviewers' secret scans found nothing; logs redacted. The P4 evaluation-only wheels are pinned with hashes, but no CVE scan was run on them (they never enter the engine runtime) |
 | 11 | Components documented | PASS | `engine/README.md`, `LICENSE`, `ARCHITECTURE.md`, `DATA_SOURCES.md`, `SECURITY.md`, `BUILD.md`, `TESTING.md`, `CHANGELOG.md`, plus `QUALITY.md`, `STATISTICS.md`, `MORPHOLOGY.md`, `API.md`, `SEMANTIC.md`; root `LICENSES.md` updated |
 | 12 | Independent review before merge | PASS | #3, #4, #5, #6 all approved (with nits) after their findings were fixed; reviews and responses in this folder and in each PR |
@@ -194,7 +195,7 @@ These figures come from one shared host (Ryzen 5 1600, HDD) and are indicative.
 ## Remaining blockers (owner)
 
 1. GitHub Actions billing lock: no CI result; release gate G8 is BLOCKED and no release is allowed.
-2. Review and merge in order: #2 → #3 → #5 → #4 → #6 → #7.
+2. Review and merge in order: #2 → #3 → #5 → #4 → #6 → #7 → #8.
 3. Written clarification of the QAC licence before any morphology work.
 4. Human review of the evaluation and golden data, if they are to be relied on.
 5. A separate security review before any exposure of the API beyond loopback.

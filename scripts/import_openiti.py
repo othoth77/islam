@@ -132,6 +132,20 @@ def front(w: dict, vol: int, nvols: int) -> str:
     ])
 
 
+CONTENT_DIRS = {"hadith", "tafsir", "fiqh", "aqeedah", "seerah", "islamic-history", "scholars"}
+
+
+def safe_paths(w: dict) -> bool:
+    """The importer deletes and refills ``dest``: it must be a work folder below a content directory of this
+    repository, and the source must be a plain file name in SRC_DIR (audit A9)."""
+    dest, src = Path(w["dest"]), w["openiti_file"]
+    if dest.is_absolute() or ".." in dest.parts or len(dest.parts) < 2 or dest.parts[0] not in CONTENT_DIRS:
+        return False
+    if (ROOT / dest).resolve() != ROOT.resolve() / dest:      # a symbolic link on the way
+        return False
+    return Path(src).name == src and src not in ("", ".", "..")
+
+
 def main() -> int:
     """Usage: import_openiti.py SRC_DIR [--only ID ...] [--include-quarantined]
 
@@ -156,6 +170,9 @@ def main() -> int:
         if assess.get(w["id"], {}).get("publication") == "quarantined" and not include_q:
             print(f"skipped {w['id']}: quarantined (see CONTENT_STATUS.md)")
             continue
+        if not safe_paths(w):
+            print(f"REFUSED {w['id']}: dest or openiti_file is outside the allowed folders")
+            return 1
         src = src_dir / w["openiti_file"]
         data = src.read_bytes()
         if hashlib.sha256(data).hexdigest() != w["upstream_sha256"]:

@@ -26,17 +26,18 @@ routes, validation and citation checks would not change.
 ## Routes
 
 All routes are `GET`. Any other method (including `HEAD` and `OPTIONS`) gets `405` with `Allow: GET` (no body
-for `HEAD`). Unknown query parameters, repeated parameters, a request body, duplicate `Host` or
+for `HEAD`). Unknown query parameters, repeated parameters, a request body (`Content-Length` above 0 or any
+`Transfer-Encoding`), a malformed or blank request line, duplicate `Host` or
 `Content-Length` headers and HTTP/0.9 request lines are refused with `400`. Numbers in paths and parameters
 are ASCII digits only.
 
 | Route | Parameters | Returns |
 |---|---|---|
-| `/` | none | The static page |
+| `/` (also `/index.html`) | none | The static page |
 | `/health` | none | `status`, `engine_version`, `read_only`, `index` (surah/ayah counts, source sha256, schema and normalisation versions, `verified_at_startup`), `tanzil_notice` (the full Tanzil copyright block stored in the index) |
 | `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`; `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
 | `/ayah/{surah}:{ayah}` | none | `{"ayah": {ref, surah, ayah, surah_name_ar, text_original, text_sha256}}`; `404` if the ayah does not exist |
-| `/surah/{n}` | none | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...]}` |
+| `/surah/{n}` | none | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...], "tanzil_notice"}`: the whole surah carries the full Tanzil copyright block |
 | `/assistant` | `q` (required, at most 200 characters), `limit` 1–50 (default 10) | Cite-only answer, see below |
 
 Every JSON response (errors included) is UTF-8 with `ensure_ascii=False` and carries:
@@ -44,9 +45,10 @@ Every JSON response (errors included) is UTF-8 with `ensure_ascii=False` and car
 - `notice`: `engine.search.DERIVED_NOTICE` (what is Quran text, what is derived);
 - `attribution`: the Tanzil attribution (Tanzil Quran Text, Uthmani, Version 1.1, Copyright (C) 2007-2026
   Tanzil Project, CC BY 3.0, verbatim copies only, https://tanzil.net). The complete Tanzil copyright block
-  is served once, in `/health` as `tanzil_notice`, rather than repeated in every response.
+  is served as `tanzil_notice` by `/surah/{n}` and `/health`; the other responses carry the attribution only.
 
-Errors: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Codes include `bad_query`,
+Errors: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Codes: `bad_query`, `bad_request`
+(malformed HTTP: 400, 414, 431 or 505), `bad_target`, `bad_encoding`, `cross_site` (403),
 `bad_parameter`, `unknown_parameter`, `duplicate_parameter`, `too_long`, `bad_character`, `empty`,
 `bad_reference`, `not_found`, `method_not_allowed`, `bad_host`, `target_too_long`, `body_not_allowed`,
 `duplicate_header`, `query_too_short`, `query_too_common`, `citation_validation_failed`, `index_changed` (503),
@@ -77,7 +79,10 @@ no tafsir, no translation, no paraphrase, no summary, and it attributes no meani
 language model and no network.
 
 1. **Explicit references** are read from the question: `2:255`, `٢:٢٥٥`, `البقرة 255`, `سورة البقرة آية 255`,
-   `آل عمران 18` (surah names as stored in the index, compared after normalisation). At most 10.
+   `آل عمران 18` (surah names as stored in the index, compared after normalisation). At most 10. A number that is
+   not a valid ayah (`2:0`, `2:999`) is reported in `references_not_found`. **Ranges are not expanded**: `2:255-257`
+   gives 2:255 only, and `257` is listed in `ignored_words`. A surah name takes the number after it even across
+   punctuation, but not across a numeric reference («البقرة 2:255 3» is 2:255 only).
 2. **Arabic words** of the question are normalised (rules of [`normalize.py`](normalize.py)); a short, fixed list
    of question and function words (ما، من، في، معنى، تفسير، سورة، آية ...) is dropped and reported back in
    `derived.ignored_words`, as are Latin words. At most 8 words are used.
@@ -158,19 +163,58 @@ query are refused by the validators. Each request then opens its own read-only c
 check only): `http.server` runs each request in its own thread and sqlite3 connections are not shared between
 threads, so no connection, lock or `check_same_thread=False` is shared.
 
-Measured on Haddad (Python 3.14, normalisation v3 index; 30 sequential requests over loopback, one connection
-each, all validators and the file-identity check included), median / p90. Opening the index costs about 18 ms with `none`, 85 ms with `text` and 1.1 s with `full`,
-so verifying on every request (`text`, opened twice for route and validation) would add about 170 ms per
-request.
+Verifying on every request (`text`, opened twice for route and validation) would add about 45 ms per request; see
+the costs below.
 
-| Request | Latency |
-|---|---|
-| start-up (full verification + in-memory copy) | 0.8–1.3 s |
-| `/health`, `/ayah/2:255` | 1.5 / 2.0 ms |
-| `/search?q=يعقلون` (22 ayat) | 4.6 / 5.2 ms |
-| `/assistant?q=يعقلون&limit=50` | 6.2 / 7.5 ms |
-| `/surah/2` (286 ayat) | 7.3 / 9.3 ms |
-| `/` | 0.8 / 1.2 ms |
+## Performance
+
+Measured on 2026-12-23 with the normalisation v4 index, Python 3.14.4, on a 6-core/12-thread desktop CPU of 2017
+(AMD Ryzen 5 1600), 30 GiB RAM. The machine was **heavily loaded by other work** (load average 32-50), and server and client ran
+at `nice 10`, so these are pessimistic figures, not a best case. Client on loopback, one new connection per request
+(the server closes each), all validators and the file-identity check included. n = 100 sequential requests per row,
+15 for the two rows marked *.
+
+| Request | p50 | p95 | p99 | max (ms) |
+|---|---|---|---|---|
+| `/` | 0.7 | 1.2 | 1.8 | 4.9 |
+| `/health` | 1.2 | 1.6 | 2.1 | 3.5 |
+| `/ayah/2:255` | 1.3 | 2.1 | 2.4 | 2.6 |
+| `/surah/2` (286 ayat, 144 KiB) | 13.5 | 15.9 | 17.1 | 17.1 |
+| `/search` word, 22 ayat | 4.3 | 8.9 | 9.9 | 11.1 |
+| `/search` word, very common word, `limit=100` | 29.2 | 36.0 | 38.5 | 38.7 |
+| `/search` phrase | 5.5 | 6.2 | 6.6 | 32.6 |
+| `/search` prefix, `limit=100` | 33.8 | 41.0 | 46.2 | 48.0 |
+| `/search` exact, 22 ayat | 47.6 | 54.1 | 54.6 | 55.0 |
+| `/search` exact, common word, `limit=100` * | 249 | 269 | - | 269 |
+| `/search` prefix, one letter repeated 100 times (slowest query found; before repeated words were searched once) * | 437 | 471 | - | 471 |
+| `/assistant` one reference | 2.1 | 4.6 | 5.0 | 5.2 |
+| `/assistant` word, `limit=50` | 5.9 | 12.7 | 13.1 | 30.1 |
+| `/assistant` 8 words, any-word fallback, `limit=50` | 60.2 | 65.7 | 68.6 | 70.8 |
+
+- Throughput, random mix of the rows above without the slowest query: 52 requests/s with 4 clients for 18 s (938
+  requests, all 200, every body identical to its reference; p50 39 ms, p95 302 ms, max 573 ms), 61 requests/s with
+  one client (that run also left out the common exact query). Python runs one request at a time (GIL), so more clients add waiting, not throughput.
+- Start-up (full verification, in-memory copy): 0.85-1.1 s. Opening the index: 0.2 ms with `none`, 22 ms with
+  `text`, 0.7 s with `full` (medians).
+- Memory (RSS): 34 MiB after start-up, 45 MiB after about 2,700 requests, peak 48 MiB. Threads and file descriptors
+  returned to their start values (1 and 4). A long soak has **not** been run, so slow growth is not excluded.
+
+## Running and stopping
+
+- The `serving read-only on http://...` line on stderr appears after the full verification; the port is open just
+  before it. Exit codes: 0 stopped by a signal, 2 start-up refused (bind, port, index), 130 interrupted by Ctrl-C while verifying.
+- `SIGTERM` and `SIGINT`: accepting stops within 0.5 s, accepted requests are finished (at most 10 s, the connection
+  deadline), exit code 0. A second signal ends the process at once. A connection still in the listen queue is reset.
+- `/health` gives 200 only when the index file is still the verified one; `503 index_changed` needs a restart, `503
+  busy` means that 32 connections are open. `/` does not check the index. Anything that changes the index file's
+  inode or change time triggers `index_changed`: rebuilding it, `chmod`, `chown`, and also a **hard link** to it
+  (so no hard-link backups of the served file). Reading or copying it does not.
+- Log (stderr): one line per request with the client address, method, path and status. The query string is never
+  logged (`?[query not logged]`), a request line that is not exactly one of the routes is not quoted at all, and control characters are escaped. `--quiet` turns these lines off. Server
+  failures are always logged, by kind only: `ERROR: internal error: <exception type>`, `ERROR: citation validation
+  failed: response withheld`, `ERROR: connection handler: <exception type>`.
+- The page uses fonts installed on the reader's device; without one that has the Quranic letters and signs, the
+  browser draws boxes. The text sent is complete either way.
 
 ## Security
 

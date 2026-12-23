@@ -10,11 +10,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -435,6 +437,86 @@ class SourceRegisterTests(unittest.TestCase):
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
         self.assertFails(d, "letter passages from quarantined works across")
 
+    def test_leak_with_invisible_or_lookalike_changes_fails(self):
+        """One change in every word that a reader of the page does not see."""
+        noise = {"multi-line tag": '<i\ntitle="ب"></i>', "quoted >": '<i title=">ب"></i>',
+                 "link target": "[](x/ب)", "nested target": "[](x(a(ب)))", "link title": '[](x "ب)")',
+                 "angle target": "[](<ب )>)", "image": "![ب](x)", "reference": "[][ب]", "instruction": "<?ب?>",
+                 "declaration": "<!X ب>"}
+        edits = {k: (lambda w, v=v: w[:2] + v + w[2:]) for k, v in noise.items()}
+        edits["definition"] = lambda w: w + "\n\n[ب]: x 'ب'\n\n"
+        edits["reversed"] = None
+        edits["stray comment"] = edits["link target"]
+        for name, edit in edits.items():
+            d, words = self.leak_repo()
+            (d / "audits/notes").mkdir(parents=True)
+            for i in range(0, 1200, 60):
+                ws = words[i:i + 60]
+                chunk = " ".join(map(edit, ws)) if edit else " ".join(ws)[::-1]
+                if name == "stray comment":     # visible inside a paragraph; hides nothing
+                    chunk = 'x <!-- <a "\n' + chunk
+                (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
+            with self.subTest(name):
+                self.assertFails(d, "letter passages from quarantined works across")
+        for name, old, new in (("U+06D5", "ه", "\u06D5"), ("noon ghunna", "ن", "\u06BA")):
+            d, words = self.leak_repo()
+            (d / "audits").mkdir(exist_ok=True)
+            (d / "audits/page.md").write_text(" ".join(words[:400]).replace(old, new) + "\n", encoding="utf-8")
+            with self.subTest(name):
+                self.assertFails(d, "letter passages from quarantined works (limit")
+        body = " ".join(["كتاب مؤمن سئل"] + ["قال المؤلف رحمه الله وسئل المؤمن"] * 200)
+        d, _ = self.make_quarantined_with({"fiqh/w1/vol-01.md": body + "\n"})
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/page.md").write_text(body[:4000].replace("ؤ", "و\u034F\u0654").replace("ئ", "ي\u034F\u0654"),
+                                          encoding="utf-8")
+        with self.subTest("split hamza"):
+            self.assertFails(d, "letter passages from quarantined works (limit")
+
+    def test_hostile_markup_does_not_stall_the_leak_check(self):
+        """Review finding L2: 32 KB of these took 1 to 7 s, growing with the square of the length."""
+        sys.path.insert(0, str(SCRIPTS))
+        self.addCleanup(sys.path.remove, str(SCRIPTS))
+        import check_sources as cs
+        for bad in ("](" + " " * 32000, "[a]: " + " " * 32000 + "x y", "<!--" * 8000, "<?" * 16000, "<!a" * 11000,
+                    "-->" + "<!--" * 8000, "](\n" * 11000):
+            start = time.process_time()
+            cs.rendered(bad)
+            with self.subTest(bad[:8]):
+                self.assertLess(time.process_time() - start, 1.0)
+        self.assertEqual(cs.letter_run("ب<!-- ت -->ث <!-- ج](" + " " * 50 + "x)", cs.rendered), "بثج")
+
+    def test_shortened_whitespace_hides_nothing(self):
+        """Review finding N1: a shortened run turned a passage into a link definition, which was then dropped."""
+        sys.path.insert(0, str(SCRIPTS))
+        self.addCleanup(sys.path.remove, str(SCRIPTS))
+        import check_sources as cs
+        for tail in (" " * 9 + "\xa0", " " * 20 + "\u2028", "\\\n" + " " * 9 + "y", "\\\n\n\n\n\n\n\n\n\ny"):
+            text = "[a]: xث" + tail
+            with self.subTest(ascii(tail)):
+                self.assertEqual(cs.letter_run(text, cs.rendered), cs.letter_run(text, lambda t: cs.UNRENDERED.sub("", t)))
+        rnd = random.Random(1)
+        parts = ["[a]: ", "](", "<b", ">", "<!--", "-->", "<?", "?>", "<!x", '"', "(", ")", "\\", "\n", " " * 9, "\n" * 9,
+                 "\xa0", "\u2028", "\t" * 9, "    ", "x", "ب", "ت", "ث", "["]
+        for _ in range(20000):
+            text = "".join(rnd.choices(parts, k=rnd.randint(2, 12)))
+            if cs.letter_run(text, cs.rendered) != cs.letter_run(text, lambda t: cs.UNRENDERED.sub("", t)):
+                self.fail(ascii(text))
+        d, words = self.leak_repo()
+        for i, tail in enumerate((" " * 8 + "\xa0", "\\\n" + " " * 9 + "y")):
+            (d / "audits").mkdir(exist_ok=True)
+            page = " ".join(w + ('<b\ntitle="ب">' if k % 3 == 0 else "") for k, w in enumerate(words[:400]))
+            (d / "audits/page.md").write_text(f"[{page}]: x{tail}\n", encoding="utf-8")
+            with self.subTest(tail=i):
+                self.assertFails(d, "letter passages from quarantined works (limit")
+
+    def test_unreadable_letters_and_bidi_overrides_fail(self):
+        for bad in ("\u0620", "\u08A0", "&#x755;", "\u202D", "\u2066", '<bdo dir="ltr">x</bdo>'):
+            d, _ = self.leak_repo()
+            (d / "audits").mkdir(exist_ok=True)
+            (d / "audits/page.md").write_text(f"x {bad} y\n", encoding="utf-8")
+            with self.subTest(ascii(bad)):
+                self.assertFails(d, "the leak check cannot read")
+
     def test_leak_wrapped_in_hidden_markup_fails(self):
         """N13: text wrapped in HTML comments, an unclosed comment or tag attributes is hidden on the
         rendered page but present in the raw file; entity-escaped tags render as visible text."""
@@ -684,6 +766,17 @@ class SourceRegisterTests(unittest.TestCase):
         self.assertIn("vendor: submodule (gitlink) in HEAD", r.stdout)
         self.assertNotIn("vendor: submodule (gitlink);", r.stdout)
 
+    def test_tracked_symlink_fails(self):
+        """A committed link such as quran/surahs/001.md -> ~/file makes build_quran.py overwrite the target."""
+        d, _ = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/link.md").symlink_to("/etc/hostname")
+        self.git(d, "add", "audits/link.md")
+        self.assertFails(d, "audits/link.md: symbolic link;")
+        self.git(d, "commit", "-qm", "link")
+        self.git(d, "rm", "-q", "--cached", "audits/link.md")
+        self.assertFails(d, "audits/link.md: symbolic link in HEAD")
+
     def test_attribute_check_reads_attributes_not_path_patterns(self):
         """F1 review nit: only attributes after the path pattern count."""
         sys.path.insert(0, str(SCRIPTS))
@@ -695,8 +788,27 @@ class SourceRegisterTests(unittest.TestCase):
                      "*.md text eol=lf"):
             self.assertEqual(cs.content_attrs(line), [], line)
         for line in ("leak.md working-tree-encoding=UTF-16LE", "*.md filter=lfs", "* ident", "x -filter",
-                     "x !ident", "[attr]bin filter=y"):
+                     "x !ident", "[attr]bin filter=y", "a.md export-subst", "LICENSES.md export-ignore"):
             self.assertTrue(cs.content_attrs(line), line)
+
+    def test_export_subst_and_line_separator_in_attributes_fail(self):
+        """I2: export-subst puts commit-message text into `git archive` output, and export-ignore drops files
+        from it. A U+2028 inside a bracket pattern must not hide the rest of the rule as a comment."""
+        d, words = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/.gitattributes").write_text("[n\u2028#]ote.md export-subst\n", encoding="utf-8")
+        (d / "audits/note.md").write_text("$Format:%B$\n", encoding="utf-8")
+        self.git(d, "add", "audits")
+        self.git(d, "commit", "-qm", " ".join(words[:400]))
+        tar = subprocess.run(["git", "-C", str(d), "archive", "HEAD", "audits/note.md"], check=True,
+                             capture_output=True).stdout
+        self.assertIn(words[0].encode("utf-8"), tar)      # git does publish the message
+        self.assertFails(d, "audits/.gitattributes: attribute that rewrites file content")
+        for attr in ("export-subst", "export-ignore"):
+            d, _ = self.leak_repo()
+            (d / ".git/info").mkdir(exist_ok=True)
+            (d / ".git/info/attributes").write_text(f"*.md {attr}\n", encoding="utf-8")
+            self.assertFails(d, "$GIT_DIR/info/attributes: attribute that rewrites file content")
 
     def test_quarantined_text_in_a_tracked_file_fails(self):
         """F1 negative test on the real repository: an excerpt of each of the 27 quarantined works,
@@ -869,6 +981,33 @@ class UpstreamRederivationTests(unittest.TestCase):
               "### | باب الاختبار\n# قال المصنف رحمه الله هذا نص قديم للاختبار PageV01P001\n"
               "# وهذا سطر ثان من المتن PageV01P002\n")
 
+    def test_importer_refuses_paths_outside_the_work_folders(self):
+        """The importer deletes and refills dest, so a JSON edit must not point it elsewhere (audit A9)."""
+        d = Path(tempfile.mkdtemp(prefix="islam-imp-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        (d / "repo/sources").mkdir(parents=True)
+        (d / "repo/fiqh").mkdir()
+        (d / "src").mkdir()
+        (d / "src/f").write_text(self.SOURCE, encoding="utf-8")
+        victim = d / "victim"
+        victim.mkdir()
+        (victim / "keep.txt").write_text("keep", encoding="utf-8")
+        (d / "repo/fiqh/link").symlink_to(victim)
+        for dest, name in ((str(victim), "f"), ("fiqh/../../victim", "f"), ("fiqh/link", "f"), ("fiqh", "f"),
+                           ("scripts/x", "f"), ("fiqh/w", "../src/f"), ("fiqh/w", str(d / "src/f"))):
+            (d / "repo/sources/openiti-works.json").write_text(json.dumps([{
+                "id": "t1", "dest": dest, "title_en": "T", "title_ar": "T", "author_ar": "A",
+                "author_death_ah": 1, "openiti_version": "f", "openiti_file": name, "openiti_status": "pri",
+                "edition": "e", "source_url": "https://example.org/f",
+                "upstream_sha256": sha(d / "src/f")}]), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(SCRIPTS / "import_openiti.py"), str(d / "src")],
+                               env=dict(os.environ, ISLAM_ROOT=str(d / "repo")), capture_output=True, text=True)
+            with self.subTest(dest=dest, name=name):
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("REFUSED t1", r.stdout)
+                self.assertTrue((victim / "keep.txt").is_file())
+                self.assertTrue((d / "repo/fiqh").is_dir())
+
     def test_rederivation(self):
         d = Path(tempfile.mkdtemp(prefix="islam-up-"))
         self.addCleanup(shutil.rmtree, d, True)
@@ -926,6 +1065,15 @@ class DuplicateAndMarkdownTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("broken link", r.stdout)
 
+    def test_link_out_of_the_repository_fails(self):
+        """A target that exists on this machine is still a broken link for everyone else."""
+        d = self.tmp()
+        for target in ("/etc/passwd", "../" * 12 + "etc/passwd"):
+            (d / "a.md").write_text(f"[x]({target})\n", encoding="utf-8")
+            r = run("validate_markdown.py", d)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("link leaves the repository", r.stdout)
+
     def test_missing_ayah_anchor_fails(self):
         d = self.tmp()
         (d / "t.md").write_text('<a id="ayah-1-1"></a>x\n', encoding="utf-8")
@@ -947,6 +1095,30 @@ class DuplicateAndMarkdownTests(unittest.TestCase):
         r = run("validate_markdown.py", d)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("unbalanced code fence", r.stdout)
+
+
+class CodeownersTests(unittest.TestCase):
+    def test_every_path_has_an_owner(self):
+        """I1: the first rule covers the whole tree and no later rule (the last match wins) drops the owner."""
+        rules = [ln.split("#", 1)[0].split() for ln in
+                 (REPO / ".github/CODEOWNERS").read_text(encoding="utf-8").splitlines()]
+        rules = [r for r in rules if r]
+        self.assertEqual(rules[0], ["*", "@othoth77"])
+        for r in rules:
+            self.assertIn("@othoth77", r[1:], r)
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_actions_are_pinned_and_the_check_name_is_kept(self):
+        text = (REPO / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        uses = re.findall(r"uses:\s*(\S+)", text)
+        self.assertTrue(uses)
+        for u in uses:
+            self.assertRegex(u, r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+        self.assertRegex(text, r"(?m)^  validate:$")   # branch protection and gate G8 look for this name
+        self.assertNotIn("pull_request_target", text)
+        for expr in re.findall(r"\$\{\{(.*?)\}\}", text):   # no event data is expanded into a script
+            self.assertEqual(expr.strip(), "github.token")
 
 
 class RepositoryStateTests(unittest.TestCase):
@@ -1058,6 +1230,17 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertTrue(self.g.changelog_has("# C\n\n## [1.0.0] — x\n", "1.0.0"))
         self.assertFalse(self.g.changelog_has("Planned for a later [1.0.0].\n", "1.0.0"))
         self.assertFalse(self.g.changelog_has("## [1.0.01]\n", "1.0.0"))
+
+    def test_g3_fails_when_a_build_fails(self):
+        """A build that stops before writing leaves no diff; that is not reproducibility."""
+        def fake(broken):
+            return lambda cmd: (1, "Traceback\nKeyError: 'x'") if broken in cmd[-1] else (0, "")
+        self.assertTrue(self.g.reproducible(fake("none"))[0])
+        for broken in ("build_quran.py", "build_register.py"):
+            ok, ev = self.g.reproducible(fake(broken))
+            self.assertFalse(ok)
+            self.assertIn(f"{broken} failed: KeyError", ev)
+        self.assertFalse(self.g.reproducible(fake("--porcelain"))[0])
 
     SHA = "ab" * 20
 

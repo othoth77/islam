@@ -35,7 +35,9 @@ import re
 import socket
 import os
 import sys
+import signal
 import threading
+import time
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -58,7 +60,7 @@ MAX_LIMIT = 100
 MAX_OFFSET = 10000
 WEB_PAGE = Path(__file__).resolve().parent / "web" / "index.html"
 LOOPBACK_NAMES = ("localhost", "127.0.0.1", "[::1]")
-_BIDI = set("‪‫‬‭‮⁦⁧⁨⁩‎‏")
+_BIDI = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200e\u200f")
 _INT = re.compile(r"[0-9]{1,5}")
 EXACT_MIN_LETTERS = 2        # exact mode: base letters required after removing marks
 EXACT_MAX_CANDIDATES = 1000  # exact mode: refuse queries whose substring occurs in more ayat (cost bound)
@@ -78,6 +80,22 @@ BASE_HEADERS = (
     ("Cross-Origin-Resource-Policy", "same-origin"),
 )
 JSON_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+
+# The request line is client data: control characters (terminal escape sequences) never reach the log raw.
+_LOG_ESCAPES = {c: f"\\x{c:02x}" for c in (*range(0x20), *range(0x7F, 0xA0))} | {ord("\\"): "\\\\"}
+
+
+_LOGGABLE = re.compile(r"[A-Z]{1,10} /(?:index\.html|health|search|assistant|ayah/[0-9]{1,3}:[0-9]{1,3}|surah/[0-9]{1,3})?"
+                       r"(?: HTTP/[0-9.]{1,4})?")
+
+
+def _log_failure(what: str) -> None:
+    """Server-side failures are always logged (also with --quiet): the kind only, never a message, path or query."""
+    try:
+        sys.stderr.write(f"ERROR: {what}\n")
+    except (OSError, ValueError, AttributeError):  # no usable stderr must not break the response
+        pass
 
 
 class ApiError(Exception):
@@ -160,7 +178,7 @@ class App:
         con = open_index(self.index, verify="full")
         try:
             self.verified = assistant.VerifiedText(con)
-            self.tanzil_notice = dict(con.execute("SELECT key, value FROM meta")).get("tanzil_notice")
+            self.tanzil_notice = self.verified.tanzil_notice
         finally:
             con.close()
         if self._identity() != before:
@@ -221,18 +239,22 @@ class App:
             if headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
                 # a page on another site (browser fetch, even no-cors) must not use the local API's slots
                 raise ApiError(403, "cross_site", "cross-site browser requests are refused")
-            if headers.get("content-length", "0") not in ("", "0"):
+            if headers.get("content-length", "0") not in ("", "0") or "transfer-encoding" in headers:
                 raise ApiError(400, "body_not_allowed", "GET requests must not carry a body")
             if len(target) > MAX_TARGET:
                 raise ApiError(414, "target_too_long", f"request target longer than {MAX_TARGET} characters")
             return self._route(target)
         except ApiError as e:
             return self.error(e.status, e.code, e.message)
-        except Exception:  # noqa: BLE001 - never leak internals or tracebacks
+        except Exception as e:  # noqa: BLE001 - never leak internals or tracebacks
+            _log_failure(f"internal error: {type(e).__name__}")
             return self.error(500, "internal_error", "internal error")
 
     def _route(self, target: str):
-        parts = urlsplit(target)
+        try:
+            parts = urlsplit(target)  # raises for an absolute-form target with a malformed authority ("http://[")
+        except ValueError:
+            raise ApiError(400, "bad_target", "request target is malformed") from None
         try:
             path = unquote(parts.path, errors="strict")
         except UnicodeDecodeError:
@@ -279,6 +301,7 @@ class App:
         payload.setdefault("attribution", assistant.TANZIL_ATTRIBUTION)
         problems = validator(self.verified, payload)
         if problems:
+            _log_failure("citation validation failed: response withheld")
             return self.error(500, "citation_validation_failed",
                               "response withheld: an ayah text or hash did not match the canonical index")
         return self._json(200, payload)
@@ -369,7 +392,7 @@ class App:
             ayat = [{"ref": f"{n}:{a}", "surah": n, "ayah": a, "text_original": t, "text_sha256": h}
                     for a, t, h in con.execute("SELECT ayah, text_original, text_sha256 FROM ayah WHERE surah = ? "
                                                "ORDER BY ayah", (n,))]
-            return {"surah": surah, "ayat": ayat}
+            return {"surah": surah, "ayat": ayat, "tanzil_notice": self.tanzil_notice}
         return self._with_index(run)
 
     def _assistant(self, params: dict):
@@ -419,6 +442,10 @@ class _Handler(BaseHTTPRequestHandler):
             self.requestline = self.raw_requestline.decode("iso-8859-1").rstrip("\r\n")
             self.send_error(400)
             return False
+        if not self.raw_requestline.split():  # blank line: the base class would close without any response
+            self.command, self.request_version, self.requestline = None, "HTTP/1.0", ""
+            self.send_error(400)
+            return False
         if not super().parse_request():
             return False
         if self.request_version == "HTTP/0.9":
@@ -458,14 +485,23 @@ class _Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
 
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        """Log method, path and status. What people search for is not recorded: the query string never is, and a
+        request line that is not exactly one of the routes (such as '/search%3Fq=...') is not quoted at all."""
+        line, query, _ = self.requestline.partition("?")
+        if not _LOGGABLE.fullmatch(line):
+            line, query = "[request not logged: not a known route]", ""
+        self.log_message('"%s" %s', line + ("?[query not logged]" if query else ""), str(int(code)))
+
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - signature from the base class
         if not self.quiet:
-            sys.stderr.write("%s - %s\n" % (self.address_string(), format % args))
+            sys.stderr.write("%s - %s\n" % (self.address_string(), (format % args).translate(_LOG_ESCAPES)))
 
 
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 128  # listen backlog; the default of 5 made bursts wait 1-3 s for a SYN retransmission
     max_connections = MAX_CONNECTIONS
     app: App
 
@@ -498,8 +534,15 @@ class _Server(ThreadingHTTPServer):
         finally:
             self.slots.release()
 
+    def drain(self, timeout: float) -> bool:
+        """After server_close(): wait until every accepted connection has been answered (all slots free)."""
+        end = time.monotonic() + timeout
+        return all(self.slots.acquire(timeout=max(0.0, end - time.monotonic())) for _ in range(self.max_connections))
+
     def handle_error(self, request, client_address) -> None:
-        pass  # connection errors (resets, expired deadlines) are not logged with tracebacks
+        e = sys.exc_info()[1]
+        if e is not None and not isinstance(e, OSError):  # resets and expired deadlines are normal, not failures
+            _log_failure(f"connection handler: {type(e).__name__}")
 
 
 class _Server6(_Server):
@@ -530,6 +573,17 @@ def make_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, index: Path 
     return cls((bare, port), handler)
 
 
+def _stop_on_signals(srv: ThreadingHTTPServer) -> None:
+    """SIGTERM and SIGINT stop accepting and let main() finish the accepted requests; a second one ends at once."""
+    def stop(signum, frame):
+        for s in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(s, signal.SIG_DFL)
+        threading.Thread(target=srv.shutdown, daemon=True).start()  # shutdown() blocks until serve_forever ends
+
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, stop)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Read-only local API over the Quran index (GET only).")
     ap.add_argument("--host", default=DEFAULT_HOST, help="bind address (default 127.0.0.1; loopback only)")
@@ -543,20 +597,22 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         srv = make_server(args.host, args.port, args.index, args.allow_remote, args.quiet, tuple(args.allowed_host))
-    except (BindRefused, SearchError, OSError) as e:
+    except (BindRefused, SearchError, OSError, OverflowError) as e:  # OverflowError: port above 65535
         print("ERROR:", e, file=sys.stderr)
         return 2
+    except KeyboardInterrupt:  # Ctrl-C during the start-up verification
+        return 130
     if args.allow_remote and not is_loopback(args.host):
         print("WARNING: non-loopback bind; this API has not had an independent security review.", file=sys.stderr)
+    _stop_on_signals(srv)
     host, port = srv.server_address[:2]
     print(f"serving read-only on http://{'[' + host + ']' if ':' in host else host}:{port}/ (Ctrl-C to stop)",
           file=sys.stderr)
     try:
         srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
     finally:
         srv.server_close()
+    srv.drain(DEADLINE)  # no connection lives longer than its deadline
     return 0
 
 

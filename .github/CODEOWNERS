@@ -1,8 +1,4 @@
-# Changes to provenance records, Quran sources and checks need the owner's review.
+# Every change needs the owner's review. One rule for the whole tree, so a new file or folder
+# (engine/, LICENSES.md, SOURCES.md, .gitattributes, ...) is covered without being listed.
 # (Enforced only if "Require review from Code Owners" is enabled in branch protection.)
-/sources/ @othoth77
-/quran/metadata/ @othoth77
-/scripts/ @othoth77
-/tests/ @othoth77
-/.github/ @othoth77
-/QUALITY_POLICY.md @othoth77
+* @othoth77

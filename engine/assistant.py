@@ -73,8 +73,10 @@ def _is_stopword(token: str) -> bool:
 _AYAH_WORDS = frozenset(normalize(w) for w in ("آية", "اية", "ايه", "الآية", "رقم"))
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 _NUM_REF = re.compile(r"(?<![0-9])([0-9]{1,3})\s*[:：]\s*([0-9]{1,3})(?![0-9])")
-# Arabic letters and their marks, without Arabic punctuation (، ؛ ؟ ۔) and digits.
-_TOKEN = re.compile(r"[0-9]+|[ؐ-ؚؠ-ٰٟ-ۓە-ۭۺ-ۿ]+|[A-Za-z]+")
+# Arabic letters and their marks, without Arabic punctuation and symbols (، ؛ ؟ ۔ and U+06FD, U+06FE, which the
+# engine's query splitter treats as separators) and digits. NUL is _REF_GAP, never part of a question word.
+_REF_GAP = " \x00 "  # left where a numeric reference was, so the words around it do not become neighbours
+_TOKEN = re.compile(r"[0-9]+|[ؐ-ؚؠ-ٰٟ-ۓە-ۭۺ-ۼۿ]+|[A-Za-z]+|\x00")
 
 QURAN_ITEM_KEYS = frozenset({"ref", "surah", "ayah", "surah_name_ar", "text_original", "text_sha256"})
 RESPONSE_KEYS = frozenset({"question", "quran", "derived", "notice", "attribution", "policy"})
@@ -102,7 +104,7 @@ def parse_question(question: str, surahs: dict[int, tuple[str, int]]) -> dict:
     refs: list[tuple[int, int]] = []
     for m in _NUM_REF.finditer(text):
         refs.append((int(m.group(1)), int(m.group(2))))
-    text = _NUM_REF.sub(" ", text)
+    text = _NUM_REF.sub(_REF_GAP, text)
     raw = _TOKEN.findall(text)
     norm = [normalize(t) if not t.isdigit() else t for t in raw]
     names: dict[str, int] = {}
@@ -130,7 +132,7 @@ def parse_question(question: str, surahs: dict[int, tuple[str, int]]) -> dict:
             i += 1
     words, seen, ignored = [], set(), []
     for t, n, u in zip(raw, norm, used):
-        if u:
+        if u or t == "\x00":
             continue
         if t.isdigit():
             ignored.append(t)
@@ -266,6 +268,8 @@ class VerifiedText:
         self.surahs = {row[0]: dict(zip(SURAH_KEYS, row)) for row in con.execute(
             f"SELECT {', '.join(SURAH_KEYS)} FROM surah")}  # noqa: S608 (fixed names)
         self.bismillah = {n: r["bismillah_original"] for n, r in self.surahs.items()}
+        row = con.execute("SELECT value FROM meta WHERE key = 'tanzil_notice'").fetchone()
+        self.tanzil_notice = row[0] if row else None  # Tanzil's full copyright block, served with whole surahs
         self.names = {n: (r["name_ar"], r["ayah_count"]) for n, r in self.surahs.items()}
 
     def ayah(self, s: int, a: int) -> tuple[str, str] | None:
@@ -417,7 +421,7 @@ def validate_answer(con, payload: dict, question: str | None = None) -> list[str
     expect = {
         "references_requested": requested,
         "references_truncated": [f"{s}:{a}" for s, a in parsed["refs_truncated"]],
-        "references_not_found": [r for r in requested if src.ayah(*_ref(r)) is None],
+        "references_not_found": [f"{s}:{a}" for s, a in parsed["refs"] if src.ayah(s, a) is None],
         "ignored_words": parsed["ignored"],
     }
     plan = _plan(" ".join(parsed["words"]), "word") if parsed["words"] else []
@@ -537,8 +541,10 @@ def validate_ayah(con, payload: dict, surah: int, ayah: int) -> list[str]:
 def validate_surah(con, payload: dict, number: int) -> list[str]:
     src = _source(con)
     errors = validate_citations(src, payload)
-    if not isinstance(payload, dict) or set(payload) != {"surah", "ayat", "notice", "attribution"}:
+    if not isinstance(payload, dict) or set(payload) != {"surah", "ayat", "tanzil_notice", "notice", "attribution"}:
         return errors + ["surah: keys differ from the closed schema"]
+    if not src.tanzil_notice or payload["tanzil_notice"] != src.tanzil_notice:
+        errors.append("surah: the Tanzil copyright block is missing or was altered")
     if payload["surah"] != src.surahs.get(number):
         errors.append("surah: surah record differs from the index")
     errors += _check_items(src, payload["ayat"], SURAH_AYAH_KEYS, "surah.ayat")

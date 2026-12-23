@@ -15,6 +15,10 @@ was merged, tagged, released or deployed.** Local CI is not GitHub CI, and no Gi
 | 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `91e73c9` | 216 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE WITH CONDITIONS (L3); fifth restack, L3 and N1 fixes: APPROVE |
 | 6 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` ← `engine/p4-semantic-eval` | this update (see the PR comment) | see the PR comment | see the PR comment | see the PR comment | changes only `audits/`; review of `3374433`: APPROVE WITH CONDITIONS (record the current heads, done by this update) |
 
+**Update of 2026-12-23:** the head of #2 is now `22f2a37`, one commit after the `45d8a02` tested here. The PASS
+of `45d8a02` above did not cover a defect that would have failed GitHub's `validate`; `22f2a37` fixes it
+([details](../2026-12-23/local-ci/README.md)). The current heads, and what the change means for the merges, are in the [release plan](../2026-12-23/release-plan.md).
+
 All six PRs show `MERGEABLE` on GitHub. A head that contains its own Local CI log cannot exist, so #7's own run is
 recorded in a PR comment rather than in this file.
 
@@ -47,9 +51,9 @@ in `df7fee8` and `45d8a02` (reviewed: APPROVE). The engine branches were rebased
 | L3 (low) | #6 | The `LICENSES.md` row for `engine/` did not name the Tanzil quotes, nor the packages the evaluation container installs | **fixed** in `ea48be5`, completed by N1 |
 | N1 (low) | #4, #6 | The 2:255 example in `engine/API.md` had the right letters in a normalised code-point order, not Tanzil's bytes. The first L3 wording did not name the isolated Quran words and short phrases in documentation, golden files and tests | **fixed** in `5f02368` (with a test that pins the bytes) and `91e73c9` |
 | L4 (low) | #7 | This file and the engine report named superseded heads | fixed; the heads above are current |
-| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | **open** |
-| I2 (info) | #2 | `export-subst` is not refused, so text in a commit message can appear in `git archive` output | **open** |
-| Documented limit | #2 | Changing, inserting or dropping a letter every 47 letters or fewer defeats the leak check. The change can be invisible when rendered, such as a letter in a link target | **open**, recorded in `QUALITY_POLICY.md` section 4 |
+| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | **open** at these heads; fixed on `integration/v1-completion` (2026-12-23) |
+| I2 (info) | #2 | `export-subst` is not refused, so text in a commit message can appear in `git archive` output | **open** at these heads; fixed on `integration/v1-completion` (2026-12-23) |
+| Documented limit | #2 | Changing, inserting or dropping a letter every 47 letters or fewer defeats the leak check. The change can be invisible when rendered, such as a letter in a link target | **open** at these heads, narrowed on `integration/v1-completion` (2026-12-23), recorded in `QUALITY_POLICY.md` section 4 |
 
 ## Fourth restack: onto #2's evidence commit (`bfb2fc0` → `23e7b38`, superseded)
 
@@ -80,7 +84,7 @@ The states below are as of that review; the current ones are in the fifth-restac
 | L2 (low) | #2 | File names are not scanned, so a text split across file names passes, in a fresh clone too. Not listed in QUALITY_POLICY's known gaps | open, owner's decision |
 | L3 (low) | #6 | The `LICENSES.md` row for `engine/` says "no third-party code or data", but `engine/eval/questions_public.json` holds 72 verbatim Tanzil quotes (labelled CC BY 3.0 inside that file) | open, owner's decision |
 | L4 (low) | #7 | This file and the engine report named superseded heads | fixed by this update |
-| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | open, owner's decision |
+| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | fixed on `integration/v1-completion` (2026-12-23) |
 
 ## Third restack: the F1 fix on #2 (`100549a` → `bfb2fc0`, superseded)
 
@@ -363,9 +367,18 @@ decision alone.
 
 ## Merge procedure for the owner (not executed)
 
-1. Restore GitHub Actions (billing), and let `validate` run on #2's head `45d8a02`. Then merge #2 into `main`.
-2. Use **Create a merge commit**, or Rebase and merge, for each PR, not Squash. A squash would make the next PR's
-   diff against `main` show the squashed commits again.
-3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Then let
-   `validate` run and merge, in the order #3 → #5 → #4 → #6 → #7.
+**Corrected on 2026-12-23.** This section used to allow "Rebase and merge" as well. That was wrong.
+
+1. Restore GitHub Actions (billing), and let `validate` run on #2's head `22f2a37`. A re-run of an old run reuses its
+   old merge commit, so close and reopen the PR to get a fresh one. Then merge #2 into `main`.
+2. Use **Create a merge commit** for every PR. **Never use Rebase and merge or Squash.** 24 of the 27 quarantined works
+   cite `last_published` commits (`23535ce`, `02dad7f`) that are on #2's branch and not on `main`. Only a merge commit
+   brings them into `main`'s history. After a rebase or a squash, `check_sources.py` fails on `main`: 145
+   errors in a clone of `main` alone, 0 after a merge commit (simulated locally on 2026-12-23).
+3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Changing the base does
+   not start `validate`: close and reopen the PR. Then let it pass and merge, in the order #3 → #5 → #4 → #6 → #7 → #8.
+   Do not merge #3–#8 into their present base branches. GitHub allows it, because those branches are not protected, but it
+   would change the head of an earlier PR without any check.
 4. Tag or release v1.0.0 only when the release gate passes G1–G8 on the commit to be tagged. Today G8 is BLOCKED.
+5. **Never revert the merge of #2.** It would publish the quarantined works again. See the
+   [release plan](../2026-12-23/release-plan.md).

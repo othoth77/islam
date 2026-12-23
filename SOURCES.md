@@ -6,8 +6,11 @@ Full machine-readable register: [sources/source-register.json](sources/source-re
 
 | Source | Used for | Why chosen |
 |---|---|---|
-| [Tanzil Project](https://tanzil.net/) — Uthmani text v1.1, metadata v1.0 | Quran (Hafs) | Specialist-verified, continuously monitored, explicit redistribution licence (CC BY 3.0, verbatim). Byte-identical to what tanzil.net serves with the download form's default options (marks, sajdah, alef, tatweel = true), recorded in `quran/metadata/source-lock.json`. |
-| [OpenITI](https://openiti.org/) corpus | All classical texts | The only source found that covers every requested work with an explicit licence from the publisher of the digital corpus (CC BY-NC-SA 4.0); that licence does not settle rights in the underlying digital libraries or editions (see LICENSES.md). Each file is pinned to an upstream commit; the 23 files that were published until the owner's quarantine decision are byte-identical (same git blob) to the files in OpenITI release v2025.1.9 (GitHub `OpenITI/RELEASE` tag v2025.1.9; the Zenodo archive itself was not downloaded) — see the provenance audit. Primary (`pri`) versions preferred; secondary used for the Muwatta (Yahya riwaya, ed. Fu'ad 'Abd al-Baqi). |
+| [Tanzil Project](https://tanzil.net/) — Uthmani text v1.1, metadata v1.0 | Quran (Hafs) | Specialist-verified, continuously monitored, explicit redistribution licence (CC BY 3.0, verbatim). Byte-identical to what tanzil.net serves with the download form's default options (marks, sajdah, alef, tatweel = true), recorded in `quran/metadata/source-lock.json` (2026-12-19; both files downloaded again on 2026-12-23 with the same sha256). |
+| [OpenITI](https://openiti.org/) corpus | The 27 classical works, all quarantined: no work is published from it at present | The only source found that covers these 27 works with an explicit licence from the publisher of the digital corpus (CC BY-NC-SA 4.0); that licence does not settle rights in the underlying digital libraries or editions (see LICENSES.md). Each file is pinned to an upstream commit; the 23 files that were published until the owner's quarantine decision are byte-identical (same git blob) to the files in OpenITI release v2025.1.9 (GitHub `OpenITI/RELEASE` tag v2025.1.9; the Zenodo archive itself was not downloaded) — see the provenance audit. Primary (`pri`) versions preferred; secondary used for the Muwatta (Yahya riwaya, ed. Fu'ad 'Abd al-Baqi). |
+
+The search engine adds no source of its own. Its inputs, and the models and question set used only for a local
+evaluation and never committed, are listed in [engine/DATA_SOURCES.md](engine/DATA_SOURCES.md).
 
 ## Researched and rejected
 
@@ -25,7 +28,6 @@ Full machine-readable register: [sources/source-register.json](sources/source-re
 
 **All 27 OpenITI works are quarantined** (texts not in the tree, evidence kept). 23 by the owner's temporary decision of 2026-12-19 pending a legal review; the following 4 because of the audit's findings:
 
-
 'Umdat al-Fiqh (modern takhrij inline), Tafsir al-Qurtubi (modern editorial introduction), Tafsir al-Tabari (pre-clean file, provenance inconsistent), Tafsir Ibn Kathir (unresolved editorial restorations). Reasons and required actions: [CONTENT_STATUS.md](CONTENT_STATUS.md).
 
 ## OCR
@@ -34,4 +36,4 @@ No OCR was performed: every imported text already existed as digital text (Tanzi
 
 ## Missing works
 
-al-'Aqa'id al-Nasafiyya (no source found), standalone Matn Ibn 'Ashir (only inside Mayyara's commentary), Qalun and Warsh Quran (permission needed), Tafsir al-Sa'di (legal review needed), hadith gradings (no licensed dataset), plus the three quarantined works. Candidates for later releases: [RESEARCH_BACKLOG.md](RESEARCH_BACKLOG.md).
+al-'Aqa'id al-Nasafiyya (no source found), standalone Matn Ibn 'Ashir (only inside Mayyara's commentary), Qalun and Warsh Quran (permission needed), Tafsir al-Sa'di (legal review needed), hadith gradings (no licensed dataset), plus the 27 quarantined works, whose texts are not in the tree. Candidates for later releases: [RESEARCH_BACKLOG.md](RESEARCH_BACKLOG.md).

@@ -42,6 +42,18 @@ def run(cmd: list[str]) -> tuple[int, str]:
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def reproducible(runner=None) -> tuple[bool, str]:
+    """G3: both builds must run to the end (a build that stops early also leaves no diff), then the
+    whole tree, generated indexes included, must be unchanged."""
+    runner = runner or run
+    for script in ("build_quran.py", "build_register.py"):
+        rc, out = runner([PY, f"scripts/{script}"])
+        if rc:
+            return False, f"{script} failed: {out.splitlines()[-1] if out else f'exit {rc}'}"
+    rc, out = runner(["git", "status", "--porcelain"])
+    return rc == 0 and not out, out or ("rebuild gives zero diff" if rc == 0 else f"git status: exit {rc}")
+
+
 def changelog_has(changelog: str, version: str) -> bool:
     """G6: a level-2 heading '## [X.Y.Z]', not a mention of the version in a sentence, and not
     a heading hidden in a fenced code block or an HTML comment."""
@@ -115,10 +127,7 @@ def main() -> int:
     results.append(("G2 required documentation", not missing, "missing: " + ", ".join(missing) if missing else "all present"))
 
     if shutil.which("git") and (ROOT / ".git").exists():
-        run([PY, "scripts/build_quran.py"])
-        run([PY, "scripts/build_register.py"])
-        rc, out = run(["git", "status", "--porcelain"])  # whole tree: generated indexes included
-        results.append(("G3 reproducible generated files", not out, out or "rebuild gives zero diff"))
+        results.append(("G3 reproducible generated files", *reproducible()))
     else:
         results.append(("G3 reproducible generated files", False, "git not available"))
 

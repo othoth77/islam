@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Tests for the Quran Research Engine (engine/): source integrity, index fidelity, reproducibility, search."""
+import contextlib
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -17,7 +19,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import AYAH_COUNT, QURAN_XML, QURAN_XML_SHA256, SURAH_COUNT  # noqa: E402
-from engine import build_index, search  # noqa: E402
+from engine import affix, build_index, search  # noqa: E402
 from engine.normalize import normalize, tokens  # noqa: E402
 
 PINNED = "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"  # owner's mission brief
@@ -367,6 +369,30 @@ class EngineTests(unittest.TestCase):
                 pass  # empty after normalisation is a clean refusal
         self.assertEqual(search.search(self.con, "يعقلون OR تعقلون")["total_ayat"], 0)
 
+    def test_characters_unknown_to_the_fts_tokenizer_do_not_widen_a_query(self):
+        """Python counts U+19B0 as a letter, FTS5's unicode61 does not and drops it: «ما» + U+19B0 used to
+        return all 918 ayat of «ما», without a single match span."""
+        for q in ("ما\u19b0", "ما \u19b0", "ما x", "ما 255"):
+            for mode in ("word", "phrase", "prefix"):
+                self.assertEqual(search.search(self.con, q, mode)["total_ayat"], 0, (q, mode))
+        for col in ("form_strict", "form_loose"):  # the premise of search.INDEX_WORD
+            forms = [f for (f,) in self.con.execute(f"SELECT DISTINCT {col} FROM token WHERE kind = 'word'")]
+            self.assertEqual([f for f in forms if not search.INDEX_WORD.fullmatch(f)], [])
+
+    def test_plain_text_output_names_the_source(self):
+        for module in (search, affix):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(module.main(["رحمة", "--limit", "2", "--index", str(self.db)]), 0)
+            lines = out.getvalue().splitlines()
+            self.assertTrue(lines[-1].startswith("# "), module.__name__)
+            self.assertIn("https://tanzil.net", lines[-1])
+
+    def test_lone_surrogate_in_query_is_a_clean_error(self):
+        for mode in search.MODES:
+            with self.assertRaises(search.SearchError, msg=mode):
+                search.search(self.con, "ما\ud800", mode)
+
     def test_get_ayah(self):
         r = search.get_ayah(self.con, 1, 1)
         self.assertEqual(r["text_original"], independent_ayat()[0][2])
@@ -397,6 +423,43 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(search.SearchError):
             search.open_index(self._tampered("UPDATE ayah SET text_original = ?, text_sha256 = ? WHERE id = 1",
                                              (changed, sha(changed.encode()))))
+
+    def test_view_in_place_of_a_table_is_refused(self):
+        """A view can return the pinned text during the check and other text afterwards (audit A8)."""
+        bad = self.tmp / "view.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        c.executescript("PRAGMA legacy_alter_table=ON; ALTER TABLE ayah RENAME TO real_ayah;"
+                        "CREATE VIEW ayah AS SELECT id, surah, ayah, CASE WHEN strftime('%s','now') > 0"
+                        " THEN text_original ELSE 'x' END AS text_original, text_sha256 FROM real_ayah;")
+        c.close()
+        for level in ("text", "full"):
+            with self.assertRaisesRegex(search.SearchError, "differ from the engine's schema"):
+                search.open_index(bad, verify=level)
+        with self.assertRaisesRegex(search.SearchError, "differ from the engine's schema"):
+            search.open_index(self._tampered("CREATE TRIGGER t AFTER INSERT ON meta BEGIN SELECT 1; END"))
+
+    def test_index_btree_of_other_rows_is_refused_by_full(self):
+        """The (surah, ayah) b-tree pointed at a shifted copy returned 2:254 for 2:255 (review finding I1)."""
+        bad = self.tmp / "btree.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        c.executescript("CREATE TABLE s (id INTEGER PRIMARY KEY, surah INTEGER, ayah INTEGER, UNIQUE (surah, ayah));"
+                        "INSERT INTO s SELECT id - 1, surah, ayah FROM ayah WHERE id > 1; PRAGMA writable_schema=ON;"
+                        "UPDATE sqlite_master SET rootpage = (SELECT rootpage FROM sqlite_master WHERE name ="
+                        " 'sqlite_autoindex_s_1') WHERE name = 'sqlite_autoindex_ayah_1';"
+                        "DELETE FROM sqlite_master WHERE tbl_name = 's';")
+        c.close()
+        c = sqlite3.connect(bad)
+        self.assertEqual(search.get_ayah(c, 2, 255)["ref"], "2:254")  # the crafted file does mislead a lookup
+        c.close()
+        with self.assertRaisesRegex(search.SearchError, "inconsistent"):
+            search.open_index(bad, verify="full")
+
+    def test_ayah_text_stored_as_blob_is_refused(self):
+        with self.assertRaises(search.SearchError):
+            search.open_index(self._tampered(
+                "UPDATE ayah SET text_original = CAST(text_original AS BLOB) WHERE id = 1"))
 
     def test_swapped_references_are_refused(self):
         bad = self.tmp / "swap.sqlite"

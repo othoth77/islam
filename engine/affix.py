@@ -175,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {w}: " + " ".join(x["form"] for x in forms))
     for r in res["results"]:
         print(f"{r['ref']}\t{r['text_original']}")
+    print(f"# {res['notice']}")  # source and licence travel with the text, also through a redirect
     return 0
 
 

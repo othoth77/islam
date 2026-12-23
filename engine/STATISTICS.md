@@ -21,7 +21,7 @@ python3 -m engine.stats --top 20 --out build/quran-stats.json
 | word | A token with letters left after normalisation (`token.kind = 'word'`). |
 | mark | A token made only of annotation signs: a standalone pause or sajdah mark (`kind = 'mark'`). |
 | letter | A code point of the **verbatim** ayah in U+0621–U+063A, U+0641–U+064A or U+0671 (alef wasla); over the code points that occur in the text this equals Unicode category Lo named "ARABIC LETTER …". Letters with hamza (ء أ إ ؤ ئ) count once each. **Not counted:** hamza written as a combining sign U+0654/U+0655 (773 in the text, 772 of them on tatweel, e.g. شَيْـًٔا, ٱلْـَٔاخِرَةِ), vowel and annotation signs, the superscript (dagger) alef U+0670, small waw/yeh U+06E5/U+06E6, tatweel U+0640, spaces. This is a code-point rule chosen for reproducibility, not a count of pronounced hamzas: counting the 773 signs would give 326,159. |
-| frequency | Occurrences of each normalised word form over all words, and the number of ayat containing it, at both levels of normalisation v3: `loose` (hamza-insensitive) and `strict` (hamza-preserving). Forms are search keys, not lemmas or roots: different words can share one form (see [QUALITY.md](QUALITY.md)). |
+| frequency | Occurrences of each normalised word form over all words, and the number of ayat containing it, at both levels of normalisation v4: `loose` (hamza-insensitive) and `strict` (hamza-preserving). Forms are search keys, not lemmas or roots: different words can share one form (see [QUALITY.md](QUALITY.md)). |
 | revelation | Meccan/Medinan per surah as given by Tanzil `quran-data.xml` v1.0, copied unchanged into the index. It is Tanzil's classification, not a finding of this project. |
 
 Other letter counts in circulation differ because they count the dagger alef, the small waw/yeh or
@@ -64,3 +64,6 @@ The independent normaliser in the statistics test found one engine bug, since fi
 (a177eed): in ٱمْرِئٍۭ (52:21) Unicode NFD places the small low meem U+06ED before the hamza sign, and the
 strict seat rule kept the yeh (امريء instead of امرء). The engine and the independent normaliser now
 agree on every token; a strict query امرئ finds 6 ayat including 52:21.
+
+Quran words on this page are from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, https://tanzil.net,
+and are not covered by the engine's MIT licence.

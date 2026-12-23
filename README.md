@@ -18,7 +18,12 @@
 | [الفقه](fiqh/README.md) | محجوز: المالكي (الرسالة، مختصر خليل، المدونة، الدر الثمين)، الحنفي، الشافعي، الحنبلي |
 | [الحديث](hadith/README.md) | محجوز: الكتب الستة والموطأ |
 | [التفسير](tafsir/README.md) | محجوز: الطبري، ابن كثير، القرطبي، الجلالين؛ السعدي غير مستورد |
+| [محرك البحث](engine/README.md) | شيفرة (MIT) تبحث محليًا في نص القرآن المنشور هنا وتعيد الآيات حرفيًا مع مراجعها؛ لا تفسير ولا ترجمة |
 | [السيرة](seerah/README.md) · [التاريخ](islamic-history/README.md) · [التراجم](scholars/README.md) | محجوز |
+
+**لم يصدر أي إصدار بعد:** لا وسم (tag) ولا Release ولا نشر على خادم. الإصدار `v1.0.0` مرشّح فقط، وشروطه في
+[ROADMAP.md](ROADMAP.md) و[QUALITY_POLICY.md](QUALITY_POLICY.md) §5.
+**Nothing has been released:** no tag, no GitHub Release, no deployment. `v1.0.0` is a release candidate.
 
 ## حالة كل عمل — Status of every work
 
@@ -35,7 +40,7 @@ Their evidence is kept and each can be re-imported verbatim from its pinned upst
 
 ## المصادر والتراخيص
 
-المستودع **متعدد التراخيص**: القرآن (Tanzil، CC BY 3.0 نسخ حرفي فقط)، صفحات المشروع (CC BY-SA 4.0)، الشيفرة (MIT). لا يحتوي الفرع الحالي على نصوص OpenITI؛ ما زالت موجودة في تاريخ Git (انظر LICENSES.md). التفاصيل في [LICENSES.md](LICENSES.md)، وكل عمل مسجل في [sources/source-register.json](sources/source-register.json) و[sources/bibliography.md](sources/bibliography.md).
+المستودع **متعدد التراخيص**: نص القرآن (Tanzil، CC BY 3.0 نسخ حرفي فقط)، بيانات السور الوصفية (Tanzil، CC BY)، صفحات المشروع (CC BY-SA 4.0)، الشيفرة ومنها محرك البحث (MIT، ولا يشمل ذلك نص القرآن المقتبس فيها). لا يحتوي الفرع الحالي على أي عمل من أعمال OpenITI؛ ما زالت موجودة في تاريخ Git (انظر LICENSES.md). التفاصيل في [LICENSES.md](LICENSES.md)، وكل عمل مسجل في [sources/source-register.json](sources/source-register.json) و[sources/bibliography.md](sources/bibliography.md).
 
 ## الفحص الآلي
 
@@ -45,8 +50,25 @@ python3 scripts/validate_markdown.py  # صحة Markdown والروابط الد�
 python3 scripts/check_sources.py      # الأدلة، قواعد النشر والحجز، بصمات الملفات
 python3 scripts/check_duplicates.py   # لا نسخ مكررة
 python3 scripts/verify_upstream.py    # إعادة اشتقاق كل نص منشور من ملف مصدره المثبّت (تنزيل)
-python3 -m unittest discover -s tests # اختبارات العبث: كل فاحص يجب أن يفشل عند التلاعب
+python3 -m engine.build_index --check # فهرس البحث يُعاد بناؤه بالنتيجة نفسها
+python3 -m unittest discover -s tests # اختبارات العبث والمحرك: كل فاحص يجب أن يفشل عند التلاعب
 python3 scripts/release_gate.py v1.0.0 --skip-github  # معاينة بوابات الإصدار
 ```
 
-هذه الفحوص معرّفة في GitHub Actions (`validate`، فحص إلزامي على `main`). **ملاحظة:** حتى 2026-12-19 لا يعمل GitHub Actions على هذا الحساب بسبب قفل في الفوترة؛ لم تُسجَّل أي نتيجة ناجحة على GitHub، والنتائج المحلية لا تحل محلها. انظر [CONTRIBUTING.md](CONTRIBUTING.md) و[ROADMAP.md](ROADMAP.md).
+يحتاج `check_sources.py` إلى تاريخ Git كاملًا (لا نسخة shallow)، ويحتاج `verify_upstream.py` إلى الشبكة.
+
+## محرك البحث — Search engine
+
+Python 3 فقط، دون أي حزمة خارجية. الفهرس مشتق ولا يُحفظ في المستودع.
+
+```bash
+python3 -m engine.build_index         # يبني build/quran-index.sqlite من ملف المصدر المثبّت
+python3 -m engine.search يعقلون       # ٢٢ آية
+python3 -m engine.api                 # واجهة محلية للقراءة فقط: http://127.0.0.1:8723/
+```
+
+الواجهة للجهاز المحلي فقط وليست معدّة للنشر العام. التفاصيل في [engine/README.md](engine/README.md).
+
+## حالة GitHub Actions
+
+الفحوص معرّفة في GitHub Actions (`validate`، فحص إلزامي على `main`). **ملاحظة:** حتى 2026-12-22 لا يعمل GitHub Actions على هذا الحساب بسبب قفل في الفوترة؛ لم تُسجَّل أي نتيجة ناجحة على GitHub، والنتائج المحلية لا تحل محلها. انظر [CONTRIBUTING.md](CONTRIBUTING.md) و[ROADMAP.md](ROADMAP.md).

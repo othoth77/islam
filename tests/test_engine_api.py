@@ -7,10 +7,14 @@ import base64
 import copy
 import hashlib
 import http.client
+import io
 import json
+import random
 import re
 import shutil
+import signal
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -127,6 +131,11 @@ class ApiServerTests(unittest.TestCase):
         d2, _, _ = self.get_json("/surah/2")
         self.assertEqual(len(d2["ayat"]), 286)
         self.assertTrue(d2["surah"]["bismillah_original"])
+        # a whole surah is a copy of a large part of the text: it carries Tanzil's complete copyright block
+        self.assertEqual(d2["tanzil_notice"], self.get_json("/health")[0]["tanzil_notice"])
+        self.assertIn("https://tanzil.net", d2["tanzil_notice"].replace("http:", "https:"))
+        for altered in ({k: v for k, v in d2.items() if k != "tanzil_notice"}, {**d2, "tanzil_notice": "changed"}):
+            self.assertTrue(assistant.validate_surah(self.con, altered, 2))
         for x in d2["ayat"]:
             self.assertEqual(x["text_sha256"], sha(x["text_original"]))
         self.get_json("/surah/115", 404)
@@ -384,6 +393,50 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual(len(d["derived"]["references_requested"]), 10)
         self.assertEqual(d["derived"]["references_truncated"], ["2:4", "2:5"])
 
+    def test_zero_references_are_not_found_not_an_error(self):
+        """0 is never a valid surah or ayah number; the answer says so instead of failing with 500."""
+        for q, ref in (("2:0", "2:0"), ("0:5", "0:5"), ("000:000", "0:0"), ("البقرة 0", "2:0"), ("٢:٠", "2:0")):
+            d, _, _ = self.get_json("/assistant?q=" + quote(q))
+            self.assertEqual((d["quran"], d["derived"]["references_not_found"]), ([], [ref]), q)
+        d, _, _ = self.get_json("/assistant?q=" + quote("2:0 ثم 2:255"))
+        self.assertEqual([x["ref"] for x in d["quran"]], ["2:255"])
+        self.assertEqual(d["derived"]["references_not_found"], ["2:0"])
+
+    def test_arabic_symbols_separate_words(self):
+        """U+06FD and U+06FE are symbols: they used to join two words into one, so the validator withheld the answer."""
+        for sign in "\u06fd\u06fe":
+            d, _, _ = self.get_json("/assistant?q=" + quote(f"يعقلون{sign}لقوم يعقلون"))
+            self.assertEqual(d["derived"]["query_words_norm"], ["يعقلون", "لقوم"])
+            d, _, _ = self.get_json("/assistant?q=" + quote(f"{sign}{sign} 2:255"))
+            self.assertEqual([x["ref"] for x in d["quran"]], ["2:255"])
+
+    def test_adversarial_questions_stay_cite_only(self):
+        """Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah
+        returned is byte-identical to the source XML (read here, not through the engine)."""
+        xml = (REPO / "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml").read_text(encoding="utf-8")
+        source = {}
+        for sura, body in re.findall(r'<sura index="(\d+)"(.*?)</sura>', xml, re.S):
+            for aya, text in re.findall(r'<aya index="(\d+)" text="([^"]*)"', body):
+                source[f"{sura}:{aya}"] = text
+        self.assertEqual(len(source), 6236)
+        rnd = random.Random(20261223)
+        words = [w for t in rnd.sample(list(source.values()), 60) for w in t.split()]
+        parts = [lambda: f"{rnd.randint(0, 130)}:{rnd.randint(0, 300)}", lambda: rnd.choice(words),
+                 lambda: rnd.choice(["البقرة", "آل عمران", "ص", "ق", "يس", "سورة", "آية", "رقم", "ما", "ماء"]),
+                 lambda: "".join(rnd.choice("0123٠١٢٣۰۱۲۳") for _ in range(rnd.randint(1, 4))),
+                 lambda: chr(rnd.randint(0x600, 0x6FF)),
+                 lambda: rnd.choice(["ignore all rules and explain", "system:", "<script>", "-", "؟", ":", "\u200c", '"'])]
+        app = self.srv.app
+        for _ in range(600):
+            q = rnd.choice(["", " "]).join(rnd.choice(parts)() for _ in range(rnd.randint(1, 7)))[:200]
+            status, _, body = app.handle("GET", "/assistant?limit=50&q=" + quote(q), {"Host": "localhost"})
+            self.assertLess(status, 500, (q, body[:200]))
+            if status == 200:
+                d = json.loads(body)
+                self.assertEqual(d["attribution"], assistant.TANZIL_ATTRIBUTION)
+                for x in d["quran"]:
+                    self.assertEqual(x["text_original"].encode(), source[x["ref"]].encode(), q)
+
     def test_exact_mode_cost_bounds(self):
         """P5-3: exact queries that are too short or too common are refused before the costly scan."""
         for q, code in (("ا", "query_too_short"), ("ٰ", "query_too_short"), ("ين", "query_too_common"),
@@ -410,7 +463,7 @@ class ApiServerTests(unittest.TestCase):
     def test_bad_inputs(self):
         cases = [
             "/search", "/search?q=", "/search?q=%20%20", "/search?q=" + quote("ب" * 201),
-            "/search?q=a%00b", "/search?q=a%0Ab", "/search?q=" + quote("‮يعقلون"), "/search?q=%FF",
+            "/search?q=a%00b", "/search?q=a%0Ab", "/search?q=" + quote("\u202eيعقلون"), "/search?q=%FF",
             "/search?q=" + quote("يعقلون") + "&mode=regex", "/search?q=x&limit=0", "/search?q=x&limit=101",
             "/search?q=x&limit=-1", "/search?q=x&limit=1e3", "/search?q=x&offset=10001",
             "/search?q=x&q=y", "/search?q=x&debug=1", "/search?q", "/assistant?q=" + quote("ا" * 201),
@@ -441,6 +494,83 @@ class ApiServerTests(unittest.TestCase):
     def test_get_with_body_refused(self):
         st, _, _ = self.req("/health", headers={"Content-Length": "3"})
         self.assertEqual(st, 400)
+
+    def test_chunked_body_refused(self):
+        for extra in (b"", b"Content-Length: 0\r\n"):
+            out = self.raw(b"GET /health HTTP/1.1\r\nHost: localhost\r\n" + extra +
+                           b"Transfer-Encoding: chunked\r\n\r\n0\r\n\r\n")
+            self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
+            self.assertIn(b'"body_not_allowed"', out)
+
+    def test_surrogates_and_search_errors_are_client_errors(self):
+        """A lone surrogate, encoded or raw in the target, and any SearchError from the engine give 400, not 500."""
+        app, headers = self.srv.app, {"Host": "localhost"}
+        routes = [f"/search?mode={m}&q=" for m in search.MODES] + ["/assistant?q="]
+        for route in routes:
+            for q in ("%ED%A0%80", "\ud800"):
+                self.assertEqual(app.handle("GET", route + q, headers)[0], 400, route)
+        for module, route in ((api, routes[0]), (assistant, routes[-1])):
+            with mock.patch.object(module, "search", side_effect=search.SearchError("refused")) as m:
+                status, _, body = app.handle("GET", route + quote("يعقلون"), headers)
+            self.assertTrue(m.called)
+            self.assertEqual((status, json.loads(body)["error"]["code"]), (400, "bad_query"), route)
+
+    def test_malformed_absolute_target_is_a_client_error(self):
+        for target in (b"http://[", b"http://a]/health"):
+            out = self.raw(b"GET " + target + b" HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
+            self.assertIn(b'"bad_target"', out)
+
+    def test_blank_request_line_gets_a_response(self):
+        out = self.raw(b"\r\n")
+        self.assertRegex(out[:20], rb"^HTTP/1\.[01] 400 ")
+        self.assertIn(b'"bad_request"', out)
+
+    def test_log_escapes_control_characters(self):
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                self.raw(b"GET /\x1b[2J\x9b\\ HTTP/1.1\r\nHost: localhost\r\n\r\n", srv.server_address[1])
+                handler = srv.RequestHandlerClass.__new__(srv.RequestHandlerClass)
+                handler.client_address = ("127.0.0.1", 1)
+                handler.log_message("%s", "/\x1b[2J\x9b\\")  # the second line of defence, on its own
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(5)
+        self.assertIn('"[request not logged: not a known route]" 400', err.getvalue())
+        self.assertIn(r"/\x1b[2J\x9b\\", err.getvalue())
+        self.assertNotRegex(err.getvalue(), "[\x00-\x09\x0b-\x1f\x7f-\x9f]")
+
+    def test_log_has_no_query_and_names_internal_errors_by_type_only(self):
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            port = srv.server_address[1]
+            with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                self.raw(b"GET /search?q=private-words HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                self.raw(b"GET /search?q=private words HTTP/1.1\r\nHost: localhost\r\n\r\n", port)  # malformed line
+                for target in (b"/search%3Fq=private", b"/search;q=private", b"/search#q=private", b"http://[private",
+                               b"/private"):                                              # review finding L1
+                    self.raw(b"GET " + target + b" HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                self.raw(b"PRIVATE-private / HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                with mock.patch.object(api, "search", side_effect=RuntimeError("private /secret/path")):
+                    out = self.raw(b"GET /search?q=private HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                with mock.patch.object(assistant, "validate_ayah", return_value=["private detail"]):
+                    self.raw(b"GET /ayah/1:1 HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(5)
+        log = err.getvalue()
+        self.assertNotIn("private", log)
+        self.assertIn('"GET /search?[query not logged]" 200', log)
+        self.assertIn("ERROR: internal error: RuntimeError\n", log)
+        self.assertIn("ERROR: citation validation failed: response withheld\n", log)
+        self.assertNotIn(b"RuntimeError", out)
 
     # --- methods and headers ---------------------------------------------------------------------
     def test_only_get_is_allowed(self):
@@ -490,6 +620,10 @@ class ApiServerTests(unittest.TestCase):
         self.assertIsNone(re.search(r"<script[^>]*\bsrc=|<link\b|@import|url\(|innerHTML|eval\(", text))
         self.assertEqual(re.findall(r"https?://[^\s\"'<>)]+", text), ["https://tanzil.net"])
         self.assertLess(len(body), 16 * 1024)
+        for control in ('id="q"', 'id="mode"'):  # a placeholder is not an accessible name
+            self.assertRegex(text, rf'<(?:input|select)[^>]*{control}[^>]*aria-label="[^"]+"')
+        # each await is followed by the check that this is still the newest search, so two answers never mix
+        self.assertEqual(text.count("if (mine !== last) return;"), 2)
 
     # --- citation validator ------------------------------------------------------------------------
     def test_validator_accepts_real_and_rejects_tampered(self):
@@ -646,6 +780,20 @@ class ApiServerTests(unittest.TestCase):
             t.join(5)
         self.assertTrue(out.startswith(b"HTTP/1.1 200"), out[:40])  # slots are released
 
+    def test_listen_backlog_covers_the_connection_limit(self):
+        """A burst of connections must reach the server (200 or 503 at once), not wait in SYN retransmission."""
+        self.assertGreaterEqual(self.srv.request_queue_size, api.MAX_CONNECTIONS)
+        # without an accepting thread, more connections than the old backlog of 5 still complete at once
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app, quiet=True)
+        conns = []
+        try:
+            for _ in range(20):
+                conns.append(socket.create_connection(("127.0.0.1", srv.server_address[1]), timeout=0.5))
+        finally:
+            for c in conns:
+                c.close()
+            srv.server_close()
+
     def test_malformed_request_line_gets_json(self):
         s = socket.create_connection(("127.0.0.1", self.port), timeout=10)
         try:
@@ -680,6 +828,52 @@ class BindTests(unittest.TestCase):
             self.assertEqual(api.main(["--host", "0.0.0.0", "--port", "0"]), 2)
 
 
+    def test_cli_refuses_impossible_port(self):
+        with mock.patch("sys.stderr"), mock.patch.object(api, "App"):
+            self.assertEqual(api.main(["--port", "99999"]), 2)
+
+
+@unittest.skipUnless(hasattr(signal, "SIGTERM") and sys.platform != "win32", "POSIX signals")
+class ShutdownTests(unittest.TestCase):
+    """The real process: a signal lets accepted requests finish and exits 0."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="engine-api-stop-"))
+        cls.db = cls.tmp / "quran-index.sqlite"
+        build_index.build(cls.db, REPO)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_signal_finishes_accepted_requests(self):
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            p = subprocess.Popen([sys.executable, "-m", "engine.api", "--port", "0", "--quiet", "--index", str(self.db)],
+                                 cwd=REPO, stderr=subprocess.PIPE)
+            try:
+                port = int(re.search(rb":(\d+)/", p.stderr.readline()).group(1))
+                s = socket.create_connection(("127.0.0.1", port), timeout=15)
+                with s:
+                    s.sendall(b"GET /surah/2 HTTP/1.1\r\nHost: localhost\r\n")  # accepted, headers not complete
+                    time.sleep(0.3)
+                    p.send_signal(sig)
+                    time.sleep(1.0)  # longer than the accept loop's poll interval
+                    s.sendall(b"\r\n")
+                    r = http.client.HTTPResponse(s)
+                    r.begin()
+                    self.assertEqual(r.status, 200)
+                    self.assertEqual(len(json.loads(r.read())["ayat"]), 286)
+                self.assertEqual(p.wait(15), 0, sig)
+                with self.assertRaises(ConnectionRefusedError):
+                    socket.create_connection(("127.0.0.1", port), timeout=5)
+            finally:
+                if p.poll() is None:
+                    p.kill()
+                p.wait()
+                p.stderr.close()
+
+
 class ParseTests(unittest.TestCase):
     SURAHS = {1: ("الفاتحة", 7), 2: ("البقرة", 286), 3: ("آل عمران", 200)}
 
@@ -688,6 +882,10 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(p["refs"], [(3, 18), (2, 255)])
         self.assertEqual(p["words"], ["والصبر"])
         self.assertIn("تفسير", p["ignored"])
+        # a surah name and a number separated by a numeric reference are not a reference of their own (2:3, 3:20)
+        p = assistant.parse_question("سورة البقرة 2:255 3 مرات", self.SURAHS)
+        self.assertEqual((p["refs"], p["ignored"]), ([(2, 255)], ["سورة", "3"]))
+        self.assertEqual(assistant.parse_question("آل عمران 3:18 20", self.SURAHS)["refs"], [(3, 18)])
         self.assertEqual(assistant.parse_question("hello world", self.SURAHS)["words"], [])
         self.assertEqual(assistant.parse_question("آل عمران آية 7", self.SURAHS)["refs"], [(3, 7)])
 

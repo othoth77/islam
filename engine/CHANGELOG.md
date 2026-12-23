@@ -1,5 +1,15 @@
 # Engine changelog
 
+## Unreleased — completion review (2026-12-23)
+
+- A letter that FTS5 does not know no longer widens a query to unrelated ayat; malformed queries raise `SearchError`.
+- An index whose tables differ from the engine's schema is refused, also by the default check.
+- Plain-text output of `engine.search` and `engine.affix` ends with the source and licence line.
+- API: requests in progress finish on SIGTERM and SIGINT; the log never holds the search text; malformed requests get
+  400 instead of 500; `/surah/{n}` carries the full Tanzil block. Assistant: references such as `2:0` no longer fail,
+  and a number after a numeric reference is no longer read as another ayah.
+- [OPERATIONS.md](OPERATIONS.md) and an example systemd unit (not installed anywhere).
+
 ## Unreleased — P4 (evaluation only)
 
 - P4: semantic-search evaluation (engine/eval/, SEMANTIC.md). Evaluation only; no model or dependency
