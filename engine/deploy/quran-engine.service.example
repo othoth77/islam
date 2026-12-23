@@ -1,0 +1,86 @@
+# EXAMPLE ONLY. Not installed, not enabled and not running anywhere: this project has no deployment target.
+# Read engine/OPERATIONS.md first ("Before any public exposure"). The unit serves this machine only (127.0.0.1).
+#
+# Assumed layout (change it to yours): /opt/quran-engine/current is a symbolic link to a full checkout that
+# root owns and the service cannot write.
+#
+# Check a copy without installing it:
+#   cp engine/deploy/quran-engine.service.example /tmp/quran-engine.service
+#   systemd-analyze verify /tmp/quran-engine.service
+#   systemd-analyze security --offline=true /tmp/quran-engine.service
+
+[Unit]
+Description=Quran research engine, read-only API on loopback (example)
+Documentation=https://github.com/othoth77/islam
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/quran-engine/current
+# The index is derived. It is rebuilt from the pinned source at every start, into /run, and the API then checks
+# it in full against engine/index-lock.json. If either step fails, the service does not start.
+ExecStartPre=/usr/bin/python3 -B -m engine.build_index --out /run/quran-engine/quran-index.sqlite
+# --quiet: without it every request line, search text included, goes to the journal.
+ExecStart=/usr/bin/python3 -B -m engine.api --host 127.0.0.1 --port 8723 --quiet --index /run/quran-engine/quran-index.sqlite
+KillSignal=SIGINT
+TimeoutStartSec=120
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+# Exit 2 = refused index, refused address or port in use: a restart does not help, a person has to look.
+RestartPreventExitStatus=2
+
+# A temporary user with no home, no login and no files of its own except /run/quran-engine.
+DynamicUser=yes
+RuntimeDirectory=quran-engine
+RuntimeDirectoryMode=0700
+UMask=0077
+
+# Files: everything read-only, /home hidden.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProcSubset=pid
+
+# Network: loopback only, one listening port.
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+SocketBindDeny=any
+SocketBindAllow=ipv4:tcp:8723
+
+# Kernel and privileges.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Limits. Measured peaks: 51 MB while building, 49 MB while serving, 15 MB of index in /run. The API itself
+# allows 32 connections, each with a handler and a deadline-timer thread.
+MemoryMax=256M
+MemorySwapMax=0
+TasksMax=96
+LimitNOFILE=256
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target
