@@ -163,19 +163,41 @@ query are refused by the validators. Each request then opens its own read-only c
 check only): `http.server` runs each request in its own thread and sqlite3 connections are not shared between
 threads, so no connection, lock or `check_same_thread=False` is shared.
 
-Measured on Haddad (Python 3.14, normalisation v3 index; 30 sequential requests over loopback, one connection
-each, all validators and the file-identity check included), median / p90. Opening the index costs about 18 ms with `none`, 85 ms with `text` and 1.1 s with `full`,
-so verifying on every request (`text`, opened twice for route and validation) would add about 170 ms per
-request.
+Verifying on every request (`text`, opened twice for route and validation) would add about 45 ms per request; see
+the costs below.
 
-| Request | Latency |
-|---|---|
-| start-up (full verification + in-memory copy) | 0.8–1.3 s |
-| `/health`, `/ayah/2:255` | 1.5 / 2.0 ms |
-| `/search?q=يعقلون` (22 ayat) | 4.6 / 5.2 ms |
-| `/assistant?q=يعقلون&limit=50` | 6.2 / 7.5 ms |
-| `/surah/2` (286 ayat) | 7.3 / 9.3 ms |
-| `/` | 0.8 / 1.2 ms |
+## Performance
+
+Measured on 2026-12-23 with the normalisation v4 index, Python 3.14.4, on a 6-core/12-thread desktop CPU of 2017
+(AMD Ryzen 5 1600), 30 GiB RAM. The machine was **heavily loaded by other work** (load average 32-50), and server and client ran
+at `nice 10`, so these are pessimistic figures, not a best case. Client on loopback, one new connection per request
+(the server closes each), all validators and the file-identity check included. n = 100 sequential requests per row,
+15 for the two rows marked *.
+
+| Request | p50 | p95 | p99 | max (ms) |
+|---|---|---|---|---|
+| `/` | 0.7 | 1.2 | 1.8 | 4.9 |
+| `/health` | 1.2 | 1.6 | 2.1 | 3.5 |
+| `/ayah/2:255` | 1.3 | 2.1 | 2.4 | 2.6 |
+| `/surah/2` (286 ayat, 144 KiB) | 13.5 | 15.9 | 17.1 | 17.1 |
+| `/search` word, 22 ayat | 4.3 | 8.9 | 9.9 | 11.1 |
+| `/search` word, very common word, `limit=100` | 29.2 | 36.0 | 38.5 | 38.7 |
+| `/search` phrase | 5.5 | 6.2 | 6.6 | 32.6 |
+| `/search` prefix, `limit=100` | 33.8 | 41.0 | 46.2 | 48.0 |
+| `/search` exact, 22 ayat | 47.6 | 54.1 | 54.6 | 55.0 |
+| `/search` exact, common word, `limit=100` * | 249 | 269 | - | 269 |
+| `/search` prefix, one letter repeated 100 times (slowest query found) * | 437 | 471 | - | 471 |
+| `/assistant` one reference | 2.1 | 4.6 | 5.0 | 5.2 |
+| `/assistant` word, `limit=50` | 5.9 | 12.7 | 13.1 | 30.1 |
+| `/assistant` 8 words, any-word fallback, `limit=50` | 60.2 | 65.7 | 68.6 | 70.8 |
+
+- Throughput, random mix of the rows above without the slowest query: 52 requests/s with 4 clients for 18 s (938
+  requests, all 200, every body identical to its reference; p50 39 ms, p95 302 ms, max 573 ms), 61 requests/s with
+  one client (that run also left out the common exact query). Python runs one request at a time (GIL), so more clients add waiting, not throughput.
+- Start-up (full verification, in-memory copy): 0.85-1.1 s. Opening the index: 0.2 ms with `none`, 22 ms with
+  `text`, 0.7 s with `full` (medians).
+- Memory (RSS): 34 MiB after start-up, 45 MiB after about 2,700 requests, peak 48 MiB. Threads and file descriptors
+  returned to their start values (1 and 4). A long soak has **not** been run, so slow growth is not excluded.
 
 ## Running and stopping
 
