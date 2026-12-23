@@ -18,6 +18,13 @@ Rules:
 | D-05 | Merge order with an eighth pull request | The rehearsal in [release-plan.md](../release-plan.md), extended by the new head | The new head does not exist yet | network | NOT RUN |
 | D-06 | `build/ranking` at `b190a77`: golden and modern-spelling sets | `python3 -m unittest tests.test_engine_quality` (the whole file) | Owner's decision; only parts were run | none | NOT RUN |
 | D-07 | `build/ranking` at `b190a77`: hardened `engine/eval/fetch_models.sh`, `run_model.sh`, `run_all.sh` | The steps of `engine/eval/README.md` that use them | Model downloads and containers are not allowed in this round | network, shared lock | NOT RUN |
+| D-08 | `build/api` at `36e6f67`: new routes, error table, validators, page | `python3 -m unittest tests.test_engine_api` (the whole file) | Owner's decision; only parts were run | none | NOT RUN |
+| D-09 | `build/api` at `36e6f67`: server limits, part of D-08, listed by name because they depend on timing and load | `ShutdownTests`; in `ApiServerTests`: `test_connection_deadline_is_total`, `test_connection_limit`, `test_listen_backlog_covers_the_connection_limit`, and the raw-socket cases `test_blank_request_line_gets_a_response`, `test_duplicate_host_header`, `test_http09_refused_with_status_line`, `test_head_405_has_no_body`, `test_server_header_exact`, `test_malformed_request_line_gets_json` | Need a quiet machine | none | NOT RUN |
+| D-10 | `build/api` at `36e6f67`: effect on the rest of the engine | `python3 -m unittest tests.test_engine tests.test_engine_quality tests.test_engine_stats tests.test_validators` | Owner's decision | none | NOT RUN |
+| D-11 | `build/api` at `36e6f67`: `/surahs`, `/surah/{n}` with a range, `/stats`, `/openapi.json` | Benchmark of time and memory per route, first and later `/stats` requests apart; no script exists yet | Benchmarks are not allowed in this round | shared lock | NOT RUN |
+| D-12 | `build/api` at `36e6f67`: long operation | Soak test: mixed requests for hours, watching memory, threads and open files; no script exists yet | Heavy; owner's decision | shared lock | NOT RUN |
+| D-13 | `build/api` at `36e6f67`: `engine/web/index.html` | Use of the page with a screen reader and the keyboard only | Cannot be automated here | person (screen-reader user or accessibility tester) | NOT RUN |
+| D-14 | `build/api` at `36e6f67`: `engine/openapi.py` | `/openapi.json` checked by an independent OpenAPI 3.1 validator | Needs a third-party tool that the project does not use | network | NOT RUN |
 
 ## What is known about D-01
 
