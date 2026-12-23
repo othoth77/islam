@@ -146,6 +146,19 @@ def safe_paths(w: dict) -> bool:
     return Path(src).name == src and src not in ("", ".", "..")
 
 
+# What an earlier import left in ``dest``; anything else there was not made by the importer.
+OWN_FILE = re.compile(r"README\.md|vol-[0-9]{2,}\.md")
+
+
+def foreign_entries(dest: Path) -> list[str]:
+    """Entries of an existing ``dest`` that the importer did not write and therefore must not delete."""
+    if not dest.exists():
+        return []
+    if not dest.is_dir():
+        return [dest.name]
+    return sorted(p.name for p in dest.iterdir() if not OWN_FILE.fullmatch(p.name) or p.is_symlink() or not p.is_file())
+
+
 def main() -> int:
     """Usage: import_openiti.py SRC_DIR [--only ID ...] [--include-quarantined]
 
@@ -181,6 +194,10 @@ def main() -> int:
         blocks = convert(data.decode("utf-8"))
         vols = sorted({v for v, _ in blocks})
         dest = ROOT / w["dest"]
+        if foreign := foreign_entries(dest):
+            print(f"REFUSED {w['id']}: {w['dest']} holds entries the importer did not write "
+                  f"({', '.join(map(ascii, foreign[:5]))}); nothing was deleted")
+            return 1
         if dest.exists():
             shutil.rmtree(dest)
         dest.mkdir(parents=True)
