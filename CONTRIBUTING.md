@@ -15,14 +15,24 @@
 
 Only with a valid licence or written permission (Qalun and Warsh need the King Fahd Complex's permission; draft request in [audits/2026-12-19/kfgqpc-permission-request.md](audits/2026-12-19/kfgqpc-permission-request.md)). Put the authoritative source file under `quran/riwayat/<name>/source/`, write `manifest.json` with `source_file`, `source_sha256` and `expected_ayah_count`, and generate `quran/riwayat/<name>/surahs/NNN.md` in the same ayah format. `validate_quran.py` checks each riwaya against its own source and count.
 
+## Changing the search engine
+
+`engine/` is MIT and uses the Python standard library only; a test rejects other imports and GPL or QAC material.
+It reads the Quran source and never changes it. Inputs and excluded sources: [engine/DATA_SOURCES.md](engine/DATA_SOURCES.md);
+tests: [engine/TESTING.md](engine/TESTING.md). A Quran quote in code, tests or documentation stays under the Tanzil
+terms, not MIT. Which licence covers which path: [LICENSES.md](LICENSES.md).
+
 ## Local checks
 
 ```bash
 python3 scripts/validate_quran.py
+python3 scripts/build_quran.py && git diff --exit-code -- quran/   # generated Quran files
 python3 scripts/validate_markdown.py
 python3 scripts/build_register.py && git diff --exit-code   # register, CONTENT_STATUS, section indexes
 python3 scripts/check_sources.py
 python3 scripts/check_duplicates.py
+python3 scripts/verify_upstream.py      # downloads the pinned upstream files
+python3 -m engine.build_index --check   # search index equals engine/index-lock.json
 python3 -m unittest discover -s tests
 python3 scripts/release_gate.py v1.0.0 --skip-github   # preview of the release gates
 ```
