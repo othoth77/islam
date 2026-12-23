@@ -20,7 +20,6 @@ locked for billing). The reviews below were done by AI agents. They are not a hu
 
 ## Open, for the owner
 
-0. **#2 needs one small workflow fix before it is merged**, or GitHub's `validate` fails on it ([why](local-ci/README.md)).
 1. **`main` still serves the 166 files of the 27 quarantined works** until #2 is merged. They stay in the git history after that.
 2. GitHub Actions: the billing lock. Release gate G8 stays BLOCKED until `validate` has succeeded on GitHub.
 3. `sources/` has no row in [LICENSES.md](../../LICENSES.md). CC BY-SA 4.0, like the other project pages, is a proposal, not a decision.

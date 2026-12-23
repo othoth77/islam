@@ -28,7 +28,7 @@ them from the tree; they stay in the git history, by the owner's decision not to
 
 | Step | PR | Head | Base today |
 |---|---|---|---|
-| 1 | #2 | `45d8a02d076d8eca121e0094b964e508d7e9353b` | `main` |
+| 1 | #2 | `22f2a3727fedbae9341862fc6cef79363fa85a6c` | `main` |
 | 2 | #3 | `d59dfb4f6e71883bae1e635ab76e6c63bd334e12` | `v1-trust-audit` |
 | 3 | #5 | `663028a6d75675449b8d1b2c27fa877560ad8eb1` | `engine/p1-core` |
 | 4 | #4 | `5f02368c6c3b396c8ce47c3e10c4595a03cb1669` | `engine/p2-p3-quality-stats` |
@@ -36,10 +36,10 @@ them from the tree; they stay in the git history, by the owner's decision not to
 | 6 | #7 | `29f2227f1f72f69143381af93d629ff196747794` | `engine/p4-semantic-eval` |
 | 7 | #8 (`integration/v1-completion`) | its final head | `engine/implementation-report` |
 
-**Before step 1, #2 needs one more commit.** Its `validate.yml` fails even when GitHub Actions runs: Python leaves
-`scripts/__pycache__/`, which the clean-tree step and then `check_sources.py` refuse ([evidence](local-ci/README.md)). The
-ignore file of #3 alone does not fix it. Setting `PYTHONDONTWRITEBYTECODE: "1"` for the job does. The head of #2 in the table
-then changes, and that new head must be tested first.
+**#2 has one commit more than when #3 to #7 were branched.** At `45d8a02` its `validate.yml` would have failed even with
+GitHub Actions running ([why](local-ci/README.md)). `22f2a37` fixes that with two lines that set
+`PYTHONDONTWRITEBYTECODE: "1"` for the job. #3 to #7 do not contain these lines; #8 does, because #2 was merged into it. So
+after steps 2 to 6 `main` differs from the PR head by exactly these two lines, and after steps 1 and 7 by nothing.
 
 ## Two rules that are easy to break
 
@@ -65,7 +65,7 @@ This replaces the rollback line in `A7-deployment-audit.md` for #2.
 
 ## Rehearsal
 
-In a throwaway clone, starting at `f09c6d4`, each head was merged in order with `git merge --no-ff`:
+With #2 still at `45d8a02`, in a throwaway clone starting at `f09c6d4`, each head was merged in order with `git merge --no-ff`:
 
 | Merge | Conflicts | Tree after the merge | Tree of the PR head |
 |---|---|---|---|
@@ -79,7 +79,10 @@ In a throwaway clone, starting at `f09c6d4`, each head was merged in order with 
 The final tree equals the tree of `29f2227`. On that final merge commit `check_sources.py` and `validate_quran.py` pass.
 Reverting the merges of #7, #6, #4, #5 and #3 in that order (`git revert -m 1`) gives back each earlier tree exactly.
 
-The integration branch had no final head when this was written. Repeat the rehearsal with it before step 1:
+Repeated with #2 at `22f2a37` and #8 with #2 merged in: no conflicts; #2 and #8 give the tree of the PR head,
+#3 to #7 differ from it by the two workflow lines only. `check_sources.py` and `validate_quran.py` pass after each of the
+seven merges, and the 256 tests pass on the last one. This ran before this text was added to #8.
+Repeat it before step 1 if any head has changed. A line other than `same` or `workflow lines only` is a stop:
 
 ```bash
 git clone https://github.com/othoth77/islam rehearsal && cd rehearsal
@@ -87,7 +90,11 @@ git checkout --detach origin/main
 for b in v1-trust-audit engine/p1-core engine/p2-p3-quality-stats engine/p5-api engine/p4-semantic-eval \
          engine/implementation-report integration/v1-completion; do
   git merge --no-ff -m "rehearsal: $b" "origin/$b" || break
-  [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse "origin/$b^{tree}")" ] && echo "$b ok" || { echo "$b TREE DIFFERS"; break; }
+  case "$(git diff --numstat "origin/$b" HEAD)" in
+    "") echo "$b same" ;;
+    "$(printf '2\t0\t.github/workflows/validate.yml')") echo "$b workflow lines only" ;;
+    *) echo "$b TREE DIFFERS"; break ;;
+  esac
 done
 python3 scripts/check_sources.py
 ```
@@ -112,7 +119,7 @@ The commands are the same for all seven. Set `PR` and `HEAD` from the table. Do 
 is complete.
 
 ```bash
-R=othoth77/islam; PR=2; HEAD=45d8a02d076d8eca121e0094b964e508d7e9353b
+R=othoth77/islam; PR=2; HEAD=22f2a3727fedbae9341862fc6cef79363fa85a6c
 gh pr edit  $PR -R $R --base main                                  # not needed for #2
 gh pr close $PR -R $R && gh pr reopen $PR -R $R                    # starts a fresh validate run on the new base
 gh pr checks $PR -R $R --watch                                     # wait for the NEW run (it may first show the old one)
@@ -127,7 +134,8 @@ Before `gh pr merge`:
 - [ ] the diff shows only this PR's own changes (after the base change, the earlier PRs' commits must be gone from it).
 
 After it:
-- [ ] `git diff --exit-code $HEAD origin/main` prints nothing;
+- [ ] `git diff $HEAD origin/main` prints nothing for #2 and #8. For #3 to #7 it prints only the two added lines
+      (`env:` and `PYTHONDONTWRITEBYTECODE`) in `.github/workflows/validate.yml`;
 - [ ] `git rev-list --parents -n 1 origin/main` shows two parents, the previous `main` and `$HEAD`;
 - [ ] the `push` run of `validate` on the new `main` commit succeeded. Wait for it;
 - [ ] in a fresh full clone, `validate_quran.py` and `check_sources.py` pass.
