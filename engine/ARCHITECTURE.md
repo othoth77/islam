@@ -56,6 +56,7 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | `provenance.py` | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files; writes nothing |
 | [`assistant.py`](assistant.py) | P5: cite-only assistant, and the validators that check the answers of the API routes |
 | [`api.py`](api.py) | P5: read-only HTTP API on loopback. `App.handle` holds the request logic; `http.server` is a thin adapter around it |
+| `openapi.py` | P5: the OpenAPI 3.1 description, built from the API's own route, mode and error tables. A difference from the validators' key sets stops the server from starting |
 | [`web/index.html`](web/index.html) | P5: the one static page, served by the API |
 | [`eval/`](eval/README.md) | P4: evaluation of semantic models. Never imported by the engine; only `eval/container/` uses third-party packages |
 | [`deploy/`](deploy/quran-engine.service.example) | An example systemd unit. Not installed anywhere |
@@ -91,7 +92,8 @@ Tokens consisting only of annotation signs (4,379 standalone pause/sajdah marks)
   also take `--index PATH`.
 - **Python:** `engine.build_index.build(out, root)`, `engine.search.open_index(path)`,
   `engine.search.search(con, query, mode, limit, offset)`, `engine.search.get_ayah(con, surah, ayah)`.
-- **HTTP:** routes and response fields in [API.md](API.md#routes).
+- **HTTP (GET only):** `/`, `/health`, `/search`, `/assistant`, `/ayah/{s}:{a}`, `/surahs`, `/surah/{n}?from=&to=`, `/stats`,
+  `/openapi.json`. Fields: [API.md](API.md#routes).
 - **Result contract:** every result includes `ref`, `surah`, `ayah`, `text_original` and `text_sha256`; search results also
   include `matches` (the API's `/ayah` and `/surah` do not). Every search response includes `notice`, which says what is Quran text and what is derived.
 

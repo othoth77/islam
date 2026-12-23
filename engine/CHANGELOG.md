@@ -9,6 +9,12 @@
 - Added for the evaluation only: the comparison tool `engine/eval/compare.py` and the reference set
   `engine/golden/modern-spelling.json` (written by an AI agent, awaiting human review); the evaluation scripts are hardened (not
   yet run in this form).
+- API: new routes `/surahs`, `/surah/{n}?from=&to=`, `/stats` and `/openapi.json` (OpenAPI 3.1, `engine/openapi.py`); one table of all
+  error codes.
+- API: browser requests from another local port (`same-site`) are refused like cross-site ones; the number of results must fit
+  `total_ayat`, `limit` and `offset`, otherwise the answer is withheld; an unknown search mode is rejected, where the validator
+  used to accept it as word search.
+- Page: a surah or a range of it can be shown; ayat fall back to a general font when no Quran font is installed.
 - `verify_upstream.py` retries transient network errors only (3 attempts per file, 10 retries per run), https only, 64 MB per file;
   the importer refuses to delete folders it did not write; `backup.py` accepts relative folders on Python 3.10 and 3.11.
 - `stats --out` replaces a hard link instead of writing through it.

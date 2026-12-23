@@ -42,6 +42,9 @@ Healthy means HTTP 200, `"status":"ok"`, 114 surahs, 6,236 ayat, and `source_sha
 `8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417`. The text itself is checked in full at start-up;
 `/health` then only checks that the index file has not changed since.
 
+The first `/stats` request after a start takes about a second and uses one of the two search slots; later ones reuse the result.
+Do not use `/stats` as a health check.
+
 To compare every ayah in the source, the index and the Markdown files, without the server (about a second):
 
 ```bash

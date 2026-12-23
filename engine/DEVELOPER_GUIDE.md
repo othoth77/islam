@@ -59,6 +59,11 @@ graph TD
   AS --> API[api]
   SE --> API
   NORM --> API
+  ST --> API
+  AS --> OA[openapi]
+  ST --> OA
+  SE --> OA
+  OA --> API
   WEB[web/index.html] --> API
   SE --> EV[eval: evaluation only]
   NORM --> EV
@@ -82,10 +87,12 @@ First decide which kind it is.
   3. Write a `validate` function beside it, like `rank.validate_rank`: closed keys, `assistant.validate_citations` first, then recompute from the
      query whatever can be recomputed.
   4. Check `limit` and `offset` as `search.search` does.
+  5. To serve it over HTTP, add one entry to `api.SEARCH_MODES` with its `validate` function. API.md, "Adding a search mode",
+     lists what the entry needs. A mode without its own validator stops the server from starting.
 - **Strict: a change to `search.py`**, only after agreement in the pull request. Every place that tells modes apart must
   change together: `MODES`, `_plan`, `_fts_query` and `_row` in `search.py`; `_span_matches`, `_expected_level` and
-  `validate_search` in `assistant.py`; `_search` in `api.py`; the page. **At `851d9b6` a name added only to `MODES` is
-  silently served as word search**, and the validator accepts it, so test a new mode with a query where word mode differs.
+  `validate_search` in `assistant.py`; `SEARCH_MODES` in `api.py`; the page. Test a new mode with a query where word mode gives
+  another result: up to `851d9b6` a name added only to `MODES` was silently served as word search.
 
 Then add golden queries, tests, a section in [QUALITY.md](QUALITY.md) with measured errors, and an entry in
 [CHANGELOG.md](CHANGELOG.md).
@@ -98,14 +105,15 @@ Traps:
 
 ## Add an API route
 
-1. Add the path to `ALLOWED_PARAMS` and `_route` in [`api.py`](api.py), and to `_LOGGABLE`, which must never let query text
-   into the log.
-2. Limit every input (`_clean_text`, `_int`). Open the index through `_with_index`; wrap anything slow in `_expensive`.
+1. Add one `Route` entry to `ROUTES` in [`api.py`](api.py): path, pattern, handler, parameters with their limits, and error codes.
+   Parsing, the log filter and `/openapi.json` read that table. The pattern is what the log may quote, so it must never match
+   query text. A new error code goes into `ERRORS`.
+2. Describe the response in `openapi.py` with the validator's key set; a difference stops the server from starting. Open the index through `_with_index`; wrap anything slow in `_expensive`.
 3. Write a validator with closed keys and checked values, and send the answer only through `_emit`, which adds the
    attribution and withholds an answer that fails. Never replace that with a warning.
 4. In [`tests/test_engine_api.py`](../tests/test_engine_api.py) test: a normal answer, each bad input, text injected into
    every field, and a tampered ayah that must be withheld.
-5. Document it in [API.md](API.md#routes). GET only: the API writes nothing.
+5. Document it in [API.md](API.md#routes); a test compares its routes, parameters and errors with the code. GET only: the API writes nothing.
 
 ## Add a golden query
 
@@ -133,7 +141,7 @@ If the engine and the independent value differ, find out which is wrong before c
 | A document | `python3 scripts/validate_markdown.py`, `python3 scripts/check_sources.py` |
 | `normalize.py`, `build_index.py` | `python3 -m engine.build_index --check` and all engine tests |
 | `search.py`, `affix.py`, `stats.py` | `tests.test_engine`, `tests.test_engine_quality`, `tests.test_engine_stats`, `tests.test_engine_api` |
-| `api.py`, `assistant.py`, the page | `tests.test_engine_api` |
+| `api.py`, `openapi.py`, `assistant.py`, the page | `tests.test_engine_api` |
 | `rank.py`, `provenance.py` | `tests.test_engine_rank`, `tests.test_engine_provenance` |
 | `scripts/` | `tests.test_validators`, `tests.test_backup`, `tests.test_security_hardening` |
 | Before any merge | The full list in [CONTRIBUTING.md](../CONTRIBUTING.md#local-checks), then `validate` on GitHub |

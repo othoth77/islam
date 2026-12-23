@@ -64,7 +64,8 @@ independently computed values, and measured errors. The developer proposes; the 
 
 - [x] Ranked any-word search (`engine/rank.py`) and source evidence per ayah (`engine/provenance.py`): in the build round, heavy
       tests not run
-- [ ] Search by modern spelling, and more API routes: in work on separate branches. Ranked search does not solve modern spelling
+- [x] API routes for the surah list, ranges, counts and an OpenAPI description: in the build round, heavy tests not run
+- [ ] Search by modern spelling: in work on a separate branch. Ranked search does not solve modern spelling
 - [ ] Roots and lemmas: only after a data source with a clear licence is found ([engine/MORPHOLOGY.md](engine/MORPHOLOGY.md)). Owner
 - [ ] Semantic search: only after the human review of the question set below ([engine/SEMANTIC.md](engine/SEMANTIC.md)). Owner
 

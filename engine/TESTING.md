@@ -69,6 +69,10 @@ words. The set is a target written by an AI agent and awaits human review; the e
 | Each route returns verbatim ayat with reference and sha256 | `test_search_word_counts_and_verbatim`, `test_ayah_route`, `test_surah_route`, `test_health` |
 | The assistant only cites: no free text, also for hostile questions | `test_assistant_never_adds_free_text`, `test_answer_strings_are_verbatim_or_derived_tokens`, `test_adversarial_questions_stay_cite_only` |
 | Altered text, spans or index: the answer is withheld | `test_api_withholds_a_tampered_response`, `test_tampered_index_after_startup_is_withheld`, `test_replaced_index_file_is_refused` |
+| New routes: surah list without Quran text, ranges, counts | `test_surahs_route_has_metadata_and_no_quran_text`, `test_surah_range`, `test_surah_range_refusals`, `test_stats_route`, `test_stats_are_computed_once_and_withheld_when_wrong`, `test_new_routes_share_the_request_checks` |
+| `/openapi.json` describes real answers and the enforced limits | `test_openapi_describes_real_responses`, `test_openapi_parameters_are_the_enforced_ones`, `test_openapi_has_no_quran_text` |
+| One error table, the same in code and API.md | `test_error_table`, `test_api_md_lists_the_routes_parameters_and_errors` (`DocumentationTests`) |
+| Counts fit the results; unknown modes are rejected | `test_counts_must_fit_the_results`, `test_assistant_must_not_drop_ayat_silently`, `test_unknown_search_mode_is_never_word_search`, `test_optional_search_mode_uses_its_own_validator` |
 | Bad input is a client error, never a crash or a leak | `test_bad_inputs`, `test_malformed_request_line_gets_json`, `test_internal_errors_do_not_leak` |
 | Cost, connection and time limits | `test_exact_mode_cost_bounds`, `test_expensive_requests_are_bounded`, `test_connection_limit`, `test_connection_deadline_is_total` |
 | The log never holds the search text | `test_log_has_no_query_and_names_internal_errors_by_type_only` |

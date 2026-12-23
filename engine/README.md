@@ -29,6 +29,7 @@ tree on top of it; P4 was an evaluation only. No version of the engine has been 
   reproducible statistics carrying the index `content_sha256`.
 - `engine/rank.py`: ranked any-word search, separate from `search.MODES`; a score is lexical closeness, not relevance.
 - `engine/provenance.py`: source evidence for an ayah, compared with the pinned XML.
+- Local API routes for the surah list, a surah or a range of it, and checked counts, with an OpenAPI 3.1 description.
 - P5: a read-only HTTP API on `127.0.0.1` with one static page, and a cite-only assistant that returns ayat and
   never writes about them. It is not meant for public exposure: see [API.md](API.md#security).
 
