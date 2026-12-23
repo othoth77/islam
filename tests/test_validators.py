@@ -999,6 +999,15 @@ class DuplicateAndMarkdownTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("broken link", r.stdout)
 
+    def test_link_out_of_the_repository_fails(self):
+        """A target that exists on this machine is still a broken link for everyone else."""
+        d = self.tmp()
+        for target in ("/etc/passwd", "../" * 12 + "etc/passwd"):
+            (d / "a.md").write_text(f"[x]({target})\n", encoding="utf-8")
+            r = run("validate_markdown.py", d)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("link leaves the repository", r.stdout)
+
     def test_missing_ayah_anchor_fails(self):
         d = self.tmp()
         (d / "t.md").write_text('<a id="ayah-1-1"></a>x\n', encoding="utf-8")
@@ -1142,6 +1151,17 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertTrue(self.g.changelog_has("# C\n\n## [1.0.0] — x\n", "1.0.0"))
         self.assertFalse(self.g.changelog_has("Planned for a later [1.0.0].\n", "1.0.0"))
         self.assertFalse(self.g.changelog_has("## [1.0.01]\n", "1.0.0"))
+
+    def test_g3_fails_when_a_build_fails(self):
+        """A build that stops before writing leaves no diff; that is not reproducibility."""
+        def fake(broken):
+            return lambda cmd: (1, "Traceback\nKeyError: 'x'") if broken in cmd[-1] else (0, "")
+        self.assertTrue(self.g.reproducible(fake("none"))[0])
+        for broken in ("build_quran.py", "build_register.py"):
+            ok, ev = self.g.reproducible(fake(broken))
+            self.assertFalse(ok)
+            self.assertIn(f"{broken} failed: KeyError", ev)
+        self.assertFalse(self.g.reproducible(fake("--porcelain"))[0])
 
     SHA = "ab" * 20
 

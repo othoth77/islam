@@ -52,7 +52,10 @@ def main() -> int:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("//"):
                 continue  # external link
             path_part, _, anchor = target.partition("#")
-            dest = f if not path_part else (f.parent / unquote(path_part)).resolve()
+            dest = f.resolve() if not path_part else (f.parent / unquote(path_part)).resolve()
+            if not dest.is_relative_to(ROOT.resolve()):
+                errors.append(f"{rel}: link leaves the repository -> {target}")
+                continue
             if not dest.exists():
                 errors.append(f"{rel}: broken link -> {target}")
                 continue
