@@ -474,6 +474,23 @@ def _find(store: _IndexWords | _TextWords, query: str, phrase: bool, limit: int 
             "notice": _search.DERIVED_NOTICE}, page
 
 
+def _check_request(query: str, phrase: bool, limit: int | None, offset: int) -> None:
+    """Raise SearchError for a request this mode does not answer. Used by the search and by its validator."""
+    _search.check_page(limit, offset)
+    if not isinstance(query, str) or not isinstance(phrase, bool):
+        raise _search.SearchError("query must be a string and phrase true or false")
+    try:
+        query.encode("utf-8")
+    except UnicodeEncodeError as e:
+        raise _search.SearchError("query is not valid Unicode text") from e
+    if len(query.split()) > MAX_WORDS or len(query_words(query, "loose")) > MAX_WORDS:
+        raise _search.SearchError(f"query has more than {MAX_WORDS} words")
+    if not query.strip():
+        raise _search.SearchError("empty query")
+    if not _search._plan(query, "phrase" if phrase else "word"):
+        raise _search.SearchError("query has no searchable letters after normalisation")
+
+
 def spelling_search(con: sqlite3.Connection, query: str, limit: int | None = None, offset: int = 0,
                     phrase: bool = False) -> dict:
     """Search with modern spelling. All words must occur in the ayah; with ``phrase`` they must be consecutive.
@@ -481,10 +498,8 @@ def spelling_search(con: sqlite3.Connection, query: str, limit: int | None = Non
     The hamza level is chosen per query word as in word mode, also inside a phrase. Raises SearchError for the
     same bad input as ``search.search``, and for more than MAX_WORDS words.
     """
-    if len(query.split()) > MAX_WORDS or len(query_words(query, "loose")) > MAX_WORDS:
-        raise _search.SearchError(f"query has more than {MAX_WORDS} words")
-    _search.check_page(limit, offset)
-    exact = _search.search(con, query, "phrase" if phrase else "word", limit=0)  # refuses other bad input
+    _check_request(query, phrase, limit, offset)
+    exact = _search.search(con, query, "phrase" if phrase else "word", limit=0)
     res, page = _find(_IndexWords(con, key_table(con)), query, phrase, limit, offset)
     res["exact_word_total_ayat"] = exact["total_ayat"]
     res["results"] = [{**_search._row(con, i, [], "word", ""), "matches": matches, "derived": True,
@@ -548,9 +563,7 @@ def validate_spelling(src, payload: dict, query: str, phrase: bool, limit: int |
     if not isinstance(results, list) or any(not isinstance(r, dict) or set(r) != RESULT_KEYS for r in results):
         return errors + ["spelling.results: fields outside the closed schema"]
     try:
-        _search.check_page(limit, offset)
-        if not _search._plan(query, "phrase" if phrase else "word"):
-            raise _search.SearchError("query has no searchable letters after normalisation")
+        _check_request(query, phrase, limit, offset)
     except _search.SearchError as e:
         return errors + [f"spelling: not a valid request: {e}"]
     words = _words_of(src)

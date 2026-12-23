@@ -257,9 +257,23 @@ class SpellingTests(unittest.TestCase):
                     "-".join(["ما"] * (spelling.MAX_WORDS + 1))):
             with self.subTest(query=ascii(bad[:10])), self.assertRaises(search.SearchError):
                 self.modern(bad)
-        for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -1}):
-            with self.assertRaises(search.SearchError):
+        for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -1}, {"limit": 1.0}, {"offset": 0.0},
+                   {"limit": True}, {"offset": None}, {"phrase": 1}):
+            with self.subTest(**kw), self.assertRaises(search.SearchError):
                 self.modern("ما", **kw)
+
+    def test_validator_refuses_every_request_the_search_refuses(self):
+        src = assistant.VerifiedText(self.con)
+        good = self.modern("ما", limit=1)
+        for query in ("", " ", "\u064E", "ما\ud800", " ".join(["ما"] * 300), None):
+            with self.subTest(query=ascii(query)[:20]):
+                with self.assertRaises(search.SearchError):
+                    self.modern(query, limit=1)
+                errors = spelling.validate_spelling(src, {**good, "query": query}, query, False, 1, 0)
+                self.assertTrue(any("not a valid request" in e for e in errors), errors)
+        for limit, offset in ((1.0, 0), (1, 0.0), (-1, 0), (1, None)):
+            errors = spelling.validate_spelling(src, good, "ما", False, limit, offset)
+            self.assertTrue(any("not a valid request" in e for e in errors), errors)
 
     def test_hostile_input_never_widens(self):
         for query in ("الصلاة\u19B0", "الصلاة OR", '"الصلاة" NEAR/2 xyz', "الصلاة*x", "' OR 1=1 --", "ا" * 50000 + "ء",

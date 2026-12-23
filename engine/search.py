@@ -159,8 +159,9 @@ def _q(w: str) -> str:
 
 def check_page(limit: int | None, offset: int) -> None:
     """Raise SearchError for a limit or offset outside the range every mode accepts."""
-    if offset < 0 or (limit is not None and not 0 <= limit <= LIMIT_MAX):
-        raise SearchError(f"offset must be >= 0 and limit between 0 and {LIMIT_MAX}")
+    if type(offset) is not int or offset < 0 or \
+            (limit is not None and (type(limit) is not int or not 0 <= limit <= LIMIT_MAX)):
+        raise SearchError(f"offset must be an integer >= 0 and limit one between 0 and {LIMIT_MAX}")
 
 
 def query_parts(query: str) -> list[str]:
