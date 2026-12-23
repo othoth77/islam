@@ -365,6 +365,11 @@ class ProvenanceTests(unittest.TestCase):
         self.edit(root, "quran/metadata/surahs.json", '"ayah_count": 286', '"ayah_count": 287')
         self.assertEqual(failed(provenance.Evidence(self.con, root).verify_all()), {"generated.files"})
 
+    def test_added_file_among_the_surahs(self):
+        root = self.tree()
+        shutil.copy(root / "quran/surahs/114.md", root / "quran/surahs/115.md")
+        self.assertEqual(failed(provenance.Evidence(self.con, root).verify_all()), {"generated.no_extra_files"})
+
     def test_renderer_is_never_taken_from_the_examined_tree(self):
         root = self.tree()
         (root / "scripts").mkdir()
@@ -486,11 +491,11 @@ class ProvenanceTests(unittest.TestCase):
         """Responses built here in the shape of engine.rank and engine.spelling."""
         good = search.search(self.con, self.ref[1, 6].split()[1])
         ranked = {**good, "mode": "ranked", "ranked": True, "rank_version": 1, "ignored_words": [],
-                  "only_stopwords": False, "unmatchable_words": [], "rank_notice": "n",
+                  "only_stopwords": False, "unmatchable_words": [], "rank_notice": rank.RANK_NOTICE,
                   "results": [{**r, "rank": n, "score": 1.0, "matched_words_norm": []}
                               for n, r in enumerate(reversed(good["results"]), 1)]}
         modern = {**good, "mode": "modern", "phrase": False, "derived": True, "spelling_version": 1,
-                  "exact_word_total_ayat": 1, "matched_forms": {}, "spelling_notice": "n",
+                  "exact_word_total_ayat": 1, "matched_forms": {}, "spelling_notice": spelling.SPELLING_NOTICE,
                   "results": [{**r, "rules": [], "derived": True, "matches": [{**m, "rules": []} for m in r["matches"]]}
                               for r in good["results"]]}
         ev = provenance.Evidence(self.con)
@@ -502,6 +507,15 @@ class ProvenanceTests(unittest.TestCase):
             bad["results"][0]["text_original"] = self.altered(res["results"][0]["surah"], res["results"][0]["ayah"])
             self.assertEqual(ev.report(bad)["results_failed"], 1)
             self.assertFailed(ev.report({**res, "mode": "word"}), "response.fields")
+            notice = {"ranked": "rank_notice", "modern": "spelling_notice"}[res["mode"]]
+            for key in (notice, "notice"):
+                self.assertFailed(ev.report({**res, key: res[key] + " " + self.ref[1, 1]}), "response.fields")
+        # The fields that are not verified are named.
+        for mode, keys in (("ranked", ("ignored_words", "unmatchable_words", "only_stopwords", "matched_words_norm",
+                                       "rank_version", "scores")),
+                           ("modern", ("matched_forms", "rules", "phrase", "exact_word_total_ayat", "spelling_version"))):
+            for key in keys:
+                self.assertIn(key, provenance.MODE_NOT_CHECKED[mode])
 
     def test_report_does_not_trust_a_changed_index(self):
         bad = self.altered(112, 1)

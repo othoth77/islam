@@ -35,7 +35,9 @@ from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QU
                SOURCE_LOCK, SURAH_COUNT, __version__)
 from .build_index import LOCK_FILE, BuildError, ayah_text_digest, build, content_digest  # noqa: E402
 from .normalize import NORMALIZATION_VERSION  # noqa: E402
+from .rank import RANK_NOTICE  # noqa: E402
 from .search import DERIVED_NOTICE, LIMIT_MAX, MODES, SearchError, search  # noqa: E402
+from .spelling import SPELLING_NOTICE  # noqa: E402
 
 VERIFIED, FAILED, NOTHING = "VERIFIED", "FAILED", "NOTHING_TO_VERIFY"
 PASS, FAIL, NOT_RUN = "PASS", "FAIL", "NOT_RUN"
@@ -58,6 +60,7 @@ PINNED_REGISTER = {
     "license_url": "https://tanzil.net/docs/text_license",
 }
 FULL_MD = "quran/quran-full.md"
+SURAH_DIR = "quran/surahs"
 AYAH_TAG = re.compile(rb'<aya index="(\d+)" text="([^"<]*)"')
 ANCHOR = re.compile(rb'<a id="ayah-([0-9]{1,3})-([0-9]{1,3})">')
 ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -78,11 +81,13 @@ SHAPES = {
     "modern": (_RESPONSE | {"phrase", "derived", "spelling_version", "exact_word_total_ayat", "matched_forms",
                             "spelling_notice"}, _RESULT | {"rules", "derived"}, _MATCH | {"rules"}),
 }
+NOTICES = {"notice": DERIVED_NOTICE, "rank_notice": RANK_NOTICE, "spelling_notice": SPELLING_NOTICE}
 CLAIMS_NOTE = "Copied from the response, not verified."
 MODE_NOT_CHECKED = {
-    "ranked": "mode ranked: the order, ranks, scores, ignored and matched words (engine.rank.validate_rank checks them)",
-    "modern": "mode modern: matched_forms, the spelling rules and the other totals (engine.spelling.validate_spelling "
-              "checks them)",
+    "ranked": "mode ranked: the order, ranks, scores, matched_words_norm, ignored_words, unmatchable_words "
+              "only_stopwords and rank_version (engine.rank.validate_rank checks them)",
+    "modern": "mode modern: matched_forms, rules, phrase, exact_word_total_ayat and spelling_version "
+              "(engine.spelling.validate_spelling checks them)",
 }
 NOT_CHECKED = (
     "whether the pinned Tanzil file is itself free of errors (that review is Tanzil's, not this project's)",
@@ -422,6 +427,9 @@ class Evidence:
         differing = [rel for rel, digest in self.rendered.items() if _sha(self._read(rel)) != digest]
         checks.append(_check("generated.files", f"every file {RENDERER} writes under quran/ = the file in the tree, byte "
                              "for byte (number of files that differ)", 0, len(differing), self.renderable))
+        extra = {p.relative_to(self.root).as_posix() for p in (self.root / SURAH_DIR).rglob("*")} - set(self.rendered)
+        checks.append(_check("generated.no_extra_files", f"nothing else is in {SURAH_DIR}/ (number of other files, links "
+                             "and folders)", 0, len(extra), self.renderable))
         failed, verified = [], 0
         for s, a in keys:
             bad = [c for c in self._ayah(s, a)[1] if c["result"] != PASS]
@@ -458,10 +466,10 @@ class Evidence:
         checks = [*self.checks, _check("response.total", "total_ayat is between offset + number of results "
                                        f"and {AYAH_COUNT} (whether it is right is not checked)", "yes",
                                        "yes" if plausible else "no"),
-                  _check("response.fields", f"the response has exactly the fields of mode {mode}, a text as query, and the "
-                         "engine's source and licence notice", "yes",
+                  _check("response.fields", f"the response has exactly the fields of mode {mode}, a text as query, and "
+                         "the engine's own notices, word for word", "yes",
                          "yes" if set(response) == keys and isinstance(response["query"], str)
-                         and response["notice"] == DERIVED_NOTICE else "no")]
+                         and all(response[k] == v for k, v in NOTICES.items() if k in keys) else "no")]
         seen: set = set()
         out = [self._result(r, seen, result_keys, match_keys) for r in results]
         good = sum(r["status"] == VERIFIED for r in out)

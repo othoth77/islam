@@ -63,7 +63,7 @@ exact, 16 have extra ayat (pinned, with the reason), none misses an ayah.
 | [`tests/test_engine_search_modes.py`](../tests/test_engine_search_modes.py) (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
 | [`tests/test_engine_rank.py`](../tests/test_engine_rank.py) (18 tests) | Order, scores and labels of ranked search, and its validator |
 | [`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py) (9 tests) | The evaluation metrics against hand-computed cases, the comparison tool, and the folder guard of the evaluation scripts. The only test file that loads evaluation scripts, by path |
-| [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (30 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
+| [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (35 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
 
 ## API and assistant tests (P5)
 
