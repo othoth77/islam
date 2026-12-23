@@ -124,6 +124,25 @@ These add to the conflations word mode already has (QUALITY.md): سنة finds bo
 Splitting the vocative also widens a query, as intended: قوم 73 → 118 ayat, موسى 101 → 124.
 The figures count forms of the index. They do not bound what an arbitrary typed word can match.
 
+## Against the modern reference set
+
+[`golden/modern-spelling.json`](golden/modern-spelling.json) has 99 queries whose expected ayat were computed from the XML
+by an agent that had not read this module (see QUALITY.md). `test_modern_reference_set` compares all of them:
+
+| Result | Entries |
+|---|---:|
+| Exactly the expected ayat | 83 |
+| All expected ayat, and more | 16 |
+| An expected ayah missing | 0 |
+
+The extra ayat, by entry:
+
+- **Word mode returns them too**, so the superset rule keeps them: M30 رأى 1, M61 ملك 2, M63 علم 16, M65 كتب 43, M67 سحر 6,
+  M69 قتل 1, M71 عمل 2, M73 مسجد 3, M75 الهدى 2, M76 الهدي 21, M77 علي 591.
+- **The word stands after a joined vocative**, which the set counts as another word: M04 هارون 1, M33 إبراهيم 4,
+  M35 داود 1, M61 ملك 1, M62 مالك 1.
+- **The interrogative form** in 10:51 and 10:91: M39 الآن 2.
+
 ## Limits
 
 - Attached particles are not removed: والصلاة and الصلاة are different words here, as in word mode.
@@ -133,8 +152,24 @@ The figures count forms of the index. They do not bound what an arbitrary typed 
 - باسم does not find بِسْمِ.
 - The hamza-free spelling keeps the letter the text has under the hamza: العلماء is found, العلما is not.
 - A hamza typed where the text has alef wasla (إبن), and ه for ة (الصلاه), are not repaired.
-- Endings the text leaves out, as in فَٱرْهَبُونِ, are not completed.
+- Endings the text leaves out are not completed: المنادي (50:41), أكرمني (89:15) and سندعو (96:18) find 0 ayat.
+- يحيى finds 23 ayat; in 18 of them the word is "gives life", modern يحيي. The typed ى is not used to drop them: ى and ي
+  are one letter in this engine, many people type one for the other, and a general rule would lose the words they
+  mean. `rules` tells them apart: `as_written` for يَحْيَىٰ, `small_letter` or `exception` for the others.
 - One spelling can hide a rare second one: read `rules` and `matched_forms`, and use exact mode to separate words.
+
+## For a human linguist
+
+Open questions, listed by the independent reviewer. Until someone qualified answers them, the choices are an AI agent's.
+
+1. The 17 nouns of `open_teh`, above all بينت (35:40) and جملت (77:33): is a singular with ة the
+   right modern spelling, or a plural in ات?
+2. يحيى and يحيي: may one query find both, as now?
+3. ابن and بن: is it right that بن finds every ٱبْن, not only between two names?
+4. تترى for تَتْرَا (23:44).
+5. أأعجمي for ءَا۬عْجَمِىٌّ (41:44).
+6. The small low seen U+06E3 in ٱلْمُصَۣيْطِرُونَ (52:37): is المسيطرون a spelling a reader should find it by?
+7. Should an omitted final yeh or waw (المنادي, أكرمني, سندعو) be completed?
 
 Tests: `python3 -m unittest tests.test_engine_spelling`. Expected ayat there are computed from the XML, not by this module.
 

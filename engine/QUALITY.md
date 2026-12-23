@@ -178,8 +178,10 @@ How to read this:
 ## Modern-spelling reference set
 
 [`golden/modern-spelling.json`](golden/modern-spelling.json): 99 queries in modern (imla'i) spelling, with the
-ayat a reader who types them wants. It is a **target** for a spelling-aware search, not a description of today's
-engine: word mode finds 0 ayat for السماوات, which stands in 180. Queries, categories and reasons were written by an AI agent and
+ayat a reader who types them wants. It is a **target** for a spelling-aware search, not a description of word mode,
+which finds 0 ayat for السماوات, a word that stands in 180. The modern-spelling mode is compared with all 99 entries by
+`test_modern_reference_set` in [`tests/test_engine_spelling.py`](../tests/test_engine_spelling.py): 83 exact, 16 with
+extra ayat, none with an expected ayah missing. The extra ayat are listed with reasons in [SPELLING.md](SPELLING.md). Queries, categories and reasons were written by an AI agent and
 await human review; the expected values are computed and recomputed by `ModernSpellingSetTests`.
 
 | Field | Meaning |

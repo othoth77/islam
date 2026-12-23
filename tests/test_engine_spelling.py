@@ -32,6 +32,14 @@ sys.path.insert(0, str(REPO))
 from engine import QURAN_XML, assistant, build_index, search, spelling  # noqa: E402
 
 GOLDEN = REPO / "engine/golden/search-golden.json"
+MODERN = REPO / "engine/golden/modern-spelling.json"
+# Entries of the modern reference set where this mode returns more than the target: id -> ayat it returns only
+# because of (word mode, which returns them too; the vocative written joined; the interrogative of 10:51 and 10:91).
+EXTRA = {
+    "M04": (0, 1, 0), "M30": (1, 0, 0), "M33": (0, 4, 0), "M35": (0, 1, 0), "M39": (0, 0, 2), "M61": (2, 1, 0),
+    "M62": (0, 1, 0), "M63": (16, 0, 0), "M65": (43, 0, 0), "M67": (6, 0, 0), "M69": (1, 0, 0), "M71": (2, 0, 0),
+    "M73": (3, 0, 0), "M75": (2, 0, 0), "M76": (21, 0, 0), "M77": (591, 0, 0),
+}
 DAGGER = "\u0670"
 SIGNS = re.compile("[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u0621]")   # everything that is not a rasm letter
 
@@ -129,6 +137,34 @@ class SpellingTests(unittest.TestCase):
                         if any(rx.match(unicodedata.normalize("NFD", w)) for w, _ in ws)]
                 self.assertTrue(want)
                 self.assertEqual(refs(self.modern(query)), want)
+
+    def test_modern_reference_set(self):
+        """All 99 entries: no expected ayah is missing, and every extra ayah is counted and explained above.
+
+        The set was made without reading engine/spelling.py; its expected values come from the XML."""
+        entries = json.loads(MODERN.read_text(encoding="utf-8"))["queries"]
+        self.assertEqual(len(entries), 99)
+        found = {}
+        for e in entries:
+            with self.subTest(id=e["id"], query=e["query"]):
+                got = {r["ref"]: r for r in self.modern(e["query"], phrase=e["mode"] == "phrase")["results"]}
+                self.assertEqual(sorted(set(e["expected_refs"]) - set(got)), [])
+                extra = set(got) - set(e["expected_refs"])
+                if not extra:
+                    continue
+                word = extra & set(refs(search.search(self.con, e["query"], e["mode"])))
+                vocative = {r for r in extra - word
+                            if all("vocative_split" in m["rules"] for m in got[r]["matches"])}
+                rest = extra - word - vocative
+                self.assertLessEqual(rest, {"10:51", "10:91"})
+                found[e["id"]] = (len(word), len(vocative), len(rest))
+        self.assertEqual(found, EXTRA)
+
+    def test_omitted_endings_are_a_documented_limit(self):
+        doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
+        for query in ("المنادي", "أكرمني", "سندعو", "بمسيطر"):
+            self.assertEqual(self.modern(query)["total_ayat"], 0, query)
+            self.assertIn(query, doc)
 
     def test_dagger_alef_typed_as_alef(self):
         """Every 25th form with a dagger alef on a consonant: typed with a full alef, it is found."""
