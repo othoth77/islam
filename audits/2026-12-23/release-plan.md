@@ -88,6 +88,7 @@ Repeat it before step 1 if any head has changed. Expect seven lines: `same` for 
 
 ```bash
 git clone https://github.com/othoth77/islam rehearsal && cd rehearsal
+git config user.name rehearsal && git config user.email rehearsal@example.invalid   # this clone only
 git checkout --detach origin/main
 changes() { git diff --no-ext-diff --no-color --no-renames --binary "$1" "$2" | grep -v '^index '; }
 fix=$(changes 22f2a37^ 22f2a37)                                 # the two added lines and their place in the file
@@ -100,7 +101,8 @@ for b in v1-trust-audit engine/p1-core engine/p2-p3-quality-stats engine/p5-api 
     *) echo "$b TREE DIFFERS"; break ;;
   esac
 done
-python3 scripts/check_sources.py
+if [ "$(git rev-list --count --first-parent origin/main..HEAD)" = 7 ]; then python3 scripts/check_sources.py
+else echo "STOPPED EARLY: not all seven were merged"; fi
 ```
 
 ## Before step 1
@@ -155,7 +157,7 @@ After the merge:
 | 2, #3 | `python3 -m engine.build_index --check`: 0 differences | revert PR |
 | 3, #5 | tests pass (golden queries, statistics) | revert PR |
 | 4, #4 | tests pass; the API starts on `--port 0` and `/health` is healthy | revert PR |
-| 5, #6 | no model file or new dependency in the tree | revert PR |
+| 5, #6 | no model file in the tree; no new runtime dependency (`engine/eval/requirements.lock` is for the evaluation only) | revert PR |
 | 6, #7 | documents and logs only: `git diff --stat` touches only `audits/` | revert PR |
 | 7, integration | everything in "Verify after the last merge" | revert PR |
 
@@ -210,7 +212,8 @@ Never use `--skip-github` for a release decision. It always leaves G8 failed.
 
 ```bash
 set -e
-git switch main && git pull --ff-only
+git switch main
+git pull --ff-only
 python3 scripts/release_gate.py v1.0.0          # stop unless it prints "release v1.0.0: ALLOWED" and exits 0
 git tag -a v1.0.0 -m "v1.0.0: Quran, Hafs (Tanzil Uthmani v1.1)"
 git push origin v1.0.0
@@ -220,7 +223,7 @@ git push origin v1.0.0
 run has succeeded (`gh run list -R othoth77/islam --branch v1.0.0`, then `gh run watch <run id> --exit-status`):
 
 ```bash
-gh release create v1.0.0 -R othoth77/islam --verify-tag --title "v1.0.0: Quran, Hafs" --notes-file <notes>
+gh release create v1.0.0 -R othoth77/islam --verify-tag --title "v1.0.0: Quran, Hafs" --notes-file NOTES.md
 ```
 
 If the tag's run fails on a download, re-run it: until then G8 fails for this commit.
