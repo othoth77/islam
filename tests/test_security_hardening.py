@@ -330,11 +330,11 @@ class BackupPathTests(unittest.TestCase):
 
 
 class StatsOutputTests(unittest.TestCase):
-    def run_stats(self, out):
+    def run_stats(self, out, *args):
         text = io.StringIO()
         with unittest.mock.patch.object(stats, "open_index"), contextlib.redirect_stdout(text), \
                 unittest.mock.patch.object(stats, "compute", return_value={"a": 1}):
-            return stats.main(["--out", str(out)]), text.getvalue()
+            return stats.main(["--out", str(out), *args]), text.getvalue()
 
     def test_out_keeps_the_mode_of_an_existing_file(self):
         with tempfile.TemporaryDirectory() as d:
@@ -359,8 +359,12 @@ class StatsOutputTests(unittest.TestCase):
 
     def test_out_refuses_the_index(self):
         with unittest.mock.patch.object(stats, "_atomic_write") as write:
-            rc, text = self.run_stats(stats.DEFAULT_INDEX)
-        self.assertEqual((rc, "refusing to replace the index" in text), (1, True), text)
+            default = stats.ROOT / stats.DEFAULT_INDEX
+            for out, args in ((default, ()), (default, ("--index", "/other.sqlite")),
+                              ("/other.sqlite", ("--index", "/other.sqlite"))):
+                with self.subTest(out=out, args=args):
+                    rc, text = self.run_stats(out, *args)
+                    self.assertEqual((rc, "refusing to replace the index" in text), (1, True), text)
         write.assert_not_called()
 
     def test_out_replaces_a_hard_link_and_leaves_its_target_alone(self):

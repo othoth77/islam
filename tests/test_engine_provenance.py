@@ -420,8 +420,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_shapes_are_those_of_the_real_responses(self):
         """SHAPES is a second list of the response keys: a field added to a mode must be added there too."""
-        con = search.open_index()
-        self.addCleanup(con.close)
+        con = self.con
         real = {m: search.search(con, "الله", m, 3) for m in search.MODES}
         real["ranked"] = rank.rank_search(con, "الله نور", 3)
         real["modern"] = spelling.spelling_search(con, "الصلاة", 3)

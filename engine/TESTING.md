@@ -51,8 +51,9 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 | Statistics equal independent counts (6,236 ayat, 77,433 words, 4,379 marks, 325,386 letters, metadata, word frequency at both levels, every figure in STATISTICS.md) | `tests/test_engine_stats.py` |
 
 `ModernSpellingSetTests` (5 tests, same file as the golden set) recomputes the modern-spelling reference set from the verbatim
-words. The set is a target written by an AI agent and awaits human review. Word mode does not reach it, and no test compares
-`engine.spelling` with it yet.
+words. The set is a target written by an AI agent and awaits human review. Word mode does not reach it.
+`test_modern_reference_set` in `tests/test_engine_spelling.py` compares `engine.spelling` with all 99 entries: 83 are
+exact, 16 have extra ayat (pinned, with the reason), none misses an ayah.
 
 ## Tests of the separate modes and of source evidence
 

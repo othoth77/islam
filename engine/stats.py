@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     if out.is_relative_to(root) and not out.is_relative_to(root / "build"):
         print(f"ERROR: refusing to write inside the repository outside build/: {out}")
         return 1
-    if out == Path(args.index or DEFAULT_INDEX).resolve():
+    if out in ((root / DEFAULT_INDEX).resolve(), Path(args.index or DEFAULT_INDEX).resolve()):
         print(f"ERROR: refusing to replace the index: {out}")
         return 1
     try:
