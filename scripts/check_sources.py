@@ -187,15 +187,22 @@ UNRENDERED = re.compile(
 
 
 def _shorten(m: re.Match) -> str:
-    """A long run of whitespace, shortened; a line break and the next line's indentation are kept."""
-    run = m.group()
-    return "\n\n" + run.rsplit("\n", 1)[1][:4] if "\n" in run else run[:8]
+    """A long run of whitespace, shortened without changing what UNRENDERED makes of it: each line keeps its first
+    characters and its first character that is not a space or tab, and one line break stays one."""
+    def segment(line: str, n: int = 4) -> str:
+        odd = re.search(r"[^ \t]", line[n:])
+        return line[:n] + (odd.group() if odd else "")
+    lines = m.group().split("\n")
+    if len(lines) == 1:
+        return segment(lines[0], 8)
+    return "\n".join(map(segment, lines if len(lines) < 4 else [lines[0], lines[1], lines[-1]]))
 
 
 def rendered(text: str) -> str:
     """The text without UNRENDERED, in roughly linear time. Long whitespace runs are shortened, and an opener
     after the last closer, which can never match, is broken up, so that hostile input (many '<!--', or a
-    link target of blanks) does not make the search quadratic. No letter is added or dropped by this."""
+    link target of blanks) does not make the search quadratic. Neither step changes which
+    letters UNRENDERED removes (compared with the plain pattern on random markup)."""
     text = re.sub(r"\s{8,}", _shorten, text)
     for opener, closer in (("<!--", "-->"), ("<?", "?>"), ("<!", ">")):
         end = text.rfind(closer) + 1

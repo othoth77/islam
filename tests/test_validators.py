@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -483,6 +484,30 @@ class SourceRegisterTests(unittest.TestCase):
             with self.subTest(bad[:8]):
                 self.assertLess(time.process_time() - start, 1.0)
         self.assertEqual(cs.letter_run("ب<!-- ت -->ث <!-- ج](" + " " * 50 + "x)", cs.rendered), "بثج")
+
+    def test_shortened_whitespace_hides_nothing(self):
+        """Review finding N1: a shortened run turned a passage into a link definition, which was then dropped."""
+        sys.path.insert(0, str(SCRIPTS))
+        self.addCleanup(sys.path.remove, str(SCRIPTS))
+        import check_sources as cs
+        for tail in (" " * 9 + "\xa0", " " * 20 + "\u2028", "\\\n" + " " * 9 + "y", "\\\n\n\n\n\n\n\n\n\ny"):
+            text = "[a]: xث" + tail
+            with self.subTest(ascii(tail)):
+                self.assertEqual(cs.letter_run(text, cs.rendered), cs.letter_run(text, lambda t: cs.UNRENDERED.sub("", t)))
+        rnd = random.Random(1)
+        parts = ["[a]: ", "](", "<b", ">", "<!--", "-->", "<?", "?>", "<!x", '"', "(", ")", "\\", "\n", " " * 9, "\n" * 9,
+                 "\xa0", "\u2028", "\t" * 9, "    ", "x", "ب", "ت", "ث", "["]
+        for _ in range(20000):
+            text = "".join(rnd.choices(parts, k=rnd.randint(2, 12)))
+            if cs.letter_run(text, cs.rendered) != cs.letter_run(text, lambda t: cs.UNRENDERED.sub("", t)):
+                self.fail(ascii(text))
+        d, words = self.leak_repo()
+        for i, tail in enumerate((" " * 8 + "\xa0", "\\\n" + " " * 9 + "y")):
+            (d / "audits").mkdir(exist_ok=True)
+            page = " ".join(w + ('<b\ntitle="ب">' if k % 3 == 0 else "") for k, w in enumerate(words[:400]))
+            (d / "audits/page.md").write_text(f"[{page}]: x{tail}\n", encoding="utf-8")
+            with self.subTest(tail=i):
+                self.assertFails(d, "letter passages from quarantined works (limit")
 
     def test_unreadable_letters_and_bidi_overrides_fail(self):
         for bad in ("\u0620", "\u08A0", "&#x755;", "\u202D", "\u2066", '<bdo dir="ltr">x</bdo>'):
