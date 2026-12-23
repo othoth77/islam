@@ -131,3 +131,6 @@ a superset of word mode (tested); the widening ranges from none (يعقلون 22
 A form can also be right for the wrong reason: الربك (37:149 أَلِرَبِّكَ) is counted as a true form of رب,
 but the reading the heuristic reports (article ال + ربك) is wrong; the text is interrogative أ + ل + ربك. Not handled: verb affixes, future سـ, oath تـ,
 vocative يا, interrogative أ, tanwin alef, dual and plural endings, open teh without a suffix.
+
+Quran words on this page are from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, https://tanzil.net,
+and are not covered by the engine's MIT licence.

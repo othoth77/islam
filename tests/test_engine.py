@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Tests for the Quran Research Engine (engine/): source integrity, index fidelity, reproducibility, search."""
+import contextlib
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -17,7 +19,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import AYAH_COUNT, QURAN_XML, QURAN_XML_SHA256, SURAH_COUNT  # noqa: E402
-from engine import build_index, search  # noqa: E402
+from engine import affix, build_index, search  # noqa: E402
 from engine.normalize import normalize, tokens  # noqa: E402
 
 PINNED = "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"  # owner's mission brief
@@ -376,6 +378,15 @@ class EngineTests(unittest.TestCase):
         for col in ("form_strict", "form_loose"):  # the premise of search.INDEX_WORD
             forms = [f for (f,) in self.con.execute(f"SELECT DISTINCT {col} FROM token WHERE kind = 'word'")]
             self.assertEqual([f for f in forms if not search.INDEX_WORD.fullmatch(f)], [])
+
+    def test_plain_text_output_names_the_source(self):
+        for module in (search, affix):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(module.main(["رحمة", "--limit", "2", "--index", str(self.db)]), 0)
+            lines = out.getvalue().splitlines()
+            self.assertTrue(lines[-1].startswith("# "), module.__name__)
+            self.assertIn("https://tanzil.net", lines[-1])
 
     def test_lone_surrogate_in_query_is_a_clean_error(self):
         for mode in search.MODES:

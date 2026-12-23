@@ -266,6 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{res['total_ayat']} ayat ({res['mode']}: {res['query_norm'] or res['query']})")
     for r in res["results"]:
         print(f"{r['ref']}\t{r['text_original']}")
+    print(f"# {res['notice']}")  # source and licence travel with the text, also through a redirect
     return 0
 
 

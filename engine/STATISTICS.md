@@ -64,3 +64,6 @@ The independent normaliser in the statistics test found one engine bug, since fi
 (a177eed): in ٱمْرِئٍۭ (52:21) Unicode NFD places the small low meem U+06ED before the hamza sign, and the
 strict seat rule kept the yeh (امريء instead of امرء). The engine and the independent normaliser now
 agree on every token; a strict query امرئ finds 6 ayat including 52:21.
+
+Quran words on this page are from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, https://tanzil.net,
+and are not covered by the engine's MIT licence.
