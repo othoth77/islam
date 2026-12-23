@@ -43,6 +43,9 @@ The engine's documentation, code comments, golden files and tests also hold isol
 same Quran text, under the same Tanzil terms. Some carry the vowel marks in another Unicode order: they illustrate or
 test a rule and are not a source of the text.
 
+`engine/golden/modern-spelling.json` holds isolated verbatim words of the same Tanzil text (CC BY 3.0, Tanzil terms), so that a
+reader can check each entry. Its queries, categories and reasons are MIT, written by an AI agent, and await human review.
+
 ## Evaluation-only inputs (P4, not used by the engine runtime)
 
 | Input | Version | Licence | Where |

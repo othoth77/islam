@@ -12,9 +12,10 @@
 3. **Deterministic.** The same inputs give the same `content_sha256` (and, with the same SQLite
    version, the same file bytes). The expected value is pinned in [`index-lock.json`](index-lock.json).
 4. **Local and dependency-free.** Python 3 standard library and the SQLite library it ships with
-   (FTS5 required). No network, no third-party packages in P1.
-5. **Optional layers stay optional.** Morphology, statistics, embeddings and the API are separate
-   modules that read the index; the core build and lexical search never depend on them.
+   (FTS5 required). No third-party packages. No outgoing network access; only the API opens a port, on loopback.
+5. **Optional layers stay optional.** The affix mode, ranked search, statistics, source evidence, the assistant and the API
+   are separate modules that read the index, and so would be any later morphology or embeddings. The core build and lexical
+   search never depend on them.
 
 ## Data flow
 
@@ -51,6 +52,15 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`affix.py`](affix.py) | P2: optional HEURISTIC clitic mode over the index (separate from `search.MODES`; results marked `"heuristic": true`) |
 | [`stats.py`](stats.py) | P3: reproducible statistics from the index, JSON with the index `content_sha256` |
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
+| `rank.py` | Ranked any-word search, separate from `search.MODES`; a score is lexical closeness, not relevance. Has its own validator |
+| `provenance.py` | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files; writes nothing |
+| [`assistant.py`](assistant.py) | P5: cite-only assistant, and the validators that check the answers of the API routes |
+| [`api.py`](api.py) | P5: read-only HTTP API on loopback. `App.handle` holds the request logic; `http.server` is a thin adapter around it |
+| [`web/index.html`](web/index.html) | P5: the one static page, served by the API |
+| [`eval/`](eval/README.md) | P4: evaluation of semantic models. Never imported by the engine; only `eval/container/` uses third-party packages |
+| [`deploy/`](deploy/quran-engine.service.example) | An example systemd unit. Not installed anywhere |
+
+How the modules depend on each other: [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md#module-dependencies).
 
 ## Normalisation (v4)
 
@@ -73,11 +83,17 @@ Tokens consisting only of annotation signs (4,379 standalone pause/sajdah marks)
 ## Interfaces
 
 - **CLI:** `python3 -m engine.build_index [--check|--out PATH|--update-lock]`,
-  `python3 -m engine.search QUERY [--mode word|phrase|prefix|exact] [--json] [--limit N]`.
+  `python3 -m engine.search QUERY [--mode word|phrase|prefix|exact] [--json] [--limit N]`,
+  `python3 -m engine.affix QUERY [--json] [--limit N] [--min-stem N]`,
+  `python3 -m engine.rank QUERY [--json] [--limit N] [--offset N]`,
+  `python3 -m engine.provenance REF|--all|--query TEXT [--json]`, `python3 -m engine.stats [--top N] [--out PATH]`,
+  `python3 -m engine.assistant QUESTION [--limit N]`, `python3 -m engine.api [--port N] [--quiet]`. All except the build
+  also take `--index PATH`.
 - **Python:** `engine.build_index.build(out, root)`, `engine.search.open_index(path)`,
   `engine.search.search(con, query, mode, limit, offset)`, `engine.search.get_ayah(con, surah, ayah)`.
-- **Result contract:** every result includes `ref`, `surah`, `ayah`, `text_original`, `text_sha256`,
-  `matches`; every response includes `notice`, which says what is Quran text and what is derived.
+- **HTTP:** routes and response fields in [API.md](API.md#routes).
+- **Result contract:** every result includes `ref`, `surah`, `ayah`, `text_original` and `text_sha256`; search results also
+  include `matches` (the API's `/ayah` and `/surah` do not). Every search response includes `notice`, which says what is Quran text and what is derived.
 
 ## Integration with the repository
 
@@ -89,9 +105,10 @@ Tokens consisting only of annotation signs (4,379 standalone pause/sajdah marks)
 | `tests/test_engine.py` | Engine tests, discovered by the existing `unittest discover -s tests` |
 | `LICENSES.md` | `engine/` row: MIT |
 
-Nothing under `quran/`, `sources/` or the existing build scripts changes.
+The engine changes nothing under `quran/` or `sources/`. The checking scripts have since been changed in their own right: see
+[CHANGELOG.md](../CHANGELOG.md).
 
-## Not in P1
+## Not in P1: where it stands now
 
 | Capability | Status | Reason |
 |---|---|---|
