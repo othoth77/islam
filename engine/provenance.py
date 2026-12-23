@@ -22,6 +22,7 @@ import json
 import re
 import sqlite3
 import sys
+import tempfile
 import types
 from pathlib import Path
 from xml.parsers import expat
@@ -32,7 +33,7 @@ if __package__ in (None, ""):
 
 from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QURAN_XML, QURAN_XML_SHA256, ROOT,  # noqa: E402
                SOURCE_LOCK, SURAH_COUNT, __version__)
-from .build_index import LOCK_FILE, ayah_text_digest, content_digest  # noqa: E402
+from .build_index import LOCK_FILE, BuildError, ayah_text_digest, build, content_digest  # noqa: E402
 from .normalize import NORMALIZATION_VERSION  # noqa: E402
 from .search import LIMIT_MAX, MODES, SearchError, search  # noqa: E402
 
@@ -53,6 +54,8 @@ RENDERER = "scripts/build_quran.py"
 NOT_CHECKED = (
     "whether the pinned Tanzil file is itself free of errors (that review is Tanzil's, not this project's)",
     "whether a search returned every ayah it should, or whether its matches are relevant",
+    "one ayah or a search report: the index's derived words and surah data beyond their digest in engine/index-lock.json; "
+    "if that record was changed to match, only --all, which rebuilds the index, shows it",
     "the SQLite full-text (FTS5) tables, which hold no verbatim text (engine.search verify level 'full' checks them)",
     "legal questions: attribution and licence are quoted as recorded in the repository",
 )
@@ -115,7 +118,7 @@ def parse_source(raw: bytes) -> dict[tuple[int, int], dict]:
             m = AYAH_TAG.match(raw, parser.CurrentByteIndex)
             if key in ayat or not m:
                 raise ProvenanceError(f"unexpected markup at ayah {key[0]}:{key[1]}")
-            ayat[key] = {"text": attrs["text"], "raw": m.group(2), "location": {
+            ayat[key] = {"text": attrs["text"], "bismillah": attrs.get("bismillah"), "raw": m.group(2), "location": {
                 "xpath": f'/quran/sura[@index="{key[0]}"]/aya[@index="{key[1]}"]/@text',
                 "line": parser.CurrentLineNumber, "byte_start": m.start(2), "byte_end": m.end(2)}}
 
@@ -195,7 +198,7 @@ class Evidence:
 
     def _read_index(self, con: sqlite3.Connection) -> None:
         self.meta, self.rows = {}, {}
-        self.index_error = self.content = self.index_text = None
+        self.index_error = self.content = self.index_text = self.basmalas = None
         try:
             self.meta = dict(con.execute("SELECT key, value FROM meta"))
             ordered = con.execute("SELECT surah, ayah, CAST(text_original AS BLOB), text_sha256 FROM ayah "
@@ -203,6 +206,8 @@ class Evidence:
             for s, a, text, digest in ordered:
                 self.rows.setdefault((s, a), []).append((text, digest))
             self.index_text = ayah_text_digest((s, a, t.decode("utf-8")) for s, a, t, _ in ordered)
+            self.basmalas = [[n, b.decode("utf-8") if isinstance(b, bytes) else b] for n, b in con.execute(
+                "SELECT number, CAST(bismillah_original AS BLOB) FROM surah ORDER BY number")]
             self.content = content_digest(con)
         except (sqlite3.Error, AttributeError, TypeError, ValueError) as e:
             self.index_error = f"unreadable: {type(e).__name__}"  # the message may quote the damaged text
@@ -251,6 +256,9 @@ class Evidence:
                    self.lock.get("ayah_text_sha256"), self.index_text),
             _check("index.content_sha256", "digest recomputed over the index's schema and all tables except the "
                    f"full-text ones = {LOCK_FILE}", self.lock.get("content_sha256"), self.content),
+            _check("index.basmalas", "the unnumbered basmala stored for each surah (or its absence) = the XML's (compared "
+                   "by sha256)", _sha(repr([[s, v["bismillah"]] for (s, a), v in self.ayat.items() if a == 1]).encode()),
+                   _sha(repr(self.basmalas).encode()), ok),
             _check("index.tanzil_notice", "copyright block stored in the index = the block in the XML",
                    _sha(_bytes(self.notice)), _sha(_bytes(self.meta.get("tanzil_notice"))), ok),
             _check("versions.engine", "engine version recorded in the index = this engine",
@@ -342,6 +350,14 @@ class Evidence:
         rec = self.ayah(surah, ayah)
         return {**rec, **self.base(), "checks": self.checks + rec["checks"]}
 
+    def _rebuilt(self) -> str | None:
+        """content_sha256 of an index built now, in a temporary folder, from the XML files under root."""
+        try:
+            with tempfile.TemporaryDirectory(prefix="quran-provenance-") as d:
+                return build(Path(d) / "index.sqlite", self.root)["content_sha256"]
+        except (BuildError, OSError, ValueError, KeyError):
+            return None
+
     def verify_all(self) -> dict:
         """Every ayah of the source, plus: no ayah more or less in the index and in the Markdown files."""
         keys = list(self.ayat)
@@ -354,6 +370,9 @@ class Evidence:
                 ("markdown.full_file", [k for k, hits in self.markdown(FULL_MD)["lines"].items() for _ in hits])):
             checks.append(_check(f"{name}.references", "the references, in order, = those of the XML (compared by "
                                  "sha256)", _sha(repr(keys).encode()), _sha(repr(found).encode()), self.trusted))
+        checks.append(_check("index.rebuilt", "digest of the index (words, normalised text, surah data, metadata; not the "
+                             "full-text tables) = the digest of an index built now from the pinned XML files",
+                             self._rebuilt() if self.renderable else None, self.content, self.renderable))
         differing = [rel for rel, digest in self.rendered.items() if _sha(self._read(rel)) != digest]
         checks.append(_check("generated.files", f"every file {RENDERER} writes under quran/ = the file in the tree, byte "
                              "for byte (number of files that differ)", 0, len(differing), self.renderable))

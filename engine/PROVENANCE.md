@@ -5,7 +5,7 @@ agree with the pinned source?* The reference is always the Tanzil XML, never the
 
 ```
 python3 -m engine.provenance 2:255 [--json]        # one ayah
-python3 -m engine.provenance --all [--json]        # all 6,236 ayat (about a second)
+python3 -m engine.provenance --all [--json]        # all 6,236 ayat (a few seconds)
 python3 -m engine.provenance --query TEXT [--mode phrase] [--limit 20] [--json]
 ```
 
@@ -47,6 +47,8 @@ to match.
 | `source.text` | the text from the XML parser with the raw bytes at `location.byte_start:byte_end` |
 | `index.text`, `index.text_sha256` | the stored text's bytes, and the stored sha256, with the XML text; exactly one row |
 | `index.ayah_text_sha256`, `index.content_sha256` | digests recomputed from the index with `engine/index-lock.json` |
+| `index.basmalas` | the unnumbered basmala stored for each surah with the XML |
+| `index.rebuilt` | `--all` only: the index's digest with that of an index built now, in a temporary folder, from the pinned XML files |
 | `index.tanzil_notice` | the copyright block in the index with the block in the XML |
 | `markdown.*.line` | the whole line (anchor, text, ayah number) in `quran/surahs/NNN.md` and in `quran/quran-full.md` with the line written from the XML; exactly one line has the anchor |
 | `markdown.*.file` | every byte of the file with what `scripts/build_quran.py` writes from the pinned XML files: basmala, copyright block, comments and added lines included. `scripts/validate_quran.py` uses the same function |
@@ -64,6 +66,8 @@ sha256 given as `text_sha256`.
 
 * That Tanzil's file is free of errors. The record shows agreement with the pinned file only.
 * That a search returned every ayah it should, or that a match is relevant.
+* For one ayah or a search report: that the index's derived words are right if `engine/index-lock.json` was changed to match
+  them. The verbatim texts and basmalas are compared with the XML in every record; the derived data only by `--all`.
 * That the full-text (FTS5) tables are intact: they hold no verbatim text and are outside `content_sha256`. Use
   `engine.search.open_index(path, verify="full")`.
 * That no other file was added under `quran/`: `scripts/validate_quran.py` checks that.

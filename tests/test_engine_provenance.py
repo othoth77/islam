@@ -47,6 +47,11 @@ class ProvenanceTests(unittest.TestCase):
         patch = mock.patch.object(provenance, "content_digest", lambda c: digest if c is cls.con else real(c))
         patch.start()
         cls.addClassCleanup(patch.stop)
+        # So is the rebuilt index (3 s); test_all_ayat really rebuilds it.
+        cls.real_rebuilt = provenance.Evidence._rebuilt
+        patch = mock.patch.object(provenance.Evidence, "_rebuilt", lambda ev: digest)
+        patch.start()
+        cls.addClassCleanup(patch.stop)
         raw = (REPO / QURAN_XML).read_text(encoding="utf-8")  # read without the engine's parser
         cls.ref = {(int(s[1]), int(a[1])): html.unescape(a[2])
                    for s in re.finditer(r'<sura index="(\d+)"[^>]*>(.*?)</sura>', raw, re.S)
@@ -125,7 +130,8 @@ class ProvenanceTests(unittest.TestCase):
                           .split("\n")[copy_["line"] - 1])
 
     def test_all_ayat(self):
-        rep = provenance.Evidence(self.con).verify_all()
+        with mock.patch.object(provenance.Evidence, "_rebuilt", type(self).real_rebuilt):
+            rep = provenance.Evidence(self.con).verify_all()
         self.assertEqual(rep["status"], "VERIFIED")
         self.assertEqual(rep["ayat_checked"], AYAH_COUNT)
         self.assertEqual(rep["ayat_with_all_copies_equal"], AYAH_COUNT)
@@ -220,6 +226,48 @@ class ProvenanceTests(unittest.TestCase):
         root = self.tree()
         self.edit(root, "quran/surahs/002.md", '<a id="ayah-2-255">', f'<a id="ayah-{"9" * 5000}-1"></a><a id="ayah-2-255">')
         self.assertFailed(provenance.provenance(self.con, 2, 255, root), "markdown.surah_file.file")
+
+    def test_derived_data_changed_together_with_its_record(self):
+        old = build_index.content_digest(self.con)
+        for sql, args, names in (
+                ("UPDATE token SET form_loose = 'x' WHERE ayah_id = 1 AND idx = 0", (), {"index.rebuilt"}),
+                ("UPDATE surah SET bismillah_original = ? WHERE number = 2", (self.altered(1, 1),),
+                 {"index.rebuilt", "index.basmalas"})):
+            con, root = self.index((sql, args)), self.tree()
+            self.edit(root, "engine/index-lock.json", old, build_index.content_digest(con))
+            ev = provenance.Evidence(con, root)
+            self.assertEqual(failed(ev.verify_all()), names)
+            self.assertEqual(failed(ev.record(2, 1)), names - {"index.rebuilt"})
+        self.assertIn("only --all", " ".join(provenance.provenance(self.con, 1, 1)["not_checked"]))
+
+    def test_metadata_xml_changed_together_with_its_records(self):
+        rel = "quran/metadata/source/tanzil-quran-data-v1.0.xml"
+        root = self.tree()
+        self.edit(root, rel, 'ename="The Cow"', 'ename="The Bee"')
+        old, new = sha((REPO / rel).read_bytes()), sha((root / rel).read_bytes())
+        for name in ("quran/metadata/source-lock.json", "engine/index-lock.json", "sources/source-register.json"):
+            p = root / name
+            p.write_text(p.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+        con = self.index(("UPDATE meta SET value = ? WHERE key = 'metadata_sha256'", (new,)))
+        self.edit(root, "engine/index-lock.json", build_index.content_digest(self.con), build_index.content_digest(con))
+        self.assertEqual(failed(provenance.provenance(con, 2, 1, root)), {"metadata.sha256.engine"})
+
+    def test_single_records_changed(self):
+        """Each of these is caught by its own check."""
+        for rel, key in (("quran/metadata/source-lock.json", "source_lock"), ("engine/index-lock.json", "index_lock"),
+                         ("sources/source-register.json", "register")):
+            root = self.tree()
+            p = root / rel
+            p.write_text(p.read_text(encoding="utf-8").replace(provenance.METADATA_XML_SHA256, "0" * 64), encoding="utf-8")
+            self.assertEqual(failed(provenance.provenance(self.con, 1, 1, root)), {f"metadata.sha256.{key}"})
+        for key, check in (("metadata_sha256", "metadata.sha256.index"), ("tanzil_notice", "index.tanzil_notice")):
+            con = self.index(("UPDATE meta SET value = '0' WHERE key = ?", (key,)))
+            self.assertEqual(failed(provenance.provenance(con, 1, 1)), {check, "index.content_sha256"})
+        for rel, old, new in (("LICENSES.md", provenance.LICENCE_ROW, "| Quran |"),
+                              ("sources/source-register.json", '"license": "CC BY 3.0', '"no_license": "CC BY 3.0')):
+            root = self.tree()
+            self.edit(root, rel, old, new)
+            self.assertEqual(failed(provenance.provenance(self.con, 1, 1, root)), {"licence.recorded"})
 
     # --- tampered records and Markdown --------------------------------------------------------------
     def test_changed_recorded_hashes(self):
