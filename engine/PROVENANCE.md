@@ -24,7 +24,8 @@ it reads the files and the index once, so later changes on disk are not seen by 
 | `FAILED` | at least one check is `FAIL` or `NOT_RUN`; the check gives the expected and the found value |
 | `NOTHING_TO_VERIFY` | search report only: the common checks passed, but there was no result |
 
-One changed byte in a shared input (the XML, the index, a lock) fails every ayah, also the ayat it does not touch.
+One changed byte in a shared input (the XML, the index, a lock) fails every ayah, also the ayat it does not touch. A changed
+Markdown file fails every ayah it holds; `--all` lists first the ayat whose own line or index row differs.
 `text_original` always comes from the XML. A copy that differs is described by its sha256 and is not printed.
 
 If the XML is not the pinned file (`engine.QURAN_XML_SHA256`), it is not parsed: no text and no attribution block is given,
@@ -36,14 +37,16 @@ to match.
 | Check | Comparison |
 |---|---|
 | `source.sha256.*` | sha256 of the XML's bytes with five recorded values: the engine's constant, `quran/metadata/source-lock.json`, `engine/index-lock.json`, `sources/source-register.json`, the index |
-| `metadata.sha256.*` | the same for `tanzil-quran-data-v1.0.xml` (it has no constant in the engine, so four values) |
+| `metadata.sha256.*` | the same for `tanzil-quran-data-v1.0.xml`; its constant is in `engine/provenance.py` |
 | `source.count`, `source.ayah_text_sha256` | 114 surahs and 6,236 ayat; digest of all references and texts in the XML with the lock |
 | `source.text` | the text from the XML parser with the raw bytes at `location.byte_start:byte_end` |
 | `index.text`, `index.text_sha256` | the stored text's bytes, and the stored sha256, with the XML text; exactly one row |
 | `index.ayah_text_sha256`, `index.content_sha256` | digests recomputed from the index with `engine/index-lock.json` |
 | `index.tanzil_notice` | the copyright block in the index with the block in the XML |
 | `markdown.*.line` | the whole line (anchor, text, ayah number) in `quran/surahs/NNN.md` and in `quran/quran-full.md` with the line written from the XML; exactly one line has the anchor |
-| `markdown.*.sha256`, `markdown.*.notice` | the file's sha256 with the register; the complete copyright block is present |
+| `markdown.*.file` | every byte of the file with what `scripts/build_quran.py` writes from the pinned XML files: basmala, copyright block, comments and added lines included. `scripts/validate_quran.py` uses the same function |
+| `markdown.*.sha256` | the file's sha256 with the register |
+| `generated.files` | `--all` only: the same whole-file comparison for every generated file under `quran/` |
 | `versions.*` | engine, schema and normalisation versions in the index and the lock with this engine |
 | `licence.recorded` | `LICENSES.md` has the row for the Quran text and the register states a licence (presence, not correctness) |
 | `*.references` | `--all` only: the index and the Markdown files list the XML's references, in order, and no others |
@@ -58,7 +61,8 @@ sha256 given as `text_sha256`.
 * That a search returned every ayah it should, or that a match is relevant.
 * That the full-text (FTS5) tables are intact: they hold no verbatim text and are outside `content_sha256`. Use
   `engine.search.open_index(path, verify="full")`.
-* That the basmala lines above the surahs, or the rest of a Markdown file, are right line by line. The file's sha256 covers them;
-  `scripts/validate_quran.py` regenerates and compares whole files.
+* That no other file was added under `quran/`: `scripts/validate_quran.py` checks that.
+* That `scripts/build_quran.py` lays the text out well. The copy next to the engine is used, never one from the examined
+  tree. Without that script no evidence is produced.
 * Protection against someone who can change the engine's code: the constant and this module can then be changed together.
 * Anything legal. Attribution and licence are quoted from the XML, `LICENSES.md` and the register, as recorded there.

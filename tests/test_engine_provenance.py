@@ -15,6 +15,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -40,6 +41,12 @@ class ProvenanceTests(unittest.TestCase):
         cls.db = cls.tmp / "quran-index.sqlite"
         build_index.build(cls.db, REPO)
         cls.con = search.open_index(cls.db)
+        # The untouched index is digested once; a changed copy is always digested anew.
+        digest = provenance.content_digest(cls.con)
+        real = provenance.content_digest
+        patch = mock.patch.object(provenance, "content_digest", lambda c: digest if c is cls.con else real(c))
+        patch.start()
+        cls.addClassCleanup(patch.stop)
         raw = (REPO / QURAN_XML).read_text(encoding="utf-8")  # read without the engine's parser
         cls.ref = {(int(s[1]), int(a[1])): html.unescape(a[2])
                    for s in re.finditer(r'<sura index="(\d+)"[^>]*>(.*?)</sura>', raw, re.S)
@@ -66,6 +73,7 @@ class ProvenanceTests(unittest.TestCase):
         shutil.copy(self.db, path)
         con = sqlite3.connect(path)
         self.addCleanup(con.close)
+        con.execute("PRAGMA synchronous = OFF")  # a throw-away copy
         for sql, params in statements:
             self.assertGreater(con.execute(sql, params).rowcount, 0)
         con.commit()
@@ -76,6 +84,10 @@ class ProvenanceTests(unittest.TestCase):
         text = p.read_bytes().decode("utf-8")
         self.assertIn(old, text)
         p.write_bytes(text.replace(old, new, 1).encode("utf-8"))
+
+    def record_hash(self, root: Path, rel: str) -> None:
+        """Make the register of the copy agree with a changed file."""
+        self.edit(root, "sources/source-register.json", sha((REPO / rel).read_bytes()), sha((root / rel).read_bytes()))
 
     def altered(self, s: int, a: int) -> str:
         """The ayah with one vowel mark changed."""
@@ -181,21 +193,49 @@ class ProvenanceTests(unittest.TestCase):
             root = self.tree()
             self.edit(root, rel, self.ref[2, 255], self.altered(2, 255))
             rec = provenance.provenance(self.con, 2, 255, root)
-            self.assertFailed(rec, f"markdown.{name}.line", f"markdown.{name}.sha256")
+            self.assertFailed(rec, f"markdown.{name}.line", f"markdown.{name}.sha256", f"markdown.{name}.file")
             # The recorded file hash changed to match: the line still betrays it.
-            self.edit(root, "sources/source-register.json", sha((REPO / rel).read_bytes()),
-                      sha((root / rel).read_bytes()))
+            self.record_hash(root, rel)
             rec = provenance.provenance(self.con, 2, 255, root)
-            self.assertEqual(failed(rec), {f"markdown.{name}.line"})
+            self.assertEqual(failed(rec), {f"markdown.{name}.line", f"markdown.{name}.file"})
             rep = provenance.Evidence(self.con, root).verify_all()
-            self.assertEqual((rep["status"], [f["ref"] for f in rep["failures"]]), ("FAILED", ["2:255"]))
+            self.assertEqual((rep["status"], rep["failures"][0]["ref"]), ("FAILED", "2:255"))
+
+    def test_text_shown_differs_although_the_true_line_is_present(self):
+        """With the recorded file hash changed to match, only the comparison of the whole file can see these."""
+        rel = "quran/surahs/002.md"
+        true = f'<a id="ayah-2-255"></a>{self.ref[2, 255]} ﴿٢٥٥﴾'
+        shown = f'<a id="ayah-2-255" ></a>{self.altered(2, 255)} ﴿٢٥٥﴾'
+        cases = ((true, f"<!--\n{true}\n-->\n{shown}"),             # the true line hidden, an altered one shown
+                 (true, f"{true}\n\n{self.altered(2, 255)} ﴿٢٥٦﴾"),  # an added line without an anchor
+                 (f'<p class="basmala">{self.ref[1, 1]}', f'<p class="basmala">{self.altered(1, 1)}'))
+        for old, new in cases:
+            root = self.tree()
+            self.edit(root, rel, old, new)
+            self.record_hash(root, rel)
+            ev = provenance.Evidence(self.con, root)
+            self.assertEqual(failed(ev.record(2, 255)), {"markdown.surah_file.file"})
+            rep = ev.verify_all()
+            self.assertFailed(rep, "generated.files")
+            self.assertEqual(rep["ayat_failed"], 286)
+
+    def test_other_generated_file_changed(self):
+        root = self.tree()
+        self.edit(root, "quran/metadata/surahs.json", '"ayah_count": 286', '"ayah_count": 287')
+        self.assertEqual(failed(provenance.Evidence(self.con, root).verify_all()), {"generated.files"})
+
+    def test_renderer_is_never_taken_from_the_examined_tree(self):
+        root = self.tree()
+        (root / "scripts").mkdir()
+        (root / "scripts/build_quran.py").write_text("raise SystemExit('ran')", encoding="utf-8")
+        self.assertEqual(provenance.provenance(self.con, 1, 1, root)["status"], "VERIFIED")
 
     def test_second_copy_wrong_number_and_notice_in_markdown(self):
         rel = "quran/surahs/112.md"
         line = f'<a id="ayah-112-1"></a>{self.ref[112, 1]} ﴿١﴾'
         for old, new, check in ((line, f"{line}\n\n{line}", "markdown.surah_file.line"),
                                 (line, line.replace("١", "٢"), "markdown.surah_file.line"),
-                                ("CHANGING IT IS NOT ALLOWED", "changing it is allowed", "markdown.surah_file.notice")):
+                                ("CHANGING IT IS NOT ALLOWED", "changing it is allowed", "markdown.surah_file.file")):
             root = self.tree()
             self.edit(root, rel, old, new)
             self.assertFailed(provenance.provenance(self.con, 112, 1, root), check)

@@ -22,6 +22,7 @@ import json
 import re
 import sqlite3
 import sys
+import types
 from pathlib import Path
 from xml.parsers import expat
 
@@ -43,9 +44,11 @@ LICENCES = "LICENSES.md"
 LICENCE_ROW = "| Quran text (Hafs, Uthmani) |"
 FULL_MD = "quran/quran-full.md"
 AYAH_TAG = re.compile(rb'<aya index="(\d+)" text="([^"<]*)"')
-ANCHOR = re.compile(rb'<a id="ayah-(\d+)-(\d+)">')
+ANCHOR = re.compile(rb'<a id="ayah-([0-9]{1,3})-([0-9]{1,3})">')
 ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 MAX_LISTED = 50
+METADATA_XML_SHA256 = "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+RENDERER = "scripts/build_quran.py"
 NOT_CHECKED = (
     "whether the pinned Tanzil file is itself free of errors (that review is Tanzil's, not this project's)",
     "whether a search returned every ayah it should, or whether its matches are relevant",
@@ -112,6 +115,23 @@ def parse_source(raw: bytes) -> dict[tuple[int, int], dict]:
     return ayat
 
 
+def render_quran(root: Path) -> dict[str, str]:
+    """sha256 of every generated file under quran/ as scripts/build_quran.py writes it from the XML files of ``root``.
+
+    The script is always the one next to this engine, never one found under ``root``. validate_quran.py compares with
+    the same function. Nothing is written.
+    """
+    path = Path(__file__).resolve().parent.parent / RENDERER
+    module = types.ModuleType("quran_renderer")
+    module.__file__ = str(path)
+    try:
+        exec(compile(path.read_bytes(), str(path), "exec"), module.__dict__)  # noqa: S102 (this repository's script)
+    except OSError as e:
+        raise ProvenanceError(f"cannot read {RENDERER}") from e
+    module.TEXT_XML, module.DATA_XML = root / QURAN_XML, root / METADATA_XML
+    return {rel: _sha(text.encode("utf-8")) for rel, text in module.render().items()}
+
+
 class Evidence:
     """One reading of the source, the repository's records and the index, used for any number of ayat."""
 
@@ -121,6 +141,9 @@ class Evidence:
         self.raw = self._read(QURAN_XML)
         self.sha = _sha(self.raw)
         self.trusted = self.sha == QURAN_XML_SHA256
+        self.meta_sha = _sha(self._read(METADATA_XML))
+        self.renderable = self.trusted and self.meta_sha == METADATA_XML_SHA256
+        self.rendered = render_quran(self.root) if self.renderable else {}
         self.ayat = parse_source(self.raw) if self.trusted else {}
         m = re.search(rb"<!--(.*?)-->", self.raw, re.S) if self.trusted else None
         self.notice = m.group(1).decode("utf-8").strip("\n") if m else None
@@ -186,8 +209,7 @@ class Evidence:
             for n, line in enumerate((data or b"").split(b"\n"), 1):
                 for m in ANCHOR.finditer(line):
                     lines.setdefault((int(m[1]), int(m[2])), []).append((n, line))
-            self._md[rel] = {"sha256": _sha(data), "lines": lines,
-                             "notice": bool(self.notice and data and self.notice.encode("utf-8") in data)}
+            self._md[rel] = {"sha256": _sha(data), "lines": lines}
         return self._md[rel]
 
     # --- checks -----------------------------------------------------------------------------------
@@ -197,10 +219,9 @@ class Evidence:
                       self.pins[name], self.sha) for name, where in
                (("engine", "engine/__init__.py"), ("source_lock", SOURCE_LOCK), ("index_lock", LOCK_FILE),
                 ("register", REGISTER), ("index", "the index (meta source_sha256)"))]
-        meta_sha = _sha(self._read(METADATA_XML))
         out += [_check(f"metadata.sha256.{name}", f"sha256 of the bytes of {METADATA_XML} = the value in {where}",
-                       value, meta_sha) for name, where, value in
-                (("source_lock", SOURCE_LOCK,
+                       value, self.meta_sha) for name, where, value in
+                (("engine", "engine/provenance.py", METADATA_XML_SHA256), ("source_lock", SOURCE_LOCK,
                   self._dict(self._json(SOURCE_LOCK), "files").get(Path(METADATA_XML).name)),
                  ("index_lock", LOCK_FILE, self._dict(self.lock, "metadata").get("sha256")),
                  ("register", REGISTER, self.recorded.get(METADATA_XML)),
@@ -260,8 +281,9 @@ class Evidence:
                        _sha(line), _sha(found), ok),
                 _check(f"markdown.{name}.sha256", f"sha256 of the bytes of {rel} = the value in {REGISTER}",
                        self.recorded.get(rel), md["sha256"]),
-                _check(f"markdown.{name}.notice", f"{rel} contains the complete Tanzil copyright block of the XML",
-                       "yes", "yes" if md["notice"] else "no", ok)]
+                _check(f"markdown.{name}.file", f"every byte of {rel} (basmala, copyright block and comments included) = "
+                       f"the file {RENDERER} writes from the pinned XML files (compared by sha256)",
+                       self.rendered.get(rel), md["sha256"], self.renderable)]
             copies[name] = {"path": rel, "line": n, "lines_with_anchor": len(hits), "line_sha256": _sha(found),
                             "file_sha256": md["sha256"]}
         return copies, checks
@@ -317,12 +339,18 @@ class Evidence:
                 ("markdown.full_file", [k for k, hits in self.markdown(FULL_MD)["lines"].items() for _ in hits])):
             checks.append(_check(f"{name}.references", "the references, in order, = those of the XML (compared by "
                                  "sha256)", _sha(repr(keys).encode()), _sha(repr(found).encode()), self.trusted))
+        differing = [rel for rel, digest in self.rendered.items() if _sha(self._read(rel)) != digest]
+        checks.append(_check("generated.files", f"every file {RENDERER} writes under quran/ = the file in the tree, byte "
+                             "for byte (number of files that differ)", 0, len(differing), self.renderable))
         failed, verified = [], 0
         for s, a in keys:
             bad = [c for c in self._ayah(s, a)[1] if c["result"] != PASS]
             verified += not bad
             if bad:
                 failed.append({"ref": f"{s}:{a}", "checks": bad})
+        # A changed file fails all its ayat; list the ayat whose own text or line differs first.
+        failed.sort(key=lambda f: all(c["check"].startswith("markdown.") and not c["check"].endswith(".line")
+                                      for c in f["checks"]))
         return {"status": FAILED if failed or not keys else _status(checks), "ayat_expected": AYAH_COUNT,
                 "ayat_checked": len(keys), "ayat_with_all_copies_equal": verified, "ayat_failed": len(failed),
                 "failures": failed[:MAX_LISTED], "failures_not_listed": max(0, len(failed) - MAX_LISTED),
