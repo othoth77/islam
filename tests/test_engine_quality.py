@@ -189,7 +189,7 @@ def modern_word_regex(word: str, flags=()) -> re.Pattern:
     atoms, i = [], 0
     while i < len(word):
         ch, last = word[i], i == len(word) - 1
-        if word[i:i + 2] == "لل":  # written with one lam and a shadda in ٱلَّيْلِ
+        if word[i:i + 2] == "لل":  # written with one lam and a shadda in ٱلَّيْلِ
             atoms.append("(?:ل" + gap + "ل|ل(?=[" + re.escape(_SKIP) + "]*\u0651))")
             i += 2
             continue
@@ -437,10 +437,10 @@ class ModernSpellingSetTests(unittest.TestCase):
         self.assertGreaterEqual(shared, 10)
 
     def test_reader_rules_on_single_words(self):
-        yes = [("الصلاة", "ٱلصَّلَوٰةَ", ()), ("الليل", "ٱلَّيْلِ", ()), ("مئة", "مِا۟ئَةَ", ()), ("هدى", "هُدًى", ()),
+        yes = [("الصلاة", "ٱلصَّلَوٰةَ", ()), ("الليل", "ٱلَّيْلِ", ()), ("مئة", "مِا۟ئَةَ", ()), ("هدى", "هُدًى", ()),
                ("آيات", "ءَايَـٰتٍ", ()), ("هذا", "هَـٰذَا", ("omitted-alef",)), ("رحمة", "رَحْمَتَ", ("open-teh",))]
         no = [("كتب", "كِتَـٰبٌ", ()), ("هذا", "هَـٰذَا", ()), ("رحمة", "رَحْمَتَ", ()), ("هدا", "هُدًى", ()),
-              ("هدي", "هُدًى", ()), ("علي", "عَلَىٰ", ()), ("على", "عَلَىَّ", ()), ("الصلوة", "ٱلصَّلَوٰةَ", ())]
+              ("هدي", "هُدًى", ()), ("علي", "عَلَىٰ", ()), ("على", "عَلَىَّ", ()), ("الصلوة", "ٱلصَّلَوٰةَ", ())]
         words = {w for _, _, t in self.ayat for w in t.split(" ")}
         for want, cases in ((True, yes), (False, no)):
             for q, w, flags in cases:

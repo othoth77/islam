@@ -4,6 +4,7 @@
 Quran words quoted here are verbatim from Tanzil Quran Text (Uthmani, version 1.1), CC BY 3.0, https://tanzil.net.
 """
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
@@ -18,7 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import build_index, rank, search  # noqa: E402
+from engine import assistant, build_index, rank, search  # noqa: E402
 
 EVAL = REPO / "engine" / "eval"
 
@@ -89,6 +90,8 @@ class RankSearchTests(unittest.TestCase):
         full = rank.rank_search(CON, q, limit=None)
         keys = [(-r["score"], r["surah"], r["ayah"]) for r in full["results"]]
         self.assertEqual(keys, sorted(keys))
+        self.assertEqual([r["rank"] for r in full["results"]], list(range(1, full["total_ayat"] + 1)))
+        self.assertTrue(all(round(r["score"], rank.SCORE_DIGITS) == r["score"] for r in full["results"]))
         self.assertLess(len({k[0] for k in keys}), len(keys), "the query must have ties for this test")
         self.assertEqual(full, rank.rank_search(CON, q, limit=None))
         pages = [r["ref"] for o in range(0, 60, 20) for r in rank.rank_search(CON, q, 20, o)["results"]]
@@ -114,7 +117,7 @@ class RankSearchTests(unittest.TestCase):
             for w, lv in plan:
                 f = docs[k][lv].count(w)
                 want += idf[w] * f * (k1 + 1) / (f + k1 * (1 - b + b * length[k] / avg))
-            self.assertAlmostEqual(r["score"], want, places=5)
+            self.assertLessEqual(abs(r["score"] - want), 0.51 * 10 ** -rank.SCORE_DIGITS)
 
     def test_stop_words(self):
         only = rank.rank_search(CON, "ما", limit=1)
@@ -155,6 +158,66 @@ class RankSearchTests(unittest.TestCase):
             self.assertIn("not relevance", out.getvalue())
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(rank.main(["؟", "--index", str(INDEX)]), 1)
+
+
+class ValidateRankTests(unittest.TestCase):
+    Q = "ماء نار الكهف ما abc"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.src = assistant.VerifiedText(CON)
+        cls.good = rank.rank_search(CON, cls.Q, 5, 2)
+
+    def check(self, payload, q=Q, limit=5, offset=2):
+        return rank.validate_rank(self.src, payload, q, limit, offset)
+
+    def test_real_responses_pass(self):
+        self.assertEqual(self.check(self.good), [])
+        self.assertEqual(self.check(json.loads(json.dumps(self.good))), [])
+        for q, limit, offset in (("ما", 20, 0), ("abc", 20, 0), (" الكهف ", None, 0), ("ماء ما", 0, 0), ("نار", 7, 9999),
+                                 ("الله رحيم غفور", 1000, 0), ("شيئا ٱلسَّمَـٰوَٰتِ إن", 200, 100)):
+            with self.subTest(q):
+                self.assertEqual(self.check(rank.rank_search(CON, q, limit, offset), q, limit, offset), [])
+
+    def test_another_request_fails(self):
+        self.assertTrue(self.check(self.good, q="نار"))
+        self.assertTrue(self.check(self.good, limit=4))
+        self.assertTrue(self.check(self.good, offset=1))
+        self.assertTrue(self.check(self.good, q="؟"))
+
+    def test_every_changed_value_is_refused(self):
+        def swap(p):
+            p["results"][0], p["results"][1] = p["results"][1], p["results"][0]
+        other = search.get_ayah(CON, 1, 1)
+        edits = {
+            "extra key": lambda p: p.update(comment="x"), "missing key": lambda p: p.pop("rank_notice"),
+            "notice": lambda p: p.update(rank_notice="relevance"), "label": lambda p: p.update(ranked=1),
+            "mode": lambda p: p.update(mode="word"), "ignored": lambda p: p.update(ignored_words=[]),
+            "levels": lambda p: p["word_levels"][0].update(level="x"), "total": lambda p: p.update(total_ayat=3),
+            "total type": lambda p: p.update(total_ayat=True), "results": lambda p: p.update(results=None),
+            "row type": lambda p: p["results"].__setitem__(0, "x"),
+            "row key": lambda p: p["results"][0].update(comment="x"),
+            "text": lambda p: p["results"][0].update(text_original=p["results"][0]["text_original"][:-1]),
+            "hash": lambda p: p["results"][0].update(text_sha256="0" * 64),
+            "surah": lambda p: p["results"][0].update(surah=1), "ref": lambda p: p["results"][0].update(ref="0:1"),
+            "ayah without a query word": lambda p: p["results"][0].update(other),
+            "no spans": lambda p: p["results"][0].update(matches=[]),
+            "span moved": lambda p: p["results"][0]["matches"][0].update(start=0),
+            "words": lambda p: p["results"][0].update(matched_words_norm=["ما"]),
+            "rank": lambda p: p["results"][0].update(rank=1), "swapped": swap,
+            "repeated": lambda p: p["results"].__setitem__(1, copy.deepcopy(p["results"][0])),
+            "score rises": lambda p: p["results"][-1].update(score=99.0),
+            "raw score": lambda p: p["results"][0].update(score=p["results"][0]["score"] + 1e-7),
+            "score nan": lambda p: p["results"][0].update(score=float("nan")),
+            "score text": lambda p: p["results"][0].update(score="9"),
+        }
+        for name, edit in edits.items():
+            with self.subTest(name):
+                p = copy.deepcopy(self.good)
+                edit(p)
+                self.assertTrue(self.check(p))
+        for junk in (None, [], "x", {}):
+            self.assertTrue(self.check(junk))
 
 
 class MetricTests(unittest.TestCase):
