@@ -263,11 +263,30 @@ class ProvenanceTests(unittest.TestCase):
         for key, check in (("metadata_sha256", "metadata.sha256.index"), ("tanzil_notice", "index.tanzil_notice")):
             con = self.index(("UPDATE meta SET value = '0' WHERE key = ?", (key,)))
             self.assertEqual(failed(provenance.provenance(con, 1, 1)), {check, "index.content_sha256"})
-        for rel, old, new in (("LICENSES.md", provenance.LICENCE_ROW, "| Quran |"),
-                              ("sources/source-register.json", '"license": "CC BY 3.0', '"no_license": "CC BY 3.0')):
+        for rel, old, new, check in (
+                ("LICENSES.md", provenance.LICENCE_ROW, "| Quran |", "licence.licenses_md"),
+                ("sources/source-register.json", '"license": "CC BY 3.0', '"no_license": "CC BY 3.0',
+                 "licence.register")):
             root = self.tree()
             self.edit(root, rel, old, new)
-            self.assertEqual(failed(provenance.provenance(self.con, 1, 1, root)), {"licence.recorded"})
+            self.assertEqual(failed(provenance.provenance(self.con, 1, 1, root)), {check})
+
+    def test_text_in_the_attribution_fields_is_not_printed(self):
+        bad = self.altered(2, 255)
+        rel = "sources/source-register.json"
+        cases = [(rel, f'"{k}": {json.dumps(v, ensure_ascii=False)}', f'"{k}": "{v} {bad}"', "licence.register")
+                 for k, v in provenance.PINNED_REGISTER.items()]
+        row = provenance.PINNED_LICENCE_ROW
+        cases += [("LICENSES.md", row, f"{row[:-1]}{bad} |", "licence.licenses_md"),
+                  ("LICENSES.md", row, f"{row}\n{provenance.LICENCE_ROW} {bad} |", "licence.licenses_md")]
+        for rel, old, new, check in cases:
+            root = self.tree()
+            self.edit(root, rel, old, new)
+            rec = provenance.provenance(self.con, 2, 255, root)
+            self.assertEqual(failed(rec), {check})
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                provenance._print(rec)
+            self.assertNotIn(bad, out.getvalue() + json.dumps(rec, ensure_ascii=False))
 
     # --- tampered records and Markdown --------------------------------------------------------------
     def test_changed_recorded_hashes(self):

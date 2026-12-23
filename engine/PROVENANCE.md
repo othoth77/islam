@@ -55,7 +55,7 @@ to match.
 | `markdown.*.sha256` | the file's sha256 with the register |
 | `generated.files` | `--all` only: the same whole-file comparison for every generated file under `quran/` |
 | `versions.*` | engine, schema and normalisation versions in the index and the lock with this engine |
-| `licence.recorded` | `LICENSES.md` has the row for the Quran text and the register states a licence (presence, not correctness) |
+| `licence.licenses_md`, `licence.register` | the row for the Quran text in `LICENSES.md`, and the source and licence fields of the register, with the copies pinned in `engine/provenance.py`. Only the pinned copies are printed. A reviewed change of either file needs the same change there |
 | `*.references` | `--all` only: the index and the Markdown files list the XML's references, in order, and no others |
 | `result.*` | search report only: reference, text, sha256 and every match span of each result with the XML; at least one match; no result twice; no unknown field |
 | `response.*` | search report only: no unknown field, the source and licence notice, a total between the results shown and 6,236 |
@@ -84,4 +84,4 @@ under `not_checked`; `rank.validate_rank` and `spelling.validate_spelling` check
 * That `scripts/build_quran.py` lays the text out well. The copy next to the engine is used, never one from the examined
   tree. Without that script no evidence is produced.
 * Protection against someone who can change the engine's code: the constant and this module can then be changed together.
-* Anything legal. Attribution and licence are quoted from the XML, `LICENSES.md` and the register, as recorded there.
+* Anything legal. Attribution and licence are quoted from the XML, `LICENSES.md` and the register, as recorded there when they were last pinned.

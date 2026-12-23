@@ -43,6 +43,20 @@ REGISTER = "sources/source-register.json"
 REGISTER_ID = "quran-hafs-uthmani"
 LICENCES = "LICENSES.md"
 LICENCE_ROW = "| Quran text (Hafs, Uthmani) |"
+# The attribution as recorded in the repository when it was last pinned here. Only these copies are printed; a record that
+# differs is a failure. Change them together with a reviewed change of LICENSES.md or the register.
+PINNED_LICENCE_ROW = (
+    "| Quran text (Hafs, Uthmani) | `quran/surahs/`, `quran/quran-full.md`, "
+    "`quran/metadata/source/tanzil-quran-uthmani-v1.1.xml` | Tanzil Project, **Creative Commons "
+    "Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not "
+    "allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil "
+    "copyright block (embedded in every file that holds the text and checked byte-for-byte). |")
+PINNED_REGISTER = {
+    "source_name": "Tanzil Quran Text (Uthmani, Version 1.1) + Tanzil Quran Metadata v1.0",
+    "source_url": "https://tanzil.net/download/",
+    "license": "CC BY 3.0 — verbatim copies only, changing the text is not allowed",
+    "license_url": "https://tanzil.net/docs/text_license",
+}
 FULL_MD = "quran/quran-full.md"
 AYAH_TAG = re.compile(rb'<aya index="(\d+)" text="([^"<]*)"')
 ANCHOR = re.compile(rb'<a id="ayah-([0-9]{1,3})-([0-9]{1,3})">')
@@ -196,7 +210,7 @@ class Evidence:
                      "index_lock": self._dict(lock, "source").get("sha256"),
                      "register": self.recorded.get(QURAN_XML), "index": self.meta.get("source_sha256")}
         self.lock = lock
-        self.licence_quote = self._licence_row()
+        self.licence_line = self._licence_line()
         self.checks = self._common_checks()
 
     # --- reading ----------------------------------------------------------------------------------
@@ -233,13 +247,14 @@ class Evidence:
         except (sqlite3.Error, AttributeError, TypeError, ValueError) as e:
             self.index_error = f"unreadable: {type(e).__name__}"  # the message may quote the damaged text
 
-    def _licence_row(self) -> dict | None:
+    def _licence_line(self) -> int | None:
+        """Line of the pinned row in LICENSES.md; None unless it is the only row for the Quran text."""
         try:
             lines = (self._read(LICENCES) or b"").decode("utf-8").split("\n")
         except UnicodeDecodeError:
             return None
         hits = [(n, line) for n, line in enumerate(lines, 1) if line.startswith(LICENCE_ROW)]
-        return {"file": LICENCES, "line": hits[0][0], "text": hits[0][1]} if len(hits) == 1 else None
+        return hits[0][0] if len(hits) == 1 and hits[0][1] == PINNED_LICENCE_ROW else None
 
     def markdown(self, rel: str) -> dict:
         """A generated Markdown file: its sha256 and, per ayah anchor, the numbers and bytes of its lines."""
@@ -290,9 +305,11 @@ class Evidence:
                            str(ours), self.meta.get(f"{name}_version")),
                     _check(f"versions.{name}.lock", f"{name} version in {LOCK_FILE} = this engine",
                            ours, self.lock.get(f"{name}_version"))]
-        out.append(_check("licence.recorded", f"{LICENCES} has exactly one row for the Quran text and {REGISTER} "
-                          "states a licence (presence only)", "yes",
-                          "yes" if self.licence_quote and self.register.get("license") else "no"))
+        same = all(self.register.get(k) == v for k, v in PINNED_REGISTER.items())
+        out += [_check("licence.licenses_md", f"the only row for the Quran text in {LICENCES} = the row pinned in "
+                       "engine/provenance.py", "yes", "yes" if self.licence_line else "no"),
+                _check("licence.register", f"{', '.join(PINNED_REGISTER)} in {REGISTER} = the values pinned in "
+                       "engine/provenance.py", "yes", "yes" if same else "no")]
         return out
 
     def _ayah(self, surah: int, ayah: int) -> tuple[dict, list[dict]]:
@@ -343,11 +360,9 @@ class Evidence:
                       "content_sha256_lock": _show(self.lock.get("content_sha256")), "lock_file": LOCK_FILE},
             "versions": {"engine": __version__, "schema": INDEX_SCHEMA_VERSION,
                          "normalization": NORMALIZATION_VERSION},
-            "attribution": {"note": "Quoted from the repository; no legal conclusion.",
-                            "tanzil_notice": self.notice, "licenses_md": self.licence_quote,
-                            "register": {"file": REGISTER, "id": REGISTER_ID, **{
-                                k: self.register.get(k) for k in ("source_name", "source_url", "license",
-                                                                  "license_url")}}},
+            "attribution": {"note": "Quoted from the repository; no legal conclusion.", "tanzil_notice": self.notice,
+                            "licenses_md": {"file": LICENCES, "line": self.licence_line, "text": PINNED_LICENCE_ROW},
+                            "register": {"file": REGISTER, "id": REGISTER_ID, **PINNED_REGISTER}},
             "not_checked": list(NOT_CHECKED),
         }
 
@@ -548,7 +563,7 @@ def _print(rep: dict) -> None:
     if rep.get("failures_not_listed"):
         print(f"... and {rep['failures_not_listed']} more failed ayat")
     reg = rep["attribution"]["register"]
-    print(f"# Source: {reg['source_name']}, {reg['source_url']}; licence as recorded in {reg['file']}: "
+    print(f"# Source: {reg['source_name']}, {reg['source_url']}; licence as pinned from {reg['file']}: "
           f"{reg['license']} ({reg['license_url']})")
 
 
