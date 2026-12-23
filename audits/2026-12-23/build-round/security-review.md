@@ -93,3 +93,5 @@ for the run: with every server stalled the run is ended by the 30 minutes of the
 `tests/test_security_hardening.py` (22 tests, no network, Python 3.14 and 3.12), `tests/test_backup.py` (10) and
 `UpstreamRederivationTests` (2) pass on the changed scripts as a developer check, not CI. **Postponed:** the full suite, the real
 `verify_upstream.py`, `check_sources.py`, `backup.py create` and `restore-test` on this repository, and the release gate.
+
+Second look by the same independent reviewer (`bcf2c7d..a4e1021`): approved with nits. An abandoned attempt cannot write a file or change the retry budget, and the process exits at once. Answers: a test now requires the abandoned thread to be a daemon; `engine/SECURITY.md` now says that a `README.md` is recognised by the hash label alone. Left as is: an import interrupted while writing leaves an incomplete volume, and the next import refuses the folder until a person deletes it (fails safe).

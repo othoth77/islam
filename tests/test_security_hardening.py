@@ -129,9 +129,12 @@ class DownloadTests(unittest.TestCase):
                     raise ConnectionError("released")
                 return super().open(req, timeout)
         out = io.StringIO()
+        others = set(threading.enumerate())
         with unittest.mock.patch.object(vu, "ATTEMPT_SECONDS", 0.2), contextlib.redirect_stdout(out):
             self.assertEqual(vu.Downloader(Stalled(response()), lambda s: None).fetch("w1", URL), b"data")
         self.assertIn("no complete answer after 0.2 s", out.getvalue())
+        abandoned = [t for t in threading.enumerate() if t not in others]
+        self.assertEqual([t.daemon for t in abandoned], [True], "a stalled server must not keep the script from exiting")
 
     def test_the_body_of_a_redirect_is_not_read(self):
         read = []
