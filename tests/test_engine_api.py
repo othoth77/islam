@@ -497,6 +497,19 @@ class ApiServerTests(unittest.TestCase):
             self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
             self.assertIn(b'"body_not_allowed"', out)
 
+    def test_surrogates_and_search_errors_are_client_errors(self):
+        """A lone surrogate, encoded or raw in the target, and any SearchError from the engine give 400, not 500."""
+        app, headers = self.srv.app, {"Host": "localhost"}
+        routes = [f"/search?mode={m}&q=" for m in search.MODES] + ["/assistant?q="]
+        for route in routes:
+            for q in ("%ED%A0%80", "\ud800"):
+                self.assertEqual(app.handle("GET", route + q, headers)[0], 400, route)
+        for module, route in ((api, routes[0]), (assistant, routes[-1])):
+            with mock.patch.object(module, "search", side_effect=search.SearchError("refused")) as m:
+                status, _, body = app.handle("GET", route + quote("يعقلون"), headers)
+            self.assertTrue(m.called)
+            self.assertEqual((status, json.loads(body)["error"]["code"]), (400, "bad_query"), route)
+
     def test_malformed_absolute_target_is_a_client_error(self):
         for target in (b"http://[", b"http://a]/health"):
             out = self.raw(b"GET " + target + b" HTTP/1.1\r\nHost: localhost\r\n\r\n")
