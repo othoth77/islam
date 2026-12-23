@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
-from . import AYAH_COUNT, SURAH_COUNT, __version__, assistant
+from . import AYAH_COUNT, SURAH_COUNT, __version__, assistant, rank, spelling
 from .search import DERIVED_NOTICE, LEVEL_NAME, MODES
 from .stats import STATS_VERSION
 
@@ -57,6 +57,34 @@ METADATA = {"number": SURAH_NUMBER, "name_ar": STR, "name_translit": STR, "name_
 AYAH = {"ref": REF, "surah": SURAH_NUMBER, "ayah": AYAH_NUMBER, "text_original": VERBATIM, "text_sha256": SHA256}
 MATCH = {"start": COUNT, "end": {"type": "integer", "minimum": 1}, "form_original": STR}
 NAMED_AYAH = {**AYAH, "surah_name_ar": STR}
+
+
+# What the optional search modes add (api.SEARCH_MODES passes these on): fields of the response, result and match.
+_WORDS = _list(STR)
+_RULES = _list({"enum": list(spelling.RULES)}, minItems=1)
+_FORM = _obj({"form_original": STR, "rules": _RULES}, ("form_original", "rules"))
+RANKED = {
+    "schema": {
+        "ranked": {"const": True}, "rank_version": {"const": rank.RANK_VERSION},
+        "match_level": {"enum": [*LEVEL_NAME.values(), "mixed", None],
+                        "description": "null, like query_norm, when no word of the query can occur in the text"},
+        "ignored_words": _WORDS, "only_stopwords": {"type": "boolean"}, "unmatchable_words": _WORDS,
+        "rank_notice": {"const": rank.RANK_NOTICE}},
+    "result_schema": {
+        "rank": {"type": "integer", "minimum": 1},
+        "score": {"type": "number", "minimum": 0, "description": "lexical closeness, comparable within one answer only"},
+        "matched_words_norm": _list(STR, minItems=1)}}
+MODERN = {
+    "schema": {
+        "query_norm": STR, "match_level": {"enum": [*LEVEL_NAME.values(), "mixed"]},
+        "phrase": {"const": False}, "derived": {"const": True},
+        "spelling_version": {"const": spelling.SPELLING_VERSION},
+        "exact_word_total_ayat": {**COUNT, "description": "ayat word mode finds; total_ayat is not that count"},
+        "matched_forms": {"type": "object", "additionalProperties": _list(_FORM),
+                          "description": "query word -> the verbatim forms it matched, with the rules used"},
+        "spelling_notice": {"const": spelling.SPELLING_NOTICE}},
+    "result_schema": {"rules": _RULES, "derived": {"const": True}},
+    "match_schema": {"rules": _RULES}}
 
 
 def _search_schema(names: list[str], fields: Mapping[str, dict], result_fields: Mapping[str, dict],

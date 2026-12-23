@@ -66,7 +66,8 @@ independently computed values, and measured errors. The developer proposes; the 
       tests not run
 - [x] API routes for the surah list, ranges, counts and an OpenAPI description: in the build round, heavy tests not run
 - [x] Search by modern spelling (`engine/spelling.py`): in the build round, heavy tests not run. Its rules await the linguistic review below
-- [ ] Compare the modern-spelling mode with its reference set and record the differences; offer it in the API
+- [x] Modern-spelling and ranked modes in the API and the page (`mode=modern`, `mode=ranked`): in the build round, heavy tests not run
+- [ ] Compare the modern-spelling mode with its reference set and record the differences
 - [ ] Roots and lemmas: only after a data source with a clear licence is found ([engine/MORPHOLOGY.md](engine/MORPHOLOGY.md)). Owner
 - [ ] Semantic search: only after the human review of the question set below ([engine/SEMANTIC.md](engine/SEMANTIC.md)). Owner
 

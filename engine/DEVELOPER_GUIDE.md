@@ -81,7 +81,7 @@ There is no import cycle at load time: `rank` imports the assistant's stop words
 
 First decide which kind it is.
 
-- **Heuristic, derived or ranked (the usual case): a module of its own**, like [`affix.py`](affix.py), `spelling.py` or `rank.py`. `search.MODES` stays the
+- **Heuristic, derived or ranked (the usual case): a module of its own**, like [`affix.py`](affix.py), [`spelling.py`](spelling.py) or [`rank.py`](rank.py). `search.MODES` stays the
   four strict modes; a test pins it.
   1. Write the search function. Read the index through `search.open_index`; return the verbatim ayah, its reference, its
      sha256 and the matched spans, as `search` does.
@@ -91,7 +91,7 @@ First decide which kind it is.
      query whatever can be recomputed.
   4. Check `limit` and `offset` with `search.check_page`.
   5. To serve it over HTTP, add one entry to `api.SEARCH_MODES` with its `validate` function. API.md, "Adding a search mode",
-     lists what the entry needs. A mode without its own validator stops the server from starting.
+     lists what the entry needs; `ranked` and `modern` are the examples. A mode without its own validator stops the server from starting.
 - **Strict: a change to `search.py`**, only after agreement in the pull request. Every place that tells modes apart must
   change together: `MODES`, `_plan`, `_fts_query` and `_row` in `search.py`; `_span_matches`, `_expected_level` and
   `validate_search` in `assistant.py`; `SEARCH_MODES` in `api.py`; the page. Test a new mode with a query where word mode gives
@@ -111,7 +111,7 @@ Traps:
 1. Add one `Route` entry to `ROUTES` in [`api.py`](api.py): path, pattern, handler, parameters with their limits, and error codes.
    Parsing, the log filter and `/openapi.json` read that table. The pattern is what the log may quote, so it must never match
    query text. A new error code goes into `ERRORS`.
-2. Describe the response in `openapi.py` with the validator's key set; a difference stops the server from starting. Open the index through `_with_index`; wrap anything slow in `_expensive`.
+2. Describe the response in [`openapi.py`](openapi.py) with the validator's key set; a difference stops the server from starting. Open the index through `_with_index`; wrap anything slow in `_expensive`.
 3. Write a validator with closed keys and checked values, and send the answer only through `_emit`, which adds the
    attribution and withholds an answer that fails. Never replace that with a warning.
 4. In [`tests/test_engine_api.py`](../tests/test_engine_api.py) test: a normal answer, each bad input, text injected into
@@ -144,8 +144,8 @@ If the engine and the independent value differ, find out which is wrong before c
 | A document | `python3 scripts/validate_markdown.py`, `python3 scripts/check_sources.py` |
 | `normalize.py`, `build_index.py` | `python3 -m engine.build_index --check` and all engine tests |
 | `search.py`, `affix.py`, `stats.py` | `tests.test_engine`, `tests.test_engine_search_modes`, `tests.test_engine_spelling`, `tests.test_engine_quality`, `tests.test_engine_stats`, `tests.test_engine_api` |
-| `api.py`, `openapi.py`, `assistant.py`, the page | `tests.test_engine_api` |
-| `spelling.py`, `rank.py`, `provenance.py` | `tests.test_engine_spelling`, `tests.test_engine_rank`, `tests.test_engine_provenance` |
+| `api.py`, [`openapi.py`](openapi.py), `assistant.py`, the page | `tests.test_engine_api` |
+| [`spelling.py`](spelling.py), [`rank.py`](rank.py), [`provenance.py`](provenance.py) | `tests.test_engine_spelling`, `tests.test_engine_rank`, `tests.test_engine_provenance` |
 | `scripts/` | `tests.test_validators`, `tests.test_backup`, `tests.test_security_hardening` |
 | Before any merge | The full list in [CONTRIBUTING.md](../CONTRIBUTING.md#local-checks), then `validate` on GitHub |
 

@@ -52,12 +52,12 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`affix.py`](affix.py) | P2: optional HEURISTIC clitic mode over the index (separate from `search.MODES`; results marked `"heuristic": true`) |
 | [`stats.py`](stats.py) | P3: reproducible statistics from the index, JSON with the index `content_sha256` |
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
-| `spelling.py` | Optional derived modern-spelling mode, separate from `search.MODES`; see `SPELLING.md`. Its keys exist in memory only: index, schema, lock and normalisation are unchanged |
-| `rank.py` | Ranked any-word search, separate from `search.MODES`; a score is lexical closeness, not relevance. Has its own validator |
-| `provenance.py` | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files; writes nothing |
+| [`spelling.py`](spelling.py) | Optional derived modern-spelling mode, separate from `search.MODES`, served as `mode=modern`; see [`SPELLING.md`](SPELLING.md). Its keys exist in memory only: index, schema, lock and normalisation are unchanged |
+| [`rank.py`](rank.py) | Ranked any-word search, separate from `search.MODES`, served as `mode=ranked`; a score is lexical closeness, not relevance. Has its own validator |
+| [`provenance.py`](provenance.py) | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files; writes nothing |
 | [`assistant.py`](assistant.py) | P5: cite-only assistant, and the validators that check the answers of the API routes |
 | [`api.py`](api.py) | P5: read-only HTTP API on loopback. `App.handle` holds the request logic; `http.server` is a thin adapter around it |
-| `openapi.py` | P5: the OpenAPI 3.1 description, built from the API's own route, mode and error tables. A difference from the validators' key sets stops the server from starting |
+| [`openapi.py`](openapi.py) | P5: the OpenAPI 3.1 description, built from the API's own route, mode and error tables. A difference from the validators' key sets stops the server from starting |
 | [`web/index.html`](web/index.html) | P5: the one static page, served by the API |
 | [`eval/`](eval/README.md) | P4: evaluation of semantic models. Never imported by the engine; only `eval/container/` uses third-party packages |
 | [`deploy/`](deploy/quran-engine.service.example) | An example systemd unit. Not installed anywhere |

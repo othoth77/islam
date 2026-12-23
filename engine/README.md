@@ -27,10 +27,10 @@ tree on top of it; P4 was an evaluation only. No version of the engine has been 
 - P2/P3 (separate modules that only read the index): a golden query set cross-checked independently
   against the XML, an optional **heuristic** clitic mode (every response marked `"heuristic": true`), and
   reproducible statistics carrying the index `content_sha256`.
-- `engine/spelling.py`: optional derived modern-spelling mode, separate from `search.MODES`; see `SPELLING.md`. Its rules were made
+- [`spelling.py`](spelling.py): optional derived modern-spelling mode, separate from `search.MODES`, also `mode=modern` of the API; see [`SPELLING.md`](SPELLING.md). Its rules were made
   by an AI agent and no linguist has reviewed them.
-- `engine/rank.py`: ranked any-word search, separate from `search.MODES`; a score is lexical closeness, not relevance.
-- `engine/provenance.py`: source evidence for an ayah, compared with the pinned XML.
+- [`rank.py`](rank.py): ranked any-word search, separate from `search.MODES`, also `mode=ranked` of the API; a score is lexical closeness, not relevance.
+- [`provenance.py`](provenance.py): source evidence for an ayah, compared with the pinned XML.
 - Local API routes for the surah list, a surah or a range of it, and checked counts, with an OpenAPI 3.1 description.
 - P5: a read-only HTTP API on `127.0.0.1` with one static page, and a cite-only assistant that returns ayat and
   never writes about them. It is not meant for public exposure: see [API.md](API.md#security).
@@ -59,8 +59,8 @@ python3 -m engine.assistant "البقرة 255"  # cite-only assistant, JSON (P5)
 |---|---|
 | [USER_GUIDE.ar.md](USER_GUIDE.ar.md) | For users, in Arabic: install, search, read a result, common mistakes |
 | [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) | Repo and module map, adding a mode, route or golden query, checks, what may never change |
-| `SPELLING.md` | Modern-spelling mode: contract, rules, measured over-matching, limits |
-| `PROVENANCE.md` | Source evidence: where an ayah comes from and whether every copy agrees with the pinned XML |
+| [`SPELLING.md`](SPELLING.md) | Modern-spelling mode: contract, rules, measured over-matching, limits |
+| [`PROVENANCE.md`](PROVENANCE.md) | Source evidence: where an ayah comes from and whether every copy agrees with the pinned XML |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, data flow, schema, interfaces, integration points |
 | [DATA_SOURCES.md](DATA_SOURCES.md) | Every input, its licence, version and sha256; excluded sources |
 | [BUILD.md](BUILD.md) | Building, reproducibility, the index lock |

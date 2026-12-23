@@ -146,7 +146,7 @@ the normalisation, the stop words and the level rule with the search, so it cann
 
 Measured on 2026-12-23 with `python3 -m engine.eval.compare` (nothing was tuned on these sets; the metric
 functions are those of [`eval/evaluate.py`](eval/evaluate.py), checked by hand-computed cases in
-`tests/test_engine_eval_metrics.py`, where the baselines also reproduce the public numbers recorded on 2026-12-20).
+[`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py), where the baselines also reproduce the public numbers recorded on 2026-12-20).
 Intervals: 95 % paired bootstrap, 2,000 resamples, seed 20261223, difference ranked - other.
 
 | Set | n | System | Hit@1 | Hit@5 | Hit@10 | MRR@10 | nDCG@10 |
@@ -195,7 +195,7 @@ Categories: dagger-alef 23, ambiguous-pair 18, phrase 12, negative 9, alef-omitt
 waw-for-alef 5, letter-count 5, ya-for-alef 4, small-letters 4, hamza-madda 4, hamza-seat 4, open-teh 4.
 
 **Matcher rules** (`modern_word_regex`, `modern_hits` in the test file). No engine module is used, and the set was
-made without reading `engine/spelling.py`. The verbatim word is read with its vowels; it must match as a whole, so
+made without reading [`spelling.py`](spelling.py). The verbatim word is read with its vowels; it must match as a whole, so
 an attached particle, article or suffix is another word:
 
 - ا = ا or ٱ, a dagger alef, و directly followed by a dagger alef, or (not at the end) ى directly followed by one;

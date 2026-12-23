@@ -4,7 +4,7 @@
     python3 -m engine.api                      # http://127.0.0.1:8723/  (loopback only)
     python3 -m engine.api --port 0             # any free port
     python3 -m engine.api --host 0.0.0.0       # REFUSED: not a loopback address
-    python3 -m engine.api --host 0.0.0.0 --allow-remote   # only after an independent security review
+    python3 -m engine.api --host 0.0.0.0 --allow-remote --allowed-host NAME   # only after a security review
 
 Routes (GET only; every other method gets 405):
     /                       static page (engine/web/index.html)
@@ -53,9 +53,9 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import DEFAULT_INDEX, ROOT, SURAH_COUNT, __version__  # noqa: E402
-from . import assistant, openapi, stats  # noqa: E402
-from .normalize import exact_form  # noqa: E402
-from .search import DERIVED_NOTICE, SearchError, get_ayah, open_index, search  # noqa: E402
+from . import assistant, openapi, rank, spelling, stats  # noqa: E402
+from .normalize import exact_form, query_words  # noqa: E402
+from .search import DERIVED_NOTICE, SearchError, _plan, get_ayah, open_index, search  # noqa: E402
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8723
@@ -73,6 +73,7 @@ EXACT_MIN_LETTERS = 2        # exact mode: base letters required after removing 
 EXACT_MAX_CANDIDATES = 1000  # exact mode: refuse queries whose substring occurs in more ayat (cost bound)
 EXPENSIVE_SLOTS = 2          # concurrent /search and /assistant requests; more wait up to EXPENSIVE_WAIT
 EXPENSIVE_WAIT = 2.0         # seconds, then 503
+STATS_WAIT = 5.0             # seconds a first /stats request waits for another one's computation, then 503
 DEADLINE = 10.0              # seconds: total lifetime of one connection (headers, handling, response)
 READ_TIMEOUT = 5.0           # seconds: one socket read
 MAX_CONNECTIONS = 32         # concurrent connections (handler threads); more get 503 at once
@@ -116,6 +117,8 @@ ERRORS: dict[str, tuple[tuple[int, ...], str]] = {
     "empty": ((400,), "q is missing or blank"),
     "too_long": ((400,), "q is longer than allowed"),
     "query_too_short": ((400,), "exact mode: too few letters"),
+    "no_searchable_word": ((400,), "q has no word left after normalisation, in any mode but exact"),
+    "too_many_words": ((400,), "ranked or modern mode: more words than the mode accepts"),
     "query_too_common": ((400,), "exact mode: the text occurs in too many ayat"),
     "cross_site": ((403,), "a browser request from another site, or from another origin (port) of this one"),
     "not_found": ((404,), "no such route, surah or ayah"),
@@ -198,7 +201,8 @@ class SearchMode(NamedTuple):
 
     A mode of engine.search leaves ``validate`` None and is checked by assistant.validate_search. An optional mode
     lives in its own module and names its own closed validator, which gets the response as ``run`` returned it, and
-    describes the fields it adds or changes (JSON schemas) for /openapi.json."""
+    names every field it adds or changes, with its JSON schema: /openapi.json shows them, and a response with any
+    other field is withheld (assistant.validate_optional_mode)."""
     about: str
     run: Callable[[object, str, int, int], dict]             # (con, query, limit, offset)
     check: Callable[[str], None] | None = None               # refuse a query before it takes a search slot
@@ -206,11 +210,37 @@ class SearchMode(NamedTuple):
     schema: Mapping[str, dict] = {}                          # top-level fields
     result_schema: Mapping[str, dict] = {}                   # fields of each result
     match_schema: Mapping[str, dict] = {}                    # fields of each match
+    prepare: Callable[[object, object], None] | None = None  # (con, src) at start-up: build what the first call needs
 
 
 def _check_exact(q: str) -> None:
     if sum(1 for c in exact_form(q)[0] if c.isalpha() and not unicodedata.combining(c)) < EXACT_MIN_LETTERS:
         raise ApiError("query_too_short", f"exact mode needs at least {EXACT_MIN_LETTERS} letters")
+
+
+def _check_words(q: str) -> None:
+    if not _plan(q, "word"):
+        raise ApiError("no_searchable_word", "query has no searchable letters after normalisation")
+
+
+def _check_modern(q: str) -> None:
+    _check_words(q)
+    if max(len(q.split()), len(query_words(q, "loose"))) > spelling.MAX_WORDS:
+        raise ApiError("too_many_words", f"modern mode takes at most {spelling.MAX_WORDS} words")
+
+
+def _check_ranked(q: str) -> None:
+    _check_words(q)
+    if len(set(_plan(q, "word"))) > rank.MAX_WORDS:  # counts ignored words too, so rank_search never refuses later
+        raise ApiError("too_many_words", f"ranked mode takes at most {rank.MAX_WORDS} different words")
+
+
+def _prepare_modern(con, src) -> None:
+    """Build both word tables (the index's and the verified text's), and check one real answer with them."""
+    q = "\u0627\u0644\u0635\u0644\u0627\u0629"  # a word only the spelling rules find
+    res = spelling.spelling_search(con, q, 1, 0)
+    if not res["results"] or spelling.validate_spelling(src, res, q, False, 1, 0):
+        raise SearchError("modern mode does not agree with the verified text")
 
 
 def _run_exact(con, q: str, limit: int, offset: int) -> dict:
@@ -224,10 +254,23 @@ def _run_exact(con, q: str, limit: int, offset: int) -> dict:
 
 # A new mode is one entry here (see "Adding a search mode" in engine/API.md).
 SEARCH_MODES: dict[str, SearchMode] = {
-    "word": SearchMode("ayat containing every word", lambda con, q, n, o: search(con, q, "word", n, o)),
-    "phrase": SearchMode("the words next to each other, in order", lambda con, q, n, o: search(con, q, "phrase", n, o)),
-    "prefix": SearchMode("words starting with each query word", lambda con, q, n, o: search(con, q, "prefix", n, o)),
+    "word": SearchMode("ayat containing every word", lambda con, q, n, o: search(con, q, "word", n, o),
+                       _check_words),
+    "phrase": SearchMode("the words next to each other, in order", lambda con, q, n, o: search(con, q, "phrase", n, o),
+                         _check_words),
+    "prefix": SearchMode("words starting with each query word", lambda con, q, n, o: search(con, q, "prefix", n, o),
+                         _check_words),
     "exact": SearchMode("the text as typed, marks included", _run_exact, _check_exact),
+    "ranked": SearchMode(
+        "ayat with any of the words, by lexical closeness (not relevance)",
+        lambda con, q, n, o: rank.rank_search(con, q, n, o), _check_ranked,
+        lambda src, p, q, n, o: rank.validate_rank(src, p, q, n, o),
+        **openapi.RANKED, prepare=lambda con, src: rank.prepare_validation(src)),
+    "modern": SearchMode(
+        "every word, also in modern spelling, by rules an AI agent wrote and no linguist has reviewed",
+        lambda con, q, n, o: spelling.spelling_search(con, q, n, o), _check_modern,
+        lambda src, p, q, n, o: spelling.validate_spelling(src, p, q, False, n, o),
+        **openapi.MODERN, prepare=_prepare_modern),
 }
 
 
@@ -253,7 +296,7 @@ ROUTES = (
         Param("mode", "choice", "how to match", "word", choices=SEARCH_MODES),
         Param("limit", "integer", "most results to return", 20, 1, MAX_LIMIT),
         Param("offset", "integer", "results to skip", 0, 0, MAX_OFFSET)),
-        errors=("query_too_short", "query_too_common", *_TEXT_ERRORS)),
+        errors=("query_too_short", "query_too_common", "no_searchable_word", "too_many_words", *_TEXT_ERRORS)),
     Route("/assistant", r"/assistant", "_assistant", "Cite-only assistant: verbatim ayat for a question", "Answer", (
         Param("q", "text", "references and words", hi=assistant.MAX_QUESTION),
         Param("limit", "integer", "most ayat to return", assistant.DEFAULT_LIMIT, 1, assistant.MAX_LIMIT)),
@@ -301,11 +344,18 @@ class App:
         # are not shared across the server's per-request threads.
         # The file is pinned by identity: requests are refused (503) if it is replaced or modified later,
         # so derived data (tokens, FTS) cannot be swapped under the verified start-up copy.
-        before = self._identity()
+        try:
+            before = self._identity()
+        except FileNotFoundError:  # the same words as open_index, instead of a bare "[Errno 2]"
+            raise SearchError(f"index not found: {self.index} (run: python3 -m engine.build_index)") from None
         con = open_index(self.index, verify="full")
         try:
             self.verified = assistant.VerifiedText(con)
             self.tanzil_notice = self.verified.tanzil_notice
+            # Word tables of the optional modes (about 1.5 s): built here, before any request can race for them.
+            for mode in SEARCH_MODES.values():
+                if mode.prepare:
+                    mode.prepare(con, self.verified)
         finally:
             con.close()
         if self._identity() != before:
@@ -473,7 +523,10 @@ class App:
     def _search(self, q: str, mode: str, limit: int, offset: int):
         m = SEARCH_MODES[mode]
         if m.check:
-            m.check(q)
+            try:
+                m.check(q)
+            except SearchError as e:
+                raise ApiError("bad_query", str(e)) from None
 
         def run(con):
             res = m.run(con, q, limit, offset)
@@ -486,7 +539,8 @@ class App:
         if m.validate is None:
             return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset))
         return self._emit(payload, lambda v, p: assistant.validate_optional_mode(
-            v, p, mode, limit, lambda src, own: m.validate(src, own, q, limit, offset)))
+            v, p, q, mode, limit, offset, (m.schema, m.result_schema, m.match_schema),
+            lambda src, own: m.validate(src, own, q, limit, offset)))
 
     def _ayah(self, s: int, a: int):
         def run(con):
@@ -536,12 +590,14 @@ class App:
                     "revelation": full["revelation"],
                     "surahs": [{k: x[k] for k in assistant.STATS_SURAH_KEYS} for x in full["surahs"]]}
 
-        def once():
-            with self.stats_lock:
+        if self.stats is None:  # the lock before the slot: requests that only wait do not keep a search out
+            if not self.stats_lock.acquire(timeout=STATS_WAIT):
+                raise ApiError("busy", "the counts are being computed; retry")
+            try:
                 if self.stats is None:
-                    self.stats = self._with_index(run)
-        if self.stats is None:
-            self._expensive(once)
+                    self.stats = self._expensive(lambda: self._with_index(run))
+            finally:
+                self.stats_lock.release()
         self._check_pinned()
         return self._emit(dict(self.stats), assistant.validate_stats)
 
