@@ -4,9 +4,10 @@ This repository is **multi-licensed**. Each file is governed by the licence of t
 
 | Content | Paths | Licence | Conditions |
 |---|---|---|---|
-| Quran text (Hafs, Uthmani) and metadata | `quran/surahs/`, `quran/quran-full.md`, `quran/metadata/` | Tanzil Project, **Creative Commons Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil copyright block (embedded in every file and checked byte-for-byte). |
+| Quran text (Hafs, Uthmani) | `quran/surahs/`, `quran/quran-full.md`, `quran/metadata/source/tanzil-quran-uthmani-v1.1.xml` | Tanzil Project, **Creative Commons Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil copyright block (embedded in every file that holds the text and checked byte-for-byte). |
+| Quran metadata (surah names, order, divisions; no ayah text) | `quran/metadata/source/tanzil-quran-data-v1.0.xml` and the files generated from it: `quran/metadata/surahs.json`, `quran/metadata/structure.json`, `quran/surahs/README.md` | Tanzil Quran Metadata v1.0, (C) 2008-2009 Tanzil.info. The file states `license="cc-by"` and no version number | Name Tanzil as the source, with a link to https://tanzil.net. The source file is kept unchanged; the generated files hold the same data in another layout. |
 | Classical texts from OpenITI (none published at present; see below) | `hadith/`, `tafsir/`, `fiqh/*/<work>/`, `aqeedah/texts/`, `seerah/`, `islamic-history/`, `scholars/` (work folders) | **CC BY-NC-SA 4.0** (OpenITI's licence; see below for its limits) ([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/)) | Attribution to OpenITI (citation below), **non-commercial use only**, adaptations must be shared under the same licence. |
-| Project-written pages (overviews, READMEs, manifests, audits) | `aqeedah/*.md`, `quran/riwayat/`, section `README.md` files, `audits/`, top-level docs | **CC BY-SA 4.0** | Attribution, share-alike. |
+| Project-written pages (overviews, READMEs, manifests, audits) | `aqeedah/*.md`, `quran/riwayat/`, section `README.md` files, `audits/`, top-level docs | **CC BY-SA 4.0**; **not CC BY-SA:** the quotations these pages contain | Attribution, share-alike. The pages quote words and short phrases of the Quran text (Tanzil terms above), and the reports in `audits/2026-12-19/` quote headings, title and edition lines, colophons and short phrases of the quarantined OpenITI files as evidence (longest continuous match measured on 2026-12-23: 16 words). Quotations are not project-written text. |
 | Scripts, tests and workflows | `scripts/`, `tests/`, `.github/` | **MIT**; **not MIT:** Quran text quoted in the tests (Tanzil Project, **CC BY 3.0**, with Tanzil terms of use) | See below. `tests/` holds isolated words and short phrases of the Quran text. |
 | Quran Research Engine (code and its documentation) | `engine/` | **MIT** ([engine/LICENSE](engine/LICENSE)), no GPL exceptions; **not MIT:** Quran text quoted in these files (Tanzil Project, **CC BY 3.0**, with Tanzil terms of use) | No third-party code is included. The engine itself uses the standard library only; the optional evaluation container (`engine/eval/container/`) installs third-party packages that are not committed. The third-party data is Quran text from Tanzil Uthmani v1.1 (https://tanzil.net), under the Tanzil terms above: 72 short quotes in `engine/eval/questions_public.json`, copied verbatim (changing them is not allowed), and isolated words and short phrases in the engine's documentation, code comments and golden files, some of them with the vowel marks in another Unicode order. The Quran text the engine copies into its derived index (`build/`, not committed) stays under the Tanzil licence above: verbatim only. Components and inputs are listed in [engine/DATA_SOURCES.md](engine/DATA_SOURCES.md). |
 
@@ -32,7 +33,8 @@ annotation process." ([openiti.org/documentation](https://openiti.org/documentat
 
 **What this repository does about it** (see [QUALITY_POLICY.md](QUALITY_POLICY.md) §2):
 
-* **No OpenITI text is published at present.** By the owner's decision of 2026-12-19 every classical work is
+* **No OpenITI work is published in the tree that holds this file**, in whole or in part; only the short evidence
+  quotations named in the table above remain. By the owner's decision of 2026-12-19 every classical work is
   temporarily quarantined until a legal review of the rights chain is done. Their entries, pinned upstream URLs,
   sha256 values and the audit evidence are kept in [sources/source-register.json](sources/source-register.json)
   and [audits/2026-12-19/](audits/2026-12-19/README.md).
@@ -50,7 +52,7 @@ annotation process." ([openiti.org/documentation](https://openiti.org/documentat
 **Non-commercial.** Everything taken from OpenITI may be used for non-commercial purposes only.
 
 **Quran (Tanzil).** Tanzil's licence is explicit: CC BY 3.0, verbatim copies only, keep the copyright block,
-link to tanzil.net. Every derived file carries the complete block (checked byte-for-byte) and a visible link.
+link to tanzil.net. Every generated file that holds the text carries the complete block (checked byte-for-byte) and a visible link.
 
 ## MIT License (scripts, workflows and `engine/`)
 
