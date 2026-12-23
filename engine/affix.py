@@ -120,6 +120,7 @@ def affix_search(con: sqlite3.Connection, query: str, limit: int | None = None, 
     The level is chosen per query word as in word mode: a word with a hamza is matched hamza-preserving
     (strict forms), a word without hamza hamza-insensitive (loose forms).
     """
+    _search.check_page(limit, offset)
     query = query.strip()
     if not query:
         raise _search.SearchError("empty query")

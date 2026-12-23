@@ -61,6 +61,13 @@ class SearchModeTests(unittest.TestCase):
                 levels = [lv for _, lv in search._plan(e["query"], e["mode"])]
                 self.assertEqual(levels, e["word_levels"], e["query"])
 
+    def test_every_mode_refuses_the_same_limits_and_offsets(self):
+        for run in (search.search, affix.affix_search, spelling.spelling_search):
+            for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -3}):
+                with self.subTest(run=run.__name__, **kw), self.assertRaises(search.SearchError):
+                    run(self.con, "رحمة", **kw)
+            self.assertEqual(run(self.con, "رحمة", limit=0)["results"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

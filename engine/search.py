@@ -157,6 +157,12 @@ def _q(w: str) -> str:
     return '"' + w.replace('"', '""') + '"'
 
 
+def check_page(limit: int | None, offset: int) -> None:
+    """Raise SearchError for a limit or offset outside the range every mode accepts."""
+    if offset < 0 or (limit is not None and not 0 <= limit <= LIMIT_MAX):
+        raise SearchError(f"offset must be >= 0 and limit between 0 and {LIMIT_MAX}")
+
+
 def query_parts(query: str) -> list[str]:
     """The typed words of a query, in NFD with their marks.
 
@@ -246,8 +252,7 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
     """
     if mode not in MODES:
         raise SearchError(f"unknown mode {mode!r}; use one of {', '.join(MODES)}")
-    if offset < 0 or (limit is not None and not 0 <= limit <= LIMIT_MAX):
-        raise SearchError(f"offset must be >= 0 and limit between 0 and {LIMIT_MAX}")
+    check_page(limit, offset)
     query = query.strip()
     if not query:
         raise SearchError("empty query")
