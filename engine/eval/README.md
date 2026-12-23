@@ -35,7 +35,8 @@ Scratch area: `/var/tmp/islam-p4/` (models, wheels, venv, data, work, outputs). 
 
 ```bash
 S=/var/tmp/islam-p4; [ -e $S ] || [ -L $S ] || mkdir -m 700 $S
-[ ! -L $S ] && [ -d $S ] && [ -O $S ] || { echo "refusing $S"; exit 4; }   # not a symlink, owned by you
+# not a symlink, owned by you, not writable by group or others (if it is: check its content, then chmod go-w $S)
+[ ! -L $S ] && [ -d $S ] && [ -O $S ] && [ -z "$(find $S -maxdepth 0 -perm /022)" ] || { echo "refusing $S"; exit 4; }
 mkdir -p $S/{data,models,venv,wheels,harness,work,out,logs}
 python3 -m engine.build_index                                     # build/quran-index.sqlite
 

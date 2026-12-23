@@ -7,11 +7,16 @@
 set -euo pipefail
 J=${1:-$(dirname "$(readlink -f "$0")")/models.json}
 B=/var/tmp/islam-p4; M=$B/models
-# The area is in a world-writable directory: refuse a symbolic link or another user's directory.
 [ -e "$B" ] || [ -L "$B" ] || mkdir -m 700 "$B"
+# The area is in a world-writable directory: refuse a symbolic link, another user's directory, and one that
+# group or others can write to. Its mode is reported, never changed here.
 if [ -L "$B" ] || [ ! -d "$B" ] || [ ! -O "$B" ]; then
   echo "refusing $B: missing, a symbolic link, or not owned by the current user" >&2; exit 4
 fi
+if [ -n "$(find "$B" -maxdepth 0 -perm /022)" ]; then
+  echo "refusing $B: group or others can write to it. Check its content, then run: chmod go-w $B" >&2; exit 4
+fi
+# end of the guard
 python3 -I - "$J" <<'PY' | while IFS=$'\t' read -r repo rev file size sum; do
 import json, re, sys
 for m in json.load(open(sys.argv[1], encoding="utf-8"))["models"]:
