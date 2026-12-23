@@ -9,22 +9,27 @@
 <style>
 body{font-family:system-ui,sans-serif;max-width:52rem;margin:1rem auto;padding:0 1rem;line-height:1.6;color:#111;background:#fff}
 form{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+form{align-items:center}
 input[type=text]{flex:1 1 16rem;font-size:1.1rem;padding:.4rem}
-select,button{font-size:1rem;padding:.4rem}
+select,button,input[type=number]{font-size:1rem;padding:.4rem;max-width:100%}
+h1{font-size:1.6rem}h2{font-size:1.15rem;margin:1rem 0 .25rem}
+:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
 .item{border:1px solid #ccc;border-radius:6px;margin:.75rem 0;padding:.5rem .75rem}
 .ref{font-weight:bold;direction:ltr;unicode-bidi:isolate}
-.quran{font-family:"KFGQPC HAFS Uthmanic Script","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Arabic Typesetting",serif;font-size:1.5rem;line-height:2.4;background:#fbf8ef;border-right:4px solid #8a6d1f;padding:.4rem .6rem;margin:.4rem 0}
+.quran{font-family:"KFGQPC HAFS Uthmanic Script","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Arabic Typesetting",sans-serif;font-size:1.5rem;line-height:2.4;background:#fbf8ef;border-right:4px solid #8a6d1f;padding:.4rem .6rem;margin:.4rem 0}
 .quran mark{background:#f3e3a5}
 .derived{font-size:.85rem;color:#444;background:#f2f4f7;border-right:4px solid #7a8699;padding:.3rem .6rem;direction:ltr;text-align:left;white-space:pre-wrap;font-family:ui-monospace,monospace}
 .note{font-size:.85rem;color:#555}
 .err{color:#a00}
+.legal{white-space:pre-wrap;overflow-x:auto}
 </style>
 </head>
 <body>
 <main>
 <h1>البحث في القرآن الكريم</h1>
 <p class="note">النصوص المعروضة في الإطار الذهبي حرفية من المصدر المعتمد. الإطار الرمادي بيانات بحث مشتقة (أعداد، مواضع المطابقة، طريقة الاسترجاع) وليست من نص القرآن. لا يقدّم هذا الموقع تفسيرًا ولا ترجمة ولا شرحًا. إذا ظهرت مربعات مكان بعض الحروف أو العلامات فالخط المثبَّت على جهازك لا يدعمها، أما النص المُرسَل فكامل.</p>
-<form id="f">
+<h2 id="h-search">بحث</h2>
+<form id="f" aria-labelledby="h-search">
 <input type="text" id="q" aria-label="نص البحث" maxlength="200" required placeholder="كلمة، عبارة، 2:255، البقرة 255" autocomplete="off">
 <select id="mode" aria-label="طريقة البحث">
 <option value="assistant">استشهاد (مراجع + كلمات)</option>
@@ -35,7 +40,17 @@ select,button{font-size:1rem;padding:.4rem}
 </select>
 <button type="submit">بحث</button>
 </form>
-<div id="status" class="note" aria-live="polite"></div>
+<h2 id="h-browse">تصفّح سورة</h2>
+<form id="b" aria-labelledby="h-browse">
+<label for="surah">السورة</label>
+<select id="surah" required></select>
+<label for="from">من الآية</label>
+<input type="number" id="from" min="1" max="286" inputmode="numeric">
+<label for="to">إلى الآية</label>
+<input type="number" id="to" min="1" max="286" inputmode="numeric">
+<button type="submit">عرض</button>
+</form>
+<div id="status" class="note" role="status" aria-live="polite"></div>
 <div id="out"></div>
 <p class="note">نص القرآن: Tanzil Quran Text (Uthmani, Version 1.1)، © 2007-2026 Tanzil Project، رخصة CC BY 3.0، نسخ حرفية فقط — <a href="https://tanzil.net" rel="noopener noreferrer">tanzil.net</a></p>
 </main>
@@ -61,51 +76,94 @@ function verbatim(text, matches) {
   box.append(chars.slice(pos).join(""));
   return box;
 }
-function card(q, derivedInfo, matches) {
-  const d = el("div", "item");
-  d.append(el("span", "ref", q.ref), " ", el("span", "", q.surah_name_ar || ""));
+function english(cls, text) {
+  const e = el("p", cls, text);
+  e.lang = "en"; e.dir = "ltr";
+  return e;
+}
+function card(q, name, derivedInfo, matches) {
+  const d = el("article", "item");
+  d.setAttribute("aria-label", name + " " + q.ref);
+  d.append(el("span", "ref", q.ref), " ", el("span", "", name));
   d.append(verbatim(q.text_original, matches));
-  d.append(el("div", "derived", "derived: " + JSON.stringify(derivedInfo) + "\nsha256: " + q.text_sha256));
+  d.append(el("div", "note", "المصدر: Tanzil Uthmani 1.1 — سورة " + name + "، الآية " + q.ayah));
+  d.append(el("div", "derived", (derivedInfo ? "derived: " + JSON.stringify(derivedInfo) + "\n" : "") +
+    "sha256: " + q.text_sha256));
   return d;
 }
-let last = 0;  // number of the newest search: an answer to an older one is dropped, never mixed in
-async function run(ev) {
-  ev.preventDefault();
+let last = 0;  // number of the newest request: an answer to an older one is dropped, never mixed in
+async function load(url, show) {
   const mine = ++last;
-  const q = $("q").value.trim(), mode = $("mode").value, out = $("out");
-  out.replaceChildren();
-  if (!q) return;
-  const url = mode === "assistant"
-    ? "/assistant?" + new URLSearchParams({q: q})
-    : "/search?" + new URLSearchParams({q: q, mode: mode, limit: "50"});
+  $("out").replaceChildren();
   $("status").textContent = "…";
   try {
     const r = await fetch(url, {headers: {"Accept": "application/json"}});
     const data = await r.json();
     if (mine !== last) return;
-    if (!r.ok) { $("status").replaceChildren(el("span", "err", data.error ? data.error.message : "error")); return; }
-    if (mode === "assistant") {
-      const dv = data.derived;
-      $("status").textContent = "derived: " + JSON.stringify({returned: dv.returned, method: dv.retrieval_method,
-        words: dv.query_words_norm, ignored: dv.ignored_words, not_found: dv.references_not_found, truncated: dv.truncated});
-      data.quran.forEach((item, i) => {
-        const c = dv.citations[i];
-        out.append(card(item, {retrieved_by: c.retrieved_by, words: c.matched_words_norm}, c.matches));
-      });
-      const policy = el("p", "note", data.policy);
-      policy.lang = "en"; policy.dir = "ltr";
-      out.append(policy);
-    } else {
-      $("status").textContent = "derived: " + JSON.stringify({total_ayat: data.total_ayat, query_norm: data.query_norm,
-        mode: data.mode, shown: data.results.length});
-      for (const item of data.results) out.append(card(item, {matches: item.matches.length}, item.matches));
-    }
+    if (r.ok) show(data, $("out"));
+    else $("status").replaceChildren(english("err", data.error ? data.error.message : "error"));
   } catch (e) {
     if (mine !== last) return;
-    $("status").replaceChildren(el("span", "err", "request failed"));
+    $("status").replaceChildren(english("err", "request failed"));
   }
 }
-$("f").addEventListener("submit", run);
+function showAnswer(data, out) {
+  const dv = data.derived;
+  $("status").textContent = "derived: " + JSON.stringify({returned: dv.returned, method: dv.retrieval_method,
+    words: dv.query_words_norm, ignored: dv.ignored_words, not_found: dv.references_not_found, truncated: dv.truncated});
+  data.quran.forEach((item, i) => {
+    const c = dv.citations[i];
+    out.append(card(item, item.surah_name_ar, {retrieved_by: c.retrieved_by, words: c.matched_words_norm}, c.matches));
+  });
+  out.append(english("note", data.policy));
+}
+function showSearch(data, out) {
+  $("status").textContent = "derived: " + JSON.stringify({total_ayat: data.total_ayat, query_norm: data.query_norm,
+    mode: data.mode, shown: data.results.length});
+  for (const item of data.results) {
+    out.append(card(item, item.surah_name_ar, {matches: item.matches.length}, item.matches));
+  }
+}
+function showSurah(data, out) {
+  const s = data.surah;
+  $("status").textContent = "سورة " + s.name_ar + ": المعروض " + data.ayat.length + " من " + s.ayah_count;
+  if (s.bismillah_original && data.ayat[0].ayah === 1) {
+    out.append(el("div", "note", "البسملة كما وردت في المصدر قبل الآية الأولى:"), verbatim(s.bismillah_original));
+  }
+  for (const item of data.ayat) out.append(card(item, s.name_ar));
+  out.append(english("note legal", data.tanzil_notice));
+}
+$("f").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const q = $("q").value.trim(), mode = $("mode").value;
+  if (!q) return;
+  if (mode === "assistant") load("/assistant?" + new URLSearchParams({q: q}), showAnswer);
+  else load("/search?" + new URLSearchParams({q: q, mode: mode, limit: "50"}), showSearch);
+});
+$("b").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const range = new URLSearchParams();
+  for (const k of ["from", "to"]) if ($(k).value) range.set(k, String(Number($(k).value)));
+  load("/surah/" + $("surah").value + (range.size ? "?" + range : ""), showSurah);
+});
+$("surah").addEventListener("change", () => {
+  for (const k of ["from", "to"]) { $(k).value = ""; $(k).max = $("surah").selectedOptions[0].dataset.ayat; }
+});
+(async () => {  // the surah list, once
+  try {
+    const r = await fetch("/surahs", {headers: {"Accept": "application/json"}});
+    for (const s of (await r.json()).surahs) {
+      const o = el("option", "", s.number + " — " + s.name_ar + " (" + s.ayah_count + ")");
+      o.value = s.number;
+      o.dataset.ayat = s.ayah_count;
+      $("surah").append(o);
+    }
+    $("surah").dispatchEvent(new Event("change"));
+  } catch (e) {
+    $("surah").append(el("option", "", "تعذّر تحميل قائمة السور"));
+    $("b").querySelector("button").disabled = true;
+  }
+})();
 </script>
 </body>
 </html>

@@ -34,14 +34,19 @@ import json
 import re
 import sqlite3
 import sys
+from collections.abc import Callable
+from functools import cached_property
 from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "engine"
 
-from .normalize import exact_form, level_of, normalize, query_words  # noqa: E402
-from .search import DERIVED_NOTICE, LEVEL_NAME, MODES, SearchError, _plan, open_index, search  # noqa: E402
+from . import INDEX_SCHEMA_VERSION, QURAN_XML_SHA256, __version__  # noqa: E402
+from .normalize import NORMALIZATION_VERSION, exact_form, level_of, normalize, query_words  # noqa: E402
+from .search import (DERIVED_NOTICE, LEVEL_NAME, MODES, SearchError, _lock, _plan, open_index,  # noqa: E402
+                     search)  # noqa: E402
+from .stats import DEFINITIONS, LETTER_RE, STATS_VERSION, count_letters  # noqa: E402
 
 TANZIL_ATTRIBUTION = ("Quran text: Tanzil Quran Text (Uthmani, Version 1.1), Copyright (C) 2007-2026 Tanzil Project, "
                       "licensed under Creative Commons Attribution 3.0, verbatim copies only, https://tanzil.net")
@@ -250,6 +255,21 @@ SEARCH_RESULT_KEYS = frozenset({"ref", "surah", "ayah", "surah_name_ar", "text_o
 SURAH_KEYS = ("number", "name_ar", "name_translit", "name_en", "revelation", "revelation_order", "ayah_count",
               "bismillah_original")
 SURAH_AYAH_KEYS = frozenset({"ref", "surah", "ayah", "text_original", "text_sha256"})
+SURAH_LIST_KEYS = tuple(k for k in SURAH_KEYS if k != "bismillah_original")  # /surahs carries no Quran text
+METADATA_SOURCE = ("Surah metadata: Tanzil Quran Metadata v1.0, Copyright (C) 2008-2009 Tanzil.info, license cc-by as "
+                   "stated in the file, https://tanzil.net. Meccan/Medinan and the revelation order are Tanzil's "
+                   "classification, not a finding of this project.")
+HEALTH_KEYS = frozenset({"status", "engine_version", "read_only", "index", "tanzil_notice", "notice", "attribution"})
+HEALTH_INDEX_KEYS = frozenset({"surahs", "ayat", "source_sha256", "schema_version", "normalization_version",
+                               "verified_at_startup"})
+STATS_KEYS = frozenset({"stats_version", "engine_version", "index", "definitions", "totals", "revelation", "surahs",
+                        "notice", "attribution"})
+STATS_INDEX_KEYS = ("content_sha256", "source_sha256", "metadata_sha256", "schema_version", "normalization_version")
+STATS_COUNTS = ("ayat", "words", "marks", "letters")
+STATS_TOTALS = ("surahs", "ayat", "words", "marks", "tokens", "letters")
+STATS_SURAH_KEYS = ("number", "name_ar", "name_translit", "revelation", "revelation_order", *STATS_COUNTS)
+# /stats leaves out the word-form frequencies: their definition goes with them
+STATS_DEFINITIONS = {k: v for k, v in DEFINITIONS.items() if k != "frequency"}
 
 
 class VerifiedText:
@@ -268,16 +288,42 @@ class VerifiedText:
         self.surahs = {row[0]: dict(zip(SURAH_KEYS, row)) for row in con.execute(
             f"SELECT {', '.join(SURAH_KEYS)} FROM surah")}  # noqa: S608 (fixed names)
         self.bismillah = {n: r["bismillah_original"] for n, r in self.surahs.items()}
-        row = con.execute("SELECT value FROM meta WHERE key = 'tanzil_notice'").fetchone()
-        self.tanzil_notice = row[0] if row else None  # Tanzil's full copyright block, served with whole surahs
+        self.meta = dict(con.execute("SELECT key, value FROM meta"))
+        self.tanzil_notice = self.meta.get("tanzil_notice")  # Tanzil's full copyright block, served with surahs
         self.names = {n: (r["name_ar"], r["ayah_count"]) for n, r in self.surahs.items()}
 
     def ayah(self, s: int, a: int) -> tuple[str, str] | None:
         return self.ayat.get((s, a))
 
+    @cached_property
+    def counts(self) -> dict[int, dict[str, int]]:
+        """Per surah: ayat, words, marks and letters, counted from the verified texts and not from the token table
+        engine.stats reads: a word is a space-separated token with at least one letter, a mark one without."""
+        out = {n: dict.fromkeys(STATS_COUNTS, 0) for n in sorted(self.surahs)}
+        for (s, _), (text, _) in self.ayat.items():
+            c = out[s]
+            c["ayat"] += 1
+            c["letters"] += count_letters(text)
+            for tok in text.split():
+                c["words" if LETTER_RE.search(tok) else "marks"] += 1
+        return out
+
+    @cached_property
+    def pinned_content_sha256(self) -> str:
+        return _lock()["content_sha256"]
+
 
 def _source(src) -> VerifiedText:
     return src if isinstance(src, VerifiedText) else VerifiedText(src)
+
+
+def _same(a: object, b: object) -> bool:
+    """Equal as JSON: unlike ==, True is not 1 and 1.0 is not 1."""
+    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+def _fixed_texts(payload: dict) -> bool:
+    return payload.get("notice") == DERIVED_NOTICE and payload.get("attribution") == TANZIL_ATTRIBUTION
 
 
 def _is_int(v: object) -> bool:
@@ -359,12 +405,18 @@ def _word_levels(plan: list[tuple[str, str]]) -> list[dict]:
 
 
 def _span_matches(form: str, words: list[tuple[str, str]], mode: str, query: str = "") -> bool:
-    """True when a verbatim span is a hit for one of the query words (or the exact query)."""
+    """True when a verbatim span is a hit for one of the query words (or the exact query).
+
+    Every mode is named: an unknown one matches nothing, so it cannot pass as word search."""
+    if mode not in MODES:
+        return False
     if mode == "exact":
         return exact_form(query.strip())[0] in exact_form(form)[0]
     for w, lv in words:
         forms = query_words(form, lv)
-        if (any(f.startswith(w) for f in forms) if mode == "prefix" else w in forms):
+        if mode == "prefix" and any(f.startswith(w) for f in forms):
+            return True
+        if mode in ("word", "phrase") and w in forms:
             return True
     return False
 
@@ -393,11 +445,12 @@ def _check_items(src: VerifiedText, items: object, keys: frozenset, path: str) -
     return errors
 
 
-def validate_answer(con, payload: dict, question: str | None = None) -> list[str]:
+def validate_answer(con, payload: dict, question: str | None = None, limit: int | None = None) -> list[str]:
     """validate_citations plus every value of an assistant answer (see module docstring).
 
     ``question`` is the request's question; when given, ``payload["question"]`` must equal it (stripped).
     All derived fields are recomputed from the question with the same parser and must be equal.
+    ``limit`` is the request's limit; when given, the number of items is checked against it.
     """
     src = _source(con)
     errors = validate_citations(src, payload)
@@ -436,7 +489,7 @@ def validate_answer(con, payload: dict, question: str | None = None) -> list[str
     else:
         levels = _word_levels(plan)
         unique = [x for i, x in enumerate(levels) if x not in levels[:i]]
-        if method not in METHODS or not _is_int(total) or total < 0:
+        if method not in METHODS or not _is_int(total) or not 0 <= total <= len(src.ayat):
             errors.append("answer.derived: retrieval_method or total_ayat_lexical out of range")
         elif derived["word_levels"] != (levels if method == "lexical_all_words" else unique):
             errors.append("answer.derived.word_levels is not what the question produces")
@@ -480,6 +533,20 @@ def validate_answer(con, payload: dict, question: str | None = None) -> list[str
             errors.append(f"{p}: a span does not match any of its words")
         if any(not any(_span_matches(m["form_original"], [pw], "word") for m in matches) for pw in pairs):
             errors.append(f"{p}: a matched word has no span")
+    if errors:
+        return errors
+    # nothing may be missing without truncated saying so
+    n, truncated = len(quran), derived["truncated"]
+    if limit is not None and (n > limit or truncated and n != limit or not truncated and (total or 0) > limit):
+        errors.append("answer: the number of ayat or truncated does not fit the limit")
+    found = [r for r in requested if r not in expect["references_not_found"]]
+    if [q["ref"] for q in quran[:len(found)]] != found[:n] or (n < len(found) and not truncated):
+        errors.append("answer: the ayat asked for by reference are not the first ones")
+    if any("explicit_reference" not in c["retrieved_by"] for c in cites[:len(found)]):
+        errors.append("answer: an ayah asked for by reference is not marked as such")
+    hits = sum(1 for c in cites if method in c["retrieved_by"])
+    if method == "lexical_all_words" and (hits > total or (not truncated and hits != total)):
+        errors.append("answer: the number of lexical hits does not fit total_ayat_lexical")
     return errors
 
 
@@ -491,28 +558,35 @@ def _expected_level(plan: list[tuple[str, str]], mode: str) -> str:
 
 
 def validate_search(con, payload: dict, query: str, mode: str, limit: int, offset: int) -> list[str]:
-    """Closed schema and values of a /search response for the given request parameters."""
+    """Closed schema and values of a /search response for the given request parameters.
+
+    Only for the modes of engine.search; any other mode is refused here and needs a validator of its own
+    (validate_optional_mode). What this does not prove is listed in engine/API.md."""
     src = _source(con)
+    if mode not in MODES:
+        return [f"search: {mode!r} is not a mode of engine.search"]
     errors = validate_citations(src, payload)
     if not isinstance(payload, dict) or set(payload) != SEARCH_KEYS:
         return errors + ["search: keys differ from the closed schema"]
     q = query.strip()
-    plan = _plan(q, mode) if mode in MODES and mode != "exact" else []
+    plan = _plan(q, mode) if mode != "exact" else []
     if payload["query"] != q or payload["mode"] != mode or payload["limit"] != limit or \
             payload["offset"] != offset or not _is_int(payload["limit"]) or not _is_int(payload["offset"]):
         errors.append("search: query, mode, limit or offset differ from the request")
     if payload["query_norm"] != (" ".join(w for w, _ in plan) if plan else None) or \
             payload["word_levels"] != _word_levels(plan) or payload["match_level"] != _expected_level(plan, mode):
         errors.append("search: query_norm, word_levels or match_level are not what the query produces")
-    if payload["notice"] != DERIVED_NOTICE or payload["attribution"] != TANZIL_ATTRIBUTION:
+    if not _fixed_texts(payload):
         errors.append("search: notice or attribution text was altered")
     results = payload["results"]
     errors += _check_items(src, results, SEARCH_RESULT_KEYS, "search.results")
     if errors:
         return errors
     total = payload["total_ayat"]
-    if not _is_int(total) or len(results) > limit or (results and total < offset + len(results)):
-        errors.append("search: total_ayat or result count out of range")
+    if not _is_int(total) or not 0 <= total <= len(src.ayat):
+        errors.append("search: total_ayat is not a possible count")
+    elif len(results) != min(limit, max(0, total - offset)):
+        errors.append("search: the number of results does not fit total_ayat, limit and offset")
     keys = [(r["surah"], r["ayah"]) for r in results]
     if keys != sorted(keys):
         errors.append("search: results are not in mushaf order")
@@ -523,6 +597,32 @@ def validate_search(con, payload: dict, query: str, mode: str, limit: int, offse
         elif any(not _span_matches(m["form_original"], plan, mode, q) for m in ms):
             errors.append(f"search.results[{i}]: a span does not match the query")
     return errors
+
+
+def validate_optional_mode(con, payload: dict, mode: str, limit: int, check: Callable) -> list[str]:
+    """A /search response of a mode that lives in its own module.
+
+    The API adds ``limit``, ``attribution`` and each result's ``surah_name_ar`` to what the module returned. These
+    are checked here; the rest, as the module returned it, goes to its own closed validator ``check(src, payload)``.
+    """
+    src = _source(con)
+    errors = validate_citations(src, payload)
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list) or \
+            not all(isinstance(r, dict) for r in payload["results"]):
+        return errors + ["search: not a search response"]
+    if payload.get("mode") != mode or mode in MODES:
+        errors.append("search: the response is not labelled with the requested optional mode")
+    if not _same(payload.get("limit"), limit) or payload.get("attribution") != TANZIL_ATTRIBUTION:
+        errors.append("search: limit or attribution is not the expected one")
+    for i, r in enumerate(payload["results"]):
+        ref = _ref(r.get("ref"))
+        if ref is None or ref[0] not in src.names or r.get("surah_name_ar") != src.names[ref[0]][0]:
+            errors.append(f"search.results[{i}]: surah_name_ar differs from the index")
+    if errors:
+        return errors
+    own = {k: v for k, v in payload.items() if k not in ("limit", "attribution")}
+    own["results"] = [{k: v for k, v in r.items() if k != "surah_name_ar"} for r in payload["results"]]
+    return list(check(src, own))
 
 
 def validate_ayah(con, payload: dict, surah: int, ayah: int) -> list[str]:
@@ -538,22 +638,79 @@ def validate_ayah(con, payload: dict, surah: int, ayah: int) -> list[str]:
     return errors
 
 
-def validate_surah(con, payload: dict, number: int) -> list[str]:
+def validate_surah(con, payload: dict, number: int, first: int | None = None, last: int | None = None) -> list[str]:
+    """``first`` and ``last`` are the request's from= and to=; with neither, the response is the whole surah and has
+    no ``range``. An open end is the first or last ayah of the surah."""
     src = _source(con)
     errors = validate_citations(src, payload)
-    if not isinstance(payload, dict) or set(payload) != {"surah", "ayat", "tanzil_notice", "notice", "attribution"}:
+    keys = {"surah", "ayat", "tanzil_notice", "notice", "attribution"}
+    ranged = first is not None or last is not None
+    if not isinstance(payload, dict) or set(payload) != (keys | {"range"} if ranged else keys):
         return errors + ["surah: keys differ from the closed schema"]
     if not src.tanzil_notice or payload["tanzil_notice"] != src.tanzil_notice:
         errors.append("surah: the Tanzil copyright block is missing or was altered")
-    if payload["surah"] != src.surahs.get(number):
+    if not _same(payload["surah"], src.surahs.get(number)):
         errors.append("surah: surah record differs from the index")
     errors += _check_items(src, payload["ayat"], SURAH_AYAH_KEYS, "surah.ayat")
     count = src.names.get(number, (None, 0))[1]
-    if not errors and [x["ref"] for x in payload["ayat"]] != [f"{number}:{a}" for a in range(1, count + 1)]:
-        errors.append("surah: ayat are not exactly the surah's ayat in order")
-    if payload["notice"] != DERIVED_NOTICE or payload["attribution"] != TANZIL_ATTRIBUTION:
+    lo, hi = 1 if first is None else first, count if last is None else last
+    if not 1 <= lo <= hi <= count:
+        errors.append("surah: the requested range is not inside the surah")
+    if ranged and not _same(payload["range"], {"from": lo, "to": hi}):
+        errors.append("surah: range is not the requested one")
+    if not errors and [x["ref"] for x in payload["ayat"]] != [f"{number}:{a}" for a in range(lo, hi + 1)]:
+        errors.append("surah: ayat are not exactly the requested ayat in order")
+    if not _fixed_texts(payload):
         errors.append("surah: notice or attribution text was altered")
     return errors
+
+
+def validate_surahs(con, payload: dict) -> list[str]:
+    """/surahs: the metadata of every surah in order, equal to the start-up copy, and no Quran text."""
+    src = _source(con)
+    if not isinstance(payload, dict) or set(payload) != {"surahs", "metadata_source", "notice", "attribution"}:
+        return ["surahs: keys differ from the closed schema"]
+    errors = []
+    if not _same(payload["surahs"], [{k: src.surahs[n][k] for k in SURAH_LIST_KEYS} for n in sorted(src.surahs)]):
+        errors.append("surahs: the list differs from the index")
+    if payload["metadata_source"] != METADATA_SOURCE or not _fixed_texts(payload):
+        errors.append("surahs: a fixed text was altered")
+    return errors
+
+
+def validate_health(con, payload: dict) -> list[str]:
+    src = _source(con)
+    want = {"status": "ok", "engine_version": __version__, "read_only": True,
+            "index": {"surahs": len(src.surahs), "ayat": len(src.ayat), "source_sha256": QURAN_XML_SHA256,
+                      "schema_version": str(INDEX_SCHEMA_VERSION),
+                      "normalization_version": str(NORMALIZATION_VERSION), "verified_at_startup": "full"},
+            "tanzil_notice": src.tanzil_notice, "notice": DERIVED_NOTICE, "attribution": TANZIL_ATTRIBUTION}
+    return [] if _same(payload, want) else ["health: not the state verified at start-up"]
+
+
+def validate_stats(con, payload: dict) -> list[str]:
+    """/stats: every figure is counted again from the verified verbatim texts (VerifiedText.counts)."""
+    src = _source(con)
+    counts = src.counts
+    totals = {k: sum(c[k] for c in counts.values()) for k in STATS_COUNTS}
+    totals.update(surahs=len(counts), tokens=totals["words"] + totals["marks"])
+    revelation: dict[str, dict[str, int]] = {}
+    for n, c in counts.items():
+        group = revelation.setdefault(src.surahs[n]["revelation"], dict.fromkeys(("surahs", *STATS_COUNTS), 0))
+        group["surahs"] += 1
+        for k in STATS_COUNTS:
+            group[k] += c[k]
+    want = {
+        "stats_version": STATS_VERSION, "engine_version": __version__,
+        "index": {"content_sha256": src.pinned_content_sha256, "source_sha256": QURAN_XML_SHA256,
+                  "metadata_sha256": src.meta.get("metadata_sha256"), "schema_version": str(INDEX_SCHEMA_VERSION),
+                  "normalization_version": str(NORMALIZATION_VERSION)},
+        "definitions": STATS_DEFINITIONS, "totals": totals, "revelation": revelation,
+        "surahs": [{k: {**src.surahs[n], **c}[k] for k in STATS_SURAH_KEYS} for n, c in counts.items()],
+        "notice": DERIVED_NOTICE, "attribution": TANZIL_ATTRIBUTION}
+    if not isinstance(payload, dict) or set(payload) != STATS_KEYS:
+        return ["stats: keys differ from the closed schema"]
+    return [f"stats: {k} differs from a count of the verified text" for k in want if not _same(payload[k], want[k])]
 
 
 def main(argv: list[str] | None = None) -> int:
