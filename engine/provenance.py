@@ -35,7 +35,9 @@ from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QU
                SOURCE_LOCK, SURAH_COUNT, __version__)
 from .build_index import LOCK_FILE, BuildError, ayah_text_digest, build, content_digest  # noqa: E402
 from .normalize import NORMALIZATION_VERSION  # noqa: E402
+from .rank import RANK_NOTICE  # noqa: E402
 from .search import DERIVED_NOTICE, LIMIT_MAX, MODES, SearchError, search  # noqa: E402
+from .spelling import SPELLING_NOTICE  # noqa: E402
 
 VERIFIED, FAILED, NOTHING = "VERIFIED", "FAILED", "NOTHING_TO_VERIFY"
 PASS, FAIL, NOT_RUN = "PASS", "FAIL", "NOT_RUN"
@@ -43,7 +45,22 @@ REGISTER = "sources/source-register.json"
 REGISTER_ID = "quran-hafs-uthmani"
 LICENCES = "LICENSES.md"
 LICENCE_ROW = "| Quran text (Hafs, Uthmani) |"
+# The attribution as recorded in the repository when it was last pinned here. Only these copies are printed; a record that
+# differs is a failure. Change them together with a reviewed change of LICENSES.md or the register.
+PINNED_LICENCE_ROW = (
+    "| Quran text (Hafs, Uthmani) | `quran/surahs/`, `quran/quran-full.md`, "
+    "`quran/metadata/source/tanzil-quran-uthmani-v1.1.xml` | Tanzil Project, **Creative Commons "
+    "Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not "
+    "allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil "
+    "copyright block (embedded in every file that holds the text and checked byte-for-byte). |")
+PINNED_REGISTER = {
+    "source_name": "Tanzil Quran Text (Uthmani, Version 1.1) + Tanzil Quran Metadata v1.0",
+    "source_url": "https://tanzil.net/download/",
+    "license": "CC BY 3.0 — verbatim copies only, changing the text is not allowed",
+    "license_url": "https://tanzil.net/docs/text_license",
+}
 FULL_MD = "quran/quran-full.md"
+SURAH_DIR = "quran/surahs"
 AYAH_TAG = re.compile(rb'<aya index="(\d+)" text="([^"<]*)"')
 ANCHOR = re.compile(rb'<a id="ayah-([0-9]{1,3})-([0-9]{1,3})">')
 ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -64,11 +81,13 @@ SHAPES = {
     "modern": (_RESPONSE | {"phrase", "derived", "spelling_version", "exact_word_total_ayat", "matched_forms",
                             "spelling_notice"}, _RESULT | {"rules", "derived"}, _MATCH | {"rules"}),
 }
+NOTICES = {"notice": DERIVED_NOTICE, "rank_notice": RANK_NOTICE, "spelling_notice": SPELLING_NOTICE}
 CLAIMS_NOTE = "Copied from the response, not verified."
 MODE_NOT_CHECKED = {
-    "ranked": "mode ranked: the order, ranks, scores, ignored and matched words (engine.rank.validate_rank checks them)",
-    "modern": "mode modern: matched_forms, the spelling rules and the other totals (engine.spelling.validate_spelling "
-              "checks them)",
+    "ranked": "mode ranked: the order, ranks, scores, matched_words_norm, ignored_words, unmatchable_words "
+              "only_stopwords and rank_version (engine.rank.validate_rank checks them)",
+    "modern": "mode modern: matched_forms, rules, phrase, exact_word_total_ayat and spelling_version "
+              "(engine.spelling.validate_spelling checks them)",
 }
 NOT_CHECKED = (
     "whether the pinned Tanzil file is itself free of errors (that review is Tanzil's, not this project's)",
@@ -196,7 +215,7 @@ class Evidence:
                      "index_lock": self._dict(lock, "source").get("sha256"),
                      "register": self.recorded.get(QURAN_XML), "index": self.meta.get("source_sha256")}
         self.lock = lock
-        self.licence_quote = self._licence_row()
+        self.licence_line = self._licence_line()
         self.checks = self._common_checks()
 
     # --- reading ----------------------------------------------------------------------------------
@@ -233,13 +252,14 @@ class Evidence:
         except (sqlite3.Error, AttributeError, TypeError, ValueError) as e:
             self.index_error = f"unreadable: {type(e).__name__}"  # the message may quote the damaged text
 
-    def _licence_row(self) -> dict | None:
+    def _licence_line(self) -> int | None:
+        """Line of the pinned row in LICENSES.md; None unless it is the only row for the Quran text."""
         try:
             lines = (self._read(LICENCES) or b"").decode("utf-8").split("\n")
         except UnicodeDecodeError:
             return None
         hits = [(n, line) for n, line in enumerate(lines, 1) if line.startswith(LICENCE_ROW)]
-        return {"file": LICENCES, "line": hits[0][0], "text": hits[0][1]} if len(hits) == 1 else None
+        return hits[0][0] if len(hits) == 1 and hits[0][1] == PINNED_LICENCE_ROW else None
 
     def markdown(self, rel: str) -> dict:
         """A generated Markdown file: its sha256 and, per ayah anchor, the numbers and bytes of its lines."""
@@ -290,9 +310,11 @@ class Evidence:
                            str(ours), self.meta.get(f"{name}_version")),
                     _check(f"versions.{name}.lock", f"{name} version in {LOCK_FILE} = this engine",
                            ours, self.lock.get(f"{name}_version"))]
-        out.append(_check("licence.recorded", f"{LICENCES} has exactly one row for the Quran text and {REGISTER} "
-                          "states a licence (presence only)", "yes",
-                          "yes" if self.licence_quote and self.register.get("license") else "no"))
+        same = all(self.register.get(k) == v for k, v in PINNED_REGISTER.items())
+        out += [_check("licence.licenses_md", f"the only row for the Quran text in {LICENCES} = the row pinned in "
+                       "engine/provenance.py", "yes", "yes" if self.licence_line else "no"),
+                _check("licence.register", f"{', '.join(PINNED_REGISTER)} in {REGISTER} = the values pinned in "
+                       "engine/provenance.py", "yes", "yes" if same else "no")]
         return out
 
     def _ayah(self, surah: int, ayah: int) -> tuple[dict, list[dict]]:
@@ -343,11 +365,9 @@ class Evidence:
                       "content_sha256_lock": _show(self.lock.get("content_sha256")), "lock_file": LOCK_FILE},
             "versions": {"engine": __version__, "schema": INDEX_SCHEMA_VERSION,
                          "normalization": NORMALIZATION_VERSION},
-            "attribution": {"note": "Quoted from the repository; no legal conclusion.",
-                            "tanzil_notice": self.notice, "licenses_md": self.licence_quote,
-                            "register": {"file": REGISTER, "id": REGISTER_ID, **{
-                                k: self.register.get(k) for k in ("source_name", "source_url", "license",
-                                                                  "license_url")}}},
+            "attribution": {"note": "Quoted from the repository; no legal conclusion.", "tanzil_notice": self.notice,
+                            "licenses_md": {"file": LICENCES, "line": self.licence_line, "text": PINNED_LICENCE_ROW},
+                            "register": {"file": REGISTER, "id": REGISTER_ID, **PINNED_REGISTER}},
             "not_checked": list(NOT_CHECKED),
         }
 
@@ -371,13 +391,20 @@ class Evidence:
         rec = self.ayah(surah, ayah)
         return {**rec, **self.base(), "checks": self.checks + rec["checks"]}
 
-    def _rebuilt(self) -> str | None:
-        """content_sha256 of an index built now, in a temporary folder, from the XML files under root."""
+    def _rebuilt(self) -> str:
+        """content_sha256 of an index built now, in a temporary folder, from the XML files under root. They and their
+        source lock were verified before, so a failure here is one of the machine, not of the evidence."""
         try:
-            with tempfile.TemporaryDirectory(prefix="quran-provenance-") as d:
+            temp = Path(tempfile.gettempdir()).resolve()
+            for tree in (self.root.resolve(), Path(__file__).resolve().parent.parent):
+                if temp.is_relative_to(tree):
+                    raise ProvenanceError("the folder for temporary files is inside the repository; set TMPDIR to a "
+                                          "folder outside it")
+            with tempfile.TemporaryDirectory(prefix="quran-provenance-", dir=temp) as d:
                 return build(Path(d) / "index.sqlite", self.root)["content_sha256"]
-        except (BuildError, OSError, ValueError, KeyError):
-            return None
+        except (BuildError, OSError, sqlite3.Error) as e:
+            raise ProvenanceError(f"cannot build the temporary index for the comparison ({type(e).__name__}); is there "
+                                  "free space for temporary files?") from e
 
     def verify_all(self) -> dict:
         """Every ayah of the source, plus: no ayah more or less in the index and in the Markdown files."""
@@ -391,12 +418,18 @@ class Evidence:
                 ("markdown.full_file", [k for k, hits in self.markdown(FULL_MD)["lines"].items() for _ in hits])):
             checks.append(_check(f"{name}.references", "the references, in order, = those of the XML (compared by "
                                  "sha256)", _sha(repr(keys).encode()), _sha(repr(found).encode()), self.trusted))
+        locked = self._dict(self._json(SOURCE_LOCK), "files")  # the build refuses other values
+        buildable = self.renderable and self.pins["source_lock"] == self.sha and \
+            locked.get(Path(METADATA_XML).name) == self.meta_sha
         checks.append(_check("index.rebuilt", "digest of the index (words, normalised text, surah data, metadata; not the "
                              "full-text tables) = the digest of an index built now from the pinned XML files",
-                             self._rebuilt() if self.renderable else None, self.content, self.renderable))
+                             self._rebuilt() if buildable else None, self.content, buildable))
         differing = [rel for rel, digest in self.rendered.items() if _sha(self._read(rel)) != digest]
         checks.append(_check("generated.files", f"every file {RENDERER} writes under quran/ = the file in the tree, byte "
                              "for byte (number of files that differ)", 0, len(differing), self.renderable))
+        extra = {p.relative_to(self.root).as_posix() for p in (self.root / SURAH_DIR).rglob("*")} - set(self.rendered)
+        checks.append(_check("generated.no_extra_files", f"nothing else is in {SURAH_DIR}/ (number of other files, links "
+                             "and folders)", 0, len(extra), self.renderable))
         failed, verified = [], 0
         for s, a in keys:
             bad = [c for c in self._ayah(s, a)[1] if c["result"] != PASS]
@@ -433,10 +466,10 @@ class Evidence:
         checks = [*self.checks, _check("response.total", "total_ayat is between offset + number of results "
                                        f"and {AYAH_COUNT} (whether it is right is not checked)", "yes",
                                        "yes" if plausible else "no"),
-                  _check("response.fields", f"the response has exactly the fields of mode {mode}, a text as query, and the "
-                         "engine's source and licence notice", "yes",
+                  _check("response.fields", f"the response has exactly the fields of mode {mode}, a text as query, and "
+                         "the engine's own notices, word for word", "yes",
                          "yes" if set(response) == keys and isinstance(response["query"], str)
-                         and response["notice"] == DERIVED_NOTICE else "no")]
+                         and all(response[k] == v for k, v in NOTICES.items() if k in keys) else "no")]
         seen: set = set()
         out = [self._result(r, seen, result_keys, match_keys) for r in results]
         good = sum(r["status"] == VERIFIED for r in out)
@@ -548,7 +581,7 @@ def _print(rep: dict) -> None:
     if rep.get("failures_not_listed"):
         print(f"... and {rep['failures_not_listed']} more failed ayat")
     reg = rep["attribution"]["register"]
-    print(f"# Source: {reg['source_name']}, {reg['source_url']}; licence as recorded in {reg['file']}: "
+    print(f"# Source: {reg['source_name']}, {reg['source_url']}; licence as pinned from {reg['file']}: "
           f"{reg['license']} ({reg['license_url']})")
 
 

@@ -10,7 +10,8 @@ python3 -m engine.provenance --query TEXT [--mode phrase] [--limit 20] [--json]
 ```
 
 Exit code: `0` verified; `1` a check failed, or a search had no result to verify; `2` no evidence could be produced
-(bad reference or query, no index file). The index must exist (`python3 -m engine.build_index`).
+(bad reference or query, no index file, or no room for the temporary index of `--all`). `--all` refuses a folder for temporary
+files (`TMPDIR`) that lies inside the repository. The index must exist (`python3 -m engine.build_index`).
 
 From Python: `provenance(con, surah, ayah, root)` and `evidence_report(con, response, root)`, where `response` comes
 from `engine.search.search`. For many ayat, create one `Evidence(con, root)` and call `record`, `report` or `verify_all`:
@@ -53,12 +54,13 @@ to match.
 | `markdown.*.line` | the whole line (anchor, text, ayah number) in `quran/surahs/NNN.md` and in `quran/quran-full.md` with the line written from the XML; exactly one line has the anchor |
 | `markdown.*.file` | every byte of the file with what `scripts/build_quran.py` writes from the pinned XML files: basmala, copyright block, comments and added lines included. `scripts/validate_quran.py` uses the same function |
 | `markdown.*.sha256` | the file's sha256 with the register |
+| `generated.no_extra_files` | `--all` only: `quran/surahs/` holds the generated files and nothing else |
 | `generated.files` | `--all` only: the same whole-file comparison for every generated file under `quran/` |
 | `versions.*` | engine, schema and normalisation versions in the index and the lock with this engine |
-| `licence.recorded` | `LICENSES.md` has the row for the Quran text and the register states a licence (presence, not correctness) |
+| `licence.licenses_md`, `licence.register` | the row for the Quran text in `LICENSES.md`, and the source and licence fields of the register, with the copies pinned in `engine/provenance.py`. Only the pinned copies are printed. A reviewed change of either file needs the same change there |
 | `*.references` | `--all` only: the index and the Markdown files list the XML's references, in order, and no others |
 | `result.*` | search report only: reference, text, sha256 and every match span of each result with the XML; at least one match; no result twice; no unknown field |
-| `response.*` | search report only: no unknown field, the source and licence notice, a total between the results shown and 6,236 |
+| `response.*` | search report only: no unknown field, the engine's own notices word for word, a total between the results shown and 6,236 |
 
 The location can be checked without this code: the bytes `byte_start` to `byte_end` (end excluded) of the XML have the
 sha256 given as `text_sha256`.
@@ -80,8 +82,8 @@ under `not_checked`; `rank.validate_rank` and `spelling.validate_spelling` check
   them. The verbatim texts and basmalas are compared with the XML in every record; the derived data only by `--all`.
 * That the full-text (FTS5) tables are intact: they hold no verbatim text and are outside `content_sha256`. Use
   `engine.search.open_index(path, verify="full")`.
-* That no other file was added under `quran/`: `scripts/validate_quran.py` checks that.
+* That no other file was added elsewhere under `quran/`: `scripts/validate_quran.py` checks that.
 * That `scripts/build_quran.py` lays the text out well. The copy next to the engine is used, never one from the examined
   tree. Without that script no evidence is produced.
 * Protection against someone who can change the engine's code: the constant and this module can then be changed together.
-* Anything legal. Attribution and licence are quoted from the XML, `LICENSES.md` and the register, as recorded there.
+* Anything legal. Attribution and licence are quoted from the XML, `LICENSES.md` and the register, as recorded there when they were last pinned.

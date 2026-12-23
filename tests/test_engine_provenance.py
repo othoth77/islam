@@ -130,7 +130,7 @@ class ProvenanceTests(unittest.TestCase):
                           .split("\n")[copy_["line"] - 1])
 
     def test_all_ayat(self):
-        with mock.patch.object(provenance.Evidence, "_rebuilt", type(self).real_rebuilt):
+        with self.real_rebuild():
             rep = provenance.Evidence(self.con).verify_all()
         self.assertEqual(rep["status"], "VERIFIED")
         self.assertEqual(rep["ayat_checked"], AYAH_COUNT)
@@ -240,6 +240,35 @@ class ProvenanceTests(unittest.TestCase):
             self.assertEqual(failed(ev.record(2, 1)), names - {"index.rebuilt"})
         self.assertIn("only --all", " ".join(provenance.provenance(self.con, 1, 1)["not_checked"]))
 
+    def real_rebuild(self):
+        return mock.patch.object(provenance.Evidence, "_rebuilt", type(self).real_rebuilt)
+
+    def test_source_lock_of_a_wrong_shape(self):
+        for text in ("[]", '{"files": []}', "{}", '{"files": {}}'):
+            root = self.tree()
+            (root / "quran/metadata/source-lock.json").write_text(text, encoding="utf-8")
+            with self.real_rebuild():
+                rep = provenance.Evidence(self.con, root).verify_all()
+            self.assertFailed(rep, "source.sha256.source_lock", "metadata.sha256.source_lock")
+            self.assertEqual([c["check"] for c in rep["checks"] if c["result"] == "NOT_RUN"], ["index.rebuilt"])
+
+    def test_temporary_index_cannot_be_built(self):
+        for error in (sqlite3.OperationalError("database or disk is full"), OSError(28, "No space left on device")):
+            with self.real_rebuild(), mock.patch.object(provenance, "build", side_effect=error):
+                code, out, err = self.run_cli("--all", "--index", str(self.db))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("cannot build the temporary index", err)
+
+    def test_temporary_folder_inside_the_examined_tree_is_refused(self):
+        root = self.tree()
+        inside = root / "quran" / "tmp"
+        for temp, tree in ((inside, root), (REPO / "engine", root)):
+            before = sorted(tree.rglob("*"))
+            with self.real_rebuild(), mock.patch.object(provenance.tempfile, "gettempdir", return_value=str(temp)):
+                with self.assertRaisesRegex(provenance.ProvenanceError, "set TMPDIR"):
+                    provenance.Evidence(self.con, root).verify_all()
+            self.assertEqual(sorted(tree.rglob("*")), before)
+
     def test_metadata_xml_changed_together_with_its_records(self):
         rel = "quran/metadata/source/tanzil-quran-data-v1.0.xml"
         root = self.tree()
@@ -263,11 +292,30 @@ class ProvenanceTests(unittest.TestCase):
         for key, check in (("metadata_sha256", "metadata.sha256.index"), ("tanzil_notice", "index.tanzil_notice")):
             con = self.index(("UPDATE meta SET value = '0' WHERE key = ?", (key,)))
             self.assertEqual(failed(provenance.provenance(con, 1, 1)), {check, "index.content_sha256"})
-        for rel, old, new in (("LICENSES.md", provenance.LICENCE_ROW, "| Quran |"),
-                              ("sources/source-register.json", '"license": "CC BY 3.0', '"no_license": "CC BY 3.0')):
+        for rel, old, new, check in (
+                ("LICENSES.md", provenance.LICENCE_ROW, "| Quran |", "licence.licenses_md"),
+                ("sources/source-register.json", '"license": "CC BY 3.0', '"no_license": "CC BY 3.0',
+                 "licence.register")):
             root = self.tree()
             self.edit(root, rel, old, new)
-            self.assertEqual(failed(provenance.provenance(self.con, 1, 1, root)), {"licence.recorded"})
+            self.assertEqual(failed(provenance.provenance(self.con, 1, 1, root)), {check})
+
+    def test_text_in_the_attribution_fields_is_not_printed(self):
+        bad = self.altered(2, 255)
+        rel = "sources/source-register.json"
+        cases = [(rel, f'"{k}": {json.dumps(v, ensure_ascii=False)}', f'"{k}": "{v} {bad}"', "licence.register")
+                 for k, v in provenance.PINNED_REGISTER.items()]
+        row = provenance.PINNED_LICENCE_ROW
+        cases += [("LICENSES.md", row, f"{row[:-1]}{bad} |", "licence.licenses_md"),
+                  ("LICENSES.md", row, f"{row}\n{provenance.LICENCE_ROW} {bad} |", "licence.licenses_md")]
+        for rel, old, new, check in cases:
+            root = self.tree()
+            self.edit(root, rel, old, new)
+            rec = provenance.provenance(self.con, 2, 255, root)
+            self.assertEqual(failed(rec), {check})
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                provenance._print(rec)
+            self.assertNotIn(bad, out.getvalue() + json.dumps(rec, ensure_ascii=False))
 
     # --- tampered records and Markdown --------------------------------------------------------------
     def test_changed_recorded_hashes(self):
@@ -316,6 +364,11 @@ class ProvenanceTests(unittest.TestCase):
         root = self.tree()
         self.edit(root, "quran/metadata/surahs.json", '"ayah_count": 286', '"ayah_count": 287')
         self.assertEqual(failed(provenance.Evidence(self.con, root).verify_all()), {"generated.files"})
+
+    def test_added_file_among_the_surahs(self):
+        root = self.tree()
+        shutil.copy(root / "quran/surahs/114.md", root / "quran/surahs/115.md")
+        self.assertEqual(failed(provenance.Evidence(self.con, root).verify_all()), {"generated.no_extra_files"})
 
     def test_renderer_is_never_taken_from_the_examined_tree(self):
         root = self.tree()
@@ -438,11 +491,11 @@ class ProvenanceTests(unittest.TestCase):
         """Responses built here in the shape of engine.rank and engine.spelling."""
         good = search.search(self.con, self.ref[1, 6].split()[1])
         ranked = {**good, "mode": "ranked", "ranked": True, "rank_version": 1, "ignored_words": [],
-                  "only_stopwords": False, "unmatchable_words": [], "rank_notice": "n",
+                  "only_stopwords": False, "unmatchable_words": [], "rank_notice": rank.RANK_NOTICE,
                   "results": [{**r, "rank": n, "score": 1.0, "matched_words_norm": []}
                               for n, r in enumerate(reversed(good["results"]), 1)]}
         modern = {**good, "mode": "modern", "phrase": False, "derived": True, "spelling_version": 1,
-                  "exact_word_total_ayat": 1, "matched_forms": {}, "spelling_notice": "n",
+                  "exact_word_total_ayat": 1, "matched_forms": {}, "spelling_notice": spelling.SPELLING_NOTICE,
                   "results": [{**r, "rules": [], "derived": True, "matches": [{**m, "rules": []} for m in r["matches"]]}
                               for r in good["results"]]}
         ev = provenance.Evidence(self.con)
@@ -454,6 +507,15 @@ class ProvenanceTests(unittest.TestCase):
             bad["results"][0]["text_original"] = self.altered(res["results"][0]["surah"], res["results"][0]["ayah"])
             self.assertEqual(ev.report(bad)["results_failed"], 1)
             self.assertFailed(ev.report({**res, "mode": "word"}), "response.fields")
+            notice = {"ranked": "rank_notice", "modern": "spelling_notice"}[res["mode"]]
+            for key in (notice, "notice"):
+                self.assertFailed(ev.report({**res, key: res[key] + " " + self.ref[1, 1]}), "response.fields")
+        # The fields that are not verified are named.
+        for mode, keys in (("ranked", ("ignored_words", "unmatchable_words", "only_stopwords", "matched_words_norm",
+                                       "rank_version", "scores")),
+                           ("modern", ("matched_forms", "rules", "phrase", "exact_word_total_ayat", "spelling_version"))):
+            for key in keys:
+                self.assertIn(key, provenance.MODE_NOT_CHECKED[mode])
 
     def test_report_does_not_trust_a_changed_index(self):
         bad = self.altered(112, 1)

@@ -71,4 +71,13 @@ An independent AI agent reviewed `0f6af92` and asked for changes. Every finding 
 | Tests did not notice the removal of the metadata hash, licence or index notice checks; the test file was slow | info | One test per check; the untouched index's digest is computed once | `2d1d6fa`, `6322d84` |
 | D2 above said "every" `required_action` | low | Corrected: 23 of 27 | this commit |
 
-These answers have not been reviewed again yet.
+The reviewer confirmed the fixes of M1, M2, L1 and L2 and reported four more findings. All were accepted.
+
+| Finding | Severity | Response | Commit |
+|---|---|---|---|
+| N1. Text placed in the register's source or licence fields, or in the Quran row of `LICENSES.md`, was printed with VERIFIED | medium | Both are compared with copies pinned in `engine/provenance.py`; only the pinned copies are printed. A reviewed change of those records now needs the same change there | `0c9ceec` |
+| N2. `--all` gave a traceback for a malformed `source-lock.json` and for a full disk | low | Malformed lock: `FAILED`, and the rebuild is `NOT_RUN`. No room for the temporary index: exit code 2 with a message | `780897c` |
+| N3. With `TMPDIR` inside the repository a correct tree was `FAILED` | low | Refused with a message, exit code 2 | `780897c` |
+| N4. `rank_notice` and `spelling_notice` were not compared; `unmatchable_words` was not named as unchecked; an added `quran/surahs/115.md` passed `--all` | low | Both notices must equal the modules' constants; the unchecked fields of both modes are named; anything extra in `quran/surahs/` fails `--all` | `4874c84` |
+
+`tests/test_engine_provenance.py` has 35 tests after this round. The answers to N1 to N4 have not been reviewed again yet.
