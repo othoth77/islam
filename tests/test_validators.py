@@ -949,6 +949,17 @@ class DuplicateAndMarkdownTests(unittest.TestCase):
         self.assertIn("unbalanced code fence", r.stdout)
 
 
+class CodeownersTests(unittest.TestCase):
+    def test_every_path_has_an_owner(self):
+        """I1: the first rule covers the whole tree and no later rule (the last match wins) drops the owner."""
+        rules = [ln.split("#", 1)[0].split() for ln in
+                 (REPO / ".github/CODEOWNERS").read_text(encoding="utf-8").splitlines()]
+        rules = [r for r in rules if r]
+        self.assertEqual(rules[0], ["*", "@othoth77"])
+        for r in rules:
+            self.assertIn("@othoth77", r[1:], r)
+
+
 class RepositoryStateTests(unittest.TestCase):
     """The committed register must describe the committed tree."""
 
