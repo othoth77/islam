@@ -80,6 +80,10 @@ BASE_HEADERS = (
 JSON_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 
+# The request line is client data: control characters (terminal escape sequences) never reach the log raw.
+_LOG_ESCAPES = {c: f"\\x{c:02x}" for c in (*range(0x20), *range(0x7F, 0xA0))} | {ord("\\"): "\\\\"}
+
+
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str):
         super().__init__(message)
@@ -467,7 +471,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - signature from the base class
         if not self.quiet:
-            sys.stderr.write("%s - %s\n" % (self.address_string(), format % args))
+            sys.stderr.write("%s - %s\n" % (self.address_string(), (format % args).translate(_LOG_ESCAPES)))
 
 
 class _Server(ThreadingHTTPServer):

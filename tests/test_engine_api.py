@@ -7,6 +7,7 @@ import base64
 import copy
 import hashlib
 import http.client
+import io
 import json
 import random
 import re
@@ -504,6 +505,20 @@ class ApiServerTests(unittest.TestCase):
         out = self.raw(b"\r\n")
         self.assertRegex(out[:20], rb"^HTTP/1\.[01] 400 ")
         self.assertIn(b'"bad_request"', out)
+
+    def test_log_escapes_control_characters(self):
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                self.raw(b"GET /\x1b[2J\x9b\\ HTTP/1.1\r\nHost: localhost\r\n\r\n", srv.server_address[1])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(5)
+        self.assertIn(r"GET /\x1b[2J\x9b\\ HTTP/1.1", err.getvalue())
+        self.assertNotRegex(err.getvalue(), "[\x00-\x09\x0b-\x1f\x7f-\x9f]")
 
     # --- methods and headers ---------------------------------------------------------------------
     def test_only_get_is_allowed(self):
