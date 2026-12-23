@@ -50,7 +50,7 @@ class SearchModeTests(unittest.TestCase):
                          ["hamza-preserving", "hamza-insensitive"])
 
     def test_marks_do_not_split_a_word(self):
-        for word in ("ٱلْأَرْضِ", "شَيْـًٔا", "الأَرْضِ", "ٱلسَّمَـٰوَٰتِ"):
+        for word in ("ٱلْأَرْضِ", "شَيْـًٔا", "الأَرْضِ", "ٱلسَّمَـٰوَٰتِ"):
             self.assertEqual(len(search.query_parts(word)), 1, word)
 
     def test_planning_of_the_golden_queries_is_unchanged(self):

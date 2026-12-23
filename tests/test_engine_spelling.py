@@ -9,6 +9,7 @@ Quran words in this file are from Tanzil Quran Text (Uthmani, version 1.1), Tanz
 https://tanzil.net.
 """
 import contextlib
+import copy
 import hashlib
 import html
 import io
@@ -25,7 +26,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import QURAN_XML, build_index, search, spelling  # noqa: E402
+from engine import QURAN_XML, assistant, build_index, search, spelling  # noqa: E402
 
 GOLDEN = REPO / "engine/golden/search-golden.json"
 DAGGER = "\u0670"
@@ -179,6 +180,52 @@ class SpellingTests(unittest.TestCase):
         self.assertTrue(all(r["derived"] for r in res["results"]))
         self.assertEqual(search.MODES, ("word", "phrase", "prefix", "exact"))
 
+    def test_validator_accepts_real_answers(self):
+        src = assistant.VerifiedText(self.con)
+        for query, phrase in [(q, False) for q in WORDS] + [(q, True) for q in PHRASES] + [("ما", False), ("xyz", False)] + \
+                [(e["query"], e["mode"] == "phrase") for e in self.golden if e["mode"] in ("word", "phrase")]:
+            for limit, offset in ((20, 0), (3, 2)):
+                with self.subTest(query=query, limit=limit):
+                    res = self.modern(query, phrase=phrase, limit=limit, offset=offset)
+                    self.assertEqual(set(res), spelling.RESPONSE_KEYS)
+                    self.assertEqual(spelling.validate_spelling(src, res, query, phrase, limit, offset), [])
+        self.assertEqual(spelling.validate_spelling(self.con, self.modern("ما", limit=1), "ما", False, 1, 0), [])
+
+    def test_validator_refuses_altered_answers(self):
+        src = assistant.VerifiedText(self.con)
+        good = self.modern("الصلاة ما", limit=3)
+        self.assertGreater(len(good["results"]), 1)
+        self.assertEqual(spelling.validate_spelling(src, good, "الصلاة ما", False, 3, 0), [])
+
+        def row(key, value):
+            return lambda p: p["results"][0].__setitem__(key, value)
+
+        def match(key, value):
+            return lambda p: p["results"][0]["matches"][0].__setitem__(key, value)
+        changes = [lambda p, k=k: p.pop(k) for k in good]
+        changes += [lambda p, k=k: p["results"][0].pop(k) for k in good["results"][0]]
+        changes += [lambda p, k=k: p.__setitem__(k, None) for k in good]
+        changes += [lambda p: p.update(extra=1), row("extra", 1), match("extra", 1), lambda p: p.update(derived=1),
+                    lambda p: p.update(mode="word"), lambda p: p.update(total_ayat=p["total_ayat"] + 1),
+                    lambda p: p.update(total_ayat=float(p["total_ayat"])),
+                    lambda p: p.update(exact_word_total_ayat=p["total_ayat"]), lambda p: p["results"].reverse(),
+                    lambda p: p["results"].pop(), lambda p: p["results"][0]["matches"].pop(),
+                    row("text_original", good["results"][1]["text_original"]), row("ref", "1:1"), row("derived", False),
+                    row("rules", ["as_written"]), match("rules", ["open_teh"]), match("rules", []),
+                    match("end", good["results"][0]["matches"][0]["end"] - 1), row("matches", "x"),
+                    lambda p: next(iter(p["matched_forms"].values())).pop(),
+                    lambda p: p["word_levels"].reverse(), lambda p: p.update(notice=p["notice"] + " ")]
+        for n, change in enumerate(changes):
+            bad = copy.deepcopy(good)
+            change(bad)
+            with self.subTest(change=n):
+                self.assertTrue(spelling.validate_spelling(src, bad, "الصلاة ما", False, 3, 0))
+        for request in (("الصلاة", False, 3, 0), ("الصلاة ما", True, 3, 0), ("الصلاة ما", False, 2, 0),
+                        ("الصلاة ما", False, 3, 1), ("", False, 3, 0), ("الصلاة ما", False, -1, 0)):
+            self.assertTrue(spelling.validate_spelling(src, good, *request), request)
+        for bad in (None, [], "x", {}):
+            self.assertTrue(spelling.validate_spelling(src, bad, "ما", False, 3, 0))
+
     def test_limit_offset_and_determinism(self):
         for phrase, query in ((False, "السماوات"), (True, "يا أيها الذين آمنوا")):
             whole = self.modern(query, phrase=phrase)
@@ -251,6 +298,8 @@ class SpellingTests(unittest.TestCase):
         self.assertEqual(len(rows), 7)
         for row in rows:
             self.assertIn(row.split("|")[1].strip(), c["different_sound"])
+        for key in spelling.RESPONSE_KEYS | spelling.RESULT_KEYS:
+            self.assertIn(f"`{key}`", doc)
         for rule in spelling.RULES:
             self.assertIn(f"`{rule}`", doc)
 

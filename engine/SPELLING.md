@@ -17,15 +17,34 @@ scholar of the orthography has reviewed them**.
 
 ## Contract
 
-`spelling_search(con, query, limit=None, offset=0, phrase=False)` returns the shape of `search.search` with:
+`spelling_search(con, query, limit=None, offset=0, phrase=False)` returns the shape of `search.search` plus its own
+fields. The key sets are closed (`spelling.RESPONSE_KEYS`, `spelling.RESULT_KEYS`). Response, 15 keys:
 
-| Key | Meaning |
-|---|---|
-| `mode`, `derived`, `phrase` | `"modern"`, `true`, whether the words had to be consecutive |
-| `spelling_notice` | what is derived and what can go wrong; show it with the results |
-| `exact_word_total_ayat` | the count of word (or phrase) mode for the same query; `total_ayat` is not that count |
-| `matched_forms` | per query word, the verbatim forms it matched and the rules used |
-| `results[].rules`, `results[].matches[].rules` | the rules behind each hit; `as_written` means word mode finds it too |
+| Key | Type | Meaning |
+|---|---|---|
+| `query`, `query_norm` | string | the query without surrounding spaces; its normalised words |
+| `mode` | string | always `"modern"` |
+| `phrase` | boolean | whether the words had to be consecutive |
+| `derived` | boolean | always `true` |
+| `spelling_version` | integer | version of the rules, now 1 |
+| `match_level` | string | `hamza-preserving`, `hamza-insensitive` or `mixed` |
+| `word_levels` | array of `{word, level}` | level of each query word |
+| `total_ayat` | integer | ayat found in this mode |
+| `exact_word_total_ayat` | integer | ayat word (or phrase) mode finds; `total_ayat` is not that count |
+| `matched_forms` | object: query word → array of `{form_original, rules}` | every verbatim form the word matched and the rules used; not limited by `limit` |
+| `offset` | integer | as requested (`limit` is not repeated) |
+| `results` | array | the page, in mushaf order |
+| `spelling_notice` | string | what is derived and what can go wrong; show it with the results |
+| `notice` | string | source and licence, as in every mode |
+
+Each result, 8 keys: `ref`, `surah`, `ayah`, `text_original`, `text_sha256` and `matches` as in `search.search`, `rules` (array
+of strings, every rule used in this ayah) and `derived` (`true`). Each match, 4 keys: `start`, `end`, `form_original` and
+`rules`. The rule `as_written` means word mode finds it too.
+
+`validate_spelling(src, payload, query, phrase, limit, offset)` returns the problems of such a response, an empty list
+when there are none. `src` is an `assistant.VerifiedText`. The query is run again on that verified text, without the
+index, and every value must be equal, in JSON type too. The first call builds a word table (about a second); call it once
+at start-up. It uses the same rules, so it finds altered data, not a wrong rule.
 
 - `text_original`, `text_sha256` and the spans are verbatim, as in every other mode. A span covers a whole token.
 - `search.MODES`, the index schema, the normalisation version and `index-lock.json` are unchanged.

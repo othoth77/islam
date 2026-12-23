@@ -28,12 +28,14 @@ not been reviewed by a linguist or a scholar of the Quranic orthography.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
 import sqlite3
 import sys
 import threading
 import unicodedata
+import weakref
 from collections import OrderedDict, defaultdict
 from pathlib import Path
 
@@ -42,6 +44,7 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import search as _search  # noqa: E402
+from .assistant import VerifiedText, _source, validate_citations  # noqa: E402
 from .normalize import level_of, normalize, query_words  # noqa: E402
 
 SPELLING_VERSION = 1
@@ -297,10 +300,58 @@ def _query_plan(query: str, max_key: int) -> list[tuple[str, str, dict[str, tupl
     return plan
 
 
-_COLUMN = {"strict": "form_strict", "loose": "form_loose"}
+class _IndexWords:
+    """The words of an open index, as the matching below reads them."""
+
+    def __init__(self, con: sqlite3.Connection, table: KeyTable) -> None:
+        self.con, self.table = con, table
+
+    def with_key(self, level: str, key: str) -> list[tuple[str, int]]:
+        column = {"strict": "form_strict", "loose": "form_loose"}[level]
+        return self.con.execute(f"SELECT form_original, ayah_id FROM token WHERE {column} = ? "  # noqa: S608 (fixed names)
+                                "AND kind = 'word'", (key,)).fetchall()
+
+    def with_form(self, form: str) -> list[int]:
+        return [r[0] for r in self.con.execute(
+            "SELECT ayah_id FROM token WHERE form_loose = ? AND form_original = ? AND kind = 'word'",
+            (self.table.loose[form], form))]
+
+    def of_ayah(self, ayah_id: int) -> list[tuple[int, int, str]]:
+        return self.con.execute("SELECT start, end, form_original FROM token WHERE ayah_id = ? AND kind = 'word' "
+                                "ORDER BY idx", (ayah_id,)).fetchall()
 
 
-def _lookup(con: sqlite3.Connection, table: KeyTable, level: str,
+class _TextWords:
+    """The same, computed from the verbatim ayat of an assistant.VerifiedText instead of the index's token table."""
+
+    def __init__(self, src: VerifiedText) -> None:
+        self.refs = sorted(src.ayat)
+        self.words: list[list[tuple[int, int, str]]] = []
+        self.ayat_of: dict[str, list[int]] = defaultdict(list)
+        for i, ref in enumerate(self.refs):
+            row = [(m.start(), m.end(), m.group(0)) for m in re.finditer(r"\S+", src.ayat[ref][0])]
+            self.words.append(row)
+            for _, _, form in row:
+                self.ayat_of[form].append(i)
+        self.by_key: dict[tuple[str, str], list[str]] = defaultdict(list)
+        for form in sorted(self.ayat_of):
+            for level in LEVELS:
+                self.by_key[level, normalize(form, level)].append(form)
+        marks = set(self.by_key.pop(("strict", ""), ()))      # standalone pause signs are not words
+        self.words = [[w for w in row if w[2] not in marks] for row in self.words]
+        self.table = KeyTable(form for form in self.ayat_of if form not in marks)
+
+    def with_key(self, level: str, key: str) -> list[tuple[str, int]]:
+        return [(form, i) for form in self.by_key.get((level, key), ()) for i in self.ayat_of[form]]
+
+    def with_form(self, form: str) -> list[int]:
+        return self.ayat_of[form]
+
+    def of_ayah(self, ayah_id: int) -> list[tuple[int, int, str]]:
+        return self.words[ayah_id]
+
+
+def _lookup(store: _IndexWords | _TextWords, level: str,
             keys: dict[str, tuple[str, ...]]) -> tuple[dict[Place, tuple[str, ...]], set[int]]:
     """Where a query word matches (place -> rules) and the ayat that contain it.
 
@@ -309,27 +360,25 @@ def _lookup(con: sqlite3.Connection, table: KeyTable, level: str,
     """
     guesses = {k: r for k, r in keys.items() if r == ("query_hamza_omitted",)}
     if guesses:
-        found = _lookup(con, table, level, {k: r for k, r in keys.items() if k not in guesses})
-        return found if found[1] else _lookup_keys(con, table, level, guesses)
-    return _lookup_keys(con, table, level, keys)
+        found = _lookup(store, level, {k: r for k, r in keys.items() if k not in guesses})
+        return found if found[1] else _lookup_keys(store, level, guesses)
+    return _lookup_keys(store, level, keys)
 
 
-def _lookup_keys(con: sqlite3.Connection, table: KeyTable, level: str,
+def _lookup_keys(store: _IndexWords | _TextWords, level: str,
                  keys: dict[str, tuple[str, ...]]) -> tuple[dict[Place, tuple[str, ...]], set[int]]:
     places: dict[Place, tuple[str, ...]] = {}
     ids: set[int] = set()
     for key, query_rules in keys.items():
-        for form, ayah_id in con.execute(f"SELECT form_original, ayah_id FROM token WHERE {_COLUMN[level]} = ? "  # noqa: S608
-                                         "AND kind = 'word'", (key,)):
+        for form, ayah_id in store.with_key(level, key):
             places.setdefault((form, 0, 0), query_rules or (AS_WRITTEN,))
             ids.add(ayah_id)
     for key, query_rules in keys.items():
-        for place, rules in table.places.get((level, key), ()):
+        for place, rules in store.table.places.get((level, key), ()):
             if place in places:
                 continue
             places[place] = tuple(sorted({*rules, *query_rules}))
-            ids.update(r[0] for r in con.execute("SELECT ayah_id FROM token WHERE form_loose = ? AND form_original = ? "
-                                                 "AND kind = 'word'", (table.loose[place[0]], place[0])))
+            ids.update(store.with_form(place[0]))
     return places, ids
 
 
@@ -367,27 +416,55 @@ def _phrase_hits(forms: list[str], table: KeyTable, hits: list[dict[Place, tuple
     return found
 
 
-def _row(con: sqlite3.Connection, ayah_id: int, table: KeyTable, hits: list[dict[Place, tuple[str, ...]]],
-         phrase: bool) -> dict | None:
-    """The result row of an ayah, or None if a phrase does not occur in it."""
-    toks = con.execute("SELECT start, end, form_original FROM token WHERE ayah_id = ? AND kind = 'word' ORDER BY idx",
-                       (ayah_id,)).fetchall()
+def _matches(store: _IndexWords | _TextWords, ayah_id: int, hits: list[dict[Place, tuple[str, ...]]],
+             phrase: bool) -> list[dict]:
+    """The match spans of an ayah; empty if a phrase does not occur in it."""
+    toks = store.of_ayah(ayah_id)
     if phrase:
-        found = _phrase_hits([t[2] for t in toks], table, hits)
+        found = _phrase_hits([t[2] for t in toks], store.table, hits)
     else:
         rules_of: dict[str, set[str]] = defaultdict(set)
         for places in hits:
             for (form, _, _), rules in places.items():
                 rules_of[form].update(rules)
         found = {i: rules_of[t[2]] for i, t in enumerate(toks) if t[2] in rules_of}
-    if not found:
-        return None
-    row = _search._row(con, ayah_id, [], "word", "")
-    row["matches"] = [{"start": toks[i][0], "end": toks[i][1], "form_original": toks[i][2], "rules": sorted(found[i])}
-                      for i in sorted(found)]
-    row["rules"] = sorted(set().union(*found.values()))
-    row["derived"] = True
-    return row
+    return [{"start": toks[i][0], "end": toks[i][1], "form_original": toks[i][2], "rules": sorted(found[i])}
+            for i in sorted(found)]
+
+
+def _find(store: _IndexWords | _TextWords, query: str, phrase: bool, limit: int | None,
+          offset: int) -> tuple[dict, list[tuple[int, list[dict]]]]:
+    """Everything a response derives from the query, and the page as (ayah id, matches)."""
+    plan = _query_plan(query, store.table.max_key)
+    looked_up: dict[tuple[str, str], tuple[dict[Place, tuple[str, ...]], set[int]]] = {}
+    ids: set[int] | None = None
+    for word, level, keys in plan:
+        if (word, level) not in looked_up:
+            looked_up[word, level] = _lookup(store, level, keys)
+        got = looked_up[word, level][1]
+        ids = set(got) if ids is None else ids & got
+    ordered = sorted(ids or ())
+    end = None if limit is None else offset + limit
+    if phrase:
+        hits = [looked_up[word, level][0] for word, level, _ in plan]
+        rows = [(i, ms) for i in ordered if (ms := _matches(store, i, hits, True))]
+        total, page = len(rows), rows[offset:end]
+    else:
+        distinct = [places for places, _ in looked_up.values()]
+        total, page = len(ordered), [(i, _matches(store, i, distinct, False)) for i in ordered[offset:end]]
+    levels = {level for _, level, _ in plan}
+    matched = {}
+    for (word, _), (places, _) in looked_up.items():
+        by_form: dict[str, tuple[str, ...]] = {}
+        for (form, _, _), rules in sorted(places.items()):
+            by_form.setdefault(form, rules)
+        matched[word] = [{"form_original": f, "rules": list(r)} for f, r in by_form.items()]
+    return {"query": query.strip(), "query_norm": " ".join(w for w, _, _ in plan), "mode": "modern",
+            "phrase": phrase, "derived": True, "spelling_version": SPELLING_VERSION,
+            "match_level": _search.LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed",
+            "word_levels": [{"word": w, "level": _search.LEVEL_NAME[lv]} for w, lv, _ in plan],
+            "total_ayat": total, "matched_forms": matched, "offset": offset, "spelling_notice": SPELLING_NOTICE,
+            "notice": _search.DERIVED_NOTICE}, page
 
 
 def spelling_search(con: sqlite3.Connection, query: str, limit: int | None = None, offset: int = 0,
@@ -399,40 +476,90 @@ def spelling_search(con: sqlite3.Connection, query: str, limit: int | None = Non
     """
     if len(query.split()) > MAX_WORDS or len(query_words(query, "loose")) > MAX_WORDS:
         raise _search.SearchError(f"query has more than {MAX_WORDS} words")
-    exact = _search.search(con, query, "phrase" if phrase else "word", limit=0, offset=offset)  # validates the input
-    if limit is not None and not 0 <= limit <= _search.LIMIT_MAX:
-        raise _search.SearchError(f"offset must be >= 0 and limit between 0 and {_search.LIMIT_MAX}")
-    table = key_table(con)
-    plan = _query_plan(query, table.max_key)
-    looked_up: dict[tuple[str, str], tuple[dict[Place, tuple[str, ...]], set[int]]] = {}
-    ids: set[int] | None = None
-    for word, level, keys in plan:
-        if (word, level) not in looked_up:
-            looked_up[word, level] = _lookup(con, table, level, keys)
-        got = looked_up[word, level][1]
-        ids = set(got) if ids is None else ids & got
-    ordered = sorted(ids or ())
-    hits = [looked_up[word, level][0] for word, level, _ in plan]
-    end = None if limit is None else offset + limit
+    _search.check_page(limit, offset)
+    exact = _search.search(con, query, "phrase" if phrase else "word", limit=0)  # refuses other bad input
+    res, page = _find(_IndexWords(con, key_table(con)), query, phrase, limit, offset)
+    res["exact_word_total_ayat"] = exact["total_ayat"]
+    res["results"] = [{**_search._row(con, i, [], "word", ""), "matches": matches, "derived": True,
+                       "rules": sorted({x for m in matches for x in m["rules"]})} for i, matches in page]
+    return res
+
+
+RESPONSE_KEYS = frozenset({
+    "query", "query_norm", "mode", "phrase", "derived", "spelling_version", "match_level", "word_levels", "total_ayat",
+    "exact_word_total_ayat", "matched_forms", "offset", "results", "spelling_notice", "notice"})
+RESULT_KEYS = frozenset({"ref", "surah", "ayah", "text_original", "text_sha256", "matches", "rules", "derived"})
+
+_text_words: weakref.WeakKeyDictionary[VerifiedText, _TextWords] = weakref.WeakKeyDictionary()
+
+
+def _words_of(src: VerifiedText) -> _TextWords:
+    with _cache_lock:
+        if src not in _text_words:
+            _text_words[src] = _TextWords(src)
+        return _text_words[src]
+
+
+def _exact_total(words: _TextWords, query: str, phrase: bool) -> int:
+    """The count word (or phrase) mode gives, computed on the verified text."""
+    plan = _search._plan(query, "phrase" if phrase else "word")
+    ids = set.intersection(*({i for _, i in words.with_key(level, w)} for w, level in plan))
     if phrase:
-        rows = [r for r in (_row(con, i, table, hits, True) for i in ordered) if r]
-        total, page = len(rows), rows[offset:end]
-    else:
-        distinct = [places for places, _ in looked_up.values()]
-        total, page = len(ordered), [_row(con, i, table, distinct, False) for i in ordered[offset:end]]
-    levels = {level for _, level, _ in plan}
-    matched = {}
-    for (word, level), (places, _) in looked_up.items():
-        by_form: dict[str, tuple[str, ...]] = {}
-        for (form, _, _), rules in sorted(places.items()):
-            by_form.setdefault(form, rules)
-        matched[word] = [{"form_original": f, "rules": list(r)} for f, r in by_form.items()]
-    return {"query": exact["query"], "query_norm": " ".join(w for w, _, _ in plan), "mode": "modern",
-            "phrase": phrase, "derived": True, "spelling_version": SPELLING_VERSION,
-            "match_level": _search.LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed",
-            "word_levels": [{"word": w, "level": _search.LEVEL_NAME[lv]} for w, lv, _ in plan],
-            "total_ayat": total, "exact_word_total_ayat": exact["total_ayat"], "matched_forms": matched,
-            "offset": offset, "results": page, "spelling_notice": SPELLING_NOTICE, "notice": _search.DERIVED_NOTICE}
+        level = plan[0][1]
+        want = [w for w, _ in plan]
+        ids = {i for i in ids if any(
+            [normalize(f, level) for _, _, f in words.of_ayah(i)[k:k + len(want)]] == want
+            for k in range(len(words.of_ayah(i)) - len(want) + 1))}
+    return len(ids)
+
+
+def _same(a: object, b: object) -> bool:
+    """Equal in value and in JSON type (1, 1.0 and true are different)."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_same(v, b[k]) for k, v in a.items())
+    if isinstance(a, list):
+        return len(a) == len(b) and all(map(_same, a, b))
+    return a == b
+
+
+def validate_spelling(src, payload: dict, query: str, phrase: bool, limit: int | None, offset: int) -> list[str]:
+    """Problems of a ``spelling_search`` response for the given request; empty when it is valid.
+
+    ``src`` is an assistant.VerifiedText (preferred: its word table is built once, on first use) or a connection.
+    The key sets are closed, and every value must equal what the query gives on the verified text: labels, notices,
+    totals, the refs of the page, verbatim text and hash, each span and the rules named for it. The index is not
+    read, so a token table changed after start-up is caught. The rules themselves are the ones of this module:
+    this check cannot find a wrong rule.
+    """
+    src = _source(src)
+    errors = validate_citations(src, payload)
+    if not isinstance(payload, dict) or set(payload) != RESPONSE_KEYS:
+        return errors + ["spelling: keys differ from the closed schema"]
+    results = payload["results"]
+    if not isinstance(results, list) or any(not isinstance(r, dict) or set(r) != RESULT_KEYS for r in results):
+        return errors + ["spelling.results: fields outside the closed schema"]
+    try:
+        _search.check_page(limit, offset)
+        if not _search._plan(query, "phrase" if phrase else "word"):
+            raise _search.SearchError("query has no searchable letters after normalisation")
+    except _search.SearchError as e:
+        return errors + [f"spelling: not a valid request: {e}"]
+    words = _words_of(src)
+    want, page = _find(words, query, phrase, limit, offset)
+    want["exact_word_total_ayat"] = _exact_total(words, query, phrase)
+    errors += [f"spelling.{k} is not what the request produces" for k in sorted(want) if not _same(payload[k], want[k])]
+    if len(results) != len(page):
+        return errors + ["spelling.results: not the ayat of this page"]
+    for n, (r, (i, matches)) in enumerate(zip(results, page)):
+        s, a = words.refs[i]
+        text, digest = src.ayat[s, a]
+        row = {"ref": f"{s}:{a}", "surah": s, "ayah": a, "text_original": text, "text_sha256": digest, "matches": matches,
+               "derived": True, "rules": sorted({x for m in matches for x in m["rules"]})}
+        errors += [f"spelling.results[{n}].{k} is not what the request produces" for k in sorted(row)
+                   if not _same(r[k], row[k])]
+    return errors
 
 
 def _sound(form: str) -> str:
@@ -497,7 +624,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     try:
-        res = spelling_search(_search.open_index(args.index), args.query, args.limit, phrase=args.phrase)
+        with contextlib.closing(_search.open_index(args.index)) as con:
+            res = spelling_search(con, args.query, args.limit, phrase=args.phrase)
     except _search.SearchError as e:
         print("ERROR:", e)
         return 1
