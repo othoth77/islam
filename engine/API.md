@@ -103,17 +103,19 @@ of every route against it, and try each parameter at and just beyond its describ
 
 ### Adding a search mode
 
-One entry in `api.SEARCH_MODES` adds a value of `mode=`; the parameter check, the OpenAPI description, the search slots,
-the logging rules and the validation follow from it. The entry has:
+`engine.search.MODES` and `validate_search` stay as they are: four strict modes. An optional mode is a module of its own
+and one entry in `api.SEARCH_MODES`; the parameter check, the search slots, the logging rules and the OpenAPI description
+follow from the entry. It has:
 
 - `run(con, query, limit, offset)`: returns the shape of `engine.search.search`, with `mode` set to the new name.
-- `profile`: an `assistant.SearchProfile` that says how the validator recomputes the plan and `match_level` from the
-  query, when a span is a hit, the order of the results, and one value check for each extra field (`fields`,
-  `result_fields`). Verbatim text, sha256, references, spans and the common fields are always checked.
-- `schema` and `result_schema`: a JSON schema for each extra field.
+- `validate(src, payload, query, limit, offset)`: the module's own closed validator. It gets the response exactly as `run`
+  returned it. The API itself checks what it adds (`limit`, `attribution`, `surah_name_ar`), the mode label, and all
+  verbatim text (`assistant.validate_optional_mode`).
+- `schema`, `result_schema`, `match_schema`: a JSON schema for each field the mode adds or changes.
 - `check(query)` (optional): refuses a query before it takes a search slot.
 
-An extra field that is not named in both the profile and the schemas stops the start or withholds the response.
+A mode outside `engine.search` without a validator of its own stops the server from starting. Add a test that checks a
+real response of the mode against `/openapi.json`, and an `<option>` in the page.
 
 ### Example
 
@@ -208,6 +210,23 @@ Every route also has a closed schema with checked **values**, so no field can ca
   equals the index row and `ayat` are exactly the surah's ayat (or the requested range) in order.
 - **`validate_surahs`**, **`validate_stats`**, **`validate_health`**: equal, value by value, to what the start-up copy
   gives.
+
+#### What validation does not prove
+
+The validators show that what is sent is verbatim, matches the query and is labelled correctly. They do not search
+again, so they do not prove that nothing is missing:
+
+- `total_ayat` must be a possible count (0 to 6,236) and the number of results must be exactly what `total_ayat`, `limit`
+  and `offset` imply. A wrong total that still fits a full page passes, and so does a consistent answer that leaves out
+  a hit and lowers the total (down to an empty answer with total 0).
+- In `/assistant`, the ayat asked for by reference must come first and be complete, and `lexical_all_words` hits must
+  equal `total_ayat_lexical` unless `truncated` is true. For `lexical_any_word` a missing hit is not detected.
+- `query_norm`, `word_levels` and the query words come from the same planner and parser as the search, so an error in
+  those is not found here.
+- A match can lack one of its spans.
+
+Completeness rests on the index verification at start-up and on the golden and quality tests, which compare the engine
+with an independent reading of the XML.
 
 The API runs the route's validator on every response before sending it (the page and `/openapi.json` are fixed at
 start-up and hold no ayah); on failure it sends `500

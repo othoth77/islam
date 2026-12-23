@@ -194,15 +194,18 @@ class Param(NamedTuple):
 
 
 class SearchMode(NamedTuple):
-    """One value of /search?mode=. ``run`` returns the shape of engine.search.search. Extra fields need three
-    things that must name the same fields, or the server does not start: the values themselves, a check for each
-    in ``profile`` (fields, result_fields) and a JSON schema for each (``schema``, ``result_schema``)."""
+    """One value of /search?mode=. ``run`` returns the shape of engine.search.search.
+
+    A mode of engine.search leaves ``validate`` None and is checked by assistant.validate_search. An optional mode
+    lives in its own module and names its own closed validator, which gets the response as ``run`` returned it, and
+    describes the fields it adds or changes (JSON schemas) for /openapi.json."""
     about: str
     run: Callable[[object, str, int, int], dict]             # (con, query, limit, offset)
-    profile: assistant.SearchProfile
     check: Callable[[str], None] | None = None               # refuse a query before it takes a search slot
-    schema: Mapping[str, dict] = {}                          # extra top-level fields -> JSON schema
-    result_schema: Mapping[str, dict] = {}                   # extra fields of each result -> JSON schema
+    validate: Callable[[object, dict, str, int, int], list[str]] | None = None  # (src, payload, query, limit, offset)
+    schema: Mapping[str, dict] = {}                          # top-level fields
+    result_schema: Mapping[str, dict] = {}                   # fields of each result
+    match_schema: Mapping[str, dict] = {}                    # fields of each match
 
 
 def _check_exact(q: str) -> None:
@@ -221,14 +224,10 @@ def _run_exact(con, q: str, limit: int, offset: int) -> dict:
 
 # A new mode is one entry here (see "Adding a search mode" in engine/API.md).
 SEARCH_MODES: dict[str, SearchMode] = {
-    "word": SearchMode("ayat containing every word", lambda con, q, n, o: search(con, q, "word", n, o),
-                       assistant.standard_profile("word")),
-    "phrase": SearchMode("the words next to each other, in order", lambda con, q, n, o: search(con, q, "phrase", n, o),
-                         assistant.standard_profile("phrase")),
-    "prefix": SearchMode("words starting with each query word", lambda con, q, n, o: search(con, q, "prefix", n, o),
-                         assistant.standard_profile("prefix")),
-    "exact": SearchMode("the text as typed, marks included", _run_exact, assistant.standard_profile("exact"),
-                        _check_exact),
+    "word": SearchMode("ayat containing every word", lambda con, q, n, o: search(con, q, "word", n, o)),
+    "phrase": SearchMode("the words next to each other, in order", lambda con, q, n, o: search(con, q, "phrase", n, o)),
+    "prefix": SearchMode("words starting with each query word", lambda con, q, n, o: search(con, q, "prefix", n, o)),
+    "exact": SearchMode("the text as typed, marks included", _run_exact, _check_exact),
 }
 
 
@@ -484,7 +483,10 @@ class App:
             res["limit"] = limit
             return res
         payload = self._expensive(lambda: self._with_index(run))
-        return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset, m.profile))
+        if m.validate is None:
+            return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset))
+        return self._emit(payload, lambda v, p: assistant.validate_optional_mode(
+            v, p, mode, limit, lambda src, own: m.validate(src, own, q, limit, offset)))
 
     def _ayah(self, s: int, a: int):
         def run(con):
@@ -545,7 +547,7 @@ class App:
 
     def _assistant(self, q: str, limit: int):
         payload = self._expensive(lambda: self._with_index(lambda con: assistant.answer(con, q, limit)))
-        return self._emit(payload, lambda v, p: assistant.validate_answer(v, p, q))
+        return self._emit(payload, lambda v, p: assistant.validate_answer(v, p, q, limit))
 
 
 # --- http.server adapter -------------------------------------------------------------------------------

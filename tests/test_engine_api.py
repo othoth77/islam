@@ -697,22 +697,74 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual(used | {"method_not_allowed"}, set(api.ERRORS))
 
     # --- extension point for search modes ----------------------------------------------------------
-    def test_a_search_mode_with_extra_fields_stays_closed(self):
-        """A mode with its own fields and order (a test fixture, not a feature): described, checked, still closed."""
-        def run(con, q, limit, offset):
-            r = search.search(con, q, "word", None, 0)
+    def test_unknown_search_mode_is_never_word_search(self):
+        """A1: a mode nobody implemented must not be accepted as word search under another label."""
+        v, q = self.srv.app.verified, "يعقلون"
+        d, _, _ = self.get_json("/search?limit=3&q=" + quote(q))
+        self.assertEqual(assistant.validate_search(v, d, q, "word", 3, 0), [])
+        d["mode"] = "made-up"
+        for mode in ("made-up", "word"):
+            self.assertTrue(assistant.validate_search(v, d, q, mode, 3, 0), mode)
+        form = d["results"][0]["matches"][0]["form_original"]
+        self.assertTrue(assistant._span_matches(form, [(q, "loose")], "word"))
+        self.assertFalse(assistant._span_matches(form, [(q, "loose")], "made-up"))
+        with self.assertRaises(openapi.SchemaDrift):  # and it cannot be put in the table without a validator
+            openapi.document(api.ROUTES, {**api.SEARCH_MODES, "made-up": api.SEARCH_MODES["word"]}, api.ERRORS)
+
+    def test_counts_must_fit_the_results(self):
+        """A6: a total that does not fit the page, or hits taken out, are refused."""
+        v, q = self.srv.app.verified, "يعقلون"
+        for limit, offset in ((100, 0), (5, 0), (5, 20), (5, 22), (5, 100)):
+            d, _, _ = self.get_json(f"/search?limit={limit}&offset={offset}&q=" + quote(q))
+            self.assertEqual(assistant.validate_search(v, d, q, "word", limit, offset), [])
+            for change in ({"total_ayat": 6237}, {"total_ayat": -1}, {"total_ayat": offset + limit - 1 if d["results"][4:]
+                           else 9999}, {"total_ayat": 22.0}, {"results": d["results"][1:] if d["results"] else None}):
+                self.assertTrue(assistant.validate_search(v, {**d, **change}, q, "word", limit, offset), change)
+        d, _, _ = self.get_json("/search?limit=100&q=" + quote(q))
+        self.assertTrue(assistant.validate_search(v, {**d, "total_ayat": 9999}, q, "word", 100, 0))
+        self.assertTrue(assistant.validate_search(v, {**d, "results": []}, q, "word", 100, 0))
+
+    def test_assistant_must_not_drop_ayat_silently(self):
+        v = self.srv.app.verified
+        for q, limit in (("2:255 يعقلون", 50), ("2:255 يعقلون", 3), ("1:1 1:2 1:3", 2), ("2:255 2:999", 10),
+                         ("يعقلون تعقلون", 5), ("2:44 تعقلون", 50), ("يعقلون", 22), ("x", 10)):
+            good, _, _ = self.get_json(f"/assistant?limit={limit}&q=" + quote(q))
+            self.assertEqual(assistant.validate_answer(v, good, q, limit), [], q)
+
+            def without(i):
+                p = copy.deepcopy(good)
+                del p["quran"][i], p["derived"]["citations"][i]
+                p["derived"]["returned"] -= 1
+                return p
+            if good["quran"]:
+                for i in (0, -1):
+                    self.assertTrue(assistant.validate_answer(v, without(i), q, limit) or
+                                    good["derived"]["retrieval_method"] == "lexical_any_word", (q, i))
+                flipped = copy.deepcopy(good)
+                flipped["derived"]["truncated"] = not good["derived"]["truncated"]
+                if len(good["quran"]) != limit:
+                    self.assertTrue(assistant.validate_answer(v, flipped, q, limit), q)
+
+    def test_optional_search_mode_uses_its_own_validator(self):
+        """An optional mode with its own fields and order (a test fixture, not a feature) stays closed."""
+        q = "الله"
+
+        def run(con, query, limit, offset):
+            r = search.search(con, query, "word", None, 0)
             hits = sorted(r["results"], key=lambda x: (-len(x["matches"]), x["surah"], x["ayah"]))[offset:offset + limit]
             for x in hits:
                 x["hits"] = len(x["matches"])
             return {**r, "mode": "fixture", "offset": offset, "results": hits, "counted": True}
-        word = assistant.standard_profile("word")
-        profile = assistant.SearchProfile(
-            plan=word.plan, span=word.span, level=word.level, order=lambda r: (-r["hits"], r["surah"], r["ayah"]),
-            fields={"counted": lambda v, q: v is True},
-            result_fields={"hits": lambda v, r, q: type(v) is int and v == len(r["matches"])})
-        mode = api.SearchMode("fixture", run, profile, schema={"counted": {"const": True}},
+
+        def validate(src, p, query, limit, offset):
+            keys = (assistant.SEARCH_KEYS - {"limit", "attribution"}) | {"counted"}
+            if set(p) != keys or p["counted"] is not True or (p["query"], p["offset"]) != (query, offset):
+                return ["fixture: fields"]
+            rows = (assistant.SEARCH_RESULT_KEYS - {"surah_name_ar"}) | {"hits"}
+            return [] if all(set(r) == rows and r["hits"] == len(r["matches"]) for r in p["results"]) else ["rows"]
+        mode = api.SearchMode("fixture", run, validate=validate, schema={"counted": {"const": True}},
                               result_schema={"hits": {"type": "integer", "minimum": 1}})
-        path = "/search?mode=fixture&limit=5&q=" + quote("الله")
+        path = "/search?mode=fixture&limit=5&q=" + quote(q)
         self.get_json(path, 400)
         with mock.patch.dict(api.SEARCH_MODES, {"fixture": mode}):
             d, _, _ = self.get_json(path)
@@ -724,17 +776,21 @@ class ApiServerTests(unittest.TestCase):
             schema = op["responses"]["200"]["content"]["application/json"]["schema"]
             self.assertEqual(schema_errors(d, schema, doc["components"]["schemas"]), [])
             v = self.srv.app.verified
-            for fn in (lambda p: p.update(counted=1), lambda p: p.pop("counted"), lambda p: p.update(note="x"),
-                       lambda p: p["results"][0].update(hits=99), lambda p: p["results"][0].update(note="x"),
-                       lambda p: p["results"].reverse(), lambda p: p["results"][0].pop("hits")):
+
+            def problems(p):
+                return assistant.validate_optional_mode(v, p, "fixture", 5, lambda s, own: validate(s, own, q, 5, 0))
+            self.assertEqual(problems(d), [])
+            text = d["results"][0]["text_original"]
+            for fn in (lambda p: p.update(counted=1), lambda p: p.update(note="x"), lambda p: p.update(limit=6),
+                       lambda p: p.update(attribution="x"), lambda p: p.update(mode="word"), lambda p: p.pop("limit"),
+                       lambda p: p["results"][0].update(surah_name_ar="x"), lambda p: p["results"][0].update(note="x"),
+                       lambda p: p["results"][0].update(text_original=text[:-1]), lambda p: p.update(results=None)):
                 p = copy.deepcopy(d)
                 fn(p)
-                self.assertTrue(assistant.validate_search(v, p, "الله", "fixture", 5, 0, profile))
+                self.assertTrue(problems(p))
             broken = mode._replace(run=lambda *a: {**run(*a), "comment": "free text"})
             with mock.patch.dict(api.SEARCH_MODES, {"fixture": broken}):
                 self.assertEqual(self.get_json(path, 500)[0]["error"]["code"], "citation_validation_failed")
-            with self.assertRaises(openapi.SchemaDrift):  # a field without a schema stops the start
-                openapi.document(api.ROUTES, {**api.SEARCH_MODES, "fixture": mode._replace(schema={})}, api.ERRORS)
 
     # --- input hardening -------------------------------------------------------------------------
     def test_bad_inputs(self):

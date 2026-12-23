@@ -34,8 +34,7 @@ import json
 import re
 import sqlite3
 import sys
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable
 from functools import cached_property
 from pathlib import Path
 
@@ -406,12 +405,18 @@ def _word_levels(plan: list[tuple[str, str]]) -> list[dict]:
 
 
 def _span_matches(form: str, words: list[tuple[str, str]], mode: str, query: str = "") -> bool:
-    """True when a verbatim span is a hit for one of the query words (or the exact query)."""
+    """True when a verbatim span is a hit for one of the query words (or the exact query).
+
+    Every mode is named: an unknown one matches nothing, so it cannot pass as word search."""
+    if mode not in MODES:
+        return False
     if mode == "exact":
         return exact_form(query.strip())[0] in exact_form(form)[0]
     for w, lv in words:
         forms = query_words(form, lv)
-        if (any(f.startswith(w) for f in forms) if mode == "prefix" else w in forms):
+        if mode == "prefix" and any(f.startswith(w) for f in forms):
+            return True
+        if mode in ("word", "phrase") and w in forms:
             return True
     return False
 
@@ -440,11 +445,12 @@ def _check_items(src: VerifiedText, items: object, keys: frozenset, path: str) -
     return errors
 
 
-def validate_answer(con, payload: dict, question: str | None = None) -> list[str]:
+def validate_answer(con, payload: dict, question: str | None = None, limit: int | None = None) -> list[str]:
     """validate_citations plus every value of an assistant answer (see module docstring).
 
     ``question`` is the request's question; when given, ``payload["question"]`` must equal it (stripped).
     All derived fields are recomputed from the question with the same parser and must be equal.
+    ``limit`` is the request's limit; when given, the number of items is checked against it.
     """
     src = _source(con)
     errors = validate_citations(src, payload)
@@ -483,7 +489,7 @@ def validate_answer(con, payload: dict, question: str | None = None) -> list[str
     else:
         levels = _word_levels(plan)
         unique = [x for i, x in enumerate(levels) if x not in levels[:i]]
-        if method not in METHODS or not _is_int(total) or total < 0:
+        if method not in METHODS or not _is_int(total) or not 0 <= total <= len(src.ayat):
             errors.append("answer.derived: retrieval_method or total_ayat_lexical out of range")
         elif derived["word_levels"] != (levels if method == "lexical_all_words" else unique):
             errors.append("answer.derived.word_levels is not what the question produces")
@@ -527,6 +533,20 @@ def validate_answer(con, payload: dict, question: str | None = None) -> list[str
             errors.append(f"{p}: a span does not match any of its words")
         if any(not any(_span_matches(m["form_original"], [pw], "word") for m in matches) for pw in pairs):
             errors.append(f"{p}: a matched word has no span")
+    if errors:
+        return errors
+    # nothing may be missing without truncated saying so
+    n, truncated = len(quran), derived["truncated"]
+    if limit is not None and (n > limit or truncated and n != limit or not truncated and (total or 0) > limit):
+        errors.append("answer: the number of ayat or truncated does not fit the limit")
+    found = [r for r in requested if r not in expect["references_not_found"]]
+    if [q["ref"] for q in quran[:len(found)]] != found[:n] or (n < len(found) and not truncated):
+        errors.append("answer: the ayat asked for by reference are not the first ones")
+    if any("explicit_reference" not in c["retrieved_by"] for c in cites[:len(found)]):
+        errors.append("answer: an ayah asked for by reference is not marked as such")
+    hits = sum(1 for c in cites if method in c["retrieved_by"])
+    if method == "lexical_all_words" and (hits > total or (not truncated and hits != total)):
+        errors.append("answer: the number of lexical hits does not fit total_ayat_lexical")
     return errors
 
 
@@ -537,80 +557,72 @@ def _expected_level(plan: list[tuple[str, str]], mode: str) -> str:
     return LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed"
 
 
-def _mushaf_order(result: dict) -> object:
-    return result["surah"], result["ayah"]
-
-
-@dataclass(frozen=True)
-class SearchProfile:
-    """What validate_search accepts from one search mode. Everything not described here is refused.
-
-    A mode with the fields of engine.search needs only ``plan`` and ``span``. A mode that returns more fields must
-    name each one with its own value check; a check that depends on the query recomputes the value from it.
-    """
-    plan: Callable[[str], list[tuple[str, str]]]        # query -> [(normalised word, "strict" or "loose")]
-    span: Callable[[str, list[tuple[str, str]], str], bool]  # (verbatim span, plan, query) -> is it a hit
-    level: Callable[[list[tuple[str, str]]], str]       # plan -> match_level
-    order: Callable[[dict], object] = _mushaf_order     # sort key the results must follow, ascending
-    fields: Mapping[str, Callable[[object, str], bool]] = field(default_factory=dict)  # name -> (value, query)
-    result_fields: Mapping[str, Callable[[object, dict, str], bool]] = field(  # name -> (value, result, query)
-        default_factory=dict)
-
-
-def standard_profile(mode: str) -> SearchProfile:
-    """The profile of a mode of engine.search (word, phrase, prefix, exact)."""
-    if mode not in MODES:
-        raise ValueError(f"no standard profile for mode {mode!r}")
-    return SearchProfile(plan=lambda q: _plan(q, mode) if mode != "exact" else [],
-                         span=lambda form, plan, q: _span_matches(form, plan, mode, q),
-                         level=lambda plan: _expected_level(plan, mode))
-
-
-def validate_search(con, payload: dict, query: str, mode: str, limit: int, offset: int,
-                    profile: SearchProfile | None = None) -> list[str]:
+def validate_search(con, payload: dict, query: str, mode: str, limit: int, offset: int) -> list[str]:
     """Closed schema and values of a /search response for the given request parameters.
 
-    ``profile`` is needed for a mode that is not one of engine.search's own."""
+    Only for the modes of engine.search; any other mode is refused here and needs a validator of its own
+    (validate_optional_mode). What this does not prove is listed in engine/API.md."""
     src = _source(con)
-    profile = profile or standard_profile(mode)
+    if mode not in MODES:
+        return [f"search: {mode!r} is not a mode of engine.search"]
     errors = validate_citations(src, payload)
-    if not isinstance(payload, dict) or set(payload) != SEARCH_KEYS | set(profile.fields):
+    if not isinstance(payload, dict) or set(payload) != SEARCH_KEYS:
         return errors + ["search: keys differ from the closed schema"]
     q = query.strip()
-    plan = profile.plan(q)
+    plan = _plan(q, mode) if mode != "exact" else []
     if payload["query"] != q or payload["mode"] != mode or payload["limit"] != limit or \
             payload["offset"] != offset or not _is_int(payload["limit"]) or not _is_int(payload["offset"]):
         errors.append("search: query, mode, limit or offset differ from the request")
     if payload["query_norm"] != (" ".join(w for w, _ in plan) if plan else None) or \
-            payload["word_levels"] != _word_levels(plan) or payload["match_level"] != profile.level(plan):
+            payload["word_levels"] != _word_levels(plan) or payload["match_level"] != _expected_level(plan, mode):
         errors.append("search: query_norm, word_levels or match_level are not what the query produces")
     if not _fixed_texts(payload):
         errors.append("search: notice or attribution text was altered")
-    for name, ok in profile.fields.items():
-        if ok(payload[name], q) is not True:
-            errors.append(f"search: {name} is not a value this mode may return")
     results = payload["results"]
-    errors += _check_items(src, results, SEARCH_RESULT_KEYS | set(profile.result_fields), "search.results")
+    errors += _check_items(src, results, SEARCH_RESULT_KEYS, "search.results")
     if errors:
         return errors
     total = payload["total_ayat"]
-    if not _is_int(total) or len(results) > limit or (results and total < offset + len(results)):
-        errors.append("search: total_ayat or result count out of range")
+    if not _is_int(total) or not 0 <= total <= len(src.ayat):
+        errors.append("search: total_ayat is not a possible count")
+    elif len(results) != min(limit, max(0, total - offset)):
+        errors.append("search: the number of results does not fit total_ayat, limit and offset")
+    keys = [(r["surah"], r["ayah"]) for r in results]
+    if keys != sorted(keys):
+        errors.append("search: results are not in mushaf order")
     for i, r in enumerate(results):
-        for name, ok in profile.result_fields.items():
-            if ok(r[name], r, q) is not True:
-                errors.append(f"search.results[{i}]: {name} is not a value this mode may return")
         ms = r["matches"]
         if not ms or any(not isinstance(m, dict) or set(m) != MATCH_KEYS for m in ms):
             errors.append(f"search.results[{i}]: a hit must carry at least one span")
-        elif any(not profile.span(m["form_original"], plan, q) for m in ms):
+        elif any(not _span_matches(m["form_original"], plan, mode, q) for m in ms):
             errors.append(f"search.results[{i}]: a span does not match the query")
-    if errors:
-        return errors  # the order key may read the mode's own fields, so they are checked first
-    keys = [profile.order(r) for r in results]
-    if keys != sorted(keys):
-        errors.append("search: results are not in the mode's order")
     return errors
+
+
+def validate_optional_mode(con, payload: dict, mode: str, limit: int, check: Callable) -> list[str]:
+    """A /search response of a mode that lives in its own module.
+
+    The API adds ``limit``, ``attribution`` and each result's ``surah_name_ar`` to what the module returned. These
+    are checked here; the rest, as the module returned it, goes to its own closed validator ``check(src, payload)``.
+    """
+    src = _source(con)
+    errors = validate_citations(src, payload)
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list) or \
+            not all(isinstance(r, dict) for r in payload["results"]):
+        return errors + ["search: not a search response"]
+    if payload.get("mode") != mode or mode in MODES:
+        errors.append("search: the response is not labelled with the requested optional mode")
+    if not _same(payload.get("limit"), limit) or payload.get("attribution") != TANZIL_ATTRIBUTION:
+        errors.append("search: limit or attribution is not the expected one")
+    for i, r in enumerate(payload["results"]):
+        ref = _ref(r.get("ref"))
+        if ref is None or ref[0] not in src.names or r.get("surah_name_ar") != src.names[ref[0]][0]:
+            errors.append(f"search.results[{i}]: surah_name_ar differs from the index")
+    if errors:
+        return errors
+    own = {k: v for k, v in payload.items() if k not in ("limit", "attribution")}
+    own["results"] = [{k: v for k, v in r.items() if k != "surah_name_ar"} for r in payload["results"]]
+    return list(check(src, own))
 
 
 def validate_ayah(con, payload: dict, surah: int, ayah: int) -> list[str]:

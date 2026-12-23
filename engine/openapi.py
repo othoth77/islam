@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 
 from . import AYAH_COUNT, SURAH_COUNT, __version__, assistant
-from .search import DERIVED_NOTICE, LEVEL_NAME
+from .search import DERIVED_NOTICE, LEVEL_NAME, MODES
 from .stats import STATS_VERSION
 
 # Codes any GET request may get; a route lists only what it adds (Route.errors).
@@ -55,12 +55,14 @@ VERBATIM = {"type": "string", "description": "verbatim Quran text; compare it wi
 METADATA = {"number": SURAH_NUMBER, "name_ar": STR, "name_translit": STR, "name_en": STR,
             "revelation": {"enum": ["Meccan", "Medinan"]}, "revelation_order": SURAH_NUMBER, "ayah_count": AYAH_NUMBER}
 AYAH = {"ref": REF, "surah": SURAH_NUMBER, "ayah": AYAH_NUMBER, "text_original": VERBATIM, "text_sha256": SHA256}
+MATCH = {"start": COUNT, "end": {"type": "integer", "minimum": 1}, "form_original": STR}
 NAMED_AYAH = {**AYAH, "surah_name_ar": STR}
 
 
-def _search_schema(names: list[str], fields: Mapping[str, dict], result_fields: Mapping[str, dict]) -> dict:
-    hits = _list(_ref("Match"), minItems=1)
-    result = {**NAMED_AYAH, "matches": hits, **result_fields}
+def _search_schema(names: list[str], fields: Mapping[str, dict], result_fields: Mapping[str, dict],
+                   match_fields: Mapping[str, dict]) -> dict:
+    match = _obj({**MATCH, **match_fields}, assistant.MATCH_KEYS | set(match_fields)) if match_fields else _ref("Match")
+    result = {**NAMED_AYAH, "matches": _list(match, minItems=1), **result_fields}
     return _obj({"query": STR, "query_norm": {"type": ["string", "null"]}, "mode": {"enum": names},
                  "match_level": {"enum": [*LEVEL_NAME.values(), "mixed", "verbatim"]},
                  "word_levels": _list(_ref("WordLevel")), "total_ayat": COUNT, "offset": COUNT, "limit": COUNT,
@@ -69,16 +71,15 @@ def _search_schema(names: list[str], fields: Mapping[str, dict], result_fields: 
 
 
 def _search_schemas(modes: Mapping) -> dict[str, dict]:
-    """"Search" for the modes with the common fields, "Search_<mode>" for a mode that adds some."""
-    out, common = {}, []
+    """"Search" for the modes of engine.search, "Search_<mode>" for each optional mode."""
     for name, m in modes.items():
-        if set(m.schema) != set(m.profile.fields) or set(m.result_schema) != set(m.profile.result_fields):
-            raise SchemaDrift(f"search mode {name!r}: schema and profile name different fields")
-        if m.schema or m.result_schema:
-            out[f"Search_{name}"] = _search_schema([name], m.schema, m.result_schema)
-        else:
-            common.append(name)
-    return {"Search": _search_schema(common, {}, {}), **out}
+        if (m.validate is None) != (name in MODES):
+            raise SchemaDrift(f"search mode {name!r}: engine.search's own modes use the common validator, others their own")
+        if m.validate is None and (m.schema or m.result_schema or m.match_schema):
+            raise SchemaDrift(f"search mode {name!r}: the common validator allows no other fields")
+    return {"Search": _search_schema([n for n, m in modes.items() if m.validate is None], {}, {}, {}),
+            **{f"Search_{n}": _search_schema([n], m.schema, m.result_schema, m.match_schema)
+               for n, m in modes.items() if m.validate is not None}}
 
 
 def _schemas(modes: Mapping, errors: Mapping) -> dict[str, dict]:
@@ -98,8 +99,7 @@ def _schemas(modes: Mapping, errors: Mapping) -> dict[str, dict]:
              "code": {"enum": list(errors)}, "message": STR}
     return {
         "Error": _obj({"error": _obj(error, ("status", "code", "message")), **FIXED}, ("error", *FIXED)),
-        "Match": _obj({"start": COUNT, "end": AYAH_NUMBER, "form_original": STR}, a.MATCH_KEYS,
-                      description="text_original[start:end], in code points"),
+        "Match": _obj(MATCH, a.MATCH_KEYS, description="text_original[start:end], in code points"),
         "WordLevel": _obj({"word": STR, "level": {"enum": sorted(a.WORD_LEVELS)}}, a.WORD_LEVEL_KEYS),
         **_search_schemas(modes),
         "Answer": _obj({"question": STR, "quran": _list(_obj(NAMED_AYAH, a.QURAN_ITEM_KEYS)),
