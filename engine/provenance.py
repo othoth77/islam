@@ -22,6 +22,8 @@ import json
 import re
 import sqlite3
 import sys
+import tempfile
+import types
 from pathlib import Path
 from xml.parsers import expat
 
@@ -29,11 +31,11 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "engine"
 
-from . import (AYAH_COUNT, INDEX_SCHEMA_VERSION, METADATA_XML, QURAN_XML, QURAN_XML_SHA256, ROOT,  # noqa: E402
+from . import (AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, METADATA_XML, QURAN_XML, QURAN_XML_SHA256, ROOT,  # noqa: E402
                SOURCE_LOCK, SURAH_COUNT, __version__)
-from .build_index import LOCK_FILE, ayah_text_digest, content_digest  # noqa: E402
+from .build_index import LOCK_FILE, BuildError, ayah_text_digest, build, content_digest  # noqa: E402
 from .normalize import NORMALIZATION_VERSION  # noqa: E402
-from .search import LIMIT_MAX, MODES, SearchError, open_index, search  # noqa: E402
+from .search import DERIVED_NOTICE, LIMIT_MAX, MODES, SearchError, search  # noqa: E402
 
 VERIFIED, FAILED, NOTHING = "VERIFIED", "FAILED", "NOTHING_TO_VERIFY"
 PASS, FAIL, NOT_RUN = "PASS", "FAIL", "NOT_RUN"
@@ -43,12 +45,38 @@ LICENCES = "LICENSES.md"
 LICENCE_ROW = "| Quran text (Hafs, Uthmani) |"
 FULL_MD = "quran/quran-full.md"
 AYAH_TAG = re.compile(rb'<aya index="(\d+)" text="([^"<]*)"')
-ANCHOR = re.compile(rb'<a id="ayah-(\d+)-(\d+)">')
+ANCHOR = re.compile(rb'<a id="ayah-([0-9]{1,3})-([0-9]{1,3})">')
 ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+SAFE = re.compile(r"[0-9a-f]{64}|[0-9]{1,6}(?:\.[0-9]{1,6}){0,3}|yes|no|unreadable: [A-Za-z]{1,40}", re.A)
 MAX_LISTED = 50
+METADATA_XML_SHA256 = "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+RENDERER = "scripts/build_quran.py"
+# The closed response shapes that can be reported on: (response keys, result keys, match keys). A response with any
+# other field is refused, because a text in an unknown field would look verified.
+_RESPONSE = frozenset({"query", "query_norm", "mode", "match_level", "word_levels", "total_ayat", "offset", "results",
+                       "notice"})
+_RESULT = frozenset({"ref", "surah", "ayah", "text_original", "text_sha256", "matches"})
+_MATCH = frozenset({"start", "end", "form_original"})
+SHAPES = {
+    **{mode: (_RESPONSE, _RESULT, _MATCH) for mode in MODES},
+    "ranked": (_RESPONSE | {"ranked", "rank_version", "ignored_words", "only_stopwords", "unmatchable_words",
+                            "rank_notice"}, _RESULT | {"rank", "score", "matched_words_norm"}, _MATCH),
+    "modern": (_RESPONSE | {"phrase", "derived", "spelling_version", "exact_word_total_ayat", "matched_forms",
+                            "spelling_notice"}, _RESULT | {"rules", "derived"}, _MATCH | {"rules"}),
+}
+CLAIMS_NOTE = "Copied from the response, not verified."
+MODE_NOT_CHECKED = {
+    "ranked": "mode ranked: the order, ranks, scores, ignored and matched words (engine.rank.validate_rank checks them)",
+    "modern": "mode modern: matched_forms, the spelling rules and the other totals (engine.spelling.validate_spelling "
+              "checks them)",
+}
 NOT_CHECKED = (
     "whether the pinned Tanzil file is itself free of errors (that review is Tanzil's, not this project's)",
     "whether a search returned every ayah it should, or whether its matches are relevant",
+    "search reports: whether the results belong to the query and mode shown, whether total_ayat is right, and the fields "
+    "derived from the query (query_norm, word_levels, match_level)",
+    "one ayah or a search report: the index's derived words and surah data beyond their digest in engine/index-lock.json; "
+    "if that record was changed to match, only --all, which rebuilds the index, shows it",
     "the SQLite full-text (FTS5) tables, which hold no verbatim text (engine.search verify level 'full' checks them)",
     "legal questions: attribution and licence are quoted as recorded in the repository",
 )
@@ -66,12 +94,25 @@ def _bytes(value) -> bytes | None:
     return value.encode("utf-8", "surrogatepass") if isinstance(value, str) else None
 
 
+def _show(value):
+    """A value read from an index, a file or a response, safe to print: only hashes, versions, numbers and fixed
+    words pass. Anything else could be altered Quran text in the wrong field, so it is described, not quoted."""
+    if value is None or type(value) in (bool, int):
+        return value
+    if isinstance(value, list):
+        return [_show(v) for v in value]
+    if isinstance(value, str) and SAFE.fullmatch(value):
+        return value
+    data = value if isinstance(value, bytes) else _bytes(value)
+    return f"(not shown: {type(value).__name__}" + (f", sha256 {_sha(data)})" if data is not None else ")")
+
+
 def _check(name: str, compared: str, expected, found, ran: bool = True) -> dict:
     """One comparison. PASS needs a known expected value: two missing values never agree."""
     result = NOT_RUN if not ran else PASS if expected is not None and expected == found else FAIL
     out = {"check": name, "result": result, "compared": compared}
     if result != PASS:
-        out |= {"expected": expected, "found": found}
+        out |= {"expected": _show(expected), "found": _show(found)}
     return out
 
 
@@ -98,7 +139,7 @@ def parse_source(raw: bytes) -> dict[tuple[int, int], dict]:
             m = AYAH_TAG.match(raw, parser.CurrentByteIndex)
             if key in ayat or not m:
                 raise ProvenanceError(f"unexpected markup at ayah {key[0]}:{key[1]}")
-            ayat[key] = {"text": attrs["text"], "raw": m.group(2), "location": {
+            ayat[key] = {"text": attrs["text"], "bismillah": attrs.get("bismillah"), "raw": m.group(2), "location": {
                 "xpath": f'/quran/sura[@index="{key[0]}"]/aya[@index="{key[1]}"]/@text',
                 "line": parser.CurrentLineNumber, "byte_start": m.start(2), "byte_end": m.end(2)}}
 
@@ -112,6 +153,23 @@ def parse_source(raw: bytes) -> dict[tuple[int, int], dict]:
     return ayat
 
 
+def render_quran(root: Path) -> dict[str, str]:
+    """sha256 of every generated file under quran/ as scripts/build_quran.py writes it from the XML files of ``root``.
+
+    The script is always the one next to this engine, never one found under ``root``. validate_quran.py compares with
+    the same function. Nothing is written.
+    """
+    path = Path(__file__).resolve().parent.parent / RENDERER
+    module = types.ModuleType("quran_renderer")
+    module.__file__ = str(path)
+    try:
+        exec(compile(path.read_bytes(), str(path), "exec"), module.__dict__)  # noqa: S102 (this repository's script)
+    except OSError as e:
+        raise ProvenanceError(f"cannot read {RENDERER}") from e
+    module.TEXT_XML, module.DATA_XML = root / QURAN_XML, root / METADATA_XML
+    return {rel: _sha(text.encode("utf-8")) for rel, text in module.render().items()}
+
+
 class Evidence:
     """One reading of the source, the repository's records and the index, used for any number of ayat."""
 
@@ -121,6 +179,9 @@ class Evidence:
         self.raw = self._read(QURAN_XML)
         self.sha = _sha(self.raw)
         self.trusted = self.sha == QURAN_XML_SHA256
+        self.meta_sha = _sha(self._read(METADATA_XML))
+        self.renderable = self.trusted and self.meta_sha == METADATA_XML_SHA256
+        self.rendered = render_quran(self.root) if self.renderable else {}
         self.ayat = parse_source(self.raw) if self.trusted else {}
         m = re.search(rb"<!--(.*?)-->", self.raw, re.S) if self.trusted else None
         self.notice = m.group(1).decode("utf-8").strip("\n") if m else None
@@ -158,7 +219,7 @@ class Evidence:
 
     def _read_index(self, con: sqlite3.Connection) -> None:
         self.meta, self.rows = {}, {}
-        self.index_error = self.content = self.index_text = None
+        self.index_error = self.content = self.index_text = self.basmalas = None
         try:
             self.meta = dict(con.execute("SELECT key, value FROM meta"))
             ordered = con.execute("SELECT surah, ayah, CAST(text_original AS BLOB), text_sha256 FROM ayah "
@@ -166,9 +227,11 @@ class Evidence:
             for s, a, text, digest in ordered:
                 self.rows.setdefault((s, a), []).append((text, digest))
             self.index_text = ayah_text_digest((s, a, t.decode("utf-8")) for s, a, t, _ in ordered)
+            self.basmalas = [[n, b.decode("utf-8") if isinstance(b, bytes) else b] for n, b in con.execute(
+                "SELECT number, CAST(bismillah_original AS BLOB) FROM surah ORDER BY number")]
             self.content = content_digest(con)
         except (sqlite3.Error, AttributeError, TypeError, ValueError) as e:
-            self.index_error = f"{type(e).__name__}: {e}"
+            self.index_error = f"unreadable: {type(e).__name__}"  # the message may quote the damaged text
 
     def _licence_row(self) -> dict | None:
         try:
@@ -186,8 +249,7 @@ class Evidence:
             for n, line in enumerate((data or b"").split(b"\n"), 1):
                 for m in ANCHOR.finditer(line):
                     lines.setdefault((int(m[1]), int(m[2])), []).append((n, line))
-            self._md[rel] = {"sha256": _sha(data), "lines": lines,
-                             "notice": bool(self.notice and data and self.notice.encode("utf-8") in data)}
+            self._md[rel] = {"sha256": _sha(data), "lines": lines}
         return self._md[rel]
 
     # --- checks -----------------------------------------------------------------------------------
@@ -197,10 +259,9 @@ class Evidence:
                       self.pins[name], self.sha) for name, where in
                (("engine", "engine/__init__.py"), ("source_lock", SOURCE_LOCK), ("index_lock", LOCK_FILE),
                 ("register", REGISTER), ("index", "the index (meta source_sha256)"))]
-        meta_sha = _sha(self._read(METADATA_XML))
         out += [_check(f"metadata.sha256.{name}", f"sha256 of the bytes of {METADATA_XML} = the value in {where}",
-                       value, meta_sha) for name, where, value in
-                (("source_lock", SOURCE_LOCK,
+                       value, self.meta_sha) for name, where, value in
+                (("engine", "engine/provenance.py", METADATA_XML_SHA256), ("source_lock", SOURCE_LOCK,
                   self._dict(self._json(SOURCE_LOCK), "files").get(Path(METADATA_XML).name)),
                  ("index_lock", LOCK_FILE, self._dict(self.lock, "metadata").get("sha256")),
                  ("register", REGISTER, self.recorded.get(METADATA_XML)),
@@ -216,6 +277,9 @@ class Evidence:
                    self.lock.get("ayah_text_sha256"), self.index_text),
             _check("index.content_sha256", "digest recomputed over the index's schema and all tables except the "
                    f"full-text ones = {LOCK_FILE}", self.lock.get("content_sha256"), self.content),
+            _check("index.basmalas", "the unnumbered basmala stored for each surah (or its absence) = the XML's (compared "
+                   "by sha256)", _sha(repr([[s, v["bismillah"]] for (s, a), v in self.ayat.items() if a == 1]).encode()),
+                   _sha(repr(self.basmalas).encode()), ok),
             _check("index.tanzil_notice", "copyright block stored in the index = the block in the XML",
                    _sha(_bytes(self.notice)), _sha(_bytes(self.meta.get("tanzil_notice"))), ok),
             _check("versions.engine", "engine version recorded in the index = this engine",
@@ -247,7 +311,7 @@ class Evidence:
                    "one row for the reference)", want, _sha(blob), ok),
             _check("index.text_sha256", "the index's stored ayah.text_sha256 = sha256 of the text in the XML",
                    want, digest, ok)]
-        copies = {"index": {"rows": len(rows), "text_sha256": _sha(blob), "stored_sha256": digest}}
+        copies = {"index": {"rows": len(rows), "text_sha256": _sha(blob), "stored_sha256": _show(digest)}}
         line = (f'<a id="ayah-{surah}-{ayah}"></a>{src["text"]} ﴿{str(ayah).translate(ARABIC_DIGITS)}﴾'
                 .encode("utf-8")) if src else None
         for name, rel in (("surah_file", f"quran/surahs/{surah:03d}.md"), ("full_file", FULL_MD)):
@@ -260,8 +324,9 @@ class Evidence:
                        _sha(line), _sha(found), ok),
                 _check(f"markdown.{name}.sha256", f"sha256 of the bytes of {rel} = the value in {REGISTER}",
                        self.recorded.get(rel), md["sha256"]),
-                _check(f"markdown.{name}.notice", f"{rel} contains the complete Tanzil copyright block of the XML",
-                       "yes", "yes" if md["notice"] else "no", ok)]
+                _check(f"markdown.{name}.file", f"every byte of {rel} (basmala, copyright block and comments included) = "
+                       f"the file {RENDERER} writes from the pinned XML files (compared by sha256)",
+                       self.rendered.get(rel), md["sha256"], self.renderable)]
             copies[name] = {"path": rel, "line": n, "lines_with_anchor": len(hits), "line_sha256": _sha(found),
                             "file_sha256": md["sha256"]}
         return copies, checks
@@ -272,9 +337,10 @@ class Evidence:
         title = re.search(r"Tanzil Quran Text \(.*?, Version ([\d.]+)\)", self.notice or "")
         return {
             "source": {"file": QURAN_XML, "title": title and title.group(0), "version": title and title.group(1),
-                       "sha256_computed": self.sha, "sha256_pinned": self.pins},
+                       "sha256_computed": self.sha,
+                       "sha256_pinned": {k: _show(v) for k, v in self.pins.items()}},
             "index": {"content_sha256_computed": self.content,
-                      "content_sha256_lock": self.lock.get("content_sha256"), "lock_file": LOCK_FILE},
+                      "content_sha256_lock": _show(self.lock.get("content_sha256")), "lock_file": LOCK_FILE},
             "versions": {"engine": __version__, "schema": INDEX_SCHEMA_VERSION,
                          "normalization": NORMALIZATION_VERSION},
             "attribution": {"note": "Quoted from the repository; no legal conclusion.",
@@ -305,6 +371,14 @@ class Evidence:
         rec = self.ayah(surah, ayah)
         return {**rec, **self.base(), "checks": self.checks + rec["checks"]}
 
+    def _rebuilt(self) -> str | None:
+        """content_sha256 of an index built now, in a temporary folder, from the XML files under root."""
+        try:
+            with tempfile.TemporaryDirectory(prefix="quran-provenance-") as d:
+                return build(Path(d) / "index.sqlite", self.root)["content_sha256"]
+        except (BuildError, OSError, ValueError, KeyError):
+            return None
+
     def verify_all(self) -> dict:
         """Every ayah of the source, plus: no ayah more or less in the index and in the Markdown files."""
         keys = list(self.ayat)
@@ -317,43 +391,75 @@ class Evidence:
                 ("markdown.full_file", [k for k, hits in self.markdown(FULL_MD)["lines"].items() for _ in hits])):
             checks.append(_check(f"{name}.references", "the references, in order, = those of the XML (compared by "
                                  "sha256)", _sha(repr(keys).encode()), _sha(repr(found).encode()), self.trusted))
+        checks.append(_check("index.rebuilt", "digest of the index (words, normalised text, surah data, metadata; not the "
+                             "full-text tables) = the digest of an index built now from the pinned XML files",
+                             self._rebuilt() if self.renderable else None, self.content, self.renderable))
+        differing = [rel for rel, digest in self.rendered.items() if _sha(self._read(rel)) != digest]
+        checks.append(_check("generated.files", f"every file {RENDERER} writes under quran/ = the file in the tree, byte "
+                             "for byte (number of files that differ)", 0, len(differing), self.renderable))
         failed, verified = [], 0
         for s, a in keys:
             bad = [c for c in self._ayah(s, a)[1] if c["result"] != PASS]
             verified += not bad
             if bad:
                 failed.append({"ref": f"{s}:{a}", "checks": bad})
+        # A changed file fails all its ayat; list the ayat whose own text or line differs first.
+        failed.sort(key=lambda f: all(c["check"].startswith("markdown.") and not c["check"].endswith(".line")
+                                      for c in f["checks"]))
         return {"status": FAILED if failed or not keys else _status(checks), "ayat_expected": AYAH_COUNT,
                 "ayat_checked": len(keys), "ayat_with_all_copies_equal": verified, "ayat_failed": len(failed),
                 "failures": failed[:MAX_LISTED], "failures_not_listed": max(0, len(failed) - MAX_LISTED),
                 "checks": checks, **self.base()}
 
+    def broken_search(self, error: Exception) -> dict:
+        """The record when the search itself broke down on a damaged index."""
+        checks = [*self.checks, _check("search.completed", "the search ran to its end on this index", "yes",
+                                       f"unreadable: {type(error).__name__}")]
+        return {"status": FAILED, "results_checked": 0, "results_verified": 0, "results_failed": 0,
+                "checks": checks, "results": [], **self.base()}
+
     def report(self, response: dict) -> dict:
-        """Re-verify every result of a search.search response against the XML."""
+        """Re-verify every result of a search response (a mode of SHAPES) against the XML."""
         results = response.get("results") if isinstance(response, dict) else None
         if not isinstance(results, list):
             raise ProvenanceError("not a search response: no list of results")
+        mode = response.get("mode")
+        if not isinstance(mode, str) or mode not in SHAPES:
+            raise ProvenanceError(f"this search mode is not covered; covered: {', '.join(SHAPES)}")
+        keys, result_keys, match_keys = SHAPES[mode]
         total, offset = response.get("total_ayat"), response.get("offset")
         plausible = type(total) is int and type(offset) is int and offset >= 0 and \
-            (not results or offset + len(results) <= total)
-        checks = [*self.checks, _check("response.total", "offset + number of results is not above total_ayat (the "
-                                       "total itself is the index's claim)", "yes", "yes" if plausible else "no")]
+            (offset + len(results) if results else 0) <= total <= AYAH_COUNT
+        checks = [*self.checks, _check("response.total", "total_ayat is between offset + number of results "
+                                       f"and {AYAH_COUNT} (whether it is right is not checked)", "yes",
+                                       "yes" if plausible else "no"),
+                  _check("response.fields", f"the response has exactly the fields of mode {mode}, a text as query, and the "
+                         "engine's source and licence notice", "yes",
+                         "yes" if set(response) == keys and isinstance(response["query"], str)
+                         and response["notice"] == DERIVED_NOTICE else "no")]
         seen: set = set()
-        out = [self._result(r, seen) for r in results]
+        out = [self._result(r, seen, result_keys, match_keys) for r in results]
         good = sum(r["status"] == VERIFIED for r in out)
         status = FAILED if _status(checks) != VERIFIED or good != len(out) else VERIFIED if out else NOTHING
-        return {"status": status, "query": response.get("query"), "mode": response.get("mode"),
+        base = self.base()
+        if mode in MODE_NOT_CHECKED:
+            base["not_checked"].append(MODE_NOT_CHECKED[mode])
+        query = response.get("query")
+        return {"status": status, "claims": {"note": CLAIMS_NOTE, "mode": mode, "total_ayat": _show(total),
+                                             "query": query if isinstance(query, str) else _show(query)},
                 "results_checked": len(out), "results_verified": good, "results_failed": len(out) - good,
-                "checks": checks, "results": out, **self.base()}
+                "checks": checks, "results": out, **base}
 
-    def _result(self, r, seen: set) -> dict:
+    def _result(self, r, seen: set, keys: frozenset, match_keys: frozenset) -> dict:
         r = r if isinstance(r, dict) else {}
         s, a = r.get("surah"), r.get("ayah")
         exists = self.exists(s, a)
         checks = [_check("result.reference", "surah and ayah exist in the XML and ref says the same; no result twice",
-                         "yes", "yes" if exists and r.get("ref") == f"{s}:{a}" and (s, a) not in seen else "no")]
+                         "yes", "yes" if exists and r.get("ref") == f"{s}:{a}" and (s, a) not in seen else "no"),
+                  _check("result.fields", "the result has exactly the fields of its mode", "yes",
+                         "yes" if set(r) == keys else "no")]
         if not exists:
-            return {"ref": repr(r.get("ref"))[:40], "status": FAILED, "text_original": None, "checks": checks}
+            return {"ref": f"{s}:{a}" if type(s) is int and type(a) is int else "(no reference)", "status": FAILED, "text_original": None, "checks": checks}
         seen.add((s, a))
         rec = self.ayah(s, a)
         text, ok = rec["text_original"], self.trusted
@@ -362,15 +468,16 @@ class Evidence:
                    rec["text_sha256"], _sha(_bytes(r.get("text_original"))), ok),
             _check("result.text_sha256", "the result's text_sha256 = sha256 of the text in the XML",
                    rec["text_sha256"], r.get("text_sha256"), ok),
-            _check("result.matches", "each match's form_original = the XML text at start:end", "yes",
-                   "yes" if ok and self._spans_ok(text, r.get("matches")) else "no", ok)]
+            _check("result.matches", "at least one match, each with exactly the fields of its mode, and each "
+                   "form_original = the XML text at start:end", "yes",
+                   "yes" if ok and self._spans_ok(text, r.get("matches"), match_keys) else "no", ok)]
         checks += rec["checks"]
         return {**rec, "status": _status(self.checks + checks), "checks": checks}
 
     @staticmethod
-    def _spans_ok(text: str, matches) -> bool:
-        return isinstance(matches, list) and all(
-            isinstance(m, dict) and type(m.get("start")) is int and type(m.get("end")) is int
+    def _spans_ok(text: str, matches, keys: frozenset) -> bool:
+        return isinstance(matches, list) and bool(matches) and all(
+            isinstance(m, dict) and set(m) == keys and type(m.get("start")) is int and type(m.get("end")) is int
             and 0 <= m["start"] < m["end"] <= len(text) and m.get("form_original") == text[m["start"]:m["end"]]
             for m in matches)
 
@@ -381,9 +488,30 @@ def provenance(con: sqlite3.Connection, surah: int, ayah: int, root: Path = ROOT
 
 
 def evidence_report(con: sqlite3.Connection, response: dict, root: Path = ROOT) -> dict:
-    """Re-verify every result of a search.search response against the XML; nothing in the response or in the
-    index is taken as true. It does not show that the response lists every ayah it should."""
+    """Re-verify every result of a response of search.search, rank.rank_search or spelling.spelling_search, as returned
+    and without added fields. Reference, text, sha256 and spans are compared with the XML. The rest is listed under
+    ``not_checked``: above all, that the results belong to the query and that none is missing. Any other mode raises
+    ProvenanceError."""
     return Evidence(con, root).report(response)
+
+
+def _open(path: Path | None) -> sqlite3.Connection:
+    """The index, read-only and unverified: a damaged or outdated one must give a FAILED record, not a refusal."""
+    path = Path(path or ROOT / DEFAULT_INDEX).resolve()
+    if not path.is_file():
+        raise ProvenanceError("index not found (run: python3 -m engine.build_index)")
+    return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+
+
+def _search_report(con: sqlite3.Connection, query: str, mode: str, limit: int) -> dict:
+    ev = Evidence(con)
+    try:
+        response = search(con, query, mode, limit)
+    except SearchError:
+        raise
+    except (sqlite3.Error, TypeError, ValueError, LookupError, AttributeError) as e:
+        return ev.broken_search(e)
+    return ev.report(response)
 
 
 def _print_checks(checks: list[dict]) -> None:
@@ -399,7 +527,8 @@ def _print(rep: dict) -> None:
               f"copies in the XML, the index and the Markdown files; {rep['ayat_failed']} failed")
         entries = rep["failures"]
     elif "results" in rep:
-        print(f"{rep['status']}: {rep['results_verified']} of {rep['results_checked']} results verified")
+        print(f"{rep['status']}: {rep['results_verified']} of {rep['results_checked']} results verified "
+              "(reference, text and match positions; not whether they answer the query)")
         entries = rep["results"]
     else:
         print(f"{rep['ref']} {rep['status']}")
@@ -439,12 +568,11 @@ def main(argv: list[str] | None = None) -> int:
         m = re.fullmatch(r"([0-9]{1,3}):([0-9]{1,3})", args.ref or "")
         if args.ref is not None and not m:
             raise ProvenanceError("the reference must be surah:ayah, e.g. 2:255")
-        # No verification here: a damaged index must give a failed record, not an early refusal.
-        con = open_index(args.index, verify="none")
+        con = _open(args.index)
         if args.all:
             rep = Evidence(con).verify_all()
         elif args.query is not None:
-            rep = evidence_report(con, search(con, args.query, args.mode, args.limit))
+            rep = _search_report(con, args.query, args.mode, args.limit)
         else:
             rep = provenance(con, int(m[1]), int(m[2]))
     except (ProvenanceError, SearchError, sqlite3.Error) as e:
