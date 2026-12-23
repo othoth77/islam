@@ -21,7 +21,10 @@ The same 256 tests also passed directly (outside Local CI) on Python 3.12.14, th
 1. The container set `PYTHONDONTWRITEBYTECODE=1`, which GitHub does not. That hid a defect in **#2** (`45d8a02`): it has no
    `.gitignore`, so the scripts leave `scripts/__pycache__/` behind and the `git status --porcelain` step of `validate.yml`
    fails. Earlier Local CI passes of #2 do not cover this. #3 to #8 have the ignore file; #8 passes the step without the
-   variable. The ignore file of #3 is enough to fix #2. **#2 needs it before the merge.**
+   variable. **#2 needs a fix before the merge.** The ignore file
+   of #3 is not enough: with it the clean-tree step passes, and then `check_sources.py` of #2 fails on the `.pyc` files (#3
+   also changes that script). Setting `PYTHONDONTWRITEBYTECODE: "1"` for the job in `validate.yml` is enough for every step
+   from the first to `check_duplicates.py`; the later steps were not replayed here.
 2. In `7780da4`, six tamper cases were counted as caught without a printed reason. A crash would have looked the same.
    In `960a9c0` every case prints its reason; five of the six are refused for the intended one.
 3. The sixth, "F3 G8 with GITHUB_ACTIONS env and no API access", **never ran in the container**: it set a `PATH` without

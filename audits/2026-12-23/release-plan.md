@@ -36,9 +36,10 @@ them from the tree; they stay in the git history, by the owner's decision not to
 | 6 | #7 | `29f2227f1f72f69143381af93d629ff196747794` | `engine/p4-semantic-eval` |
 | 7 | #8 (`integration/v1-completion`) | its final head | `engine/implementation-report` |
 
-**Before step 1, #2 needs one more commit.** It has no `.gitignore`, so the clean-tree step of `validate.yml` fails on it
-even when GitHub Actions runs ([evidence](local-ci/README.md)). Adding the ignore file of #3, byte for byte, fixes it and
-merges with #3 without a conflict. The head of #2 in the table then changes, and that new head must be tested first.
+**Before step 1, #2 needs one more commit.** Its `validate.yml` fails even when GitHub Actions runs: Python leaves
+`scripts/__pycache__/`, which the clean-tree step and then `check_sources.py` refuse ([evidence](local-ci/README.md)). The
+ignore file of #3 alone does not fix it. Setting `PYTHONDONTWRITEBYTECODE: "1"` for the job does. The head of #2 in the table
+then changes, and that new head must be tested first.
 
 ## Two rules that are easy to break
 
