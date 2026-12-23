@@ -1042,6 +1042,19 @@ class CodeownersTests(unittest.TestCase):
             self.assertIn("@othoth77", r[1:], r)
 
 
+class WorkflowTests(unittest.TestCase):
+    def test_actions_are_pinned_and_the_check_name_is_kept(self):
+        text = (REPO / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        uses = re.findall(r"uses:\s*(\S+)", text)
+        self.assertTrue(uses)
+        for u in uses:
+            self.assertRegex(u, r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+        self.assertRegex(text, r"(?m)^  validate:$")   # branch protection and gate G8 look for this name
+        self.assertNotIn("pull_request_target", text)
+        for expr in re.findall(r"\$\{\{(.*?)\}\}", text):   # no event data is expanded into a script
+            self.assertEqual(expr.strip(), "github.token")
+
+
 class RepositoryStateTests(unittest.TestCase):
     """The committed register must describe the committed tree."""
 
