@@ -40,3 +40,9 @@ python3 scripts/release_gate.py v1.0.0 --skip-github   # preview of the release 
 ## Review workflow
 
 Changes go through pull requests to `main`; the `validate` workflow is a required check. Local runs do not replace it. Tags are created only when `scripts/release_gate.py` prints `ALLOWED`.
+
+## Backup
+
+`python3 scripts/backup.py create <dir>` writes one full-history bundle with a manifest outside the repository, and
+`restore-test <bundle>` proves that it restores. Keep the bundle private: the git history still holds the quarantined
+texts. Details: [engine/OPERATIONS.md](engine/OPERATIONS.md).

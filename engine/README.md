@@ -56,6 +56,7 @@ python3 -m engine.assistant "البقرة 255"  # cite-only assistant, JSON (P5)
 | [STATISTICS.md](STATISTICS.md) | Statistics definitions and measured values (P3) |
 | [MORPHOLOGY.md](MORPHOLOGY.md) | Why roots/lemmas are not implemented; design of an optional separate layer |
 | [SEMANTIC.md](SEMANTIC.md) | Semantic-search evaluation and why no model was added (P4); harness in [eval/](eval/README.md) |
+| [OPERATIONS.md](OPERATIONS.md) | Running, upgrade, health check, logs, backup, recovery, conditions for any exposure |
 | [API.md](API.md) | Local read-only API and cite-only assistant (P5): routes, schemas, security, measurements |
 
 The Quran text inside the index, and in everything the engine prints or serves, is a verbatim copy of the Tanzil Quran Text (Uthmani, Version 1.1),

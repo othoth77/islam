@@ -82,6 +82,9 @@ Preconditions: owner approval; release_gate.py v1.0.0 ALLOWED, which today requi
 4. Create GitHub Release from the tag (notes from CHANGELOG; state limited scope: Hafs only, Qalun/Warsh missing, classical works quarantined).
 
 ### Rollback (owner only)
+**Corrected on 2026-12-23: do not revert the merge of #2.** `main` still holds the classical works at `f09c6d4`, so the
+revert below would publish them again. See [the release plan](../2026-12-23/release-plan.md).
+
 - Before tag: `git revert -m 1 <merge-commit>` via a PR (no force-push; force-push/deletion disabled on main).
 - After tag: delete the GitHub Release and tag `v1.0.0` (owner decision; consumers may already have cloned), then revert as above; publish a corrective vX.Y.Z+1 rather than re-pointing a tag.
 

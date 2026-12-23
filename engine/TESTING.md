@@ -69,3 +69,8 @@ source or the rules change, the test fails.
   should limit such queries.
 - `prefix` matches word beginnings only; it does not strip attached particles (و، ف، ب، ل، ال).
   Results are lexical, not root-based.
+
+## Backup tests
+
+[`tests/test_backup.py`](../tests/test_backup.py) covers `scripts/backup.py`: create, verify, restore, and refusal of
+damaged, incomplete or misplaced backups, on synthetic repositories.

@@ -1,5 +1,12 @@
 # Engine changelog
 
+## Unreleased — completion review (2026-12-23)
+
+- A letter that FTS5 does not know no longer widens a query to unrelated ayat; malformed queries raise `SearchError`.
+- An index whose tables differ from the engine's schema is refused, also by the default check.
+- Plain-text output of `engine.search` and `engine.affix` ends with the source and licence line.
+- [OPERATIONS.md](OPERATIONS.md) and an example systemd unit (not installed anywhere).
+
 ## Unreleased — P4 (evaluation only)
 
 - P4: semantic-search evaluation (engine/eval/, SEMANTIC.md). Evaluation only; no model or dependency

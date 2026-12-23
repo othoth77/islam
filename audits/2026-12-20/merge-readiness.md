@@ -47,9 +47,9 @@ in `df7fee8` and `45d8a02` (reviewed: APPROVE). The engine branches were rebased
 | L3 (low) | #6 | The `LICENSES.md` row for `engine/` did not name the Tanzil quotes, nor the packages the evaluation container installs | **fixed** in `ea48be5`, completed by N1 |
 | N1 (low) | #4, #6 | The 2:255 example in `engine/API.md` had the right letters in a normalised code-point order, not Tanzil's bytes. The first L3 wording did not name the isolated Quran words and short phrases in documentation, golden files and tests | **fixed** in `5f02368` (with a test that pins the bytes) and `91e73c9` |
 | L4 (low) | #7 | This file and the engine report named superseded heads | fixed; the heads above are current |
-| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | **open** |
-| I2 (info) | #2 | `export-subst` is not refused, so text in a commit message can appear in `git archive` output | **open** |
-| Documented limit | #2 | Changing, inserting or dropping a letter every 47 letters or fewer defeats the leak check. The change can be invisible when rendered, such as a letter in a link target | **open**, recorded in `QUALITY_POLICY.md` section 4 |
+| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | **open** at these heads; fixed on `integration/v1-completion` (2026-12-23) |
+| I2 (info) | #2 | `export-subst` is not refused, so text in a commit message can appear in `git archive` output | **open** at these heads; fixed on `integration/v1-completion` (2026-12-23) |
+| Documented limit | #2 | Changing, inserting or dropping a letter every 47 letters or fewer defeats the leak check. The change can be invisible when rendered, such as a letter in a link target | **open** at these heads, narrowed on `integration/v1-completion` (2026-12-23), recorded in `QUALITY_POLICY.md` section 4 |
 
 ## Fourth restack: onto #2's evidence commit (`bfb2fc0` → `23e7b38`, superseded)
 
@@ -80,7 +80,7 @@ The states below are as of that review; the current ones are in the fifth-restac
 | L2 (low) | #2 | File names are not scanned, so a text split across file names passes, in a fresh clone too. Not listed in QUALITY_POLICY's known gaps | open, owner's decision |
 | L3 (low) | #6 | The `LICENSES.md` row for `engine/` says "no third-party code or data", but `engine/eval/questions_public.json` holds 72 verbatim Tanzil quotes (labelled CC BY 3.0 inside that file) | open, owner's decision |
 | L4 (low) | #7 | This file and the engine report named superseded heads | fixed by this update |
-| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | open, owner's decision |
+| I1 (info) | #3 | `CODEOWNERS` does not cover `/engine/` | fixed on `integration/v1-completion` (2026-12-23) |
 
 ## Third restack: the F1 fix on #2 (`100549a` → `bfb2fc0`, superseded)
 

@@ -40,6 +40,10 @@ Only the Hafs Quran and the project's own pages are published. Git history is no
 - Quran: visible Tanzil attribution in every file; front matter status split into dimensions; ayah text unchanged.
 
 **Checks**
+- 2026-12-23: the source check also refuses tracked symbolic links, `export-subst`/`export-ignore`, bidi overrides and
+  Arabic letters it cannot read, and reads text hidden in link targets and similar markup; gate G3 fails if a build
+  fails; the workflow's actions are pinned to commits; the importer refuses paths outside the work folders.
+- 2026-12-23: `scripts/backup.py` makes a full-history backup and proves that it restores.
 - Quran: hand-maintained source lock (build refuses a changed source; download options recorded),
   byte-for-byte comparison of every generated file, allow-list of files, full copyright-block check.
 - New `check_duplicates.py`, `verify_upstream.py`, `release_gate.py` (gates G1–G8) and an 83-case
