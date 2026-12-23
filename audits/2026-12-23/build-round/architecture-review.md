@@ -117,7 +117,7 @@ Effort: S under an hour, M under a day, L more. "Now" = safe on a branch above #
 | A15 | The comment "local import" at `engine/search.py:95` suggests a cycle. There is none: `build_index` imports only `normalize` | Import at the top, when the file is next edited | S, wait |
 | A16 | `stats --out` writes directly, not through a temporary file (`engine/stats.py:156`), and accepts `build/quran-index.sqlite` as a target | Use one public atomic writer; refuse an `.sqlite` target | S, wait |
 | A17 | `ARCHITECTURE.md`: the module table omits `api.py`, `assistant.py`, `eval/`, `web/` and `deploy/`; "nothing in the existing build scripts changes" is out of date | Docs agent | S, now |
-| A18 | `.gitignore` has `build/` without a leading slash, so **`audits/2026-12-23/build/`, the folder of this build round, is ignored too**: `git add` refuses it and `git status` does not list its files. This file was added with `git add -f` | Rename the folder (for example `build-round/`). `/build/` in `.gitignore` would be cleaner, but `tests/test_engine.py:625` requires the exact text `build/` | S, now |
+| A18 | `.gitignore` has `build/` without a leading slash, so any folder named `build` is ignored at any depth: `git add` refuses it and `git status` does not list its files. This round's first report folder, `audits/2026-12-23/build/`, was affected | Done for this round: the folder is now `build-round/`. `/build/` in `.gitignore` would be cleaner, but `tests/test_engine.py:625` requires the exact text `build/` | S, folder done; the rule can wait |
 
 ## Duplicated logic
 
