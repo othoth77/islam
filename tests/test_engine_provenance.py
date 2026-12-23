@@ -21,7 +21,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import AYAH_COUNT, QURAN_XML, QURAN_XML_SHA256, build_index, provenance, search  # noqa: E402
+from engine import AYAH_COUNT, QURAN_XML, QURAN_XML_SHA256, build_index, provenance, rank, search, spelling  # noqa: E402
 
 FATHA, DAMMA = "\u064E", "\u064F"
 
@@ -417,6 +417,22 @@ class ProvenanceTests(unittest.TestCase):
                      {**good, "mode": ["word"]}):
             with self.assertRaises(provenance.ProvenanceError):
                 ev.report(junk)
+
+    def test_shapes_are_those_of_the_real_responses(self):
+        """SHAPES is a second list of the response keys: a field added to a mode must be added there too."""
+        con = self.con
+        real = {m: search.search(con, "الله", m, 3) for m in search.MODES}
+        real["ranked"] = rank.rank_search(con, "الله نور", 3)
+        real["modern"] = spelling.spelling_search(con, "الصلاة", 3)
+        self.assertEqual(set(real), set(provenance.SHAPES))
+        for mode, res in real.items():
+            with self.subTest(mode):
+                if mode == "exact":  # needs the text as written
+                    res = search.search(con, search.get_ayah(con, 112, 1)["text_original"], mode, 3)
+                self.assertTrue(res["results"])
+                row = res["results"][0]
+                self.assertEqual((set(res), set(row), set(row["matches"][0])), provenance.SHAPES[mode])
+                self.assertEqual(provenance.evidence_report(con, res)["status"], "VERIFIED")
 
     def test_ranked_and_modern_shapes(self):
         """Responses built here in the shape of engine.rank and engine.spelling."""

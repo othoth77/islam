@@ -27,6 +27,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_sources import SECTION_DIRS  # noqa: E402
+
 ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 WORKS = ROOT / "sources" / "openiti-works.json"
 LICENSE_LINE = "CC BY-NC-SA 4.0 (OpenITI corpus) — see LICENSES.md"
@@ -137,13 +140,37 @@ CONTENT_DIRS = {"hadith", "tafsir", "fiqh", "aqeedah", "seerah", "islamic-histor
 
 def safe_paths(w: dict) -> bool:
     """The importer deletes and refills ``dest``: it must be a work folder below a content directory of this
-    repository, and the source must be a plain file name in SRC_DIR (audit A9)."""
+    repository, not a section (SECTION_DIRS), and the source must be a plain file name in SRC_DIR (audit A9)."""
     dest, src = Path(w["dest"]), w["openiti_file"]
-    if dest.is_absolute() or ".." in dest.parts or len(dest.parts) < 2 or dest.parts[0] not in CONTENT_DIRS:
+    if dest.is_absolute() or ".." in dest.parts or len(dest.parts) < 2 or dest.parts[0] not in CONTENT_DIRS \
+            or dest.as_posix() in SECTION_DIRS:
         return False
     if (ROOT / dest).resolve() != ROOT.resolve() / dest:      # a symbolic link on the way
         return False
     return Path(src).name == src and src not in ("", ".", "..")
+
+
+SHA_LABEL = "**بصمة ملف المصدر (sha256):**"      # in every README.md the importer writes
+VOLUME_NAME = re.compile(r"vol-[0-9]{2,}\.md")
+
+
+def own_file(p: Path, work_id: str) -> bool:
+    """True for a regular file that looks like this work's import: its README.md by SHA_LABEL, a volume by its name
+    and the work_id that opens its front matter. Later edits inside such a file are not noticed."""
+    if p.is_symlink() or not p.is_file():
+        return False
+    if p.name == "README.md":
+        return SHA_LABEL.encode() in p.read_bytes()
+    return bool(VOLUME_NAME.fullmatch(p.name)) and p.read_bytes().startswith(f"---\nwork_id: {work_id}\n".encode())
+
+
+def foreign_entries(dest: Path, work_id: str) -> list[str]:
+    """Entries of an existing ``dest`` that do not look like an earlier import of this work: never deleted."""
+    if not dest.exists():
+        return []
+    if not dest.is_dir():
+        return [dest.name]
+    return sorted(p.name for p in dest.iterdir() if not own_file(p, work_id))
 
 
 def main() -> int:
@@ -171,7 +198,7 @@ def main() -> int:
             print(f"skipped {w['id']}: quarantined (see CONTENT_STATUS.md)")
             continue
         if not safe_paths(w):
-            print(f"REFUSED {w['id']}: dest or openiti_file is outside the allowed folders")
+            print(f"REFUSED {w['id']}: dest or openiti_file is outside the allowed folders, or dest is a section")
             return 1
         src = src_dir / w["openiti_file"]
         data = src.read_bytes()
@@ -181,6 +208,10 @@ def main() -> int:
         blocks = convert(data.decode("utf-8"))
         vols = sorted({v for v, _ in blocks})
         dest = ROOT / w["dest"]
+        if foreign := foreign_entries(dest, w["id"]):
+            print(f"REFUSED {w['id']}: {w['dest']} holds entries the importer did not write "
+                  f"({', '.join(map(ascii, foreign[:5]))}); nothing was deleted")
+            return 1
         if dest.exists():
             shutil.rmtree(dest)
         dest.mkdir(parents=True)
@@ -197,7 +228,7 @@ def main() -> int:
             f"- **الطبعة المعتمدة في المصدر:** {w['edition'] or 'غير مذكورة'}",
             f"- **المصدر:** OpenITI `{w['openiti_version']}` ({'نسخة أساسية' if w['openiti_status'] == 'pri' else 'نسخة ثانوية'})",
             f"- **رابط المصدر (مثبّت على إيداع):** {w['pinned_url']}",
-            f"- **بصمة ملف المصدر (sha256):** `{w['upstream_sha256']}`",
+            f"- {SHA_LABEL} `{w['upstream_sha256']}`",
             f"- **الترخيص:** {LICENSE_LINE}",
             *([f"- **ملاحظة في النسبة / Attribution note:** {w['attribution_note']}"] if w.get("attribution_note") else []),
             "- **الحالة:** منشور؛ المصدر مثبّت؛ الترخيص مُقيَّم بانتظار مراجعة قانونية؛ "

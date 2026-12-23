@@ -19,7 +19,8 @@ Only with a valid licence or written permission (Qalun and Warsh need the King F
 
 `engine/` is MIT and uses the Python standard library only; a test rejects other imports and GPL or QAC material.
 It reads the Quran source and never changes it. Inputs and excluded sources: [engine/DATA_SOURCES.md](engine/DATA_SOURCES.md);
-tests: [engine/TESTING.md](engine/TESTING.md). A Quran quote in code, tests or documentation stays under the Tanzil
+tests: [engine/TESTING.md](engine/TESTING.md); how to add a mode, route or golden query:
+[engine/DEVELOPER_GUIDE.md](engine/DEVELOPER_GUIDE.md). A Quran quote in code, tests or documentation stays under the Tanzil
 terms, not MIT. Which licence covers which path: [LICENSES.md](LICENSES.md).
 
 ## Local checks
@@ -37,9 +38,13 @@ python3 -m unittest discover -s tests
 python3 scripts/release_gate.py v1.0.0 --skip-github   # preview of the release gates
 ```
 
+`check_sources.py` also limits every file outside the published works to 5,000 Arabic letters (2,000 in the content folders).
+Shorten or split a longer page; do not raise the limit. A check you did not run is reported as not run
+([postponed tests](audits/2026-12-23/build-round/deferred-tests.md)).
+
 ## Review workflow
 
-Changes go through pull requests to `main`; the `validate` workflow is a required check. Local runs do not replace it. Tags are created only when `scripts/release_gate.py` prints `ALLOWED`.
+Changes go through pull requests to `main`; the `validate` workflow is a required check. Local runs do not replace it. Merge with **"Create a merge commit"** only: squash and rebase break the `last_published` evidence of the quarantined works ([why](audits/2026-12-23/release-plan.md)). Tags are created only when `scripts/release_gate.py` prints `ALLOWED`.
 
 ## Backup
 
