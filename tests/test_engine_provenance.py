@@ -176,6 +176,51 @@ class ProvenanceTests(unittest.TestCase):
             self.assertFailed(provenance.provenance(con, 1, 1), "index.text")
             con.close()
 
+    def test_altered_text_in_a_hash_or_version_field_is_not_printed(self):
+        bad = self.altered(2, 255)
+        cases = (("UPDATE ayah SET text_sha256 = ? WHERE surah = 2 AND ayah = 255", "index.text_sha256"),
+                 ("UPDATE meta SET value = ? WHERE key = 'source_sha256'", "source.sha256.index"),
+                 ("UPDATE meta SET value = ? WHERE key = 'engine_version'", "versions.engine"),
+                 ("UPDATE meta SET value = ? WHERE key = 'tanzil_notice'", "index.tanzil_notice"))
+        for sql, check in cases:
+            con = self.index((sql, (bad,)))
+            rec = provenance.provenance(con, 2, 255)
+            self.assertFailed(rec, check)
+            self.assertNotIn(bad, json.dumps(rec, ensure_ascii=False))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                provenance._print(rec)
+            self.assertIn("FAILED", out.getvalue())
+            self.assertNotIn(bad, out.getvalue())
+        res = copy.deepcopy(search.search(self.con, self.ref[112, 1], "exact"))
+        res["results"][0]["text_sha256"] = res["results"][0]["ref"] = bad
+        rep = provenance.evidence_report(self.con, res)
+        self.assertEqual(rep["status"], "FAILED")
+        self.assertNotIn(bad, json.dumps(rep, ensure_ascii=False))
+        # SQLite's own message for undecodable text quotes that text; it must not be passed on.
+        con = self.index(("UPDATE token SET form_original = CAST(? || x'FF' AS TEXT) WHERE ayah_id = 1 AND idx = 0",
+                          (bad,)))
+        self.assertNotIn(bad, json.dumps(provenance.provenance(con, 1, 1), ensure_ascii=False))
+
+    def test_damaged_index_gives_a_failed_record_on_the_command_line(self):
+        word = self.ref[112, 1].split()[-1]
+        where = "WHERE surah = 112 AND ayah = 1"
+        for sql, arg in ((f"UPDATE ayah SET text_sha256 = x'00FF' {where}", ()), (f"DELETE FROM ayah {where}", ()),
+                         (f"UPDATE ayah SET text_original = x'00FF' {where}", ()),
+                         ("UPDATE meta SET value = '1' WHERE key = 'normalization_version'", ()),
+                         ("UPDATE meta SET value = ? WHERE key = 'source_sha256'", ("0" * 64,))):
+            path = self.index((sql, arg)).execute("PRAGMA database_list").fetchone()[2]
+            for args in (("112:1", "--json"), ("--query", word, "--limit", "1000", "--json")):
+                code, out, err = self.run_cli(*args, "--index", path)
+                self.assertEqual((code, json.loads(out)["status"], err), (1, "FAILED", ""), (sql, args))
+        junk = self.tmp / "junk.sqlite"
+        junk.write_bytes(b"not a database" * 100)
+        self.assertEqual(self.run_cli("--query", word, "--index", str(junk))[0], 1)
+
+    def test_very_long_anchor_number(self):
+        root = self.tree()
+        self.edit(root, "quran/surahs/002.md", '<a id="ayah-2-255">', f'<a id="ayah-{"9" * 5000}-1"></a><a id="ayah-2-255">')
+        self.assertFailed(provenance.provenance(self.con, 2, 255, root), "markdown.surah_file.file")
+
     # --- tampered records and Markdown --------------------------------------------------------------
     def test_changed_recorded_hashes(self):
         for rel, check in (("quran/metadata/source-lock.json", "source.sha256.source_lock"),

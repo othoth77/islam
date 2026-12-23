@@ -26,7 +26,12 @@ it reads the files and the index once, so later changes on disk are not seen by 
 
 One changed byte in a shared input (the XML, the index, a lock) fails every ayah, also the ayat it does not touch. A changed
 Markdown file fails every ayah it holds; `--all` lists first the ayat whose own line or index row differs.
-`text_original` always comes from the XML. A copy that differs is described by its sha256 and is not printed.
+`text_original` always comes from the XML. A copy that differs is described by its sha256 and is not printed. The same holds
+for every expected or found value: only hashes, version numbers, counts and fixed words are shown, because altered
+Quran text could stand in any field.
+
+A damaged index, or one built by another version, gives a `FAILED` record (exit code 1), also when the search itself
+breaks down on it (`search.completed`).
 
 If the XML is not the pinned file (`engine.QURAN_XML_SHA256`), it is not parsed: no text and no attribution block is given,
 comparisons with it are `NOT_RUN`, and the status is `FAILED`, even if every hash recorded in the repository was changed
