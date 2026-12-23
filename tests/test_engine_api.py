@@ -487,6 +487,24 @@ class ApiServerTests(unittest.TestCase):
         st, _, _ = self.req("/health", headers={"Content-Length": "3"})
         self.assertEqual(st, 400)
 
+    def test_chunked_body_refused(self):
+        for extra in (b"", b"Content-Length: 0\r\n"):
+            out = self.raw(b"GET /health HTTP/1.1\r\nHost: localhost\r\n" + extra +
+                           b"Transfer-Encoding: chunked\r\n\r\n0\r\n\r\n")
+            self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
+            self.assertIn(b'"body_not_allowed"', out)
+
+    def test_malformed_absolute_target_is_a_client_error(self):
+        for target in (b"http://[", b"http://a]/health"):
+            out = self.raw(b"GET " + target + b" HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
+            self.assertIn(b'"bad_target"', out)
+
+    def test_blank_request_line_gets_a_response(self):
+        out = self.raw(b"\r\n")
+        self.assertRegex(out[:20], rb"^HTTP/1\.[01] 400 ")
+        self.assertIn(b'"bad_request"', out)
+
     # --- methods and headers ---------------------------------------------------------------------
     def test_only_get_is_allowed(self):
         for method in ("POST", "PUT", "DELETE", "PATCH", "OPTIONS", "TRACE", "HEAD", "FOO"):

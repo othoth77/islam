@@ -221,7 +221,7 @@ class App:
             if headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
                 # a page on another site (browser fetch, even no-cors) must not use the local API's slots
                 raise ApiError(403, "cross_site", "cross-site browser requests are refused")
-            if headers.get("content-length", "0") not in ("", "0"):
+            if headers.get("content-length", "0") not in ("", "0") or "transfer-encoding" in headers:
                 raise ApiError(400, "body_not_allowed", "GET requests must not carry a body")
             if len(target) > MAX_TARGET:
                 raise ApiError(414, "target_too_long", f"request target longer than {MAX_TARGET} characters")
@@ -232,7 +232,10 @@ class App:
             return self.error(500, "internal_error", "internal error")
 
     def _route(self, target: str):
-        parts = urlsplit(target)
+        try:
+            parts = urlsplit(target)  # raises for an absolute-form target with a malformed authority ("http://[")
+        except ValueError:
+            raise ApiError(400, "bad_target", "request target is malformed") from None
         try:
             path = unquote(parts.path, errors="strict")
         except UnicodeDecodeError:
@@ -417,6 +420,10 @@ class _Handler(BaseHTTPRequestHandler):
         if len(self.raw_requestline.split()) == 2:
             self.command, self.request_version, self.close_connection = None, "HTTP/1.0", True
             self.requestline = self.raw_requestline.decode("iso-8859-1").rstrip("\r\n")
+            self.send_error(400)
+            return False
+        if not self.raw_requestline.split():  # blank line: the base class would close without any response
+            self.command, self.request_version, self.requestline = None, "HTTP/1.0", ""
             self.send_error(400)
             return False
         if not super().parse_request():
