@@ -1,4 +1,4 @@
-# Local CI for #8, 2026-12-23
+# Local CI for #8 and the stack, 2026-12-23
 
 Local CI is not GitHub CI. GitHub's `validate` has not run: the job is refused by the account's billing lock, so release
 gate G8 is BLOCKED.
@@ -20,8 +20,8 @@ The same 256 tests also passed directly (outside Local CI) on Python 3.12.14, th
 
 1. The container set `PYTHONDONTWRITEBYTECODE=1`, which GitHub does not. That hid a defect in **#2** (`45d8a02`): it has no
    `.gitignore`, so the scripts leave `scripts/__pycache__/` behind and the `git status --porcelain` step of `validate.yml`
-   fails. Earlier Local CI passes of #2 do not cover this. #3 to #8 have the ignore file; #8 passes the step without the
-   variable. **Fixed in #2 by `22f2a37`**, which is merged into #8. The ignore file
+   fails. Earlier Local CI passes of #2 do not cover this. #3 to #8 have the ignore file; `b24c515` of #8 passed the step
+   without the variable. **Fixed in #2 by `22f2a37`**, which is merged into #8. The ignore file
    of #3 is not enough: with it the clean-tree step passes, and then `check_sources.py` of #2 fails on the `.pyc` files (#3
    also changes that script). Setting `PYTHONDONTWRITEBYTECODE: "1"` for the job in `validate.yml` is enough for every step
    from the first to `check_duplicates.py`. The later steps were replayed afterwards, see the next section.
@@ -37,10 +37,11 @@ The same 256 tests also passed directly (outside Local CI) on Python 3.12.14, th
 a command that did not start as a catch. The other
 scripts are the ones in [the earlier harness](../../2026-12-20/local-ci/README.md). Local paths are replaced by placeholders.
 
-## All seven heads, with GitHub's own steps
+## All seven heads: the steps of `validate.yml`, replayed locally
 
 Later the same day the `run:` steps of each head's own `validate.yml` were replayed, with only the environment that file
 sets, and the release gate was run on each head. This is Local CI on Python 3.14, not GitHub Actions (Python 3.12).
+The runs are `20261223T093639Z-final` and `20261223T144825Z-final3`. Their logs are on the CI machine, not in this repository.
 
 | PR | Head | Workflow steps | Tests | Release gate |
 |---|---|---|---|---|

@@ -75,8 +75,8 @@ Known from memory file (not re-verified here): GitHub Actions jobs never start o
 The "production release" of this repository is the GitHub repository itself: the public `main` branch plus a `vX.Y.Z` tag and GitHub Release, unless the owner defines another target. Consumers read it via github.com, clone, or raw.githubusercontent.com.
 
 ### Release plan (PLAN ONLY — owner actions, not to be executed by agents; Issue #1 forbids automatic merge/release)
-**Corrected on 2026-12-23:** GitHub no longer requires an approving review, and the merge steps are in
-[the release plan](../2026-12-23/release-plan.md).
+**Corrected on 2026-12-23:** GitHub no longer requires an approving review, and only **Create a merge commit** is safe. The
+merge steps for #2 to #8 are in [the release plan](../2026-12-23/release-plan.md).
 
 Preconditions: owner approval; release_gate.py v1.0.0 ALLOWED, which today requires G6 CHANGELOG `v1.0.0` entry, G8 GitHub `validate` green (blocked by Actions billing), and G4 satisfied (holds only because classical works are quarantined; Hafs = explicit licence).
 1. Merge PR #2 into main (normal merge, required check `validate` green, 1 approval — no admin bypass).
@@ -85,13 +85,17 @@ Preconditions: owner approval; release_gate.py v1.0.0 ALLOWED, which today requi
 4. Create GitHub Release from the tag (notes from CHANGELOG; state limited scope: Hafs only, Qalun/Warsh missing, classical works quarantined).
 
 ### Rollback (owner only)
-**Corrected on 2026-12-23: do not revert the merge of #2**, before or after the tag. `main` still holds the classical works at `f09c6d4`, so the
-revert below would publish them again. See [the release plan](../2026-12-23/release-plan.md).
+**Corrected on 2026-12-23: do not revert the merge of #2**, before or after the tag. `main` still holds the classical works
+at `f09c6d4`, so the revert below would publish them again. **Do not delete or reuse a published tag** either: mark the
+release as withdrawn and publish v1.0.1. The two lines below are the original audit text and no longer apply. See
+[the release plan](../2026-12-23/release-plan.md).
 
 - Before tag: `git revert -m 1 <merge-commit>` via a PR (no force-push; force-push/deletion disabled on main).
 - After tag: delete the GitHub Release and tag `v1.0.0` (owner decision; consumers may already have cloned), then revert as above; publish a corrective vX.Y.Z+1 rather than re-pointing a tag.
 
 ### Post-release verification (read-only)
+**Corrected on 2026-12-23:** clone without `--depth 1`. `check_sources.py` needs the full history and fails on a shallow clone.
+
 1. `git clone --branch v1.0.0 --depth 1 https://github.com/othoth77/islam /var/tmp/verify && cd /var/tmp/verify` ; `git rev-parse HEAD` equals the merged/tagged commit.
 2. Run: `validate_quran.py`, `build_quran.py && git diff --exit-code`, `validate_markdown.py`, `build_register.py && git status --porcelain` (empty), `check_sources.py`, `check_duplicates.py`, `verify_upstream.py`, `python3 -m unittest discover -s tests`, `release_gate.py v1.0.0` -> ALLOWED.
 3. `gh api repos/othoth77/islam/commits/v1.0.0/check-runs` -> `validate` conclusion success; `gh release view v1.0.0`.

@@ -21,7 +21,7 @@ them from the tree; they stay in the git history, by the owner's decision not to
 - **No approving review is required.** `A7-deployment-audit.md` (2026-12-20) recorded one required approval; the
   API no longer returns that setting.
 - `enforce_admins` is off, so an administrator can bypass the check. **Do not:** no `--admin`, no "merge without waiting".
-- **Only `main` is protected.** GitHub would let #3 to #7 merge into the branches below them today, with a failed check.
+- **Only `main` is protected.** GitHub would let #3 to #8 merge into the branches below them today, with a failed check.
   **Do not do that:** it would change the head of an earlier, already reviewed PR without any check. Merge a PR only
   after its base is `main`.
 - No rulesets. Merge, squash and rebase are all enabled. Auto-merge and automatic branch deletion are off.
@@ -60,7 +60,7 @@ only, where they are missing, gave 145 errors after a squash or rebase and 0 aft
 
 **2. Never revert the merge of #2.** `main` today still contains the classical works. A revert brings them back: 209
 files changed and 1,436,556 lines added in the content folders in the rehearsal, against the owner's quarantine decision
-of 2026-12-19, and it removes the checks that would report it. After step 1, correct mistakes with a new pull request.
+of 2026-12-19, and it removes the checks that would report it: the older checks on `main` pass after such a revert. After step 1, correct mistakes with a new pull request.
 This replaces the rollback line in `A7-deployment-audit.md` for #2.
 
 ## Rehearsal
@@ -82,17 +82,19 @@ Reverting the merges of #7, #6, #4, #5 and #3 in that order (`git revert -m 1`) 
 Repeated with #2 at `22f2a37` and #8 with #2 merged in: no conflicts; #2 and #8 give the tree of the PR head,
 #3 to #7 differ from it by the two workflow lines only. `check_sources.py` and `validate_quran.py` pass after each of the
 seven merges, and the 256 tests pass on the last one. This ran before this text was added to #8.
-Repeat it before step 1 if any head has changed. Any line other than `same` or `workflow lines only` is a stop:
+Reverting the merges of #8, #7, #6, #4, #5 and #3 in that order again gives back each earlier tree exactly.
+Repeat it before step 1 if any head has changed. Expect seven lines: `same` for #2 and #8, `workflow lines only` for #3 to
+#7. Anything else, or fewer lines, is a stop:
 
 ```bash
 git clone https://github.com/othoth77/islam rehearsal && cd rehearsal
 git checkout --detach origin/main
-lines() { git diff -U0 "$1" "$2" | grep '^[-+]'; }
-fix=$(lines 22f2a37^ 22f2a37)                                   # exactly the two added lines
+changes() { git diff --no-ext-diff --no-color --no-renames --binary "$1" "$2" | grep -v '^index '; }
+fix=$(changes 22f2a37^ 22f2a37)                                 # the two added lines and their place in the file
 for b in v1-trust-audit engine/p1-core engine/p2-p3-quality-stats engine/p5-api engine/p4-semantic-eval \
          engine/implementation-report integration/v1-completion; do
   git merge --no-ff -m "rehearsal: $b" "origin/$b" || break
-  case "$(lines "origin/$b" HEAD)" in
+  case "$(changes "origin/$b" HEAD)" in
     "") echo "$b same" ;;
     "$fix") echo "$b workflow lines only" ;;
     *) echo "$b TREE DIFFERS"; break ;;
@@ -126,16 +128,21 @@ gh pr edit  $PR -R $R --base main                                  # not needed 
 gh pr close $PR -R $R && gh pr reopen $PR -R $R                    # starts a fresh validate run on the new base
 gh pr checks $PR -R $R --watch                                     # wait for the NEW run (it may first show the old one)
 gh pr view  $PR -R $R --json baseRefName,headRefOid,mergeable,mergeStateStatus,statusCheckRollup
-gh pr merge $PR -R $R --merge --match-head-commit $HEAD            # never --admin, --squash, --rebase, --delete-branch
-git fetch origin && git rev-parse origin/main
 ```
 
-Before `gh pr merge`:
+Stop here and check, before the merge:
 - [ ] base is `main`, head is `$HEAD`, `mergeable` is `MERGEABLE`, and the `validate` run that
       succeeded started after the base change;
 - [ ] the diff shows only this PR's own changes (after the base change, the earlier PRs' commits must be gone from it).
 
-After it:
+Only when both hold, in the same shell:
+
+```bash
+gh pr merge $PR -R $R --merge --match-head-commit $HEAD            # never --admin, --squash, --rebase, --delete-branch
+git fetch origin && git rev-parse origin/main
+```
+
+After the merge:
 - [ ] `git diff $HEAD origin/main` prints nothing for #2 and #8. For #3 to #7 it prints only the two added lines
       (`env:` and `PYTHONDONTWRITEBYTECODE`) in `.github/workflows/validate.yml`;
 - [ ] `git rev-list --parents -n 1 origin/main` shows two parents, the previous `main` and `$HEAD`;

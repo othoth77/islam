@@ -15,8 +15,9 @@ was merged, tagged, released or deployed.** Local CI is not GitHub CI, and no Gi
 | 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `91e73c9` | 216 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE WITH CONDITIONS (L3); fifth restack, L3 and N1 fixes: APPROVE |
 | 6 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` ← `engine/p4-semantic-eval` | this update (see the PR comment) | see the PR comment | see the PR comment | see the PR comment | changes only `audits/`; review of `3374433`: APPROVE WITH CONDITIONS (record the current heads, done by this update) |
 
-**Update of 2026-12-23:** the head of #2 is now `22f2a37`, one commit after the `45d8a02` tested here. The current heads,
-and what the change means for the merges, are in the [release plan](../2026-12-23/release-plan.md).
+**Update of 2026-12-23:** the head of #2 is now `22f2a37`, one commit after the `45d8a02` tested here. The PASS
+of `45d8a02` above did not cover a defect that would have failed GitHub's `validate`; `22f2a37` fixes it
+([details](../2026-12-23/local-ci/README.md)). The current heads, and what the change means for the merges, are in the [release plan](../2026-12-23/release-plan.md).
 
 All six PRs show `MERGEABLE` on GitHub. A head that contains its own Local CI log cannot exist, so #7's own run is
 recorded in a PR comment rather than in this file.
@@ -375,7 +376,9 @@ decision alone.
    brings them into `main`'s history. After a rebase or a squash, `check_sources.py` fails on `main`: 145
    errors in a clone of `main` alone, 0 after a merge commit (simulated locally on 2026-12-23).
 3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Changing the base does
-   not start `validate`: close and reopen the PR. Then let it pass and merge, in the order #3 → #5 → #4 → #6 → #7.
-   Do not merge #3–#7 into their present base branches. GitHub allows it, because those branches are not protected, but it
+   not start `validate`: close and reopen the PR. Then let it pass and merge, in the order #3 → #5 → #4 → #6 → #7 → #8.
+   Do not merge #3–#8 into their present base branches. GitHub allows it, because those branches are not protected, but it
    would change the head of an earlier PR without any check.
 4. Tag or release v1.0.0 only when the release gate passes G1–G8 on the commit to be tagged. Today G8 is BLOCKED.
+5. **Never revert the merge of #2.** It would publish the quarantined works again. See the
+   [release plan](../2026-12-23/release-plan.md).

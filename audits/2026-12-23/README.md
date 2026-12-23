@@ -13,7 +13,7 @@ locked for billing). The reviews below were done by AI agents. They are not a hu
 | B. Search | A letter unknown to FTS5 widened a query to unrelated ayat: fixed. 1,394 queries against an independent oracle, 0 mismatches after the fix |
 | C. Sources and licences | 6,236 of 6,236 ayat byte-identical to the pinned source; 166 of 166 `last_published` fingerprints match; documentation corrected |
 | D. API | D1 to D12 fixed, all low or informational. No response with a text that differed from the source |
-| E. Independent review of the result | Approved with nits on `af9a9ec` (two low, three informational). The re-review of the fixes on `043b570` found that one of them let a constructed leak through (N1, low); it is fixed, with that construction as a test. `7780da4`: approved, no new finding |
+| E. Independent review of the result | Approved with nits on `af9a9ec` (two low, three informational). The re-review of the fixes on `043b570` found that one of them let a constructed leak through (N1, low); it is fixed, with that construction as a test. `7780da4`: approved, no new finding. Later commits change documents, logs and harness files, and bring in the workflow fix of #2; two more agents checked the corrected documents before they were pushed, and their findings are applied |
 | Local CI | [Results and harness](local-ci/README.md) |
 | F. Release and recovery | [Merge, release and rollback plan](release-plan.md), [operations guide](../../engine/OPERATIONS.md), backup with a tested restore |
 
