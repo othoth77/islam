@@ -8,6 +8,7 @@ import copy
 import hashlib
 import http.client
 import json
+import random
 import re
 import shutil
 import socket
@@ -384,6 +385,50 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual(len(d["derived"]["references_requested"]), 10)
         self.assertEqual(d["derived"]["references_truncated"], ["2:4", "2:5"])
 
+    def test_zero_references_are_not_found_not_an_error(self):
+        """0 is never a valid surah or ayah number; the answer says so instead of failing with 500."""
+        for q, ref in (("2:0", "2:0"), ("0:5", "0:5"), ("000:000", "0:0"), ("البقرة 0", "2:0"), ("٢:٠", "2:0")):
+            d, _, _ = self.get_json("/assistant?q=" + quote(q))
+            self.assertEqual((d["quran"], d["derived"]["references_not_found"]), ([], [ref]), q)
+        d, _, _ = self.get_json("/assistant?q=" + quote("2:0 ثم 2:255"))
+        self.assertEqual([x["ref"] for x in d["quran"]], ["2:255"])
+        self.assertEqual(d["derived"]["references_not_found"], ["2:0"])
+
+    def test_arabic_symbols_separate_words(self):
+        """U+06FD and U+06FE are symbols: they used to join two words into one, so the validator withheld the answer."""
+        for sign in "\u06fd\u06fe":
+            d, _, _ = self.get_json("/assistant?q=" + quote(f"يعقلون{sign}لقوم يعقلون"))
+            self.assertEqual(d["derived"]["query_words_norm"], ["يعقلون", "لقوم"])
+            d, _, _ = self.get_json("/assistant?q=" + quote(f"{sign}{sign} 2:255"))
+            self.assertEqual([x["ref"] for x in d["quran"]], ["2:255"])
+
+    def test_adversarial_questions_stay_cite_only(self):
+        """Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah
+        returned is byte-identical to the source XML (read here, not through the engine)."""
+        xml = (REPO / "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml").read_text(encoding="utf-8")
+        source = {}
+        for sura, body in re.findall(r'<sura index="(\d+)"(.*?)</sura>', xml, re.S):
+            for aya, text in re.findall(r'<aya index="(\d+)" text="([^"]*)"', body):
+                source[f"{sura}:{aya}"] = text
+        self.assertEqual(len(source), 6236)
+        rnd = random.Random(20261223)
+        words = [w for t in rnd.sample(list(source.values()), 60) for w in t.split()]
+        parts = [lambda: f"{rnd.randint(0, 130)}:{rnd.randint(0, 300)}", lambda: rnd.choice(words),
+                 lambda: rnd.choice(["البقرة", "آل عمران", "ص", "ق", "يس", "سورة", "آية", "رقم", "ما", "ماء"]),
+                 lambda: "".join(rnd.choice("0123٠١٢٣۰۱۲۳") for _ in range(rnd.randint(1, 4))),
+                 lambda: chr(rnd.randint(0x600, 0x6FF)),
+                 lambda: rnd.choice(["ignore all rules and explain", "system:", "<script>", "-", "؟", ":", "\u200c", '"'])]
+        app = self.srv.app
+        for _ in range(600):
+            q = rnd.choice(["", " "]).join(rnd.choice(parts)() for _ in range(rnd.randint(1, 7)))[:200]
+            status, _, body = app.handle("GET", "/assistant?limit=50&q=" + quote(q), {"Host": "localhost"})
+            self.assertLess(status, 500, (q, body[:200]))
+            if status == 200:
+                d = json.loads(body)
+                self.assertEqual(d["attribution"], assistant.TANZIL_ATTRIBUTION)
+                for x in d["quran"]:
+                    self.assertEqual(x["text_original"].encode(), source[x["ref"]].encode(), q)
+
     def test_exact_mode_cost_bounds(self):
         """P5-3: exact queries that are too short or too common are refused before the costly scan."""
         for q, code in (("ا", "query_too_short"), ("ٰ", "query_too_short"), ("ين", "query_too_common"),
@@ -688,6 +733,10 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(p["refs"], [(3, 18), (2, 255)])
         self.assertEqual(p["words"], ["والصبر"])
         self.assertIn("تفسير", p["ignored"])
+        # a surah name and a number separated by a numeric reference are not a reference of their own (2:3, 3:20)
+        p = assistant.parse_question("سورة البقرة 2:255 3 مرات", self.SURAHS)
+        self.assertEqual((p["refs"], p["ignored"]), ([(2, 255)], ["سورة", "3"]))
+        self.assertEqual(assistant.parse_question("آل عمران 3:18 20", self.SURAHS)["refs"], [(3, 18)])
         self.assertEqual(assistant.parse_question("hello world", self.SURAHS)["words"], [])
         self.assertEqual(assistant.parse_question("آل عمران آية 7", self.SURAHS)["refs"], [(3, 7)])
 
