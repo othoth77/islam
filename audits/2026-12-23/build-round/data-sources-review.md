@@ -75,9 +75,9 @@ The reviewer confirmed the fixes of M1, M2, L1 and L2 and reported four more fin
 
 | Finding | Severity | Response | Commit |
 |---|---|---|---|
-| N1. Text placed in the register's source or licence fields, or in the Quran row of `LICENSES.md`, was printed with VERIFIED | medium | Both are compared with copies pinned in `engine/provenance.py`; only the pinned copies are printed. A reviewed change of those records now needs the same change there | K1 |
-| N2. `--all` gave a traceback for a malformed `source-lock.json` and for a full disk | low | Malformed lock: `FAILED`, and the rebuild is `NOT_RUN`. No room for the temporary index: exit code 2 with a message | K2 |
-| N3. With `TMPDIR` inside the repository a correct tree was `FAILED` | low | Refused with a message, exit code 2 | K2 |
-| N4. `rank_notice` and `spelling_notice` were not compared; `unmatchable_words` was not named as unchecked; an added `quran/surahs/115.md` passed `--all` | low | Both notices must equal the modules' constants; the unchecked fields of both modes are named; anything extra in `quran/surahs/` fails `--all` | K3 |
+| N1. Text placed in the register's source or licence fields, or in the Quran row of `LICENSES.md`, was printed with VERIFIED | medium | Both are compared with copies pinned in `engine/provenance.py`; only the pinned copies are printed. A reviewed change of those records now needs the same change there | `0c9ceec` |
+| N2. `--all` gave a traceback for a malformed `source-lock.json` and for a full disk | low | Malformed lock: `FAILED`, and the rebuild is `NOT_RUN`. No room for the temporary index: exit code 2 with a message | `780897c` |
+| N3. With `TMPDIR` inside the repository a correct tree was `FAILED` | low | Refused with a message, exit code 2 | `780897c` |
+| N4. `rank_notice` and `spelling_notice` were not compared; `unmatchable_words` was not named as unchecked; an added `quran/surahs/115.md` passed `--all` | low | Both notices must equal the modules' constants; the unchecked fields of both modes are named; anything extra in `quran/surahs/` fails `--all` | `4874c84` |
 
 `tests/test_engine_provenance.py` has 35 tests after this round. The answers to N1 to N4 have not been reviewed again yet.
