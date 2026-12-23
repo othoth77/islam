@@ -15,3 +15,6 @@
 ## المطلوب لاستيرادها
 
 إذن كتابي من المجمع (info@qurancomplex.gov.sa) يسمح بإعادة نشر النص بصيغة Markdown. بعد الحصول عليه يُضاف ملف المصدر مع بصمته، ويُتحقق من النص عبر `scripts/validate_quran.py` مقابل مصدره الخاص بعدد ٦٢١٤ آية.
+
+
+مسودة طلب الإذن (عربي/إنجليزي، لم تُرسل بعد): [kfgqpc-permission-request.md](../../../audits/2026-12-19/kfgqpc-permission-request.md). نتائج البحث في المصادر الأخرى: [riwayat-research.md](../../../audits/2026-12-19/riwayat-research.md).

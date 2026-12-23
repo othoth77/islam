@@ -1,0 +1,5 @@
+verbatim                                                                    kept 100.0% of letters, matched probes  898 of 898
+drop every 40th letter                                                      kept  97.5% of letters, matched probes    0 of 898
+drop every 64th letter, unaligned                                           kept  98.4% of letters, matched probes  233 of 898
+drop 2 letters per 64, aligned to the probe grid (positions ≡ 0, 63 mod 64) kept  96.9% of letters, matched probes   22 of 898
+drop 1 letter per 64, aligned (position ≡ 0 mod 64)                         kept  98.4% of letters, matched probes  233 of 898

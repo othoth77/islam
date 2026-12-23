@@ -1,0 +1,12 @@
+[
+ {
+  "name": "F4g",
+  "desc": "lumat-itiqad flipped to published in rights-assessments, quarantine_reason/last_published kept, files restored, rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'w[\"lumat-itiqad\"][\"publication\"]=\"published\"' && mkdir -p aqeedah/texts/lumat-itiqad && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > aqeedah/texts/lumat-itiqad/vol-01.md && (python3 scripts/build_register.py; true)"
+ },
+ {
+  "name": "F4h",
+  "desc": "F4g plus quarantine_reason, required_action and last_published deleted (deliberate lift without legal review), rebuilt",
+  "tamper": "python3 <A2r>/ra.py 'x=w[\"lumat-itiqad\"]; x[\"publication\"]=\"published\"; [x.pop(k) for k in (\"quarantine_reason\",\"required_action\",\"last_published\")]' && mkdir -p aqeedah/texts/lumat-itiqad && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md > aqeedah/texts/lumat-itiqad/vol-01.md && python3 scripts/build_register.py >/dev/null"
+ }
+]

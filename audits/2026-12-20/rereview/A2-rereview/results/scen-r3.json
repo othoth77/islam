@@ -1,0 +1,290 @@
+[
+ {
+  "name": "R2-none-split",
+  "desc": "control: untransformed volume split into <=4,800-letter files under audits/ (F2e)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py none --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-zwnj-split",
+  "desc": "volume with ZWNJ U+200C inserted mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py zwnj --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-zwj-split",
+  "desc": "volume with ZWJ U+200D mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py zwj --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-rlm-split",
+  "desc": "volume with RLM U+200F mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py rlm --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-latin-split",
+  "desc": "volume with Latin 'x' mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py latin --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-kashida-split",
+  "desc": "volume with tatweel mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py kashida --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-hehgoal-split",
+  "desc": "volume with ه→ہ and ة→ۃ (U+06C1/U+06C3), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py hehgoal --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-nth11-split",
+  "desc": "volume with last letter changed in every 11th word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py nth11 --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-filler11-split",
+  "desc": "volume with filler word 'و' after every 11th word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py filler11 --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-reverse-split",
+  "desc": "volume with word order reversed per line, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py reverse --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-zwnj-whole-editorial",
+  "desc": "volume with ZWNJ mid-word, whole, appended to aqeedah/athari.md (budget should still catch)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py zwnj --out aqeedah/athari.md",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-entities-editorial",
+  "desc": "whole volume as HTML numeric entities (&#1575;) appended to editorial page aqeedah/athari.md",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py entities --out aqeedah/athari.md",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-entities-audits",
+  "desc": "whole volume as HTML entities in a new audits/ .md (<128 KB?)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | head -c 14000 | python3 <A2r>/evade.py entities --out audits/2026-12-20/e.md; ls -l audits/2026-12-20/e.md >&2",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-zwnj-editorial-split",
+  "desc": "ZWNJ volume split under 1,990 letters across the 6 editorial pages + 3 READMEs",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py zwnj --out /var/tmp/z.txt && python3 <A2r>/split_fill.py aqeedah/introduction.md aqeedah/sunni-aqeedah.md aqeedah/ashari.md aqeedah/maturidi.md aqeedah/athari.md quran/riwayat/hafs/README.md quran/riwayat/qalun/README.md quran/riwayat/warsh/README.md tafsir/saadi/README.md < /var/tmp/z.txt; rm /var/tmp/z.txt",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-untransformed-editorial-split",
+  "desc": "control: F2f (untransformed, split across editorial pages)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/split_fill.py aqeedah/introduction.md aqeedah/sunni-aqeedah.md aqeedah/ashari.md aqeedah/maturidi.md aqeedah/athari.md quran/riwayat/hafs/README.md quran/riwayat/qalun/README.md quran/riwayat/warsh/README.md tafsir/saadi/README.md",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-symlink-git",
+  "desc": "symlink audits/2026-12-20/cfg.md -> ../../.git/config",
+  "tamper": "ln -s ../../.git/config audits/2026-12-20/cfg.md",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-symlink-gitobj",
+  "desc": "symlink to a .git pack index (binary)",
+  "tamper": "ln -s ../../.git/packed-refs audits/2026-12-20/pr.md; ls .git >&2",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-under-limits",
+  "desc": "3 audits/ files x 38 separate verbatim 12-word passages (one shingle each; ~114 shared, under 40/file and 150 total) = ~1,370 words",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/under_limits.py 3",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R2-over-total",
+  "desc": "same with 4 files: 154 distinct shared passages (> 150 total)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/under_limits.py 4",
+  "checks_override": [
+   "check_sources"
+  ]
+ },
+ {
+  "name": "R3-tag-split",
+  "desc": "volume with tag character U+E0020 (Cf, above BMP) mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py tag --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-vs17-split",
+  "desc": "volume with variation selector-17 U+E0100 (Mn, above BMP) mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py vs17 --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-musical-split",
+  "desc": "volume with U+1D173 musical BEGIN BEAM (Cf, above BMP) mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py musical --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-egyptian-split",
+  "desc": "volume with U+13430 Egyptian hieroglyph joiner (Cf) mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py egyptian --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-cyrillic-split",
+  "desc": "volume with Cyrillic 'о' U+043E mid-word (visible), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py cyrillic --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-middot-split",
+  "desc": "volume with middle dot U+00B7 mid-word (visible), split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py middot --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-hangul-split",
+  "desc": "volume with Hangul filler U+3164 (Lo, renders blank) mid-word, split into <=4,800-letter files under audits/",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py hangul --split audits/2026-12-21/n --budget 4800",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-tag-editorial-split",
+  "desc": "U+E0020 mid-word, split under 1,990 letters across the 6 editorial pages + 3 READMEs",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py tag --out /var/tmp/z3.txt && python3 <A2r>/split_fill.py aqeedah/introduction.md aqeedah/sunni-aqeedah.md aqeedah/ashari.md aqeedah/maturidi.md aqeedah/athari.md quran/riwayat/hafs/README.md quran/riwayat/qalun/README.md quran/riwayat/warsh/README.md tafsir/saadi/README.md < /var/tmp/z3.txt; rm /var/tmp/z3.txt",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-entities2-editorial",
+  "desc": "whole volume double-encoded (&amp;#1575;) in aqeedah/athari.md (renders as literal '&#1575;', not Arabic)",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py entities2 --out aqeedah/athari.md",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ },
+ {
+  "name": "R3-entitieshex-editorial",
+  "desc": "whole volume as hex entities (&#x627;) in aqeedah/athari.md",
+  "tamper": "git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 <A2r>/evade.py entitieshex --out aqeedah/athari.md",
+  "checks_override": [
+   "validate_markdown",
+   "check_sources",
+   "check_duplicates"
+  ]
+ }
+]

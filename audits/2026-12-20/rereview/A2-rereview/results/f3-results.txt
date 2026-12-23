@@ -1,0 +1,24 @@
+--- 1. real repo, HEAD 5df8462:
+(False, 'commit 5df8462e1f12: failure')
+Note: switching to '5df8462e1f121e3d9bba5e9012f2a3129b3a96fa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+--- 2. GH_REPO env var + ISLAM_ROOT env var:
+(True, 'commit 900a72c47bc8: success')
+--- 3. no env var: only the local .git/config remote changed:
+(True, 'commit 900a72c47bc8: success')
+(False, 'commit 5df8462e1f12: failure')

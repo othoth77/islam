@@ -1,0 +1,1062 @@
+[
+ {
+  "id": "ibana-ashari",
+  "openiti_version": "0324Ashcari.Ibana.JK000342-ara1",
+  "author_death_ah": 324,
+  "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob f1ff766b1abc847b2072a650d374a54fb0a680a0)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "د. فوقية حسين محمود :: القاهرة :: 1397 :: دار الأنصار",
+  "editor": "Fawqiyya Husayn Mahmud (د. فوقية حسين محمود)",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Dar al-Ansar, Cairo",
+  "year": "1397 AH (1st ed.)",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0325AH/commits?path=data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0324Ashcari/0324Ashcari.Ibana"
+  ]
+ },
+ {
+  "id": "lumat-itiqad",
+  "openiti_version": "0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+  "author_death_ah": 620,
+  "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 923af680f82963fec7d42ce30d56ddf40d1d9c31)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "بدر بن عبد الله البدر :: الكويت :: 1406 :: الدار السلفية",
+  "editor": "Badr b. Abd Allah al-Badr",
+  "editor_death": "unknown (not verified)",
+  "publisher": "al-Dar al-Salafiyya, Kuwait",
+  "year": "1406 AH (1st ed.)",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 58,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 1
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=58, bracketed word insertions [..]=1"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 620 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Text contains '( N )' footnote markers (58) with bodies removed, editor paragraph numbers ('# 1', '# 2') and Qur'an references (e.g. 'الشورى 11'). Two inline phrases 'حديث صحيح' (L193, L209) sit in the body before markers; they are read here as part of Ibn Qudama's matn (commonly printed so) - NOT verified against the print.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0625AH/commits?path=data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad"
+  ]
+ },
+ {
+  "id": "maqalat-islamiyyin",
+  "openiti_version": "0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+  "author_death_ah": 324,
+  "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob aab7a0578be67a2f92c872b99f705ada697f1c39)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "دار فرانز شتايز، بمدينة فيسبادن (ألمانيا)",
+  "editor": "not stated in upstream metadata (Franz Steiner, Wiesbaden 3rd ed. 1980 is commonly the Hellmut Ritter edition - attribution NOT verified from the file)",
+  "editor_death": "Hellmut Ritter d. 1971 (en.wikipedia) - only relevant if the Ritter attribution is confirmed",
+  "publisher": "Franz Steiner, Wiesbaden",
+  "year": "3rd ed. 1400 AH / 1980",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. No footnotes, markers or editor intro detected.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0325AH/commits?path=data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin"
+  ]
+ },
+ {
+  "id": "aqida-tahawiyya",
+  "openiti_version": "0321Tahawi.MatnCaqida.JK000126-ara1",
+  "author_death_ah": 321,
+  "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 802014164422903f08566ca079fbe16c69355249)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "محمد ناصر الدين الألباني :: بيروت :: 1398هـ - 1978م :: المكتب الإسلامي",
+  "editor": "Muhammad Nasir al-Din al-Albani",
+  "editor_death": "1999 (1420 AH) - en.wikipedia; OpenITI author URI 1420MuhammadNasirDinAlbani",
+  "publisher": "al-Maktab al-Islami, Beirut",
+  "year": "1398 AH / 1978",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 321 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Editor is al-Albani (d. 1999), but only his paragraph numbering ('# 1'...) remains; no notes/takhrij detected.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0325AH/commits?path=data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0321Tahawi/0321Tahawi.MatnCaqida"
+  ]
+ },
+ {
+  "id": "mukhtasar-quduri",
+  "openiti_version": "0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+  "author_death_ah": 428,
+  "pinned_commit": "81d1d9e0f0af42a822f0136fe4f49776471ef702",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob fa3e710a0014abf26a8d13c93aa1aae9fc9c7183)",
+  "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+  "edition": "كامل محمد محمد عويضة :: الأولى، 1418ه - 1997م :: دار الكتب العلمية",
+  "editor": "Kamil Muhammad Muhammad Uwayda",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Dar al-Kutub al-Ilmiyya",
+  "year": "1st ed. 1418 AH / 1997",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 428 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0450AH/commits?path=data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar"
+  ]
+ },
+ {
+  "id": "umdat-fiqh",
+  "openiti_version": "0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+  "author_death_ah": 620,
+  "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob c0c0a29f6702c82b0402c4b4f9e96edea4280ca8)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "عبد الله سفر العبدلي , محمد دغيليب العتيبي :: الطائف :: مكتبة الطرفين",
+  "editor": "Abd Allah Safar al-Abdali; Muhammad Dughaylib al-Utaybi",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Maktabat al-Tarafayn, Taif",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": true,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "L53 '... من ماء + رواه البخاري'",
+    "L1077 '... + رواه أحمد وأبو داود و ضعفه الالباني في ضعيف'",
+    "L2520 '... وصححه الألباني'"
+   ]
+  },
+  "classification": "quarantine",
+  "rationale": "Author d. 620 AH, but the upstream file carries modern editorial takhrij/grading inline: ~93 '+ رواه/أخرجه ...' insertions after hadith quotations, including references to al-Albani's gradings (a 20th-c. scholar). Modern editorial takhrij present -> quarantine under project rule.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0625AH/commits?path=data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh"
+  ]
+ },
+ {
+  "id": "zad-mustaqni",
+  "openiti_version": "0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+  "author_death_ah": 968,
+  "pinned_commit": "1611f33ac8e7ca840ec45b16e4a4d29540608006",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob c1640322f5e092c9c9a805e60303dd18501dfc30)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "علي محمد عبد العزيز الهندي :: مكة المكرمة :: مكتبة النهضة الحديثة",
+  "editor": "Ali Muhammad Abd al-Aziz al-Hindi",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Maktabat al-Nahda al-Haditha, Mecca",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 968 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0975AH/commits?path=data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic"
+  ]
+ },
+ {
+  "id": "durr-thamin-mayyara",
+  "openiti_version": "1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+  "author_death_ah": 1072,
+  "pinned_commit": "1eec876787aa024009457a74bc0a6c674590976a",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 9f81088a7ecd97020af45df420e3af145225e64f)",
+  "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+  "edition": "عبد الله المنشاوي :: 1429ه - 2008م :: دار الحديث القاهرة",
+  "editor": "Abd Allah al-Minshawi",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Dar al-Hadith, Cairo",
+  "year": "1429 AH / 2008 (per manifest; header gives publisher only)",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 11
+   },
+   "examples": [
+    "markers left without bodies: bracketed word insertions [..]=11"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 1072 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Author d. 1072 AH. 'المحقق' hits are honorifics in the author's own text; no editor intro/footnotes found.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+   "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1.yml",
+   "https://api.github.com/repos/OpenITI/1075AH/commits?path=data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin"
+  ]
+ },
+ {
+  "id": "mudawwana",
+  "openiti_version": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+  "author_death_ah": 240,
+  "pinned_commit": "0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 1c95dae727be8cedf410119c7768fad25c50a94b)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "بيروت :: دار صادر",
+  "editor": "none stated",
+  "editor_death": "n/a",
+  "publisher": "Dar Sadir, Beirut",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 1,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=1"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 240 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0250AH/commits?path=data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra"
+  ]
+ },
+ {
+  "id": "mukhtasar-khalil",
+  "openiti_version": "0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+  "author_death_ah": 767,
+  "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob d02e2a16b1b9df21dd157d05ce2b074d9db37a10)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "أحمد علي حركات :: بيروت :: 1415 :: دار الفكر",
+  "editor": "Ahmad Ali Harakat",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Dar al-Fikr, Beirut",
+  "year": "1415 AH",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 1,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=1"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 767 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0775AH/commits?path=data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil"
+  ]
+ },
+ {
+  "id": "risala-ibn-abi-zayd",
+  "openiti_version": "0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+  "author_death_ah": 386,
+  "pinned_commit": "02600631553b1f5b9ba6c7d61cc679cbf45062b5",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob edf722c6da29e573c3ca4cfd5d532239f317dc34)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "بيروت :: دار الفكر",
+  "editor": "none stated",
+  "editor_death": "n/a",
+  "publisher": "Dar al-Fikr, Beirut",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 386 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0400AH/commits?path=data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala"
+  ]
+ },
+ {
+  "id": "matn-abi-shuja",
+  "openiti_version": "0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+  "author_death_ah": 593,
+  "pinned_commit": "4b35be9a084664c6bd32afea224b76d10159cf2f",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob dd732f0b3795d1c43734e7509cad9050635d6183)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "عالم الكتب",
+  "editor": "none stated",
+  "editor_death": "n/a",
+  "publisher": "Alam al-Kutub",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "no markers or editorial notes found"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 593 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0600AH/commits?path=data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib"
+  ]
+ },
+ {
+  "id": "sunan-abi-dawud",
+  "openiti_version": "0275AbuDawudSijistani.Sunan.JK000142-ara1",
+  "author_death_ah": 275,
+  "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob a3f54c9912a04665a295a6dbb94003d90ad72a23)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "محمد محيي الدين عبد الحميد :: - :: دار الفكر",
+  "editor": "Muhammad Muhyi al-Din Abd al-Hamid",
+  "editor_death": "1972 (25 Dhu al-Qa'da 1392 AH) - ar.wikipedia",
+  "publisher": "Dar al-Fikr",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 2,
+    "backslash \\ N \\": 3536,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=2, backslash \\ N \\=3536"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 275 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers at hadith ends carry the hadith number (cross-reference numbers), no bodies; no al-Albani grading found.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0275AH/commits?path=data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan"
+  ]
+ },
+ {
+  "id": "sahih-bukhari",
+  "openiti_version": "0256Bukhari.Sahih.JK000110-ara1",
+  "author_death_ah": 256,
+  "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 945cd388b14ad8235e429bf66369a84847e56e0c)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "http://www.worldcat.org/oclc/54146380 :: د. مصطفى ديب البغا :: بيروت :: 1407 - 1987 :: دار ابن كثير , اليمامة",
+  "editor": "Mustafa Dib al-Bugha",
+  "editor_death": "unknown (not verified; believed living - unverified)",
+  "publisher": "Dar Ibn Kathir / al-Yamama, Beirut",
+  "year": "3rd ed. 1407 AH / 1987",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 4657,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: backslash \\ N \\=4657"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 256 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 4,657 '\\ 1 \\' footnote-marker remnants, no bodies; yml: 'All paratextual elements ... removed (OpenITI Clean operation, 2023)'.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0275AH/commits?path=data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0256Bukhari/0256Bukhari.Sahih"
+  ]
+ },
+ {
+  "id": "sunan-ibn-majah",
+  "openiti_version": "0273IbnMaja.Sunan.JK000141-ara1",
+  "author_death_ah": 273,
+  "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 632ef8cce8b0868c213ea8e6930b724bae271f00)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "محمد فؤاد عبد الباقي :: بيروت :: - :: دار الفكر",
+  "editor": "Muhammad Fu'ad Abd al-Baqi",
+  "editor_death": "1968 (en.wikipedia; some Arabic sources give 1967)",
+  "publisher": "Dar al-Fikr, Beirut",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 2651,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: backslash \\ N \\=2651"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 273 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers carry hadith numbers; no Abd al-Baqi notes or zawa'id notes found.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0275AH/commits?path=data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0273IbnMaja/0273IbnMaja.Sunan"
+  ]
+ },
+ {
+  "id": "sahih-muslim",
+  "openiti_version": "0261Muslim.Sahih.Shamela0001727-ara1",
+  "author_death_ah": 261,
+  "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 2c050c9b1285e9d053eab62ed57de9783ecbaad2)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "http://www.worldcat.org/oclc/1158880746",
+  "editor": "not named in #META# header; yml 80#VERS#BASED names a PDF 'فؤاد-عبدالباقي-ط-1-دار-احياء-التراث-العربي' (Muhammad Fu'ad Abd al-Baqi edition)",
+  "editor_death": "1968 (en.wikipedia) if Abd al-Baqi",
+  "publisher": "Dar Ihya al-Turath al-Arabi, Beirut",
+  "year": "n.d.",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 6635,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 19
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=6635, bracketed word insertions [..]=19"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 261 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+   "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0275AH/commits?path=data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0261Muslim/0261Muslim.Sahih"
+  ]
+ },
+ {
+  "id": "muwatta-malik",
+  "openiti_version": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1",
+  "author_death_ah": 179,
+  "pinned_commit": "62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "http://www.worldcat.org/oclc/1103834751 :: 1406 هـ - 1985 م :: دار إحياء التراث العربي، بيروت - لبنان",
+  "editor": "not named in upstream metadata (Dar Ihya al-Turath 1985 printing; editor attribution not verified)",
+  "editor_death": "unknown",
+  "publisher": "Dar Ihya al-Turath al-Arabi, Beirut",
+  "year": "1406 AH / 1985",
+  "yml_cleaned_flag": false,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 8,
+    "bracketed word insertions [..]": 4
+   },
+   "examples": [
+    "markers left without bodies: bracket [N]=8, bracketed word insertions [..]=4"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 179 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml is NOT flagged CLEANED_VERSION; nevertheless no footnote bodies, intro, or takhrij detected; '[ص: N]' page refs and Qur'an refs only.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+   "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0200AH/commits?path=data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta"
+  ]
+ },
+ {
+  "id": "sunan-nasai",
+  "openiti_version": "0303Nasai.SunanSughra.JK000130-ara1",
+  "author_death_ah": 303,
+  "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob e6dc196e67a44d0432f4912632cdbfd0bf38d203)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "http://www.worldcat.org/oclc/957290738 :: عبدالفتاح أبو غدة :: حلب :: 1406 - 1986 :: مكتب المطبوعات الإسلامية",
+  "editor": "Abd al-Fattah Abu Ghudda",
+  "editor_death": "1997 (16 Feb 1997) - en.wikipedia",
+  "publisher": "Maktab al-Matbu'at al-Islamiyya, Aleppo",
+  "year": "2nd ed. 1406 AH / 1986",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 11,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=11"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 303 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: Suyuti sharh and Sindi marginal notes 'are not included in the digitized version'. 'قال الشيخ ...' lines belong to the transmitted text.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0325AH/commits?path=data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0303Nasai/0303Nasai.SunanSughra"
+  ]
+ },
+ {
+  "id": "jami-tirmidhi",
+  "openiti_version": "0279Tirmidhi.Sunan.JK000140-ara1",
+  "author_death_ah": 279,
+  "pinned_commit": "2559a70673678bc9b91e2b8dba1d942981ddae3a",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 6b4d4ed60c31557c046788d2801b3848d2be11f8)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "https://search.worldcat.org/title/627685109 :: أحمد محمد شاكر وآخرون :: بيروت :: - :: دار إحياء التراث العربي",
+  "editor": "Ahmad Muhammad Shakir and others (وآخرون)",
+  "editor_death": "Shakir 1958 (en.wikipedia list of contemporary Islamic scholars: 1892-1958); co-editors not identified",
+  "publisher": "Dar Ihya al-Turath al-Arabi, Beirut",
+  "year": "not stated",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 1588,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: bracket [N]=1588"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 279 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml's pre-clean link points to 1420MuhammadNasirDinAlbani.SahihWaDacifSunanTirmidhi.JK000140 (i.e. the pre-clean source carried al-Albani's gradings); the pinned cleaned file contains no 'الألباني' and no grading lines beyond al-Tirmidhi's own 'قال أبو عيسى ...'. '[N]' cross-ref numbers (1,588) only.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
+   "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0300AH/commits?path=data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0279Tirmidhi/0279Tirmidhi.Sunan"
+  ]
+ },
+ {
+  "id": "bidaya-nihaya",
+  "openiti_version": "0774IbnKathir.Bidaya.Shamela0004445-ara1",
+  "author_death_ah": 774,
+  "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob c7acabdaba396d3c49e757960e7661b59101e51d)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "http://www.worldcat.org/oclc/4770896261 :: عبد الله بن عبد المحسن التركي :: 1424هـ / 2003م :: دار هجر للطباعة والنشر والتوزيع والإعلان",
+  "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+  "editor_death": "unknown (not verified; believed living - unverified)",
+  "publisher": "Dar Hajar",
+  "year": "1418 AH/1997 (1st ed.) / 1424 AH/2003",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 4,
+    "bracketed word insertions [..]": 3259
+   },
+   "examples": [
+    "markers left without bodies: bracket [N]=4, bracketed word insertions [..]=3259"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml issues still list EDITORIAL_SECTIONS alongside CLEANED_VERSION; scan found no editor intro, index or footnote bodies; 3,259 bracketed insertions are mostly section headings ('[من توفي فيها من الأعيان]').",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
+   "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0775AH/commits?path=data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0774IbnKathir/0774IbnKathir.Bidaya"
+  ]
+ },
+ {
+  "id": "tarikh-tabari",
+  "openiti_version": "0310Tabari.Tarikh.Shamela0009783BK1-ara1",
+  "author_death_ah": 310,
+  "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 56d60662d6c56b96513a749aef69e6d324906e80)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "http://www.worldcat.org/oclc/934442375 :: دار التراث - بيروت",
+  "editor": "not named in upstream metadata (Dar al-Turath, Beirut, 2nd ed. 1387 AH; yml says pagination matches Cairo Dar al-Ma'arif edition)",
+  "editor_death": "unknown (editor not identified from file)",
+  "publisher": "Dar al-Turath, Beirut",
+  "year": "2nd ed. 1387 AH",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 136
+   },
+   "examples": [
+    "markers left without bodies: bracketed word insertions [..]=136"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 310 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml documents annotator-added headings in [] (e.g. '[أخبار متفرقة]'); no footnote bodies found.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0325AH/commits?path=data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0310Tabari/0310Tabari.Tarikh"
+  ]
+ },
+ {
+  "id": "siyar-alam-nubala",
+  "openiti_version": "0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1",
+  "author_death_ah": 748,
+  "pinned_commit": "9168f4a124537948de88cba6adfacf560bc35d35",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 325f1b50ab557975b08ab291957dd3a8757f3cb4)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "http://www.worldcat.org/oclc/4770165184 :: مجموعة من المحققين بإشراف الشي",
+  "editor": "group of muhaqqiqun supervised by Shu'ayb al-Arna'ut",
+  "editor_death": "al-Arna'ut d. 2016 (27 Oct 2016) - en.wikipedia; other team members not identified",
+  "publisher": "Mu'assasat al-Risala",
+  "year": "3rd ed. 1405 AH / 1985",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 30271,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 26
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=30271, bracketed word insertions [..]=26"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 748 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 30k '(N)' markers, bodies removed; 22 bracketed insertions (e.g. L34502 '[عمرو بن عوف] (1)'); first volumes '[السيرة النبوية]' have bracketed headings.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
+   "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0750AH/commits?path=data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala"
+  ]
+ },
+ {
+  "id": "sirat-ibn-hisham",
+  "openiti_version": "0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1",
+  "author_death_ah": 213,
+  "pinned_commit": "5556c9e17fe4e08ab1aa55effb323126c2e38a2f",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob dd56bd3ac0fcf69f74bdce8034fb60865698c85d)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "مصطفى السقا وإبراهيم الأبياري وعبد الحفيظ الشلبي :: شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر",
+  "editor": "Mustafa al-Saqqa, Ibrahim al-Abyari, Abd al-Hafiz Shalabi",
+  "editor_death": "not verified",
+  "publisher": "Mustafa al-Babi al-Halabi, Cairo",
+  "year": "2nd ed. 1375 AH / 1955",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 204,
+    "bracketed word insertions [..]": 5
+   },
+   "examples": [
+    "markers left without bodies: bracket [N]=204, bracketed word insertions [..]=5"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 213 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: 'footnote markers removed, one footnote also removed'. '[N]' number lines (191) remain.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
+   "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0225AH/commits?path=data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya"
+  ]
+ },
+ {
+  "id": "tafsir-ibn-kathir",
+  "openiti_version": "0774IbnKathir.TafsirQuran.Shamela0008473-ara1",
+  "author_death_ah": 774,
+  "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob aaf0b1d08189eb55f65fe695aa163ccc5c5334ae)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "http://www.worldcat.org/oclc/4770153667 :: سامي بن محمد سلامة :: دار طيبة للنشر والتوزيع",
+  "editor": "Sami b. Muhammad Salama",
+  "editor_death": "unknown (not verified)",
+  "publisher": "Dar Tayba",
+  "year": "2nd ed. 1420 AH / 1999",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 38716,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 1,
+    "bracketed word insertions [..]": 3828
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=38716, bracket [N]=1, bracketed word insertions [..]=3828"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 38,716 '(N)' footnote markers remain with bodies removed; ~3,488 bracketed words (e.g. L324 '[عن الأعرج] (3)') look like editor's textual restorations from other MSS - not intro/footnote/takhrij, but flagged as residual editorial emendation.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
+   "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0775AH/commits?path=data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0774IbnKathir/0774IbnKathir.TafsirQuran"
+  ]
+ },
+ {
+  "id": "tafsir-jalalayn",
+  "openiti_version": "0911Suyuti.TafsirJalalayn.JK000818-ara1",
+  "author_death_ah": 911,
+  "pinned_commit": "1af1961d06deb944620134cbc808005cf0667d76",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob 151a47183e57e30c66213d30570482a864472ed2)",
+  "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+  "edition": "القاهرة :: دار الحديث",
+  "editor": "none stated",
+  "editor_death": "n/a",
+  "publisher": "Dar al-Hadith, Cairo",
+  "year": "not stated (1st ed.)",
+  "yml_cleaned_flag": true,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 6212,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 0
+   },
+   "examples": [
+    "markers left without bodies: paren (N)=6212"
+   ]
+  },
+  "classification": "publishable-candidate",
+  "rationale": "Author d. 911 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Closing colophon by al-Tukhi (pre-modern) present; no modern notes.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0925AH/commits?path=data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0911Suyuti/0911Suyuti.TafsirJalalayn"
+  ]
+ },
+ {
+  "id": "tafsir-qurtubi",
+  "openiti_version": "0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+  "author_death_ah": 671,
+  "pinned_commit": "d98a982f2be9b26ad8cc8300ca774363aaadb4e4",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+  "sha256_matches": true,
+  "release_2025_1_9": "matches RELEASE v2025.1.9 (identical git blob fcd005efb21845f8a05e7d8c3b64f524e8b9e5b4)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "أحمد البردوني وإبراهيم أطفيش :: دار الكتب المصرية - القاهرة",
+  "editor": "Ahmad Abd al-Alim al-Barduni and Ibrahim Atfayyish",
+  "editor_death": "Atfayyish 1965 (1385 AH) - ar.wikipedia; al-Barduni not verified",
+  "publisher": "Dar al-Kutub al-Misriyya, Cairo",
+  "year": "2nd ed. 1384 AH / 1964 (Barduni preface dated 1372 AH / 1952)",
+  "yml_cleaned_flag": false,
+  "modern_editorial_material": {
+   "intro": true,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 17259,
+    "paren (N)": 9557,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 0,
+    "bracketed word insertions [..]": 500
+   },
+   "examples": [
+    "L43 '# تحقيق: أحمد البردوني وإبراهيم أطفيش'",
+    "L52 '# مقدمة الطبعة الثانية' ... 'نوضح ذلك في الهامش'",
+    "L112 '# مصححه أحمد عبد العليم البردوني' (preface signature)"
+   ]
+  },
+  "classification": "quarantine",
+  "rationale": "Author d. 671 AH, but upstream file (NOT flagged CLEANED_VERSION in its yml; yml is an unfilled template) opens with the edition title card, the 2nd-edition preface by the corrector Ahmad Abd al-Alim al-Barduni (signed, dated 1372 AH/1952) describing the edition's own marginal notes, and an editorial biography of al-Qurtubi with its own footnote marker. Modern editorial introduction present -> quarantine. ~17k «N» footnote markers remain; no footnote bodies detected.",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+   "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0675AH/commits?path=data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran"
+  ]
+ },
+ {
+  "id": "tafsir-tabari",
+  "openiti_version": "0310Tabari.JamicBayan.Shamela0007798-ara1",
+  "author_death_ah": 310,
+  "pinned_commit": "b775434ba806e40da6091e676e4df1f3dfff0573",
+  "pinned_raw_url": "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple",
+  "sha256_matches": false,
+  "sha256_note": "recorded sha256 matches openiti_file (.mARkdownSimple) at b775434 and at master, but NOT the declared source_url (.inProgress, master sha256 0b717bcc55878744caf74a3e64f953f407e4d8cf549d78f7ff055205df8196ff)",
+  "release_2025_1_9": "NOT in RELEASE v2025.1.9 as this file (release folder holds .inProgress blob 31c51cc95fa8cb694aea204566633fa5b64783b9)",
+  "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+  "edition": "الدكتور عبد الله بن عبد المحسن التركي :: دار هجر للطباعة والنشر والتوزيع والإعلان",
+  "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+  "editor_death": "unknown (not verified; believed living - unverified)",
+  "publisher": "Dar Hajar",
+  "year": "1st ed. 1422 AH / 2001",
+  "yml_cleaned_flag": false,
+  "modern_editorial_material": {
+   "intro": false,
+   "footnote_bodies": 0,
+   "takhrij_or_grading": false,
+   "marker_counts": {
+    "guillemet «N»": 0,
+    "paren (N)": 0,
+    "backslash \\ N \\": 0,
+    "bracket [N]": 114,
+    "bracketed word insertions [..]": 1763
+   },
+   "examples": [
+    "L1746 'التغلبي: [+البحر الوافر]' (metre label)",
+    "no footnote separators or footnote-body lines found by regex"
+   ]
+  },
+  "classification": "quarantine",
+  "rationale": "Provenance inconsistent in the manifest: source_url points to the .inProgress file (master sha256 0b717bcc..., matching none of its 10 history commits for the recorded hash), whereas the recorded upstream_sha256 matches openiti_file '.mARkdownSimple', pinned at b775434 (2023-08-30, the commit tagged 'pre-clean'; this file never received the 2023 Clean operation and is not included in RELEASE v2025.1.9, which carries the .inProgress instead). Recorded sha256 does not match the declared source_url -> quarantine until the manifest is corrected. Content scan of the hashed file: no editor intro or footnote bodies detected, but it contains ~1,760 '[+البحر ...]' metre labels (editorial annotations).",
+  "evidence_urls": [
+   "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.yml",
+   "https://api.github.com/repos/OpenITI/0325AH/commits?path=data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple",
+   "https://github.com/OpenITI/RELEASE/tree/v2025.1.9/data/0310Tabari/0310Tabari.JamicBayan",
+   "https://raw.githubusercontent.com/OpenITI/0325AH/master/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.inProgress"
+  ]
+ }
+]

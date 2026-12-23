@@ -1,0 +1,28 @@
+Arabic Supplement U+0750-077F: 48 letters, 0 NFKC-map into kept letters, 48 deleted by the tokeniser
+Arabic Extended-B U+0870-089F: 30 letters, 0 NFKC-map into kept letters, 30 deleted by the tokeniser
+Arabic Extended-A U+08A0-08FF: 42 letters, 0 NFKC-map into kept letters, 42 deleted by the tokeniser
+U+0620: 1 letters, 0 NFKC-map into kept letters, 1 deleted by the tokeniser
+U+063B-0640: 6 letters, 0 NFKC-map into kept letters, 6 deleted by the tokeniser
+Presentation Forms-A U+FB50-FDFF: 591 letters, 571 NFKC-map into kept letters, 20 deleted by the tokeniser
+Presentation Forms-B U+FE70-FEFF: 140 letters, 125 NFKC-map into kept letters, 15 deleted by the tokeniser
+Arabic Mathematical Alphabetic Symbols U+1EE00-1EEFF: 141 letters, 137 NFKC-map into kept letters, 4 deleted by the tokeniser
+Arabic Extended-C U+10EC0-10EFF: 3 letters, 0 NFKC-map into kept letters, 3 deleted by the tokeniser
+  ي -> U+06CE ARABIC LETTER YEH WITH SMALL V                token: ['بێر']
+  ي -> U+06D1 ARABIC LETTER YEH WITH THREE DOTS BELOW       token: ['بۑر']
+  ي -> U+063D ARABIC LETTER FARSI YEH WITH INVERTED V       token: ['بر']
+  ي -> U+063E ARABIC LETTER FARSI YEH WITH TWO DOTS ABOVE   token: ['بر']
+  ي -> U+063F ARABIC LETTER FARSI YEH WITH THREE DOTS ABOVE token: ['بر']
+  ي -> U+0620 ARABIC LETTER KASHMIRI YEH                    token: ['بر']
+  ه -> U+06C0 ARABIC LETTER HEH WITH YEH ABOVE              token: ['بۀر']
+  ه -> U+06C2 ARABIC LETTER HEH GOAL WITH HAMZA ABOVE       token: ['بۂر']
+  ه -> U+06FF ARABIC LETTER HEH WITH INVERTED V             token: ['بۿر']
+  ك -> U+06AB ARABIC LETTER KAF WITH RING                   token: ['بګر']
+  ك -> U+06AC ARABIC LETTER KAF WITH DOT ABOVE              token: ['بڬر']
+  ك -> U+063B ARABIC LETTER KEHEH WITH TWO DOTS ABOVE       token: ['بر']
+  ك -> U+063C ARABIC LETTER KEHEH WITH THREE DOTS BELOW     token: ['بر']
+  ن -> U+06BA ARABIC LETTER NOON GHUNNA                     token: ['بںر']
+  ن -> U+06BB ARABIC LETTER RNOON                           token: ['بڻر']
+  ن -> U+06BC ARABIC LETTER NOON WITH RING                  token: ['بڼر']
+  ب -> U+0755 ARABIC LETTER BEH WITH INVERTED SMALL V BELOW token: ['بر']
+  ب -> U+08A0 ARABIC LETTER BEH WITH SMALL V BELOW          token: ['بر']
+  ب -> U+067B ARABIC LETTER BEEH                            token: ['بٻر']

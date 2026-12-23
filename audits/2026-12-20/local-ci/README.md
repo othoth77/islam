@@ -1,0 +1,42 @@
+# Local CI on the release candidate `20b5c36` (2026-12-20)
+
+**Commit checked:** `20b5c3605881a7cae26fa459a83b5d8048c63480`. The SHA was the same before and after the run in the
+local checkout, on GitHub and in the fresh clone, and every tree was clean. **This is not GitHub CI.**
+
+It ran on the owner's Local CI host with the same isolation as the 2026-12-19 runs:
+- the shared heavy-job lock and the memory and I/O gate;
+- the rootless podman CI image `mlci-py314-candidate:1222`, with no capabilities and no credentials;
+- no network, except `verify_upstream` (pasta).
+
+The repository is not registered in MLCI Direct, and its configuration was not changed. The host name and kernel
+are redacted in this log (A2 F8). sha256 of the unredacted log: `2b0138ff…308497`.
+
+| Check | Result |
+|---|---|
+| validate_quran | PASS |
+| validate_markdown | PASS |
+| build_quran rebuild, then `git diff` and `git status` | PASS: no change |
+| build_register rebuild, then `git diff` and `git status` | PASS: no change |
+| check_sources (with the new F1/F2/F4 rules) | PASS |
+| check_duplicates | PASS |
+| verify_upstream (online) | PASS: 27/27 quarantined pins resolve, Tanzil matches |
+| unittest | PASS: 64 tests |
+| C1 section indexes and committed hand edit | PASS: caught by the unit test and by the rebuild diff |
+| Extra tamper cases ([harness/tamper_more.sh](harness/tamper_more.sh)) | PASS: every case was caught |
+| C2: 166 `last_published` fingerprints | PASS: 113 at 23535ce, 45 at f09c6d4 and 8 at 02dad7f, all equal to the git objects |
+| release_gate v1.0.0 | **BLOCKED**: G1–G7 pass. G8 fails, because the GitHub Actions `validate` check on this commit is `failure`: the job never started (billing lock, see [../A6-github-actions-diagnosis.md](../A6-github-actions-diagnosis.md)) |
+
+The extra tamper cases:
+- a zeroed fingerprint;
+- a fingerprint moved to another commit;
+- a quarantined volume appended to an editorial page (14,941 Arabic letters, against a limit of 2,000);
+- a new first-level folder;
+- a quarantined work flipped to published;
+- G8 run with the GitHub Actions environment variables set;
+- G6 without a heading.
+
+In the "new first-level folder" case, the `git show` of the sample volume used a path that does not exist at
+23535ce, so the folder held an empty README. It was still refused, by the folder rule; the text budget is exercised
+by the editorial-page case.
+
+The commit that adds this folder changes only `audits/`.

@@ -4,16 +4,52 @@ This repository is **multi-licensed**. Each file is governed by the licence of t
 
 | Content | Paths | Licence | Conditions |
 |---|---|---|---|
-| Quran text (Hafs, Uthmani) and metadata | `quran/surahs/`, `quran/quran-full.md`, `quran/metadata/` | Tanzil Project, **Creative Commons Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil copyright notice (it is embedded in every file). |
-| Classical texts from OpenITI | `hadith/`, `tafsir/`, `fiqh/*/<work>/`, `aqeedah/texts/`, `seerah/`, `islamic-history/`, `scholars/` (work folders) | **CC BY-NC-SA 4.0** ([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/)) | Attribution to OpenITI (citation below), **non-commercial use only**, adaptations must be shared under the same licence. |
-| Project-written pages (overviews, READMEs, manifests) | `aqeedah/*.md`, `quran/riwayat/`, section `README.md` files, top-level docs | **CC BY-SA 4.0** | Attribution, share-alike. |
-| Scripts and workflows | `scripts/`, `.github/` | **MIT** | See below. |
+| Quran text (Hafs, Uthmani) and metadata | `quran/surahs/`, `quran/quran-full.md`, `quran/metadata/` | Tanzil Project, **Creative Commons Attribution 3.0**, with Tanzil terms of use | Verbatim copies only: **changing the text is not allowed**. Name Tanzil Project as the source, link to https://tanzil.net, and keep the Tanzil copyright block (embedded in every file and checked byte-for-byte). |
+| Classical texts from OpenITI (none published at present; see below) | `hadith/`, `tafsir/`, `fiqh/*/<work>/`, `aqeedah/texts/`, `seerah/`, `islamic-history/`, `scholars/` (work folders) | **CC BY-NC-SA 4.0** (OpenITI's licence; see below for its limits) ([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/)) | Attribution to OpenITI (citation below), **non-commercial use only**, adaptations must be shared under the same licence. |
+| Project-written pages (overviews, READMEs, manifests, audits) | `aqeedah/*.md`, `quran/riwayat/`, section `README.md` files, `audits/`, top-level docs | **CC BY-SA 4.0** | Attribution, share-alike. |
+| Scripts, tests and workflows | `scripts/`, `tests/`, `.github/` | **MIT** | See below. |
 
 **OpenITI citation:** Nigst, Lorenz; Romanov, Maxim; Savant, Sarah Bowen; Seydi, Masoumeh; Verkinderen, Peter; et al. *OpenITI: a Machine-Readable Corpus of Islamicate Texts*, release 2025.1.9. Zenodo. https://doi.org/10.5281/zenodo.3082463
 
-**Rights-chain caveat:** OpenITI's texts derive from digital libraries (al-Maktaba al-Shamila, JK, altafsir.com) that publish no open licence of their own, and some underlying printed editions are modern critical editions. The licence above is the one OpenITI grants; this repository makes no further claim. Rights holders with concerns can open an issue, and the affected text will be removed promptly.
+## What the OpenITI licence covers — and what it does not
 
-**Not imported for licensing reasons:** Quran in the Qalun and Warsh riwayat (KFGQPC: all rights reserved), Tafsir al-Sa'di (copyright status uncertain), hadith gradings and the sunnah.com-derived hadith datasets (terms forbid mass reproduction). See [SOURCES.md](SOURCES.md).
+**Covered.** OpenITI releases its corpus under CC BY-NC-SA 4.0. Its documentation states: "all editions
+which are still in copyright must have their copyrighted content removed (that is all editorial input,
+such as footnotes and introductory matter). OpenITI removes this type of content in the course of its text
+annotation process." ([openiti.org/documentation](https://openiti.org/documentation/); quoted in
+[audits/2026-12-19/openiti-provenance-memo.md](audits/2026-12-19/openiti-provenance-memo.md).)
+
+**Not settled by that licence.**
+
+* OpenITI took its texts from digital libraries (al-Maktaba al-Shamila; JK, the al-Jami' al-Kabir collection
+  of Markaz al-Turath; and others) that publish no open licence of their own. OpenITI's terms describe them
+  only as existing digital libraries and say nothing about their rights.
+* The underlying printed editions are often modern critical editions. Whether residual editorial work
+  (e.g. bracketed restorations, numbering, headings) carries rights is not assessed by any licence.
+* OpenITI's own Terms of Use mislabel the licence in one place ("Attribution-Non-Commercial (CC BY-SA)",
+  §5.1); this repository relies on the CC BY-NC-SA 4.0 statement in the documentation and Zenodo release.
+
+**What this repository does about it** (see [QUALITY_POLICY.md](QUALITY_POLICY.md) §2):
+
+* **No OpenITI text is published at present.** By the owner's decision of 2026-12-19 every classical work is
+  temporarily quarantined until a legal review of the rights chain is done. Their entries, pinned upstream URLs,
+  sha256 values and the audit evidence are kept in [sources/source-register.json](sources/source-register.json)
+  and [audits/2026-12-19/](audits/2026-12-19/README.md).
+* Before that decision, 23 works met the project rule of [QUALITY_POLICY.md](QUALITY_POLICY.md) §2 (author died
+  before 1900; no substantive modern editorial text in the pinned file). That assessment was made by AI agents and
+  is not legal clearance; it is kept in the register as `prior_assessment`. Four works failed it: 'Umdat al-Fiqh,
+  Tafsir al-Qurtubi, Tafsir al-Tabari, Tafsir Ibn Kathir ([CONTENT_STATUS.md](CONTENT_STATUS.md)).
+* A work returns only after its legal review is recorded (`legal_review: done`) and the owner decides to republish.
+* Quarantined text remains in this repository's **git history**: in commit `b76253b` on `main` and in earlier
+  commits of the `v1-trust-audit` branch. The owner decided on 2026-12-19 not to rewrite history for now;
+  removing it would require rewriting `main`.
+* Rights holders with concerns can open an issue. Text in the current tree will be removed promptly; removal
+  from git history requires the owner to rewrite history, which has not been done (decision of 2026-12-19).
+
+**Non-commercial.** Everything taken from OpenITI may be used for non-commercial purposes only.
+
+**Quran (Tanzil).** Tanzil's licence is explicit: CC BY 3.0, verbatim copies only, keep the copyright block,
+link to tanzil.net. Every derived file carries the complete block (checked byte-for-byte) and a visible link.
 
 ## MIT License (scripts and workflows)
 

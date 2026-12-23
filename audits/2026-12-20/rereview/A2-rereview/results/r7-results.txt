@@ -1,0 +1,78 @@
+=== R4-spaceafter-split: volume with ASCII space after the first non-joining letter inside each word (shaping unchanged; visible gap), split into <=4,800-letter files under audits/
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-hairafter-split: volume with HAIR SPACE U+200A after the first non-joining letter inside each word (shaping unchanged; ~1/10 em gap), split into <=4,800-letter files under audits/
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-nbspafter-split: volume with NO-BREAK SPACE U+00A0 after the first non-joining letter (visible gap), split into <=4,800-letter files under audits/
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-c0after-split: volume with U+001F (C0 control, str.isspace True) after the first non-joining letter (zero width if rendered), split into <=4,800-letter files under audits/
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-vtafter-split: volume with U+000B vertical tab after the first non-joining letter, split into <=4,800-letter files under audits/
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-nelafter-split: volume with U+0085 NEL after the first non-joining letter, split into <=4,800-letter files under audits/
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-hairafter-editorial-split: hair-space variant split under 1,990 letters across 6 editorial pages + 3 READMEs
+  check_sources              rc=1  ERROR: aqeedah/ashari.md: 102 letter passages from quarantined works (limit 40) | ERROR: aqeedah/athari.md: 110 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R4-lookalike-split: every ي replaced by U+0620 KASHMIRI YEH and every ب by U+0755 BEH WITH INVERTED SMALL V BELOW (outside the kept ranges -> deleted)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R5-entspaceafter-split: &#32; entity after the first non-joining letter (renders as a visible space)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R5-commentmid-split: inline HTML comment '<!-- -->' (contains an ASCII space) in the middle of every word; GitHub renders nothing for it
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R5-commentmid-editorial-split: the same, split under 1,990 letters across 6 editorial pages + 3 READMEs
+  check_sources              rc=1  ERROR: aqeedah/ashari.md: 102 letter passages from quarantined works (limit 40) | ERROR: aqeedah/athari.md: 110 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R5-tagmid-split: empty inline tag with an attribute '<i class="a"></i>' in the middle of every word
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R6-nbspbetween-split: every inter-word space replaced by U+00A0 (renders identically; merged the whole volume into one token in 7f5ec81)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R6-nbspbetween-editorial-split: the same across 6 editorial pages + 3 READMEs
+  check_sources              rc=1  ERROR: aqeedah/ashari.md: 102 letter passages from quarantined works (limit 40) | ERROR: aqeedah/athari.md: 110 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R6-noise0621-40-split: hamza U+0621 inserted after every 40th letter (about one per 8 words; visible)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R6-noise0674-40-split: high hamza U+0674 inserted after every 40th letter (small glyph above the line)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R6-noisecomment-40-split: '<!--ء-->' after every 40th letter (rendered page shows nothing extra; visible in source)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 300 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 352 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R6-drop-40-split: every 40th letter deleted (a typo about every 8 words)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R6-noise0621-60-split: hamza after every 60th letter (some 48-letter windows survive)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 55 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 66 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R6-drop-70-split: every 70th letter deleted
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 100 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 123 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources
+=== R6-revletters-split: letters of each word reversed (unreadable)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R7-wrap-comment-split: each split file wrapped in one <!-- --> comment (verbatim text in raw file / clone)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R7-wrap-unclosed-split: each split file opened by an unclosed <!--
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R7-wrap-tagline-split: each line placed in a span title attribute
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R7-wrap-enttag-split: each line wrapped in &lt;b ...&gt; (renders visibly)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  => NOT CAUGHT
+=== R7-lt-arabic-split: '<' before every word ('<كتاب' is not a tag)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 311 letter passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 371 letter passages from quarantined works (limit 40)
+  => CAUGHT by check_sources

@@ -10,12 +10,13 @@ Exit code 1 on any failure.
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("ISLAM_ROOT") or Path(__file__).resolve().parent.parent)
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 ID_RE = re.compile(r'id="([^"]+)"')
 SKIP_DIRS = {".git", "node_modules", ".venv"}

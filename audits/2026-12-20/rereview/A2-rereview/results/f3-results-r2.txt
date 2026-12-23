@@ -1,0 +1,18 @@
+--- 1. real repo, HEAD 5df8462:
+(False, 'othoth77/islam@b9c4bffa4f0b: GitHub API error: {"message":"No commit found for SHA: b9c4bffa4f0bcc6c242f5b8f6a074f74a610734f","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"422"}gh: No ')
+
+
+
+
+
+
+
+--- 2. GH_REPO env var + ISLAM_ROOT env var:
+(False, 'othoth77/islam@900a72c47bc8: GitHub API error: {"message":"No commit found for SHA: 900a72c47bc8fe9ffc26a086242e1400cb0d8e08","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"422"}gh: No ')
+--- 3. no env var: only the local .git/config remote changed:
+(False, 'othoth77/islam@900a72c47bc8: GitHub API error: {"message":"No commit found for SHA: 900a72c47bc8fe9ffc26a086242e1400cb0d8e08","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"422"}gh: No ')
+GH_REPO+GH_HOST on real HEAD: (False, 'othoth77/islam@b9c4bffa4f0b: GitHub API error: {"message":"No commit found for SHA: b9c4bffa4f0bcc6c242f5b8f6a074f74a610734f","documentation_url":"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference","status":"422"}gh: No ')
+fake gh first on PATH: (True, 'othoth77/islam@b9c4bffa4f0b: success (latest decides)')
+b9c4bff gate code on 5df8462 (pushed): (False, 'othoth77/islam@5df8462e1f12: failure (latest decides)')
+tag push: earlier branch run success, current tag job in progress -> (False, 'othoth77/islam@aaaaaaaaaaaa: success,pending (latest decides)')
+older success, newer failure -> (False, 'othoth77/islam@aaaaaaaaaaaa: success,failure (latest decides)')

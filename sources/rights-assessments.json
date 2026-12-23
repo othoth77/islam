@@ -1,0 +1,860 @@
+{
+ "note": "AI-agent assessments produced on 2026-12-19 (see audits/2026-12-19/); not yet reviewed by a person. Not legal clearance: legal_review is not-done for every work. Lifting a quarantine requires a recorded legal review under sources/reviews/, which may rest on written permission from the rights holder (QUALITY_POLICY.md §2). Owner decision 2026-12-19: every classical work is quarantined pending legal review; only the Hafs Quran is published.",
+ "works": {
+  "ibana-ashari": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob f1ff766b1abc847b2072a650d374a54fb0a680a0)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Fawqiyya Husayn Mahmud (د. فوقية حسين محمود)",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "Single contested recension (Fawqiyya Husayn Mahmud): some passages are disputed in the literature; see the attribution_note in the register."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.Ibana/0324Ashcari.Ibana.JK000342-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "aqeedah/texts/ibana/vol-01.md": "548febe0ce86aae9d7b6c4043147973f293cfcda36b9de10a1a6c58db32cc327"
+    }
+   }
+  },
+  "lumat-itiqad": {
+   "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 923af680f82963fec7d42ce30d56ddf40d1d9c31)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Badr b. Abd Allah al-Badr",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 620 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Text contains '( N )' footnote markers (58) with bodies removed, editor paragraph numbers ('# 1', '# 2') and Qur'an references (e.g. 'الشورى 11'). Two inline phrases 'حديث صحيح' (L193, L209) sit in the body before markers; they are read here as part of Ibn Qudama's matn (commonly printed so) - NOT verified against the print.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "'حديث صحيح' at L193/L209 read as the author's own words; not checked against a print."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/0620IbnQudamaMaqdisi.LumcatIctiqad.JK000352-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "aqeedah/texts/lumat-itiqad/vol-01.md": "fb69455aac49ffbc1524ab7fa21ce8aa3ac02a6bbf9c8acdc390287da09543ba"
+    }
+   }
+  },
+  "maqalat-islamiyyin": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob aab7a0578be67a2f92c872b99f705ada697f1c39)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not stated in upstream metadata (Franz Steiner, Wiesbaden 3rd ed. 1980 is commonly the Hellmut Ritter edition - attribution NOT verified from the file)",
+   "editor_death": "Hellmut Ritter d. 1971 (en.wikipedia) - only relevant if the Ritter attribution is confirmed",
+   "modern_editorial_material": "Author d. 324 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. No footnotes, markers or editor intro detected.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "Edition conflict: file header names Franz Steiner, Wiesbaden (Ritter); OpenITI yml names a different edition."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0324Ashcari/0324Ashcari.MaqalatIslamiyyin/0324Ashcari.MaqalatIslamiyyin.Shamela0037614-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "aqeedah/texts/maqalat-islamiyyin/vol-01.md": "0672582ecdef77f33ce3ca888f32d28bf5500b824d85526e1bce128177198afe"
+    }
+   }
+  },
+  "aqida-tahawiyya": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 802014164422903f08566ca079fbe16c69355249)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Muhammad Nasir al-Din al-Albani",
+   "editor_death": "1999 (1420 AH) - en.wikipedia; OpenITI author URI 1420MuhammadNasirDinAlbani",
+   "modern_editorial_material": "Author d. 321 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Editor is al-Albani (d. 1999), but only his paragraph numbering ('# 1'...) remains; no notes/takhrij detected.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "Edition by al-Albani (d. 1999): only the matn is present; no notes detected."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0321Tahawi/0321Tahawi.MatnCaqida/0321Tahawi.MatnCaqida.JK000126-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "aqeedah/texts/tahawiyya/vol-01.md": "05bd5021f13eb46db349910fe12f2f5bde101e904725df95ebd1875bff42f1c0"
+    }
+   }
+  },
+  "mukhtasar-quduri": {
+   "pinned_commit": "81d1d9e0f0af42a822f0136fe4f49776471ef702",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob fa3e710a0014abf26a8d13c93aa1aae9fc9c7183)",
+   "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+   "editor": "Kamil Muhammad Muhammad Uwayda",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 428 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0450AH/81d1d9e0f0af42a822f0136fe4f49776471ef702/data/0428AbuHusaynQuduri/0428AbuHusaynQuduri.Mukhtasar/0428AbuHusaynQuduri.Mukhtasar.Sham19Y0124336-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/hanafi/mukhtasar-quduri/vol-01.md": "8bf29126b4119bd319e6d5d9ad8f75f49423e6e26f6221a3843d45a6823f4787"
+    }
+   }
+  },
+  "umdat-fiqh": {
+   "pinned_commit": "d586b7ccb5249653d22542b38b4031f68bd7cdd6",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c0c0a29f6702c82b0402c4b4f9e96edea4280ca8)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Abd Allah Safar al-Abdali; Muhammad Dughaylib al-Utaybi",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 620 AH, but the upstream file carries modern editorial takhrij/grading inline: ~93 '+ رواه/أخرجه ...' insertions after hadith quotations, including references to al-Albani's gradings (a 20th-c. scholar). Modern editorial takhrij present -> quarantine under project rule.",
+   "basis": "No publishable basis under QUALITY_POLICY.md §2: Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0625AH/d586b7ccb5249653d22542b38b4031f68bd7cdd6/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.CumdatFiqh/0620IbnQudamaMaqdisi.CumdatFiqh.JK000287-ara1"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Modern editorial takhrij inline: about 93 '+ رواه/أخرجه' insertions, including references to al-Albani's gradings (e.g. upstream L1077, L2520).",
+   "required_action": "Strip the modern takhrij with a documented, reviewed transformation, or obtain a legal review / permission; then re-import. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished; a transformation alone is not enough.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "last_published": {
+    "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/hanbali/umdat-fiqh/vol-01.md": "dba3e1ec6be7daa3358d71c1f213cda351aabfe86c213b99f60ea2d391478a1d"
+    }
+   }
+  },
+  "zad-mustaqni": {
+   "pinned_commit": "1611f33ac8e7ca840ec45b16e4a4d29540608006",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c1640322f5e092c9c9a805e60303dd18501dfc30)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Ali Muhammad Abd al-Aziz al-Hindi",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 968 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0975AH/1611f33ac8e7ca840ec45b16e4a4d29540608006/data/0968IbnAhmadAbuNajaHajjawi/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic/0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.JK000790-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/hanbali/zad-mustaqni/vol-01.md": "854029cd409bedf7b4111198ff166dd356fbe42a528eb09305474618c6ab893d"
+    }
+   }
+  },
+  "durr-thamin-mayyara": {
+   "pinned_commit": "1eec876787aa024009457a74bc0a6c674590976a",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 9f81088a7ecd97020af45df420e3af145225e64f)",
+   "upstream_collection": "Sham19Y = al-Maktaba al-Shamila 2019 additions (scrape Oct 2019), per OpenITI documentation",
+   "editor": "Abd Allah al-Minshawi",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 1072 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Author d. 1072 AH. 'المحقق' hits are honorifics in the author's own text; no editor intro/footnotes found.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/1075AH/1eec876787aa024009457a74bc0a6c674590976a/data/1072IbnAhmadMayyaraFasi/1072IbnAhmadMayyaraFasi.DurrThamin/1072IbnAhmadMayyaraFasi.DurrThamin.Sham19Y0014249-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/maliki/durr-thamin/vol-01.md": "6357fabb3d7d75f2ae5c1d93258201bafa86d3fab5c12a9f2b786637a1892791"
+    }
+   }
+  },
+  "mudawwana": {
+   "pinned_commit": "0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 1c95dae727be8cedf410119c7768fad25c50a94b)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 240 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0250AH/0d7362515cf5cafd0ea9ebf4458e6d1fc22b5849/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/maliki/mudawwana/vol-01.md": "f15967ad61ae8bd11531ed1532145e1d9ad00fdf5ea18f5c627279013ced2a56",
+     "fiqh/maliki/mudawwana/vol-02.md": "e01e18243f9f87916b59b5c7f0797b7c581ed96f18f8e6e95ec8a28bfdf304cc",
+     "fiqh/maliki/mudawwana/vol-03.md": "a999f2abf96d9517c6aee4b01b7f4746418a6695dce1d75693dfe8e3bad021a2",
+     "fiqh/maliki/mudawwana/vol-04.md": "812f34aecc1b863b8780b5a825a6448123badd0739825191268baa65eb7d9c11",
+     "fiqh/maliki/mudawwana/vol-05.md": "1c3e80e907c69d9e835571cffb03b042ad635d8d910011103970677c9df2e8d7",
+     "fiqh/maliki/mudawwana/vol-06.md": "05f106cb5727452eccdc1f70428a11f4982c9a32226ab8d3479a0a88ca1463f6",
+     "fiqh/maliki/mudawwana/vol-07.md": "362c72b5dd886083873f0b69f961efb13c6759dd272d1e9c9c80bce4b4a42585",
+     "fiqh/maliki/mudawwana/vol-08.md": "f6ec6435388fe2d9436c0d0d1ef522e6788b1fa1b4a1f830cd49f3db5df08a37",
+     "fiqh/maliki/mudawwana/vol-09.md": "80f85c410d555a16acc7b47632b89637aeb60aef95882fbaee75d240e8f2fa3d",
+     "fiqh/maliki/mudawwana/vol-10.md": "688f5b2eadfff01337d91340edf9032ad0d5a662b5c2e06ac91366ebab19dc8d",
+     "fiqh/maliki/mudawwana/vol-11.md": "a8c466e4994a43989092182a12a97a24b968126a1363665a9a57183dc792538e",
+     "fiqh/maliki/mudawwana/vol-12.md": "e335a5335347fb1682c5ba3d39b07796a0c340649ab94f4c3a09a7c933b6ef9c",
+     "fiqh/maliki/mudawwana/vol-13.md": "11b19bc81052c6241bb2e1c735348291005aed169d15260c89619bba49f8ee50",
+     "fiqh/maliki/mudawwana/vol-14.md": "36a94350ff531e8ed1245a20223fe2fa935c0ddd8369c1fd9a8fee2b88a9f65e",
+     "fiqh/maliki/mudawwana/vol-15.md": "501d6183b463cd58b80a2658cc77fbce254afdd1d7477895f722361f92e96fd8",
+     "fiqh/maliki/mudawwana/vol-16.md": "1ce11669a2c4d0996e3e5d091dbd8f4edb5472c7fb2c3724f2de5c0854588cde"
+    }
+   }
+  },
+  "mukhtasar-khalil": {
+   "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob d02e2a16b1b9df21dd157d05ce2b074d9db37a10)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Ahmad Ali Harakat",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 767 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0767KhalilIbnIshaq/0767KhalilIbnIshaq.MukhtasarKhalil/0767KhalilIbnIshaq.MukhtasarKhalil.JK000255-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/maliki/mukhtasar-khalil/vol-01.md": "a3541aa5a8c5aa86d88e787d9a2f2a8df83e9bc28e8bb538b0d64f2cfb5dc7b3"
+    }
+   }
+  },
+  "risala-ibn-abi-zayd": {
+   "pinned_commit": "02600631553b1f5b9ba6c7d61cc679cbf45062b5",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob edf722c6da29e573c3ca4cfd5d532239f317dc34)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 386 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0400AH/02600631553b1f5b9ba6c7d61cc679cbf45062b5/data/0386IbnAbiZaydQayrawani/0386IbnAbiZaydQayrawani.Risala/0386IbnAbiZaydQayrawani.Risala.JK000171-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/maliki/risala/vol-01.md": "c85d0bb3c71b91641d53f7fe1f869e11ee0e2cf6722cace74ad36f602a70a6fe"
+    }
+   }
+  },
+  "matn-abi-shuja": {
+   "pinned_commit": "4b35be9a084664c6bd32afea224b76d10159cf2f",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd732f0b3795d1c43734e7509cad9050635d6183)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 593 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0600AH/4b35be9a084664c6bd32afea224b76d10159cf2f/data/0593IbnHusaynShihabDinIsbahani/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib/0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "fiqh/shafii/matn-abi-shuja/vol-01.md": "61bef5839bd7eb52653589a4672d5e7b2986cf4feb72ef1b12aab3bd8a1f90a9"
+    }
+   }
+  },
+  "sunan-abi-dawud": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob a3f54c9912a04665a295a6dbb94003d90ad72a23)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Muhammad Muhyi al-Din Abd al-Hamid",
+   "editor_death": "1972 (25 Dhu al-Qa'da 1392 AH) - ar.wikipedia",
+   "modern_editorial_material": "Author d. 275 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers at hadith ends carry the hadith number (cross-reference numbers), no bodies; no al-Albani grading found.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.JK000142-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/abu-dawud/vol-01.md": "13a36ac8a9641b3b81db73150336a005685cd7fc08bd9425e1149bbf6f42f9bf",
+     "hadith/abu-dawud/vol-02.md": "33a269019d5eb1c94b9e1a96602610889d6a012380b4d36b2c19f18c7687081c",
+     "hadith/abu-dawud/vol-03.md": "9327ae56dfaff0dac68a28778f406d3fbe96438c79482a7a94716f109f9ad923",
+     "hadith/abu-dawud/vol-04.md": "091d54057d221d4642375c9331a43a18f5b25c3c77824d95d1a81c47cdee6877"
+    }
+   }
+  },
+  "sahih-bukhari": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 945cd388b14ad8235e429bf66369a84847e56e0c)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Mustafa Dib al-Bugha",
+   "editor_death": "unknown (not verified; believed living - unverified)",
+   "modern_editorial_material": "Author d. 256 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 4,657 '\\ 1 \\' footnote-marker remnants, no bodies; yml: 'All paratextual elements ... removed (OpenITI Clean operation, 2023)'.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/bukhari/vol-01.md": "3ef2dd825ac8590de8f6960d3d2bbcf7254ecbf6628bba7bafcb6fd3f6f049f8",
+     "hadith/bukhari/vol-02.md": "7e872856ea62f35dc29edcbca5aa4f56777ddb9e357576aab8c1b4b307b643ff",
+     "hadith/bukhari/vol-03.md": "cd32c1ab3f415c123b0fe9479ea25b9d3df4df638a9cbfc288ac09839f8f4759",
+     "hadith/bukhari/vol-04.md": "f881e3fdb0d22abd7dd8219bd3e3a4dd44aa0f5881ec33a20b6109d5f472912b",
+     "hadith/bukhari/vol-05.md": "97d07cb38f4206eab736406d66d158365971ea51d30c87ee1f95b951241c5c5a",
+     "hadith/bukhari/vol-06.md": "566924dccaf2f0d9f8983d4e27d1aae921e3d48eaf21509bce8efd25c37bb790"
+    }
+   }
+  },
+  "sunan-ibn-majah": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 632ef8cce8b0868c213ea8e6930b724bae271f00)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Muhammad Fu'ad Abd al-Baqi",
+   "editor_death": "1968 (en.wikipedia; some Arabic sources give 1967)",
+   "modern_editorial_material": "Author d. 273 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. '\\ N \\' markers carry hadith numbers; no Abd al-Baqi notes or zawa'id notes found.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.JK000141-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/ibn-majah/vol-01.md": "fcda6bc7c69d6a009ffa9340a45240ceccab713ef3b1cd93282a53c9a2112d84",
+     "hadith/ibn-majah/vol-02.md": "cc002abbcf849e8acb38730553cd668339c221bb72feb9233a4094030368f031"
+    }
+   }
+  },
+  "sahih-muslim": {
+   "pinned_commit": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 2c050c9b1285e9d053eab62ed57de9783ecbaad2)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not named in #META# header; yml 80#VERS#BASED names a PDF 'فؤاد-عبدالباقي-ط-1-دار-احياء-التراث-العربي' (Muhammad Fu'ad Abd al-Baqi edition)",
+   "editor_death": "1968 (en.wikipedia) if Abd al-Baqi",
+   "modern_editorial_material": "Author d. 261 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. ",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0275AH/47dfd28db9e158c7101c7df1162d4dc99bb70303/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/muslim/vol-01.md": "0fe3b186f1d7de0f5fc622126a24e878397d1286f0d0be83cde8e8c41b741fd9",
+     "hadith/muslim/vol-02.md": "0fe01f2d61df6b27ca0942fee9b35872e71e4105b6bf2a8ce6a2714ddba0e4cf",
+     "hadith/muslim/vol-03.md": "00e1999825af2014b47bf0ed6911b838252560a3c33a621deaa2c590dd65ba1f",
+     "hadith/muslim/vol-04.md": "36a9098fab85a7cfaf048b3fc86bdea456a7b65df2e71c2e22ce717b58c64bdb"
+    }
+   }
+  },
+  "muwatta-malik": {
+   "pinned_commit": "62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not named in upstream metadata (Dar Ihya al-Turath 1985 printing; editor attribution not verified)",
+   "editor_death": "unknown",
+   "modern_editorial_material": "Author d. 179 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml is NOT flagged CLEANED_VERSION; nevertheless no footnote bodies, intro, or takhrij detected; '[ص: N]' page refs and Qur'an refs only.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "Upstream yml not marked as cleaned; no editorial text detected."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0200AH/62b3ebfde6886b17b0ad6c346d7fc79f8ac0fcd8/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/muwatta-malik/vol-01.md": "8db6b4b75350187c475e2c07610b21f3409e05e846acdec62d65258caa15ada3",
+     "hadith/muwatta-malik/vol-02.md": "ce6cd0f453fc1d7fc9cde02b91ac22a63e7c32ab54ae5124b3d1b435b1d1a701"
+    }
+   }
+  },
+  "sunan-nasai": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob e6dc196e67a44d0432f4912632cdbfd0bf38d203)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Abd al-Fattah Abu Ghudda",
+   "editor_death": "1997 (16 Feb 1997) - en.wikipedia",
+   "modern_editorial_material": "Author d. 303 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: Suyuti sharh and Sindi marginal notes 'are not included in the digitized version'. 'قال الشيخ ...' lines belong to the transmitted text.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.JK000130-ara1.mARkdown"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/nasai/vol-01.md": "f828e817c500970c54751465ae65d120572f0cce8a982227cffa35dcde55ae0d",
+     "hadith/nasai/vol-02.md": "2f1240b78f834c5e8182b8307645b189420512718cb1ce08e5b49702c95eec46",
+     "hadith/nasai/vol-03.md": "277588b8f71eab68762f4dcc9154a3407aab3f16f6d5abc1a7b1e0933ebdd4b1",
+     "hadith/nasai/vol-04.md": "9be10100d04de7a450435314bd60b59cafa04175d49ac69459f24fcbc72727a3",
+     "hadith/nasai/vol-05.md": "05c975b67309a4353332b12ae196caf2a8c68e4e49f9a77a8b4ad11028a8b5ca",
+     "hadith/nasai/vol-06.md": "8a2d10d39a07873c7b9e86595c203955ffb701dd1849f8820caff1a450447aca",
+     "hadith/nasai/vol-07.md": "c36129ad2d82183751fba0883a9678bb4a0e8c94bf042f2e1a3c3e5779ab1c95",
+     "hadith/nasai/vol-08.md": "cd7401e3a5d19bb09c17434f8d59e99dce012f2fcd44ddd6dd72f2d1eb7f26f8"
+    }
+   }
+  },
+  "jami-tirmidhi": {
+   "pinned_commit": "2559a70673678bc9b91e2b8dba1d942981ddae3a",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 6b4d4ed60c31557c046788d2801b3848d2be11f8)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "Ahmad Muhammad Shakir and others (وآخرون)",
+   "editor_death": "Shakir 1958 (en.wikipedia list of contemporary Islamic scholars: 1892-1958); co-editors not identified",
+   "modern_editorial_material": "Author d. 279 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml's pre-clean link points to 1420MuhammadNasirDinAlbani.SahihWaDacifSunanTirmidhi.JK000140 (i.e. the pre-clean source carried al-Albani's gradings); the pinned cleaned file contains no 'الألباني' and no grading lines beyond al-Tirmidhi's own 'قال أبو عيسى ...'. '[N]' cross-ref numbers (1,588) only.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "The pre-clean source was al-Albani's graded edition; the pinned file contains no 'الألباني'. Al-Tirmidhi's own verdicts are original text."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0300AH/2559a70673678bc9b91e2b8dba1d942981ddae3a/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.JK000140-ara1.completed"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "hadith/tirmidhi/vol-01.md": "393cdda1c33493c26e914b9b96b09ee8fad7db7adaf0befcff1293dc9cbe1e56",
+     "hadith/tirmidhi/vol-02.md": "eec187441ef3cc2b367b8a672c1264b2838f363dec0e5b30ed723f74aae55857",
+     "hadith/tirmidhi/vol-03.md": "94978a1f7c57e613246162fae9dd324425549467d49439c81bdee2b92f704f99",
+     "hadith/tirmidhi/vol-04.md": "a426bb2b33392d6e90ef36de16dbe1c76b273613bd5115921b844045d6dfc544",
+     "hadith/tirmidhi/vol-05.md": "81d10838918a05220beadf80fce6ab37c74501cc13763a1ea550154db5b4e381"
+    }
+   }
+  },
+  "bidaya-nihaya": {
+   "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob c7acabdaba396d3c49e757960e7661b59101e51d)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+   "editor_death": "unknown (not verified; believed living - unverified)",
+   "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml issues still list EDITORIAL_SECTIONS alongside CLEANED_VERSION; scan found no editor intro, index or footnote bodies; 3,259 bracketed insertions are mostly section headings ('[من توفي فيها من الأعيان]').",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "Upstream yml still carries the EDITORIAL_SECTIONS issue tag."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.Bidaya/0774IbnKathir.Bidaya.Shamela0004445-ara1.completed"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "islamic-history/bidaya-nihaya/vol-01.md": "9e4e2710fdf7fb999f525d7114b2ee4b02994acd58246334760788693c6878a5",
+     "islamic-history/bidaya-nihaya/vol-02.md": "64a707a4f0584ada3040b3454f260066ba9f7ae17a3abb82a9866f45f6bbb842",
+     "islamic-history/bidaya-nihaya/vol-03.md": "a7e28656737084dca7771b7f47f5586850da676f134fd98100522d936fa819cc",
+     "islamic-history/bidaya-nihaya/vol-04.md": "482eb87ee43768e9c6a6344854e8d57fd4b38cf6a9778c79857fc01588088fde",
+     "islamic-history/bidaya-nihaya/vol-05.md": "8980c418aac30c929fa5f923fd3b83d29c1bf9e5fbde8993885b22bdf6295e70",
+     "islamic-history/bidaya-nihaya/vol-06.md": "b5713c8b31a2e4af2243957e0bdf1ab2b2780bc5a926e7d12ce854e3f4c212b9",
+     "islamic-history/bidaya-nihaya/vol-07.md": "02e070acb8d145c1576831089eb4606de2204a67672ac6bb2a621fc1c73f7b68",
+     "islamic-history/bidaya-nihaya/vol-08.md": "90328d8a7a60ef4f89a85373c78a539b3edd3ab903bebdacb0a56980f38054b0",
+     "islamic-history/bidaya-nihaya/vol-09.md": "08fb2b3a8b66163362df04429a52ab44f510383f880420082e3ea527b5b9b684",
+     "islamic-history/bidaya-nihaya/vol-10.md": "ad61863208836cf9e28365aa56f4d7421399707334aca88e04022669f746c82b",
+     "islamic-history/bidaya-nihaya/vol-11.md": "984aacafaecf789f4986f348e0eb259a5a347e90dc94ead4aa469ea5be293a73",
+     "islamic-history/bidaya-nihaya/vol-12.md": "eb72d91b357d5cad935680cdb2945d7306c381b4618fd12f24f03566b4aa5d11",
+     "islamic-history/bidaya-nihaya/vol-13.md": "2816c3b056e9d241bece436eb2d52bfe917e8573e83b6c9d69ee1a1d4937b3b7",
+     "islamic-history/bidaya-nihaya/vol-14.md": "2aefd2b5c6fc7a243d0d88115f66b0868f9e0bdc2c7b8ea85ec43ffce85be189",
+     "islamic-history/bidaya-nihaya/vol-15.md": "25972764062400c623b28b80cbee4fbf89b59bb0fe5eacabd134762c1f40f4ed",
+     "islamic-history/bidaya-nihaya/vol-16.md": "5c01efe90552ceb6d911daf84f57a9d0d820507de30face3245078b370ee0d4d",
+     "islamic-history/bidaya-nihaya/vol-17.md": "1dd56a8da6cc3131bc3d0bb126e5d6246b0b648475459c203a59ecd7bb9af567",
+     "islamic-history/bidaya-nihaya/vol-18.md": "36f65e2615f092acf129b8022809eded28d44fd7bd332894b6ef9bc56753451c",
+     "islamic-history/bidaya-nihaya/vol-19.md": "7c64dfe8967f23d799c67f0a8ecd3a923f4e566c7b3d28e6d8a1d48626ad81c0",
+     "islamic-history/bidaya-nihaya/vol-20.md": "0e8721bd1e0475928bb1a16cdbc9634528a84fd4e4849e6518652c060c55d989"
+    }
+   }
+  },
+  "tarikh-tabari": {
+   "pinned_commit": "04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 56d60662d6c56b96513a749aef69e6d324906e80)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "not named in upstream metadata (Dar al-Turath, Beirut, 2nd ed. 1387 AH; yml says pagination matches Cairo Dar al-Ma'arif edition)",
+   "editor_death": "unknown (editor not identified from file)",
+   "modern_editorial_material": "Author d. 310 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml documents annotator-added headings in [] (e.g. '[أخبار متفرقة]'); no footnote bodies found.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "islamic-history/tarikh-tabari/vol-01.md": "6d623f73def1826b1284454a86d824ead2b3f4c30cfdf9ea21dc8414ced677ab",
+     "islamic-history/tarikh-tabari/vol-02.md": "e4e78447e03d25eb873de35e1096fd065e60cf12e54f2a9e0cec176a513a55bb",
+     "islamic-history/tarikh-tabari/vol-03.md": "ddf8d90721e7f76a81d0751cb29e0160da7d0dff5c4bdff59ef45076418bc237",
+     "islamic-history/tarikh-tabari/vol-04.md": "48d4775405288bfdfc410a74799f6fdc77ddb4cc3b4610db677537829319dbb6",
+     "islamic-history/tarikh-tabari/vol-05.md": "90a2e2563ef007ef1467bc43a94bba34a8a1c04bf2e52e18dcf2a5c2de503d7f",
+     "islamic-history/tarikh-tabari/vol-06.md": "f153da305f181226c427bf377fc8f3c2bb940ff482367253f72cdc031939e511",
+     "islamic-history/tarikh-tabari/vol-07.md": "bd3f2567ccee2e0faffa3f8b140120579d432fa85dd191c3803671fc85adc952",
+     "islamic-history/tarikh-tabari/vol-08.md": "763acedf8a75689ed5127d222c7724726e483709454f02314c982ba7e3aa2832",
+     "islamic-history/tarikh-tabari/vol-09.md": "bfafc4271277aad64dab8ba8a0b1c72a4b2eeb5befe741e8f8e4d00c40aaa948",
+     "islamic-history/tarikh-tabari/vol-10.md": "f6bb6667e72188c52c1cd321d6c33b869fc3af0ed1dc995c6ba470f96f8b216b"
+    }
+   }
+  },
+  "siyar-alam-nubala": {
+   "pinned_commit": "9168f4a124537948de88cba6adfacf560bc35d35",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 325f1b50ab557975b08ab291957dd3a8757f3cb4)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "group of muhaqqiqun supervised by Shu'ayb al-Arna'ut",
+   "editor_death": "al-Arna'ut d. 2016 (27 Oct 2016) - en.wikipedia; other team members not identified",
+   "modern_editorial_material": "Author d. 748 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 30k '(N)' markers, bodies removed; 22 bracketed insertions (e.g. L34502 '[عمرو بن عوف] (1)'); first volumes '[السيرة النبوية]' have bracketed headings.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [
+    "22 bracketed insertions; vol-01 opens with sira and caliphate sections whose page numbering duplicates vol 1 (origin unconfirmed)."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0750AH/9168f4a124537948de88cba6adfacf560bc35d35/data/0748Dhahabi/0748Dhahabi.SiyarAclamNubala/0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1.mARkdown"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "scholars/siyar-alam-nubala/vol-01.md": "f537f722a2293ac420d9036f3773db5d824d33576d22586c1186fbdb42b6a168",
+     "scholars/siyar-alam-nubala/vol-02.md": "5a95e4d3263bc13d9939353fadf69b67c20fdcd222b29cd2e4a77f1e54972fa6",
+     "scholars/siyar-alam-nubala/vol-03.md": "e7400062a050186b6eeb91bde54d27877aaa5210c7cbd9d5dd088fcab4f0978a",
+     "scholars/siyar-alam-nubala/vol-04.md": "ed0998a1eae0383318fa2f1588a43f11fea66dce433b7329bb8751ce30bed7a6",
+     "scholars/siyar-alam-nubala/vol-05.md": "ec592603d1164e61e88a38762aa88b35ef052a12bca65997fde83323fb256df5",
+     "scholars/siyar-alam-nubala/vol-06.md": "f0717b79702ad92f812f1f0c2204b5f2f35f93eed8f2a22ecf145d87eb133525",
+     "scholars/siyar-alam-nubala/vol-07.md": "8b6f9a739e49f7fce7a95523c101a1b91d8ea0e45a9e765ac351d9505dcaba12",
+     "scholars/siyar-alam-nubala/vol-08.md": "d959b67e5533bf9fc9b45e38ff06351bbe857904d0f268dbdf81e80791e0863d",
+     "scholars/siyar-alam-nubala/vol-09.md": "c3272e5d002ba5a508af13a32f3bf36a6df3966becb1d9584a7d7638b6348956",
+     "scholars/siyar-alam-nubala/vol-10.md": "3f5aecf7826882a235fdb1df8176b13c5c536b77df133088d58d0e9069adf983",
+     "scholars/siyar-alam-nubala/vol-11.md": "9e5b32236a6feec2e9cbd2b1f3dfbc996451208eca41fd01422b89b2d288bf40",
+     "scholars/siyar-alam-nubala/vol-12.md": "662377774efb697541f1e753661938669276cf357269ae4903cb0466e0d37ed7",
+     "scholars/siyar-alam-nubala/vol-13.md": "03e0c85f7d7756af4f1ffb8a33d9b0d3627f8d3c8f5542e2b27c70f283b28cba",
+     "scholars/siyar-alam-nubala/vol-14.md": "bfa573ce3113bfaa0e65b9fd4c19a07bc2dfc4c1fc17384ad4788fc439979cf9",
+     "scholars/siyar-alam-nubala/vol-15.md": "c941e09f4e5f894f58d56f363a83850eabd715ddf08939b8f5322a05f0793ba3",
+     "scholars/siyar-alam-nubala/vol-16.md": "b67a6ab0db02ea11388300a381179db88517f7eb0e1532b2acaf0e6dba06ff53",
+     "scholars/siyar-alam-nubala/vol-17.md": "891301a65996b3d531a2e063d17186be4a43e0c4727226e05df5bd1f0a02a597",
+     "scholars/siyar-alam-nubala/vol-18.md": "aade7b8978993b13cd8322a33794992b42376d9c880c1da88cf970ad60f3e06e",
+     "scholars/siyar-alam-nubala/vol-19.md": "0dcb5ffc2a5c65c23a0a5b27a5e886ff04e95c924ee94769741a185488043747",
+     "scholars/siyar-alam-nubala/vol-20.md": "088a02639c0c50557d00c86bd50c89a73f5ba2646511f76cc46893720e8ed4fa",
+     "scholars/siyar-alam-nubala/vol-21.md": "205c2da40b97d06a84450cb696d5797cacf317081fbed272a3bea04308e5fbbb",
+     "scholars/siyar-alam-nubala/vol-22.md": "7a79a51c23397b95d90ad5cd67771b1d2adb3aef71d92212ff44453a65f05400",
+     "scholars/siyar-alam-nubala/vol-23.md": "89ed604f89f6be2ff8669c640256f4eef3a6c0bbe91db6cf0d76446d274ecafa"
+    }
+   }
+  },
+  "sirat-ibn-hisham": {
+   "pinned_commit": "5556c9e17fe4e08ab1aa55effb323126c2e38a2f",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob dd56bd3ac0fcf69f74bdce8034fb60865698c85d)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Mustafa al-Saqqa, Ibrahim al-Abyari, Abd al-Hafiz Shalabi",
+   "editor_death": "not verified",
+   "modern_editorial_material": "Author d. 213 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. yml: 'footnote markers removed, one footnote also removed'. '[N]' number lines (191) remain.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0225AH/5556c9e17fe4e08ab1aa55effb323126c2e38a2f/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "seerah/sirat-ibn-hisham/vol-01.md": "075e1d3aab00c164befbaf651dc8ff91930c9431f696affbdf5b1ce68c721680",
+     "seerah/sirat-ibn-hisham/vol-02.md": "bf7704df360d7cedb456e55b71a2869b627d7a380e37cb7a568164ad9f49bd74"
+    }
+   }
+  },
+  "tafsir-ibn-kathir": {
+   "pinned_commit": "e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob aaf0b1d08189eb55f65fe695aa163ccc5c5334ae)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Sami b. Muhammad Salama",
+   "editor_death": "unknown (not verified)",
+   "modern_editorial_material": "Author d. 774 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. 38,716 '(N)' footnote markers remain with bodies removed; ~3,488 bracketed words (e.g. L324 '[عن الأعرج] (3)') look like editor's textual restorations from other MSS - not intro/footnote/takhrij, but flagged as residual editorial emendation.",
+   "basis": "No publishable basis yet under QUALITY_POLICY.md §2: Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
+   "concerns": [
+    "About 3,488–3,828 bracketed words (count differs between audits) look like the editor's textual restorations from other manuscripts; whether they are substantive editorial material is unresolved, hence the quarantine."
+   ],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0775AH/e0eca0c7d148bdb0ba1487eefccd45ee12c04dd0/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Modern editorial emendation: about 3,488–3,828 bracketed words (count differs between the two audits) appear to be the editor's textual restorations from other manuscripts (ed. Sami b. Muhammad Salama, Dar Tayba); the assessment could not settle whether they are substantive editorial material. Issue #1: uncertain works stay quarantined.",
+   "required_action": "Human check of the bracketed material against the edition's apparatus, then either a documented transformation removing editorial restorations or a recorded legal review / owner decision. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished; a transformation alone is not enough.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "last_published": {
+    "commit": "02dad7f777707357b4e6c1d549dfe2c67d875680",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "tafsir/ibn-kathir/vol-01.md": "06a286bf772c8f27e2d1f6b69693fec4abeab28479199492afff030a10d9a840",
+     "tafsir/ibn-kathir/vol-02.md": "e113baa0fa8bcb12cba8f6c1fac4345e8662c6ddc044de86ba29937e7e43aae8",
+     "tafsir/ibn-kathir/vol-03.md": "6ee521abadf07e7f25fe99e91f1b88cafc9b5959089b99bb46160af7755c7273",
+     "tafsir/ibn-kathir/vol-04.md": "b5491a3dd61585a78d97f6718e79462517430f44e4e1907fdaef1c3f9c510038",
+     "tafsir/ibn-kathir/vol-05.md": "66b4a30ba1147f714e815ca98160704fb85c6b8c001dcb5f1ab3c896182edee0",
+     "tafsir/ibn-kathir/vol-06.md": "0a3efa0291cadd60874b10b49eb7eb5316c37e2d029bf4f0a3bbf1509ca17a08",
+     "tafsir/ibn-kathir/vol-07.md": "45b632a345075e42a96f0bb605c571ab895c1ff2d466a16f7b64da96994a3143",
+     "tafsir/ibn-kathir/vol-08.md": "3d26b96b2f8097fcb7497a1d9512525e604ef13fc5df6fda99e701e726ff1029"
+    }
+   }
+  },
+  "tafsir-jalalayn": {
+   "pinned_commit": "1af1961d06deb944620134cbc808005cf0667d76",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob 151a47183e57e30c66213d30570482a864472ed2)",
+   "upstream_collection": "JK = al-Jami' al-kabir (books digitized by Jordanian publisher Markaz al-Turath), per OpenITI documentation source table",
+   "editor": "none stated",
+   "editor_death": "n/a",
+   "modern_editorial_material": "Author d. 911 AH (<1900). sha256 matches at pinned commit; yml flags CLEANED_VERSION (except where noted). No editor introduction, footnote bodies, or modern takhrij/grading detected by regex + manual reading of opening sections. Remaining material: page markers, milestones, footnote/number markers without bodies. Closing colophon by al-Tukhi (pre-modern) present; no modern notes.",
+   "basis": "Temporarily not published by owner decision (2026-12-19) pending legal review.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0925AH/1af1961d06deb944620134cbc808005cf0667d76/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1"
+   ],
+   "publication": "quarantined",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "prior_assessment": "Before the owner decision this work met the project rule of QUALITY_POLICY.md §2 (AI-agent assessment, not reviewed by a person): Project assessment under QUALITY_POLICY.md §2 (not legal clearance): author died before 1900; the pinned upstream file contains no editor introduction, footnote bodies or modern takhrij/grading (detected by regex and reading of opening sections and keyword hits); digital text released by OpenITI under CC BY-NC-SA 4.0, whose documentation states that copyrighted editorial input is removed.",
+   "quarantine_reason": "Owner decision of 2026-12-19 (PR #2): all classical works are temporarily quarantined until a legal review of the rights chain (OpenITI licence, underlying digital libraries and editions) is done.",
+   "required_action": "Legal review of this work recorded in the register (legal_review: done), then an owner decision to republish; re-import from the pinned upstream file.",
+   "last_published": {
+    "commit": "23535ce9b24c847ef97a4316451ba05251abd883",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "tafsir/jalalayn/vol-01.md": "6821b2891607f59df44d034737ea9a460ba2b19ac5e21d75d4717e92ef1a41b5"
+    }
+   }
+  },
+  "tafsir-qurtubi": {
+   "pinned_commit": "d98a982f2be9b26ad8cc8300ca774363aaadb4e4",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1",
+   "corpus_release": "matches RELEASE v2025.1.9 (identical git blob fcd005efb21845f8a05e7d8c3b64f524e8b9e5b4)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Ahmad Abd al-Alim al-Barduni and Ibrahim Atfayyish",
+   "editor_death": "Atfayyish 1965 (1385 AH) - ar.wikipedia; al-Barduni not verified",
+   "modern_editorial_material": "Author d. 671 AH, but upstream file (NOT flagged CLEANED_VERSION in its yml; yml is an unfilled template) opens with the edition title card, the 2nd-edition preface by the corrector Ahmad Abd al-Alim al-Barduni (signed, dated 1372 AH/1952) describing the edition's own marginal notes, and an editorial biography of al-Qurtubi with its own footnote marker. Modern editorial introduction present -> quarantine. ~17k «N» footnote markers remain; no footnote bodies detected.",
+   "basis": "No publishable basis under QUALITY_POLICY.md §2: Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0675AH/d98a982f2be9b26ad8cc8300ca774363aaadb4e4/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Shamela0020855-ara1"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Modern editorial introduction present: edition title card, al-Barduni's signed 1952 (1372 AH) preface and an editor's biography of al-Qurtubi; upstream yml not marked as cleaned.",
+   "required_action": "Remove the editorial front matter with a documented, reviewed transformation (or use a cleaned OpenITI version), or obtain a legal review; then re-import. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished; a transformation alone is not enough.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "last_published": {
+    "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "tafsir/qurtubi/vol-01.md": "dd64fc6c0263d7c2d54c6d0773b18974e1be7c4374aa2c7c14a5adfabb50e309",
+     "tafsir/qurtubi/vol-02.md": "232fd1f0f5d66bacde1537f026cebee8442c19f99d70ee548e667f37d6b973c4",
+     "tafsir/qurtubi/vol-03.md": "de773ec86c2f41b96b0d8b2584f258c90900f2e70d80aff0db166dedb91d6498",
+     "tafsir/qurtubi/vol-04.md": "3a9f76316d44af5985de6ca989525409cf3c1c1d6f2d80ec8d9d1bd189d5c94f",
+     "tafsir/qurtubi/vol-05.md": "ddddd31559bef7e9ac3d035ef641be31e9ae1f24b1fa8600050e481dfed5c471",
+     "tafsir/qurtubi/vol-06.md": "9e89649c494083f26ce2d76f5789f76bcef0df9c29054bb9ad7906eb94d922d4",
+     "tafsir/qurtubi/vol-07.md": "f3398d000f941278da962a53c35dd51d0813f40411d4c4a6ec248fe1548191a2",
+     "tafsir/qurtubi/vol-08.md": "59cef7181e249081c7d84ca87877149aee9a1c95e3c85dfe0f32fb4f5108b5bb",
+     "tafsir/qurtubi/vol-09.md": "70daac69db0cdc71384efa96352ccd44bdfcd2f961238ee3ac7761ad26dab1aa",
+     "tafsir/qurtubi/vol-10.md": "80c40ee7858d675591724c3b75340cb234ac5d976d6865b7fbbe955f01806ba1",
+     "tafsir/qurtubi/vol-11.md": "7ad398fbd4c4070be05ec2a8cd4017566d8161c54b15cbe60ac9d25d0c941088",
+     "tafsir/qurtubi/vol-12.md": "ac60addd5779f01e1621ef2a67bdcd0d141ad414f38911e4405b0c3c6b3fac04",
+     "tafsir/qurtubi/vol-13.md": "1ddcc9ae76c00e8e5bbf3f75a04bb9ea50711b597d757a857fc7e435130a491b",
+     "tafsir/qurtubi/vol-14.md": "ca8bc4e01e0d8b22990e18c61b4d75bf19679deee0fbe3dc7f6f67ef31f62444",
+     "tafsir/qurtubi/vol-15.md": "fd044d4311e6cd40dcde5e97be23c8989da8245e8ef11a95def3ebaca4363cb3",
+     "tafsir/qurtubi/vol-16.md": "e9d4402de41cc09957f15fc39ce990270abb5d011533a429257f33f0020497bc",
+     "tafsir/qurtubi/vol-17.md": "f132b7cb88eb4a7b68ded6b0bb3cb59c94eaf2d4858927c17910eb1eb67f4549",
+     "tafsir/qurtubi/vol-18.md": "3f3f6d111676256f7bf26d3b117b950fb62cbc42caa922bd063a8a9b5e66998e",
+     "tafsir/qurtubi/vol-19.md": "cf03d06d55e483554f2958e677a895ae67f2e4d5a4272a2dfbdfc5578ca9bccb",
+     "tafsir/qurtubi/vol-20.md": "33e8679a5a5af969ab18611bb752f3aa5ce2892ddde2795d384d3e7815543266"
+    }
+   }
+  },
+  "tafsir-tabari": {
+   "pinned_commit": "b775434ba806e40da6091e676e4df1f3dfff0573",
+   "pinned_url": "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple",
+   "corpus_release": "NOT in RELEASE v2025.1.9 as this file (release folder holds .inProgress blob 31c51cc95fa8cb694aea204566633fa5b64783b9)",
+   "upstream_collection": "Shamela = al-Maktaba al-Shamila, scraped ca. 2014 (official version), per OpenITI documentation",
+   "editor": "Abd Allah b. Abd al-Muhsin al-Turki",
+   "editor_death": "unknown (not verified; believed living - unverified)",
+   "modern_editorial_material": "Provenance inconsistent in the manifest: source_url points to the .inProgress file (master sha256 0b717bcc..., matching none of its 10 history commits for the recorded hash), whereas the recorded upstream_sha256 matches openiti_file '.mARkdownSimple', pinned at b775434 (2023-08-30, the commit tagged 'pre-clean'; this file never received the 2023 Clean operation and is not included in RELEASE v2025.1.9, which carries the .inProgress instead). Recorded sha256 does not match the declared source_url -> quarantine until the manifest is corrected. Content scan of the hashed file: no editor intro or footnote bodies detected, but it contains ~1,760 '[+البحر ...]' metre labels (editorial annotations).",
+   "basis": "No publishable basis under QUALITY_POLICY.md §2: Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
+   "concerns": [],
+   "evidence_urls": [
+    "https://raw.githubusercontent.com/OpenITI/0325AH/b775434ba806e40da6091e676e4df1f3dfff0573/data/0310Tabari/0310Tabari.JamicBayan/0310Tabari.JamicBayan.Shamela0007798-ara1.mARkdownSimple"
+   ],
+   "publication": "quarantined",
+   "quarantine_reason": "Provenance inconsistent: the imported file is the pre-clean '.mARkdownSimple' version (OpenITI commit b775434, tag pre-clean), which never went through OpenITI's 2023 Clean operation and is not in release 2025.1.9; the manifest's source_url names a different file.",
+   "required_action": "Re-import from the cleaned '.inProgress' file in release v2025.1.9 (or later), pin it, and re-assess for editorial material. In addition, under the owner decision of 2026-12-19, a recorded legal review is required before any classical work is republished.",
+   "assessed_by": "AI agent audit 2026-12-19; human review of this assessment: not-done",
+   "last_published": {
+    "commit": "f09c6d4eef2fd0f61d2e46c54ee9a221fbe89dba",
+    "note": "last commit whose tree contained this work's files (parent of the commit that removed them); per-file sha256 at that commit (README files not hashed)",
+    "sha256": {
+     "tafsir/tabari/vol-01.md": "9a801dc4cb92355e7ddb2733cfd11ddf6c6306f99957dae12d23a01529810dfd",
+     "tafsir/tabari/vol-02.md": "ac424935d4dd2a77f60d0034124b70437b3e7c34198f90e53715c67a1683e30c",
+     "tafsir/tabari/vol-03.md": "7f309529a28aa23c7bc075a3a8d803dc923cd5ae3da6759eb7f19c20460b910c",
+     "tafsir/tabari/vol-04.md": "ae3e664801c9fb592ae22291cb20779762bc14f2c0eab3df0aaef1c60837c0b3",
+     "tafsir/tabari/vol-05.md": "fd0170db2a13707b0f27697047cffcd13e80799c1e10c5ce3ef3e53a0be72efd",
+     "tafsir/tabari/vol-06.md": "8994201fe04f700700d0afa73fbfbba024b5bc82e88cf03e1e27b890f593d174",
+     "tafsir/tabari/vol-07.md": "50d56e933b14d0f7ad14661faf72d223b297f4c61e8d5240deea4fe2bd95dd57",
+     "tafsir/tabari/vol-08.md": "9a2d43b04f8b45fec794077a3566ecb0d0de9fba7055a69cefb2da0828e4b761",
+     "tafsir/tabari/vol-09.md": "f93210c7f593d94288b498aebf2c1434f8c3389a311cf185156ca232a74d90b9",
+     "tafsir/tabari/vol-10.md": "58da37ace7c0aed3d999a308dc3e081967def869a8089c6d46101e65ff595149",
+     "tafsir/tabari/vol-11.md": "947740c3fd5574e4677566f8d942cd3245458b8815db54ec889e620930b485fe",
+     "tafsir/tabari/vol-12.md": "aed99da1c33c333f69fcb62355172313df46d8eb60043c03c94bd917950c32e4",
+     "tafsir/tabari/vol-13.md": "153ca5a2b95738cfc4d269e5582b85ddd04b2ecb5973bba53b20083eae35baef",
+     "tafsir/tabari/vol-14.md": "cee9900f6cf3f8d3f019bbc86f4b0c372e8a4b51910a0a6770929e9a12853fed",
+     "tafsir/tabari/vol-15.md": "f896c3351f74772d5c010f5f501330016641876d5921430f815f7026cefd082c",
+     "tafsir/tabari/vol-16.md": "cf0bfa6c186fa82dda84530115c536069b6b646393d3ee6cb7067501bd6a0c39",
+     "tafsir/tabari/vol-17.md": "be535b8f8166a35c52cc064e1739cf8dff6f7fd58608c2a946573f5898d43da2",
+     "tafsir/tabari/vol-18.md": "b9a258cf687b31364a60df5897a09bad3a8b5157a7b2cbc2137391b5c3192c48",
+     "tafsir/tabari/vol-19.md": "48c4e596d528f1aa797107838dae32fcae01b0eba883f25ba015e48feac43466",
+     "tafsir/tabari/vol-20.md": "8bb68e78eac3dc25b41fee6ca4d68b9ae18a9cbe80dbc65276ef223008fd947d",
+     "tafsir/tabari/vol-21.md": "c1b953400781c15a9c9907b6b5c11f93a45141928b01491c1b886d17d7398c34",
+     "tafsir/tabari/vol-22.md": "4db5c037551a6ee6d60627a614610f98af95c6eaf65503cc75ff838f0c19df07",
+     "tafsir/tabari/vol-23.md": "03a0668b7a12209987d756701a626a7a6cef2f334293fcfd5ffcdfe2fbab9fc8",
+     "tafsir/tabari/vol-24.md": "ffbaa4499c6703fe91eb8f48ca94d2cfbf2d9e38c41f6c85d345281d0a6fd2c6"
+    }
+   }
+  }
+ }
+}

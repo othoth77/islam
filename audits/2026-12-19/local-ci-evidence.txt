@@ -1,0 +1,45 @@
+Local run of every check on commit 0ed692b4f3956403d613e7dc5249ec1890f5d5fc (branch v1-trust-audit), 2026-12-19T22:57:52Z, Python 3.14.4. This is NOT a GitHub CI result.
+
+$ python3 scripts/validate_quran.py
+validate_quran: OK
+exit=0
+
+$ python3 scripts/validate_markdown.py
+validate_markdown: 161 files, 0 error(s)
+exit=0
+
+$ python3 scripts/check_sources.py
+check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+exit=0
+
+$ python3 scripts/check_duplicates.py
+check_duplicates: 128 content files, 0 duplicate(s)
+exit=0
+
+$ python3 scripts/verify_upstream.py
+verify_upstream: 0/0 published works re-derived from pinned upstream; 27/27 quarantined works' pinned evidence resolves; 0 error(s)
+exit=0
+
+$ python3 -m unittest discover -s tests
+Ran 53 tests in 4.709s
+
+OK
+exit=0
+
+$ python3 scripts/release_gate.py v1.0.0
+PASS  G1 validators and tests: all pass
+PASS  G2 required documentation: all present
+PASS  G3 reproducible generated files: rebuild gives zero diff
+PASS  G4 redistribution basis of published works: all 1 defended
+PASS  G5 quarantine respected: no quarantined files in tree
+FAIL  G6 changelog entry: looked for [1.0.0]
+PASS  G7 scope limitations recorded: quran-qalun=not-imported, quran-warsh=not-imported
+FAIL  G8 GitHub CI 'validate' succeeded: commit 0ed692b4f395: failure
+
+release v1.0.0: BLOCKED
+works that individually meet G4: quran-hafs-uthmani
+exit=1
+
+GitHub Actions run for this commit:
+{"conclusion":"failure","databaseId":50550462511,"headSha":"0ed692b4f3956403d613e7dc5249ec1890f5d5fc"}
+The job was not started because your account is locked due to a billing issue.

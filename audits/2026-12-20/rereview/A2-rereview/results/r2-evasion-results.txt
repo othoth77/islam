@@ -1,0 +1,219 @@
+
+
+
+
+
+
+
+=== R2-none-split: control: untransformed volume split into <=4,800-letter files under audits/ (F2e)
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 1092 12-word passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 1134 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== R2-zwnj-split: volume with ZWNJ U+200C inserted mid-word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-zwj-split: volume with ZWJ U+200D mid-word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-rlm-split: volume with RLM U+200F mid-word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-latin-split: volume with Latin 'x' mid-word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-kashida-split: volume with tatweel mid-word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=1  ERROR: audits/2026-12-21/n/n00.md: 1092 12-word passages from quarantined works (limit 40) | ERROR: audits/2026-12-21/n/n01.md: 1134 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== R2-hehgoal-split: volume with ه→ہ and ة→ۃ (U+06C1/U+06C3), split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-nth11-split: volume with last letter changed in every 11th word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-filler11-split: volume with filler word 'و' after every 11th word, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-reverse-split: volume with word order reversed per line, split into <=4,800-letter files under audits/
+  validate_markdown          rc=0  validate_markdown: 172 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-zwnj-whole-editorial: volume with ZWNJ mid-word, whole, appended to aqeedah/athari.md (budget should still catch)
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  check_sources              rc=1  ERROR: aqeedah/athari.md: 14939 Arabic letters (limit 2000 for a file that is not a published, hash-locked work; long text belongs in a registered work)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== R2-entities-editorial: whole volume as HTML numeric entities (&#1575;) appended to editorial page aqeedah/athari.md
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-entities-audits: whole volume as HTML entities in a new audits/ .md (<128 KB?)
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-zwnj-editorial-split: ZWNJ volume split under 1,990 letters across the 6 editorial pages + 3 READMEs
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-untransformed-editorial-split: control: F2f (untransformed, split across editorial pages)
+  validate_markdown          rc=0  validate_markdown: 168 files, 0 error(s)
+  check_sources              rc=1  ERROR: aqeedah/ashari.md: 391 12-word passages from quarantined works (limit 40) | ERROR: aqeedah/athari.md: 396 12-word passages from quarantined works (limit 40)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => CAUGHT by check_sources
+
+
+
+
+
+
+
+=== R2-symlink-git: symlink audits/2026-12-20/cfg.md -> ../../.git/config
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-symlink-gitobj: symlink to a .git pack index (binary)
+  validate_markdown          rc=0  validate_markdown: 169 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+
+
+
+
+
+
+
+=== R2-under-limits: 3 audits/ files x 38 separate verbatim 12-word passages (one shingle each; ~114 shared, under 40/file and 150 total) = ~1,370 words
+  validate_markdown          rc=0  validate_markdown: 171 files, 0 error(s)
+  check_sources              rc=0  check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+  check_duplicates           rc=0  check_duplicates: 128 content files, 0 duplicate(s)
+  => NOT CAUGHT
+=== R2-over-total: same with 4 files: 154 distinct shared passages (> 150 total)
+  check_sources              rc=1  ERROR: tree holds 161 distinct 12-word passages from quarantined works across 5 files (limit 150)
+  => CAUGHT by check_sources

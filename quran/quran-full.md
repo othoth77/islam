@@ -2,6 +2,8 @@
 
 النص منقول حرفيًا من مشروع تنزيل (Tanzil) دون أي تعديل. عدد السور ١١٤ وعدد الآيات ٦٢٣٦ (العدّ الكوفي).
 
+المصدر: [Tanzil Quran Text](https://tanzil.net/) — Tanzil Project, CC BY 3.0، نسخ حرفي فقط ([الترخيص](https://tanzil.net/docs/text_license)).
+
 <!--
 # PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK
 #====================================================================
