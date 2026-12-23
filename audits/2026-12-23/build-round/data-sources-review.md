@@ -11,7 +11,7 @@ licence statement contradicts another; **low** = wrong or stale detail; **info**
 | # | Severity | Fact | Proposed fix | Owner? |
 |---|---|---|---|---|
 | D1 | high (known) | The texts of the quarantined works are absent from this tree but still in the tip of `main`: `f09c6d4` (local copy of `origin/main`) holds 166 `vol-NN.md` files. `LICENSES.md:46` names only commit `b76253b` on `main` and commits of `v1-trust-audit`. `audits/2026-12-23/README.md` already lists this as open | Merge #2 (removes them from the tip, not from history). Until then, `LICENSES.md:46` could also say that the current tip of `main` holds them | Yes: merge, wording |
-| D2 | medium | A completed legal review cannot be recorded. `QUALITY_POLICY.md` §2, `CONTENT_STATUS.md` and every `required_action` ask for `legal_review: done` in the register, but `scripts/build_register.py:115` writes `not-done` for every OpenITI work, as it does `human_comparison` and `scholarly_review`, and it never writes `review_records`, which `scripts/check_sources.py` requires. A hand edit of the register is overwritten by the next build | Let the builder read `legal_review`, the two review dimensions and `review_records` from `sources/rights-assessments.json`, defaulting to `not-done`; add a test with a synthetic review | No for the code; yes for any real review |
+| D2 | medium | A completed legal review cannot be recorded. `QUALITY_POLICY.md` and 23 of the 27 `required_action` entries (repeated in `CONTENT_STATUS.md`) ask for `legal_review: done` in the register; the other four ask for "a recorded legal review". But `scripts/build_register.py:115` writes `not-done` for every OpenITI work, as it does `human_comparison` and `scholarly_review`, and it never writes `review_records`, which `scripts/check_sources.py` requires. A hand edit of the register is overwritten by the next build | Let the builder read `legal_review`, the two review dimensions and `review_records` from `sources/rights-assessments.json`, defaulting to `not-done`; add a test with a synthetic review | No for the code; yes for any real review |
 | D3 | medium | The licence of the Quran metadata is stated in three ways: `LICENSES.md:8` and `engine/DATA_SOURCES.md:8` say `cc-by`, no version stated (this matches the source file); `quran/metadata/surahs.json:6` (from `scripts/build_quran.py:153`) says CC BY 3.0 and links the *text* licence for a file built from text and metadata; the register entry `quran-hafs-uthmani` (`scripts/build_register.py:52`, `:61`) covers `quran/metadata` with "CC BY 3.0 — verbatim copies only" | Give text and metadata separate licence fields in `surahs.json` and in the register | Yes: wording, and `quran/` is a protected path |
 | D4 | medium | `LICENSES.md` has no row for `sources/` (4 files, with bibliographic data and assessments). Already open in `audits/2026-12-23/README.md` | Add a row | Yes: which licence |
 | D5 | low | `LICENSES.md:10` puts all of `audits/` under CC BY-SA 4.0, while `:11` puts scripts under MIT by path. `audits/` holds 33 `.py` and `.sh` files, so audit code falls under the text licence | Say explicitly which licence audit code has | Yes |
@@ -55,3 +55,20 @@ licence statement contradicts another; **low** = wrong or stale detail; **info**
 * No URL was opened and nothing was downloaded, so licence pages and upstream files were not compared with today's web.
 * Older audit reports (`audits/2026-12-19` to `audits/2026-12-21`) were not reviewed line by line; they are dated records.
 * The licences recorded for evaluation packages and models were not checked against their publishers.
+
+## Independent review of `engine/provenance.py` and of this file, and the responses
+
+An independent AI agent reviewed `0f6af92` and asked for changes. Every finding was accepted.
+
+| Finding | Severity | Response | Commit |
+|---|---|---|---|
+| M1. An altered ayah shown in a Markdown file was VERIFIED when the true line stood in a comment and the recorded file hash was changed to match; so were an added line without an anchor and an altered basmala | medium | The whole file is compared with a fresh rendering by `scripts/build_quran.py` (imported by path, not changed) from the pinned XML files; `--all` does this for every generated file | `2d1d6fa` |
+| M2. An altered ayah stored in the `text_sha256` field was printed | medium | Expected, found and stored values are shown only if they are hashes, versions, numbers or fixed words. SQLite error messages, which can quote damaged text, are reduced to the error type | `0b51ccb` |
+| L1. Tracebacks for a BLOB hash, a deleted ayah, BLOB text and a very long anchor number; an outdated index exited 2 | low | A `FAILED` record and exit code 1 | `2d1d6fa` (anchor), `0b51ccb` |
+| L2. Altered derived index data, stored basmala or metadata XML were VERIFIED when all records were changed to match | low | Basmalas and the metadata XML (pinned in `engine/provenance.py`) are checked in every record. `--all` rebuilds the index and compares; for one ayah or a report this is too slow and is disclosed instead | `6322d84` |
+| Info. Extra fields, `matches: []`, an altered query or mode and a total that is too high passed in a response | info | Unknown fields, empty matches, unknown modes and totals above 6,236 are refused. An altered query and a wrong total below that are not detected; they stand under `claims` and in `not_checked` | `ba9750f` |
+| Info. Responses of the later modes `ranked` and `modern` | info | Reference, text, sha256 and spans are verified; the rest is named as not checked. Other modes are refused | `ba9750f` |
+| Tests did not notice the removal of the metadata hash, licence or index notice checks; the test file was slow | info | One test per check; the untouched index's digest is computed once | `2d1d6fa`, `6322d84` |
+| D2 above said "every" `required_action` | low | Corrected: 23 of 27 | this commit |
+
+These answers have not been reviewed again yet.
