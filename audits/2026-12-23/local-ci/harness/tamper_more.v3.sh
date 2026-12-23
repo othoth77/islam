@@ -8,6 +8,7 @@ expect_fail() { # name, command. A crash (Traceback) is not a catch; the reason 
   why=$(grep -m1 -E 'ERROR|FAIL|error' /tmp/out.txt || grep -v '^ *$' /tmp/out.txt | tail -1 || true); why=$(printf '%s' "$why" | cut -c1-150)
   if [ $rc -eq 0 ]; then echo "NOT CAUGHT: $1"; fail=1
   elif grep -q '^Traceback' /tmp/out.txt; then echo "CRASHED, not counted as caught: $1 :: $(tail -1 /tmp/out.txt | cut -c1-150)"; fail=1
+  elif [ $rc -ge 126 ]; then echo "DID NOT RUN, not counted as caught: $1 (exit $rc) :: $why"; fail=1
   elif [ -z "$why" ]; then echo "NO REASON PRINTED, not counted as caught: $1 (exit $rc)"; fail=1
   else echo "caught (exit $rc): $1 :: $why"; fi
 }
@@ -35,7 +36,7 @@ d['works']['lumat-itiqad']['publication']='published'
 json.dump(d,open(p,'w'),ensure_ascii=False,indent=1)
 PY
 expect_fail "F4 flip a quarantined work to published" "python3 scripts/build_register.py"
-fresh; expect_fail "F3 G8 with GITHUB_ACTIONS env and no API access" "GITHUB_ACTIONS=true GITHUB_WORKFLOW=validate PATH=/usr/bin:/bin python3 -c 'import sys; sys.path.insert(0,\"scripts\"); import release_gate as g; ok,ev=g.github_ci(False); print(ev); sys.exit(0 if ok else 1)'"
+fresh; expect_fail "F3 G8 with GITHUB_ACTIONS env and no API access" "GITHUB_ACTIONS=true GITHUB_WORKFLOW=validate PATH=/usr/bin:/bin $(command -v python3) -c 'import sys; sys.path.insert(0,\"scripts\"); import release_gate as g; ok,ev=g.github_ci(False); print(ev); sys.exit(0 if ok else 1)'"
 fresh; sed -i 's/^## \[1.0.0\]/## Planned [1.0.0]/' CHANGELOG.md
 expect_fail "F5 G6 without a heading" "python3 -c 'import sys; sys.path.insert(0,\"scripts\"); import release_gate as g; r=g.changelog_has(open(\"CHANGELOG.md\").read(),\"1.0.0\"); print(\"changelog_has(1.0.0) =\", r); sys.exit(0 if r else 1)'"
 fresh; mkdir -p audits/x && git show 23535ce:aqeedah/texts/lumat-itiqad/vol-01.md | python3 -c 'import sys; sys.stdout.buffer.write(sys.stdin.read().encode("utf-16"))' > audits/x/notes.txt && test -s audits/x/notes.txt

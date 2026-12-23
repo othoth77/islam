@@ -13,7 +13,7 @@ exec > >(tee -a "$LOG") 2>&1
 say() { echo "[$(date -u +%T)] $*"; }
 declare -A RC
 HDIR=<harness dir>
-say "harness sha256: $(sha256sum $0 $HDIR/g8_classify.sh $HDIR/engine_checks.sh $HDIR/c1_tamper.sh $HDIR/tamper_more.v2.sh | cut -c1-16 | tr '\n' ' ')"
+say "harness sha256: $(sha256sum $0 $HDIR/g8_classify.sh $HDIR/engine_checks.sh $HDIR/c1_tamper.sh $HDIR/tamper_more.v3.sh | cut -c1-16 | tr '\n' ' ')"
 
 say "Local CI run for othoth77/islam, requested SHA $SHA_WANT"
 say "host: redacted; image $IMG id $(podman image inspect $IMG --format '{{.Id}}' | cut -c1-12)"
@@ -80,7 +80,7 @@ EOF
 test \$? -eq 0 || exit 1
 bash /harness/c1_tamper.sh"
 ctr none engine_checks        "bash /harness/engine_checks.sh"
-ctr none tamper_more           "bash /harness/tamper_more.v2.sh"
+ctr none tamper_more           "bash /harness/tamper_more.v3.sh"
 ctr none c2_last_published     "python3 - <<'EOF'
 import json, re, sys
 reg = json.load(open('sources/source-register.json', encoding='utf-8'))
