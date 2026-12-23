@@ -231,7 +231,7 @@ within 0.001), `text_column` (`"text_loose"`), `normalization_version`, `index_c
 A committed lock file, changed only by reviewed commits, must hold the sha256 of the whole vector file, of
 every model and tokenizer file, and of the runtime's wheels. When the layer starts it must refuse to run unless
 all of these hold: file sha256 equals the lock; exact file size; `index_content_sha256`, `ayah_text_sha256` and
-`normalization_version` equal those of the open, fully verified index; every value finite; row lengths within
+`normalization_version` equal those of the open index after `verify_index(level="full")`; every value finite; row lengths within
 tolerance; model files equal the lock. A new index or normalisation version makes the vectors invalid; they are
 rebuilt, never adapted.
 

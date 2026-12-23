@@ -95,8 +95,7 @@ def _describe(query: str) -> tuple[list[tuple[str, str]], dict]:
 
 def _request(query: str, limit: int | None, offset: int) -> tuple[list[tuple[str, str]], dict]:
     """Check a request and describe it. Raises SearchError for everything ranked search refuses."""
-    if offset < 0 or (limit is not None and not 0 <= limit <= _search.LIMIT_MAX):
-        raise _search.SearchError(f"offset must be >= 0 and limit between 0 and {_search.LIMIT_MAX}")
+    _search.check_page(limit, offset)
     query = query.strip()
     if not query:
         raise _search.SearchError("empty query")

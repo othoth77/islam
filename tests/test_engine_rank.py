@@ -127,7 +127,7 @@ class RankSearchTests(unittest.TestCase):
         for bad in ("", "  ", "؟!", "\u064e", "\udc80"):
             with self.subTest(bad), self.assertRaises(search.SearchError):
                 rank.rank_search(CON, bad)
-        for lim, off in ((-1, 0), (search.LIMIT_MAX + 1, 0), (1, -1)):
+        for lim, off in ((-1, 0), (search.LIMIT_MAX + 1, 0), (1, -1), (1.0, 0), (1, 0.0), (True, 0), ("1", 0)):
             with self.assertRaises(search.SearchError):
                 rank.rank_search(CON, "ماء", lim, off)
         letters = "بتثجحخدذرزسش"
