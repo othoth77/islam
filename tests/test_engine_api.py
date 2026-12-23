@@ -570,6 +570,10 @@ class ApiServerTests(unittest.TestCase):
         self.assertIsNone(re.search(r"<script[^>]*\bsrc=|<link\b|@import|url\(|innerHTML|eval\(", text))
         self.assertEqual(re.findall(r"https?://[^\s\"'<>)]+", text), ["https://tanzil.net"])
         self.assertLess(len(body), 16 * 1024)
+        for control in ('id="q"', 'id="mode"'):  # a placeholder is not an accessible name
+            self.assertRegex(text, rf'<(?:input|select)[^>]*{control}[^>]*aria-label="[^"]+"')
+        # each await is followed by the check that this is still the newest search, so two answers never mix
+        self.assertEqual(text.count("if (mine !== last) return;"), 2)
 
     # --- citation validator ------------------------------------------------------------------------
     def test_validator_accepts_real_and_rejects_tampered(self):

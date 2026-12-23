@@ -13,7 +13,7 @@ input[type=text]{flex:1 1 16rem;font-size:1.1rem;padding:.4rem}
 select,button{font-size:1rem;padding:.4rem}
 .item{border:1px solid #ccc;border-radius:6px;margin:.75rem 0;padding:.5rem .75rem}
 .ref{font-weight:bold;direction:ltr;unicode-bidi:isolate}
-.quran{font-size:1.5rem;line-height:2.4;background:#fbf8ef;border-right:4px solid #8a6d1f;padding:.4rem .6rem;margin:.4rem 0}
+.quran{font-family:"KFGQPC HAFS Uthmanic Script","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Arabic Typesetting",serif;font-size:1.5rem;line-height:2.4;background:#fbf8ef;border-right:4px solid #8a6d1f;padding:.4rem .6rem;margin:.4rem 0}
 .quran mark{background:#f3e3a5}
 .derived{font-size:.85rem;color:#444;background:#f2f4f7;border-right:4px solid #7a8699;padding:.3rem .6rem;direction:ltr;text-align:left;white-space:pre-wrap;font-family:ui-monospace,monospace}
 .note{font-size:.85rem;color:#555}
@@ -21,11 +21,12 @@ select,button{font-size:1rem;padding:.4rem}
 </style>
 </head>
 <body>
+<main>
 <h1>البحث في القرآن الكريم</h1>
-<p class="note">النصوص المعروضة في الإطار الذهبي حرفية من المصدر المعتمد. الإطار الرمادي بيانات بحث مشتقة (أعداد، مواضع المطابقة، طريقة الاسترجاع) وليست من نص القرآن. لا يقدّم هذا الموقع تفسيرًا ولا ترجمة ولا شرحًا.</p>
+<p class="note">النصوص المعروضة في الإطار الذهبي حرفية من المصدر المعتمد. الإطار الرمادي بيانات بحث مشتقة (أعداد، مواضع المطابقة، طريقة الاسترجاع) وليست من نص القرآن. لا يقدّم هذا الموقع تفسيرًا ولا ترجمة ولا شرحًا. إذا ظهرت مربعات مكان بعض الحروف أو العلامات فالخط المثبَّت على جهازك لا يدعمها، أما النص المُرسَل فكامل.</p>
 <form id="f">
-<input type="text" id="q" maxlength="200" required placeholder="كلمة، عبارة، 2:255، البقرة 255" autocomplete="off">
-<select id="mode">
+<input type="text" id="q" aria-label="نص البحث" maxlength="200" required placeholder="كلمة، عبارة، 2:255، البقرة 255" autocomplete="off">
+<select id="mode" aria-label="طريقة البحث">
 <option value="assistant">استشهاد (مراجع + كلمات)</option>
 <option value="word">كلمة</option>
 <option value="phrase">عبارة</option>
@@ -37,6 +38,7 @@ select,button{font-size:1rem;padding:.4rem}
 <div id="status" class="note" aria-live="polite"></div>
 <div id="out"></div>
 <p class="note">نص القرآن: Tanzil Quran Text (Uthmani, Version 1.1)، © 2007-2026 Tanzil Project، رخصة CC BY 3.0، نسخ حرفية فقط — <a href="https://tanzil.net" rel="noopener noreferrer">tanzil.net</a></p>
+</main>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -66,8 +68,10 @@ function card(q, derivedInfo, matches) {
   d.append(el("div", "derived", "derived: " + JSON.stringify(derivedInfo) + "\nsha256: " + q.text_sha256));
   return d;
 }
+let last = 0;  // number of the newest search: an answer to an older one is dropped, never mixed in
 async function run(ev) {
   ev.preventDefault();
+  const mine = ++last;
   const q = $("q").value.trim(), mode = $("mode").value, out = $("out");
   out.replaceChildren();
   if (!q) return;
@@ -78,6 +82,7 @@ async function run(ev) {
   try {
     const r = await fetch(url, {headers: {"Accept": "application/json"}});
     const data = await r.json();
+    if (mine !== last) return;
     if (!r.ok) { $("status").replaceChildren(el("span", "err", data.error ? data.error.message : "error")); return; }
     if (mode === "assistant") {
       const dv = data.derived;
@@ -87,13 +92,16 @@ async function run(ev) {
         const c = dv.citations[i];
         out.append(card(item, {retrieved_by: c.retrieved_by, words: c.matched_words_norm}, c.matches));
       });
-      out.append(el("p", "note", data.policy));
+      const policy = el("p", "note", data.policy);
+      policy.lang = "en"; policy.dir = "ltr";
+      out.append(policy);
     } else {
       $("status").textContent = "derived: " + JSON.stringify({total_ayat: data.total_ayat, query_norm: data.query_norm,
         mode: data.mode, shown: data.results.length});
       for (const item of data.results) out.append(card(item, {matches: item.matches.length}, item.matches));
     }
   } catch (e) {
+    if (mine !== last) return;
     $("status").replaceChildren(el("span", "err", "request failed"));
   }
 }
