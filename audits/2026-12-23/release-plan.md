@@ -34,7 +34,11 @@ them from the tree; they stay in the git history, by the owner's decision not to
 | 4 | #4 | `5f02368c6c3b396c8ce47c3e10c4595a03cb1669` | `engine/p2-p3-quality-stats` |
 | 5 | #6 | `91e73c9ce2211ae8fb5028f3062704799307538a` | `engine/p5-api` |
 | 6 | #7 | `29f2227f1f72f69143381af93d629ff196747794` | `engine/p4-semantic-eval` |
-| 7 | integration (`integration/v1-completion`, to be opened) | its final head | `engine/implementation-report` |
+| 7 | #8 (`integration/v1-completion`) | its final head | `engine/implementation-report` |
+
+**Before step 1, #2 needs one more commit.** It has no `.gitignore`, so the clean-tree step of `validate.yml` fails on it
+even when GitHub Actions runs ([evidence](local-ci/README.md)). Adding the ignore file of #3, byte for byte, fixes it and
+merges with #3 without a conflict. The head of #2 in the table then changes, and that new head must be tested first.
 
 ## Two rules that are easy to break
 
