@@ -38,8 +38,8 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, QURAN_XML_SHA256, ROOT  # noqa: E402
-from .normalize import (NORMALIZATION_VERSION, exact_form, has_hamza, level_of,  # noqa: E402
-                        query_words)  # noqa: E402
+from .normalize import (NORMALIZATION_VERSION, QUERY_SPLIT, exact_form, has_hamza, level_of,  # noqa: E402
+                        normalize, query_words)  # noqa: E402
 
 MODES = ("word", "phrase", "prefix", "exact")
 DERIVED_NOTICE = ("text_original is the verbatim Quran text: Tanzil Quran Text (Uthmani, Version 1.1), Copyright (C) "
@@ -148,19 +148,42 @@ TOKEN_COLUMN = {"strict": "form_strict", "loose": "form_loose"}
 LEVEL_NAME = {"strict": "hamza-preserving", "loose": "hamza-insensitive"}
 
 
+def _unknown_mode(mode: str) -> SearchError:
+    """For every branch on the mode: a mode nobody implemented must fail, not run as word search."""
+    return SearchError(f"mode {mode!r} is not implemented here")
+
+
 def _q(w: str) -> str:
     return '"' + w.replace('"', '""') + '"'
+
+
+def check_page(limit: int | None, offset: int) -> None:
+    """Raise SearchError for a limit or offset outside the range every mode accepts."""
+    if offset < 0 or (limit is not None and not 0 <= limit <= LIMIT_MAX):
+        raise SearchError(f"offset must be >= 0 and limit between 0 and {LIMIT_MAX}")
+
+
+def query_parts(query: str) -> list[str]:
+    """The typed words of a query, in NFD with their marks.
+
+    Whitespace separates words, and so does every character that separates them after normalisation: "a-b" is
+    "a b" (see normalize.QUERY_SPLIT). Vowel and hamza signs do not separate, although they are not word characters.
+    """
+    text = unicodedata.normalize("NFD", query)
+    separators = {ord(c): " " for c in set(text) if QUERY_SPLIT.fullmatch(normalize(c, "loose"))}
+    return text.translate(separators).split()
 
 
 def _plan(query: str, mode: str) -> list[tuple[str, str]]:
     """Query words with their level. Word/prefix: per word. Phrase: one level for the whole phrase
     (strict if any word has a hamza), because an FTS5 phrase is matched in one column."""
-    parts = query.split()  # level per whitespace-separated part (marks would break a \W split)
     if mode == "phrase":
         level = "strict" if has_hamza(query) else "loose"
         return [(w, level) for w in query_words(query, level)]
+    if mode not in ("word", "prefix"):
+        raise _unknown_mode(mode)
     plan = []
-    for part in parts:
+    for part in query_parts(query):  # so that a hamza in one word does not set the level of its neighbour
         lv = level_of(part)
         plan.extend((w, lv) for w in query_words(part, lv))
     return plan
@@ -169,6 +192,8 @@ def _plan(query: str, mode: str) -> list[tuple[str, str]]:
 def _fts_query(plan: list[tuple[str, str]], mode: str) -> str:
     if mode == "phrase":
         return f"{COLUMN[plan[0][1]]} : (" + _q(" ".join(w for w, _ in plan)) + ")"
+    if mode not in ("word", "prefix"):
+        raise _unknown_mode(mode)
     star = "*" if mode == "prefix" else ""
     return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in dict.fromkeys(plan))  # each word once
 
@@ -190,6 +215,8 @@ def _exact_matches(text: str, needle: str) -> list[dict]:
 
 
 def _row(con: sqlite3.Connection, ayah_id: int, plan: list[tuple[str, str]], mode: str, needle: str) -> dict:
+    if mode not in ("word", "phrase", "prefix", "exact"):
+        raise _unknown_mode(mode)
     s, a, text, digest = con.execute(
         "SELECT surah, ayah, text_original, text_sha256 FROM ayah WHERE id = ?", (ayah_id,)).fetchone()
     matches = []
@@ -225,8 +252,7 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
     """
     if mode not in MODES:
         raise SearchError(f"unknown mode {mode!r}; use one of {', '.join(MODES)}")
-    if offset < 0 or (limit is not None and not 0 <= limit <= LIMIT_MAX):
-        raise SearchError(f"offset must be >= 0 and limit between 0 and {LIMIT_MAX}")
+    check_page(limit, offset)
     query = query.strip()
     if not query:
         raise SearchError("empty query")
