@@ -238,6 +238,14 @@ class SpellingTests(unittest.TestCase):
         for bad in (None, [], "x", {}):
             self.assertTrue(spelling.validate_spelling(src, bad, "ما", False, 3, 0))
 
+    def test_a_lone_surrogate_in_the_text_is_a_problem_not_a_crash(self):
+        src = assistant.VerifiedText(self.con)
+        bad = self.modern("ما", limit=1)
+        bad["results"][0]["text_original"] += "\ud800"
+        for errors in (assistant.validate_citations(src, bad), spelling.validate_spelling(src, bad, "ما", False, 1, 0)):
+            self.assertTrue(any("text_original differs" in e for e in errors))
+            self.assertTrue(any("text_sha256 does not match" in e for e in errors))
+
     def test_limit_offset_and_determinism(self):
         for phrase, query in ((False, "السماوات"), (True, "يا أيها الذين آمنوا")):
             whole = self.modern(query, phrase=phrase)

@@ -371,11 +371,11 @@ def validate_citations(con, payload: object, _path: str = "$") -> list[str]:
             text, digest = row
             if "text_original" in payload:
                 t = payload["text_original"]
-                if not isinstance(t, str) or t.encode("utf-8") != text.encode("utf-8"):
+                if not isinstance(t, str) or t != text:
                     errors.append(f"{_path}: text_original differs from the index text of {ref}")
                 given = payload.get("text_sha256")
                 if not isinstance(t, str) or given != digest or \
-                        hashlib.sha256(t.encode("utf-8")).hexdigest() != given:
+                        hashlib.sha256(t.encode("utf-8", "surrogatepass")).hexdigest() != given:
                     errors.append(f"{_path}: text_sha256 does not match the text of {ref}")
                 s, a = _ref(ref)
                 for k, want in (("surah", s), ("ayah", a)):
