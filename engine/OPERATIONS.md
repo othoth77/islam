@@ -20,10 +20,13 @@ python3 -m engine.api --quiet            # http://127.0.0.1:8723/
 |---|---|---|
 | `build_index` | 0 / 1 | built / refused (source sha256, counts or output path wrong) |
 | `build_index --check` | 0 / 1 | equal to the lock / different, or refused |
-| `api` | 2 | did not start: index missing or refused, address refused, or port in use |
+| `api` | 0 / 2 / 130 | stopped by a signal / did not start: index missing or refused, address refused, or port in use / Ctrl-C while starting |
+| `provenance` | 0 / 1 / 2 | verified / a check failed / no evidence could be produced |
+| `scripts/backup.py` | 0 / 1 / 2 | done / the backup is damaged, incomplete or does not restore / wrong usage or cannot run |
 
-The build took 3 s on a quiet machine ([BUILD.md](BUILD.md)) and 7 to 12 s on a busy one. The API starts in about 1 s,
-because it checks the whole index first, and peaks at 49 MB of memory (measured).
+The build took 3 s on a quiet machine ([BUILD.md](BUILD.md)) and 7 to 12 s on a busy one. The API starts in about 2.6 s,
+because it checks the whole index and builds the word tables of the modes `modern` and `ranked` first, and peaks at about
+85 MiB of memory during start-up (one measurement on 2026-12-23).
 
 [`deploy/quran-engine.service.example`](deploy/quran-engine.service.example) is an example systemd unit for a later,
 approved installation. It is not installed anywhere and has never been started. `systemd-analyze verify` accepts it, and
@@ -39,6 +42,17 @@ curl -fsS http://127.0.0.1:8723/health
 Healthy means HTTP 200, `"status":"ok"`, 114 surahs, 6,236 ayat, and `source_sha256` equal to
 `8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417`. The text itself is checked in full at start-up;
 `/health` then only checks that the index file has not changed since.
+
+The first `/stats` request after a start takes about a second and uses one of the two search slots; later ones reuse the result.
+Do not use `/stats` as a health check.
+
+To compare every ayah in the source, the index and the Markdown files, without the server (about a second):
+
+```bash
+python3 -m engine.provenance --all       # first line: VERIFIED: 6236 of 6236 ayat ...; exit code 0
+```
+
+What it does and does not show: [`PROVENANCE.md`](PROVENANCE.md). Answers of the server:
 
 | Answer | Meaning | Action |
 |---|---|---|
@@ -89,30 +103,38 @@ seconds. Do not run `ANALYZE` or `PRAGMA optimize` on an index either: they add 
 ## Backup
 
 ```bash
+mkdir -p /path/outside/the/repository               # the folder must exist and lie outside the repository
 python3 scripts/backup.py create /path/outside/the/repository
 python3 scripts/backup.py verify       /path/.../islam-<time>/islam.bundle
 python3 scripts/backup.py restore-test /path/.../islam-<time>/islam.bundle
 ```
 
-- **Saved:** every branch, tag, `refs/backup/*` and remote-tracking ref of that clone, with full history. The Quran
-  source is part of that history. `refs/backup/*` exists only in the maintainer's clone, not on GitHub, so run the
+- **Written:** a new folder `islam-<UTC time>` with two files, `islam.bundle` and `islam.manifest.json`. Always copy or move
+  **both, under these names**: `verify` and `restore-test` refuse a bundle without its manifest. Nothing is overwritten.
+- **Saved:** `HEAD` and every branch, tag, `refs/backup/*` and remote-tracking ref of that clone, with full history. The
+  Quran source is part of that history. `refs/backup/*` exists only in the maintainer's clone, not on GitHub, so run the
   backup there, after `git fetch --all`.
-- **Not saved:** the index (rebuild it), uncommitted files, stashes, and GitHub's own data: pull request text, reviews,
+- **Not saved:** the index (rebuild it), uncommitted files (`create` prints a warning), stashes, other ref spaces such as
+  notes, git settings, and GitHub's own data: pull request text, reviews,
   issues, branch protection. The maintainer can export those separately with `gh pr list --state all --json ...` and
   `gh api`.
 - **Keep it private.** The history still holds the texts of the quarantined works. Do not attach a bundle to a
   release or share it.
+- **Refused:** a shallow clone, a clone with `info/grafts`, a missing target folder or one inside the repository, and a `HEAD`
+  whose Quran source does not match its own `source-lock.json`. If a ref changes during `create`, run it again.
+- `restore-test` runs the validators stored in the bundle, so use it only on your own backups. It needs room for a full
+  copy in the temporary folder (`TMPDIR`) and removes that copy afterwards.
 - Note the printed bundle sha256 somewhere else. The manifest detects damage, not someone who rewrites both files.
 - Keep two copies, one of them off this machine. Where is the owner's decision; none is configured today.
 
-**When:** after every merge to `main`, before any force-push, and weekly while work is going on. No schedule is
+**When:** after every merge to `main`, before any risky git operation, and weekly while work is going on. No schedule is
 installed. Delete old backups only after a newer one has passed `restore-test`.
 
 | Step | Measured |
 |---|---|
 | `create` | 15 s, 42 MB, 305 MB of memory |
 | `verify` | 0.1 s |
-| `restore-test` (restore, compare all refs, both validators) | 20 s |
+| `restore-test` (restore, compare all refs and the source sha256, run `validate_quran.py` and `check_sources.py`) | 20 s |
 | `git clone --mirror` from the bundle | 3 s |
 | clone from GitHub | 33 s |
 | rebuild the index | 3 to 12 s |
@@ -136,8 +158,34 @@ git -C islam.git push <new-empty-repository> 'refs/remotes/origin/*:refs/heads/*
 ```
 
 Never use `git push --mirror`: it would publish `refs/backup/*`. Then clone the new repository, run every validator,
-and set branch protection up again (`audits/2026-12-23/release-plan.md` lists its values). `release_gate.py`
+and set branch protection up again (`audits/2026-12-23/release-plan.md` lists its values). The push above sends only what
+GitHub had at the last `git fetch`. Branches that were never pushed are under `refs/heads/` in the mirror; push the ones you
+need by name. `release_gate.py`
 accepts only `othoth77/islam` on github.com, so a new address needs a reviewed change there.
+
+### Restore checklist
+
+- [ ] Both files, `islam.bundle` and `islam.manifest.json`, are in one folder.
+- [ ] The bundle's sha256 equals the value noted when the backup was made.
+- [ ] If any checkout with `scripts/backup.py` is left: `verify` passes, then `restore-test` passes.
+- [ ] The mirror is cloned and its refs are looked through **before** anything is pushed. `refs/backup/*` stays private.
+- [ ] A fresh full clone passes `validate_quran.py`, `check_sources.py`, `check_duplicates.py` and `build_index --check`, then the tests.
+- [ ] `sha256sum` of the Quran source equals the value under "Health check".
+- [ ] The index is rebuilt, not copied; `engine.provenance --all` says `VERIFIED`; `/health` is healthy.
+- [ ] `git log -1` is the expected last commit; work done after the backup is listed as lost or found elsewhere.
+- [ ] Branch protection is set again, and a new backup has been taken.
+
+### What is still untested
+
+- A restore with this checklist from start to end, by a person. It is postponed by the owner
+  ([D-03](../audits/2026-12-23/build-round/deferred-tests.md)).
+- A backup and restore of the present state. The figures above are from earlier the same day, before the build round.
+- Restoring on another machine, or from an off-machine copy: no such copy exists.
+- Pushing to a new repository on GitHub. Only a local empty repository was used.
+- Any schedule or alert for backups: none is installed.
+- The upgrade, rollback and example systemd unit on a real installation: there is none.
+
+`restore-test` does not run the test suite, rebuild the index or compare with tanzil.net.
 
 ## If the text fails verification
 
@@ -149,6 +197,7 @@ Signs: `validate_quran.py`, `build_index`, or the API at start-up reports a hash
    validator to make the error go away.
 3. Keep the evidence: copy the folder and the index elsewhere; note the time, the commit and the exact message.
 4. Find where the difference is:
+   - `python3 -m engine.provenance --all` (or a reference such as `2:255`): names each copy that differs from the pinned source;
    - `sha256sum quran/metadata/source/tanzil-quran-uthmani-v1.1.xml` (expected value under "Health check");
    - `git status` and `git diff --stat -- quran sources`: a change on disk only;
    - `git log --oneline -- quran sources`: a committed change.
@@ -159,7 +208,9 @@ Signs: `validate_quran.py`, `build_index`, or the API at start-up reports a hash
      PR #2 (`audits/2026-12-23/release-plan.md` says why).
    - **Every copy differs:** restore the last backup whose `quran_source.sha256` has the expected value.
 6. Before serving again, run `validate_quran.py`, `check_sources.py`, `verify_upstream.py` (compares with tanzil.net,
-   needs the network), `build_index --check` and the tests. All must pass.
+   needs the network), `build_index --check` and the tests. All must pass. `verify_upstream.py` tries a transient network
+   error again (3 attempts per file, 10 retries per run) and prints `RETRY`; a wrong sha256 is never retried. If it ends with
+   `download failed`, nothing was compared for that file: run it again later. That is not a text error, and not a pass.
 7. Record what happened under `audits/`. If wrong text was ever visible to others, say so publicly and name the ayat.
 
 ## Before any public exposure

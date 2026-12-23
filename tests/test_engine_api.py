@@ -27,13 +27,56 @@ from urllib.parse import quote
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import api, assistant, build_index, search  # noqa: E402
+from engine import api, assistant, build_index, openapi, search, stats  # noqa: E402
 from engine.normalize import normalize  # noqa: E402
 
 
 
 def sha(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def schema_errors(value, schema: dict, defs: dict, path: str = "$") -> list[str]:
+    """The part of JSON Schema that engine/openapi.py uses; an unknown keyword is an error, not ignored."""
+    known = {"type", "properties", "required", "additionalProperties", "items", "enum", "const", "pattern", "minimum",
+             "maximum", "minItems", "maxItems", "description", "$ref", "allOf", "oneOf"}
+    out = [f"{path}: keyword {k} not checked" for k in set(schema) - known]
+    if "$ref" in schema:
+        out += schema_errors(value, defs[schema["$ref"].removeprefix("#/components/schemas/")], defs, path)
+    for sub in schema.get("allOf", []):
+        out += schema_errors(value, sub, defs, path)
+    if "oneOf" in schema and sum(not schema_errors(value, x, defs, path) for x in schema["oneOf"]) != 1:
+        out.append(f"{path}: not exactly one alternative")
+
+    def same(a, b):
+        return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+    kinds = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "boolean": bool, "null": type(None)}
+    types = schema.get("type", [])
+    types = [types] if isinstance(types, str) else types
+    if types and not any(isinstance(value, kinds[t]) and (t == "boolean" or not isinstance(value, bool)) for t in types):
+        return out + [f"{path}: not {types}"]
+    if "const" in schema and not same(value, schema["const"]):
+        out.append(f"{path}: not the fixed value")
+    if "enum" in schema and not any(same(value, x) for x in schema["enum"]):
+        out.append(f"{path}: not one of the listed values")
+    if isinstance(value, str) and "pattern" in schema and not re.search(schema["pattern"], value):
+        out.append(f"{path}: pattern")
+    if isinstance(value, (int, float)) and not schema.get("minimum", value) <= value <= schema.get("maximum", value):
+        out.append(f"{path}: out of range")
+    if isinstance(value, list):
+        if not schema.get("minItems", 0) <= len(value) <= schema.get("maxItems", len(value)):
+            out.append(f"{path}: number of items")
+        for i, x in enumerate(value):
+            out += schema_errors(x, schema.get("items", {}), defs, f"{path}[{i}]")
+    if isinstance(value, dict):
+        props = schema.get("properties", {})
+        out += [f"{path}: {k} missing" for k in schema.get("required", []) if k not in value]
+        rest = schema.get("additionalProperties", {})
+        if rest is False:
+            out += [f"{path}: {k} not described" for k in value if k not in props]
+        for k, x in value.items():
+            out += schema_errors(x, props.get(k, rest or {}), defs, f"{path}.{k}")
+    return out
 
 
 class ApiServerTests(unittest.TestCase):
@@ -227,7 +270,8 @@ class ApiServerTests(unittest.TestCase):
         shutil.copy(self.db, self.tmp / "other.sqlite")
         import os
         os.replace(self.tmp / "other.sqlite", db3)
-        for path in ("/search?q=" + quote("يعقلون"), "/assistant?q=2:255", "/ayah/1:1", "/surah/1", "/health"):
+        for path in ("/search?q=" + quote("يعقلون"), "/assistant?q=2:255", "/ayah/1:1", "/surah/1", "/health",
+                     "/surahs", "/stats", "/surah/1?from=2"):
             st, _, body = app.handle("GET", path)
             self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"), path)
 
@@ -253,12 +297,15 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual((st, json.loads(body)["error"]["code"]), (503, "index_changed"))
 
     def test_cross_site_browser_requests_refused(self):
-        """P5R2-2: a page on another site cannot use the search slots (Sec-Fetch-Site: cross-site)."""
+        """P5R2-2: a page on another site cannot use the search slots, nor can one on another local port (same-site)."""
         q = "/search?q=" + quote("يعقلون")
-        st, _, body = self.req(q, headers={"Sec-Fetch-Site": "cross-site"})
-        self.assertEqual((st, json.loads(body)["error"]["code"]), (403, "cross_site"))
-        for site in ("same-origin", "none", "same-site"):
-            self.assertEqual(self.req(q, headers={"Sec-Fetch-Site": site})[0], 200, site)
+        for site in ("cross-site", "same-site", " Same-Site "):
+            st, _, body = self.req(q, headers={"Sec-Fetch-Site": site})
+            self.assertEqual((st, json.loads(body)["error"]["code"]), (403, "cross_site"), site)
+        for path in (q, "/"):
+            self.assertEqual(self.req(path)[0], 200)
+            for site in ("same-origin", "none"):
+                self.assertEqual(self.req(path, headers={"Sec-Fetch-Site": site})[0], 200, site)
 
     def test_validator_with_verified_text(self):
         v = assistant.VerifiedText(self.con)
@@ -459,6 +506,458 @@ class ApiServerTests(unittest.TestCase):
                 if t:
                     app.expensive.release()
 
+    # --- /surahs, ranges, /stats, /openapi.json ----------------------------------------------------
+    def test_surahs_route_has_metadata_and_no_quran_text(self):
+        d, _, body = self.get_json("/surahs")
+        self.assertEqual([x["number"] for x in d["surahs"]], list(range(1, 115)))
+        xml = (REPO / "quran/metadata/source/tanzil-quran-data-v1.0.xml").read_text(encoding="utf-8")
+        for x, tag in zip(d["surahs"], re.findall(r"<sura .*?/>", xml, re.S)):  # read here, not through the engine
+            a = dict(re.findall(r'(\w+)="([^"]*)"', tag))
+            self.assertEqual((x["name_ar"], x["ayah_count"], x["revelation"], x["revelation_order"]),
+                             (a["name"], int(a["ayas"]), a["type"], int(a["order"])))
+        self.assertNotIn(b"original", body.replace(search.DERIVED_NOTICE.encode(), b""))
+        self.assertNotIn(self.index_text(1, 1).encode(), body)
+        v = self.srv.app.verified
+        self.assertEqual(assistant.validate_surahs(v, d), [])
+        for fn in (lambda p: p["surahs"][4].update(name_ar="x"), lambda p: p["surahs"].pop(),
+                   lambda p: p["surahs"][0].update(number=True), lambda p: p["surahs"].reverse(),
+                   lambda p: p["surahs"][0].update(bismillah_original=None), lambda p: p.update(note="x"),
+                   lambda p: p.update(metadata_source="x"), lambda p: p.update(notice="x")):
+            p = copy.deepcopy(d)
+            fn(p)
+            self.assertTrue(assistant.validate_surahs(v, p))
+
+    def test_surah_range(self):
+        whole, _, _ = self.get_json("/surah/2")
+        self.assertNotIn("range", whole)
+        for query, lo, hi in (("from=255&to=257", 255, 257), ("from=280", 280, 286), ("to=3", 1, 3),
+                              ("to=286&from=286", 286, 286), ("from=1&to=286", 1, 286)):
+            d, _, _ = self.get_json("/surah/2?" + query)
+            self.assertEqual(d["range"], {"from": lo, "to": hi})
+            self.assertEqual(d["ayat"], whole["ayat"][lo - 1:hi])
+            self.assertEqual((d["surah"], d["tanzil_notice"]), (whole["surah"], whole["tanzil_notice"]))
+        v = self.srv.app.verified
+        d, _, _ = self.get_json("/surah/2?from=255&to=257")
+        self.assertEqual(assistant.validate_surah(v, d, 2, 255, 257), [])
+        for args in ((2,), (2, 255), (2, 254, 257), (2, 255, 258), (3, 255, 257)):
+            self.assertTrue(assistant.validate_surah(v, d, *args), args)
+        for fn in (lambda p: p["ayat"].pop(), lambda p: p["range"].update(to=256), lambda p: p.pop("range"),
+                   lambda p: p["ayat"].reverse(), lambda p: p["range"].update({"from": 255.0})):
+            p = copy.deepcopy(d)
+            fn(p)
+            self.assertTrue(assistant.validate_surah(v, p, 2, 255, 257))
+
+    def test_surah_range_refusals(self):
+        for query, code in (("from=3&to=2", "bad_range"), ("to=8", "bad_range"), ("from=8", "bad_range"),
+                            ("from=0", "bad_parameter"), ("from=287", "bad_parameter"), ("from=", "bad_parameter"),
+                            ("from=01", "bad_parameter"), ("from=-1", "bad_parameter"), ("to=2.0", "bad_parameter"),
+                            ("to=%202", "bad_parameter"), ("to=" + quote("٢"), "bad_parameter"),
+                            ("to=" + "9" * 50, "bad_parameter"), ("from=1&from=1", "duplicate_parameter"),
+                            ("From=1", "unknown_parameter"), ("limit=1", "unknown_parameter"), ("from", "bad_query")):
+            d, _, _ = self.get_json("/surah/1?" + query, 400)
+            self.assertEqual(d["error"]["code"], code, query)
+        self.get_json("/surah/115?from=1", 404)
+
+    def test_stats_route(self):
+        d, _, _ = self.get_json("/stats")
+        full = stats.compute(self.con, top=0)
+        for k in assistant.STATS_TOTALS:
+            self.assertEqual(d["totals"][k], full["totals"][k])
+        self.assertEqual(d["revelation"], full["revelation"])
+        self.assertEqual(d["index"]["content_sha256"],
+                         json.loads((REPO / "engine/index-lock.json").read_text(encoding="utf-8"))["content_sha256"])
+        self.assertNotIn("word_frequency", d)
+        v = self.srv.app.verified
+        self.assertEqual(assistant.validate_stats(v, d), [])
+        for fn in (lambda p: p["totals"].update(words=1), lambda p: p["surahs"][0].update(letters=140),
+                   lambda p: p["surahs"][0].update(number=True), lambda p: p["definitions"].update(word="x"),
+                   lambda p: p["revelation"]["Meccan"].update(ayat=1), lambda p: p["index"].update(content_sha256="0" * 64),
+                   lambda p: p.update(explanation="x"), lambda p: p["totals"].update(note="x")):
+            p = copy.deepcopy(d)
+            fn(p)
+            self.assertTrue(assistant.validate_stats(v, p))
+
+    def test_stats_are_computed_once_and_withheld_when_wrong(self):
+        app = self.srv.app
+        with mock.patch.object(app, "stats", None):
+            with mock.patch.object(stats, "compute", side_effect=stats.compute) as m:
+                threads = [threading.Thread(target=self.req, args=("/stats",)) for _ in range(4)]
+                for t in threads:
+                    t.start()
+                for t in threads:
+                    t.join()
+                self.get_json("/stats")
+            self.assertEqual(m.call_count, 1)
+            app.stats = {**app.stats, "totals": {**app.stats["totals"], "letters": 1}}
+            d, _, _ = self.get_json("/stats", 500)
+            self.assertEqual(d["error"]["code"], "citation_validation_failed")
+
+    def test_waiting_for_stats_takes_no_search_slot(self):
+        """Review L1: while one request computes the counts, others wait without holding the second slot."""
+        app, inside, go = self.srv.app, threading.Event(), threading.Event()
+        real = stats.compute
+
+        def slow(*a, **k):
+            inside.set()
+            go.wait(8)
+            return real(*a, **k)
+        with mock.patch.object(app, "stats", None), mock.patch.object(stats, "compute", slow), \
+                mock.patch.object(api, "EXPENSIVE_WAIT", 0.2):
+            threads = [threading.Thread(target=self.req, args=("/stats",)) for _ in range(4)]
+            try:
+                threads[0].start()
+                self.assertTrue(inside.wait(5))
+                for t in threads[1:]:
+                    t.start()
+                time.sleep(0.3)
+                self.get_json("/search?q=" + quote("يعقلون"))
+                with mock.patch.object(api, "STATS_WAIT", 0.05):
+                    self.assertEqual(self.get_json("/stats", 503)[0]["error"]["code"], "busy")
+            finally:
+                go.set()
+                for t in threads:
+                    if t.ident:
+                        t.join()
+
+    def test_cached_stats_still_need_the_verified_index(self):
+        copy_db = self.tmp / "stats-pinned.sqlite"
+        shutil.copy(self.db, copy_db)
+        app = api.App(copy_db, None)
+        self.assertEqual(app.handle("GET", "/stats")[0], 200)
+        self.assertIsNotNone(app.stats)
+        shutil.copy(self.db, self.tmp / "stats-other.sqlite")
+        (self.tmp / "stats-other.sqlite").replace(copy_db)
+        status, _, body = app.handle("GET", "/stats")
+        self.assertEqual((status, json.loads(body)["error"]["code"]), (503, "index_changed"))
+
+    def test_a_span_given_twice_is_refused(self):
+        v, q = self.srv.app.verified, "يعقلون"
+        d, _, _ = self.get_json("/search?limit=1&q=" + quote(q))
+        d["results"][0]["matches"] *= 2
+        self.assertTrue(assistant.validate_search(v, d, q, "word", 1, 0))
+        d, _, _ = self.get_json("/assistant?limit=1&q=" + quote(q))
+        d["derived"]["citations"][0]["matches"] *= 2
+        self.assertTrue(assistant.validate_answer(v, d, q, 1))
+
+    def test_explicit_reference_must_be_marked(self):
+        """2:44 is asked for and also holds the word: dropping the mark 'explicit_reference' alone is refused."""
+        v, q = self.srv.app.verified, "2:44 تعقلون"
+        d, _, _ = self.get_json("/assistant?limit=50&q=" + quote(q))
+        cite = d["derived"]["citations"][0]
+        self.assertEqual(cite["retrieved_by"], ["explicit_reference", "lexical_all_words"])
+        cite["retrieved_by"].remove("explicit_reference")
+        self.assertEqual(assistant.validate_answer(v, d, q, 50),
+                         ["answer: an ayah asked for by reference is not marked as such"])
+
+    def test_health_payload_is_closed(self):
+        d, _, _ = self.get_json("/health")
+        v = self.srv.app.verified
+        self.assertEqual(assistant.validate_health(v, d), [])
+        for fn in (lambda p: p.update(note="x"), lambda p: p.update(read_only=1), lambda p: p["index"].update(ayat=6235)):
+            p = copy.deepcopy(d)
+            fn(p)
+            self.assertTrue(assistant.validate_health(v, p))
+
+    def test_new_routes_share_the_request_checks(self):
+        for path in ("/surahs", "/stats", "/openapi.json", "/surah/1?from=2"):
+            sep = "&" if "?" in path else "?"
+            for suffix, headers, status, code in (
+                    (sep + "x=1", {}, 400, "unknown_parameter"), ("", {"Host": "evil.example"}, 421, "bad_host"),
+                    ("", {"Sec-Fetch-Site": "cross-site"}, 403, "cross_site"),
+                    ("", {"Content-Length": "3"}, 400, "body_not_allowed")):
+                st, h, body = self.req(path + suffix, headers=headers)
+                self.assertEqual((st, json.loads(body)["error"]["code"]), (status, code), path)
+            st, h, _ = self.req(path, "POST")
+            self.assertEqual((st, h["allow"]), (405, "GET"))
+            st, h, _ = self.req(path)
+            self.assertEqual((st, h["cache-control"], h["x-content-type-options"]), (200, "no-store", "nosniff"))
+            self.assertIn("default-src 'none'", h["content-security-policy"])
+        for path in ("/surahs/", "/stats/1", "/openapi.json/", "/openapiXjson"):
+            self.assertEqual(self.get_json(path, 404)[0]["error"]["code"], "not_found")
+        for line, ok in (("GET /surahs HTTP/1.1", True), ("GET /stats", True), ("GET /openapi.json HTTP/1.1", True),
+                         ("GET /surah/2 HTTP/1.1", True), ("GET /index.html HTTP/1.1", True),
+                         ("GET /openapiXjson", False), ("GET /stats/private", False), ("GET /surahs%3Fq=private", False)):
+            self.assertEqual(bool(api._LOGGABLE.fullmatch(line)), ok, line)
+
+    def openapi(self) -> dict:
+        st, h, body = self.req("/openapi.json")
+        self.assertEqual((st, h["content-type"]), (200, "application/json; charset=utf-8"))
+        return json.loads(body)
+
+    def test_openapi_describes_real_responses(self):
+        doc = self.openapi()
+        self.assertEqual(doc["openapi"], "3.1.0")
+        defs = doc["components"]["schemas"]
+        w = quote("يعقلون")
+        seen = set()
+        for template, path in (
+                ("/health", "/health"), ("/surahs", "/surahs"), ("/stats", "/stats"), ("/ayah/{surah}:{ayah}", "/ayah/2:255"),
+                ("/surah/{surah}", "/surah/9"), ("/surah/{surah}", "/surah/2?from=5&to=6"),
+                ("/search", f"/search?q={w}"), ("/search", f"/search?mode=phrase&q={w}"),
+                ("/search", f"/search?mode=prefix&q={w}"), ("/search", "/search?mode=exact&q=" + quote("يَعْقِلُونَ")),
+                ("/assistant", f"/assistant?q=2:255+2:999+{w}"), ("/assistant", "/assistant?q=x"),
+                # refusals
+                ("/ayah/{surah}:{ayah}", "/ayah/1:8"), ("/ayah/{surah}:{ayah}", "/ayah/x"), ("/surah/{surah}", "/surah/x"),
+                ("/surah/{surah}", "/surah/1?to=8"), ("/surah/{surah}", "/surah/1?to=x"), ("/search", "/search"),
+                ("/search", "/search?q=" + "a" * 201), ("/search", "/search?q=a&mode=x"), ("/search", "/search?q=a&q=a"),
+                ("/search", "/search?mode=exact&q=" + quote("ا")), ("/search", "/search?mode=exact&q=" + quote("ين")),
+                ("/health", "/health?x=1"), ("/search", "/search?q=" + "a" * 2100), ("/stats", "/stats?x")):
+            st, _, body = self.req(path)
+            schema = doc["paths"][template]["get"]["responses"][str(st)]["content"]["application/json"]["schema"]
+            self.assertEqual(schema_errors(json.loads(body), schema, defs), [], path)
+            seen.add(template)
+        self.assertEqual(seen | {"/", "/openapi.json"}, set(doc["paths"]))
+        bad = json.loads(self.req("/surah/1")[2])
+        bad["surah"]["note"] = "x"  # the check itself refuses what is not described
+        self.assertTrue(schema_errors(bad, defs["Surah"], defs))
+
+    def test_openapi_parameters_are_the_enforced_ones(self):
+        doc = self.openapi()
+        base = {"/search": "q=" + quote("يعقلون"), "/assistant": "q=2:255", "/surah/{surah}": ""}
+        self.assertEqual({p for p, i in doc["paths"].items() if any(x["in"] == "query" for x in i["get"]["parameters"])},
+                         set(base))
+        for template, query in base.items():
+            path = template.replace("{surah}", "2")
+            for p in doc["paths"][template]["get"]["parameters"]:
+                name, sc = p["name"], p["schema"]
+                if p["in"] == "path":
+                    continue
+                if name == "q":
+                    self.assertTrue(p["required"])
+                    cases = [("2" * sc["maxLength"], 200), ("2" * (sc["maxLength"] + 1), 400), ("", 400)]
+                    if path == "/search":  # digits are not searchable
+                        cases = [(quote("ب" * sc["maxLength"]), 200), (quote("ب" * (sc["maxLength"] + 1)), 400), ("", 400)]
+                    urls = [(f"{path}?q={v}", st) for v, st in cases]
+                elif "enum" in sc:
+                    self.assertEqual(sc["enum"], list(api.SEARCH_MODES))
+                    urls = [(f"{path}?{query}&{name}={v}", 200) for v in sc["enum"]] + [(f"{path}?{query}&{name}=x", 400)]
+                else:
+                    urls = [(f"{path}?{query}&{name}={v}".replace("?&", "?"), st) for v, st in (
+                        (sc["minimum"], 200), (sc["maximum"], 200), (sc["minimum"] - 1, 400), (sc["maximum"] + 1, 400))]
+                for url, st in urls:
+                    self.assertEqual(self.req(url)[0], st, url[:80])
+        self.assertEqual(api.MAX_AYAH, self.con.execute("SELECT max(ayah_count) FROM surah").fetchone()[0])
+
+    def test_openapi_has_no_quran_text(self):
+        text = self.req("/openapi.json")[2].decode("utf-8")
+        for m in re.findall("[\u0600-\u06ff]+", text):
+            self.assertLess(len(m), 3, m)  # single letters in the definition of "letter" only
+
+    def test_error_table(self):
+        """Every code raised is in the table with one shape; every code in the table is raised and described."""
+        source = (REPO / "engine/api.py").read_text(encoding="utf-8")
+        raised = set(re.findall(r'ApiError\(\s*"(\w+)"', source)) | \
+            {c for _, c in re.findall(r'\.error\((\w+), "(\w+)"', source)}
+        self.assertEqual(raised, set(api.ERRORS))
+        with self.assertRaises(KeyError):
+            api.ApiError("no_such_code", "x")
+        used = set(openapi.COMMON_ERRORS).union(*(r.errors for r in api.ROUTES))
+        self.assertEqual(used | {"method_not_allowed"}, set(api.ERRORS))
+
+    # --- extension point for search modes ----------------------------------------------------------
+    def test_unknown_search_mode_is_never_word_search(self):
+        """A1: a mode nobody implemented must not be accepted as word search under another label."""
+        v, q = self.srv.app.verified, "يعقلون"
+        d, _, _ = self.get_json("/search?limit=3&q=" + quote(q))
+        self.assertEqual(assistant.validate_search(v, d, q, "word", 3, 0), [])
+        d["mode"] = "made-up"
+        for mode in ("made-up", "word"):
+            self.assertTrue(assistant.validate_search(v, d, q, mode, 3, 0), mode)
+        form = d["results"][0]["matches"][0]["form_original"]
+        self.assertTrue(assistant._span_matches(form, [(q, "loose")], "word"))
+        self.assertFalse(assistant._span_matches(form, [(q, "loose")], "made-up"))
+        with self.assertRaises(openapi.SchemaDrift):  # and it cannot be put in the table without a validator
+            openapi.document(api.ROUTES, {**api.SEARCH_MODES, "made-up": api.SEARCH_MODES["word"]}, api.ERRORS)
+
+    def test_counts_must_fit_the_results(self):
+        """A6: a total that does not fit the page, or hits taken out, are refused."""
+        v, q = self.srv.app.verified, "يعقلون"
+        for limit, offset in ((100, 0), (5, 0), (5, 20), (5, 22), (5, 100)):
+            d, _, _ = self.get_json(f"/search?limit={limit}&offset={offset}&q=" + quote(q))
+            self.assertEqual(assistant.validate_search(v, d, q, "word", limit, offset), [])
+            for change in ({"total_ayat": 6237}, {"total_ayat": -1}, {"total_ayat": offset + limit - 1 if d["results"][4:]
+                           else 9999}, {"total_ayat": 22.0}, {"results": d["results"][1:] if d["results"] else None}):
+                self.assertTrue(assistant.validate_search(v, {**d, **change}, q, "word", limit, offset), change)
+        d, _, _ = self.get_json("/search?limit=100&q=" + quote(q))
+        self.assertTrue(assistant.validate_search(v, {**d, "total_ayat": 9999}, q, "word", 100, 0))
+        self.assertTrue(assistant.validate_search(v, {**d, "results": []}, q, "word", 100, 0))
+
+    def test_assistant_must_not_drop_ayat_silently(self):
+        v = self.srv.app.verified
+        for q, limit in (("2:255 يعقلون", 50), ("2:255 يعقلون", 3), ("1:1 1:2 1:3", 2), ("2:255 2:999", 10),
+                         ("يعقلون تعقلون", 5), ("2:44 تعقلون", 50), ("يعقلون", 22), ("x", 10)):
+            good, _, _ = self.get_json(f"/assistant?limit={limit}&q=" + quote(q))
+            self.assertEqual(assistant.validate_answer(v, good, q, limit), [], q)
+
+            def without(i):
+                p = copy.deepcopy(good)
+                del p["quran"][i], p["derived"]["citations"][i]
+                p["derived"]["returned"] -= 1
+                return p
+            if good["quran"]:
+                for i in (0, -1):
+                    self.assertTrue(assistant.validate_answer(v, without(i), q, limit) or
+                                    good["derived"]["retrieval_method"] == "lexical_any_word", (q, i))
+                flipped = copy.deepcopy(good)
+                flipped["derived"]["truncated"] = not good["derived"]["truncated"]
+                if len(good["quran"]) != limit:
+                    self.assertTrue(assistant.validate_answer(v, flipped, q, limit), q)
+
+    def test_optional_search_mode_uses_its_own_validator(self):
+        """An optional mode with its own fields and order (a test fixture, not a feature) stays closed."""
+        q = "الله"
+
+        def run(con, query, limit, offset):
+            r = search.search(con, query, "word", None, 0)
+            hits = sorted(r["results"], key=lambda x: (-len(x["matches"]), x["surah"], x["ayah"]))[offset:offset + limit]
+            for x in hits:
+                x["hits"] = len(x["matches"])
+            return {**r, "mode": "fixture", "offset": offset, "results": hits, "counted": True}
+
+        def validate(src, p, query, limit, offset):
+            keys = (assistant.SEARCH_KEYS - {"limit", "attribution"}) | {"counted"}
+            if set(p) != keys or p["counted"] is not True or (p["query"], p["offset"]) != (query, offset):
+                return ["fixture: fields"]
+            rows = (assistant.SEARCH_RESULT_KEYS - {"surah_name_ar"}) | {"hits"}
+            return [] if all(set(r) == rows and r["hits"] == len(r["matches"]) for r in p["results"]) else ["rows"]
+        mode = api.SearchMode("fixture", run, validate=validate, schema={"counted": {"const": True}},
+                              result_schema={"hits": {"type": "integer", "minimum": 1}})
+        path = "/search?mode=fixture&limit=5&q=" + quote(q)
+        self.get_json(path, 400)
+        with mock.patch.dict(api.SEARCH_MODES, {"fixture": mode}):
+            d, _, _ = self.get_json(path)
+            self.assertEqual(len(d["results"]), 5)
+            self.assertGreater(d["results"][0]["hits"], 1)
+            doc = openapi.document(api.ROUTES, api.SEARCH_MODES, api.ERRORS)
+            op = doc["paths"]["/search"]["get"]
+            self.assertIn("fixture", op["parameters"][1]["schema"]["enum"])
+            schema = op["responses"]["200"]["content"]["application/json"]["schema"]
+            self.assertEqual(schema_errors(d, schema, doc["components"]["schemas"]), [])
+            v = self.srv.app.verified
+
+            def problems(p):
+                names = (mode.schema, mode.result_schema, mode.match_schema)
+                return assistant.validate_optional_mode(v, p, q, "fixture", 5, 0, names,
+                                                        lambda s, own: validate(s, own, q, 5, 0))
+            self.assertEqual(problems(d), [])
+            text = d["results"][0]["text_original"]
+            for fn in (lambda p: p.update(counted=1), lambda p: p.update(note="x"), lambda p: p.update(limit=6),
+                       lambda p: p.update(attribution="x"), lambda p: p.update(mode="word"), lambda p: p.pop("limit"),
+                       lambda p: p["results"][0].update(surah_name_ar="x"), lambda p: p["results"][0].update(note="x"),
+                       lambda p: p["results"][0].update(text_original=text[:-1]), lambda p: p.update(results=None)):
+                p = copy.deepcopy(d)
+                fn(p)
+                self.assertTrue(problems(p))
+            # review M1: even with a validator that checks nothing, the wrapper keeps the response closed
+            def first(p):
+                return p["results"][0]
+            for name, fn in {
+                "field": lambda p: p.update(commentary="free text"), "query": lambda p: p.update(query="x"),
+                "result field": lambda p: first(p).update(commentary="x"), "offset": lambda p: p.update(offset=1),
+                "match field": lambda p: first(p)["matches"][0].update(commentary="x"),
+                "duplicate result": lambda p: p["results"].__setitem__(1, first(p)),
+                "duplicate span": lambda p: first(p)["matches"].append(first(p)["matches"][0]),
+                "no span": lambda p: first(p).update(matches=[]), "notice": lambda p: p.update(notice="x"),
+                "missing result": lambda p: p["results"].pop(), "total": lambda p: p.update(total_ayat=4),
+                "mode": lambda p: p.update(mode="word")}.items():
+                def altered(*a, fn=fn):
+                    p = run(*a)
+                    fn(p)
+                    return p
+                lax = mode._replace(run=altered, validate=lambda *a: [])
+                with mock.patch.dict(api.SEARCH_MODES, {"fixture": lax}):
+                    self.assertEqual(self.get_json(path, 500)[0]["error"]["code"], "citation_validation_failed", name)
+
+            def refuse(query):
+                raise search.SearchError("refused by the mode")
+            with mock.patch.dict(api.SEARCH_MODES, {"fixture": mode._replace(check=refuse)}):  # review N1
+                self.assertEqual(self.get_json(path, 400)[0]["error"]["code"], "bad_query")
+
+    # --- the optional modes, ranked and modern -----------------------------------------------------
+    def test_every_mode_describes_every_field_it_returns(self):
+        """For each entry of SEARCH_MODES: real responses fit /openapi.json, and leaving any one field out of the
+        entry's schemas is noticed by the schema check and by the server, which withholds the response."""
+        app = self.srv.app
+        queries = ("يعقلون", "الصلاة", "ماء يعقلون", "من", "abc", "ما قصة أصحاب الكهف", "يَعْقِلُونَ")
+
+        def answers(mode):
+            for q in queries:
+                for page in ("limit=3", "limit=2&offset=1"):
+                    st, _, body = app.handle("GET", f"/search?mode={mode}&{page}&q=" + quote(q), {"Host": "localhost"})
+                    yield st, json.loads(body)
+
+        def misfits(mode, payload):
+            doc = openapi.document(api.ROUTES, api.SEARCH_MODES, api.ERRORS)
+            schemas = doc["components"]["schemas"]
+            return schema_errors(payload, schemas.get(f"Search_{mode}", schemas["Search"]), schemas)
+        for name, mode in api.SEARCH_MODES.items():
+            real = [p for st, p in answers(name) if st == 200]
+            self.assertGreater(sum(bool(p["results"]) for p in real), 1, name)
+            for p in real:
+                self.assertEqual((misfits(name, p), p["mode"]), ([], name))
+            if mode.validate is None:
+                continue
+            for part, common in (("schema", assistant.SEARCH_KEYS), ("result_schema", assistant.SEARCH_RESULT_KEYS),
+                                 ("match_schema", assistant.MATCH_KEYS)):
+                for key in getattr(mode, part):
+                    if key in common:  # a narrower schema for a common field, not a new one
+                        continue
+                    less = {k: v for k, v in getattr(mode, part).items() if k != key}
+                    with mock.patch.dict(api.SEARCH_MODES, {name: mode._replace(**{part: less})}), \
+                            mock.patch("sys.stderr"):
+                        self.assertTrue(any(misfits(name, p) for p in real), (name, part, key))
+                        self.assertIn(500, {st for st, _ in answers(name)}, (name, part, key))
+
+    def test_optional_modes_find_what_word_mode_does_not(self):
+        q = quote("الصلاة")
+        self.assertEqual(self.get_json("/search?q=" + q)[0]["total_ayat"], 0)
+        d, _, _ = self.get_json("/search?mode=modern&limit=100&q=" + q)
+        self.assertEqual((d["total_ayat"], len(d["results"]), d["exact_word_total_ayat"]), (55, 55, 0))
+        self.assertTrue(d["derived"] and all(r["derived"] and r["rules"] for r in d["results"]))
+        for r in d["results"]:
+            self.assertEqual(r["text_original"], self.index_text(r["surah"], r["ayah"]))
+        d, _, _ = self.get_json("/search?mode=ranked&q=" + quote("ما قصة أصحاب الكهف؟"))
+        self.assertGreater(d["total_ayat"], 0)
+        self.assertEqual([r["rank"] for r in d["results"]], list(range(1, len(d["results"]) + 1)))
+        d, _, _ = self.get_json("/search?mode=ranked&q=abc")  # letters, but none the text can hold
+        self.assertEqual((d["match_level"], d["query_norm"], d["total_ayat"]), (None, None, 0))
+
+    def test_refusals_of_every_mode(self):
+        from engine import rank, spelling
+        for mode in api.SEARCH_MODES:
+            path = f"/search?mode={mode}&q="
+            for q, code in (("", "empty"), (quote("ب" * 201), "too_long"),
+                            (quote("؟ !"), "query_too_short" if mode == "exact" else "no_searchable_word")):
+                self.assertEqual(self.get_json(path + q, 400)[0]["error"]["code"], code, (mode, q))
+            for q in ("a " * 100, "ﷺ" * 200, " ".join(chr(0x621 + i % 26) + chr(0x641 + i // 26) for i in range(66)),
+                      "\u19b0", "ما\u19b0", "0", "-", '"*"', "ٱ"):  # longest and oddest input: refused or answered
+                st, _, body = self.req(path + quote(q))
+                self.assertIn(st, (200, 400), (mode, q, body[:200]))
+        # 200 characters hold at most 100 words, so the limits are lowered to reach the refusal
+        with mock.patch.object(rank, "MAX_WORDS", 1), mock.patch.object(spelling, "MAX_WORDS", 1):
+            for mode in ("ranked", "modern"):
+                d, _, _ = self.get_json(f"/search?mode={mode}&q=" + quote("يعقلون لقوم"), 400)
+                self.assertEqual(d["error"]["code"], "too_many_words")
+
+    def test_optional_modes_are_ready_and_safe_for_concurrent_requests(self):
+        from engine import rank, spelling
+        app = api.App(self.db, None)
+        paths = [f"/search?mode={m}&limit=20&q=" + quote(q) for m in ("modern", "ranked")
+                 for q in ("الصلاة", "السماوات", "يا أيها الذين آمنوا")]
+        out: dict = {}
+        with mock.patch.object(spelling, "KeyTable", side_effect=AssertionError("built after start-up")), \
+                mock.patch.object(rank, "_Postings", side_effect=AssertionError("built after start-up")), \
+                mock.patch.object(api, "EXPENSIVE_WAIT", 30):
+            threads = [threading.Thread(target=lambda i=i: out.__setitem__(i, app.handle("GET", paths[i % 6])))
+                       for i in range(18)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual({r[0] for r in out.values()}, {200})
+        for i in range(18):
+            self.assertEqual(out[i][2], out[i % 6][2])
+
     # --- input hardening -------------------------------------------------------------------------
     def test_bad_inputs(self):
         cases = [
@@ -622,6 +1121,16 @@ class ApiServerTests(unittest.TestCase):
         self.assertLess(len(body), 16 * 1024)
         for control in ('id="q"', 'id="mode"'):  # a placeholder is not an accessible name
             self.assertRegex(text, rf'<(?:input|select)[^>]*{control}[^>]*aria-label="[^"]+"')
+        for control in ("surah", "from", "to"):
+            self.assertIn(f'<label for="{control}">', text)
+            self.assertRegex(text, rf'<(?:input|select)[^>]*id="{control}"')
+        options = re.findall(r'<option value="(\w+)">', text)
+        self.assertEqual(sorted(options), sorted([*api.SEARCH_MODES, "assistant"]))
+        for mode in ("modern", "ranked"):  # each optional mode says what it is not
+            self.assertRegex(text, rf'\n  {mode}: "[^"]{{60,}}"')
+        self.assertIn('aria-describedby="mode-note"', text)
+        self.assertNotRegex(text, r'textContent = "derived|\.size\b')  # English text needs lang; old browsers: no .size
+        self.assertIsNone(re.search(r"outerHTML|insertAdjacentHTML|document\.write|\son\w+=|javascript:", text))
         # each await is followed by the check that this is still the newest search, so two answers never mix
         self.assertEqual(text.count("if (mine !== last) return;"), 2)
 
@@ -828,6 +1337,13 @@ class BindTests(unittest.TestCase):
             self.assertEqual(api.main(["--host", "0.0.0.0", "--port", "0"]), 2)
 
 
+    def test_missing_index_says_how_to_build_it(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(api.main(["--port", "0", "--index", str(Path(d) / "none.sqlite")]), 2)
+        self.assertIn("index not found", err.getvalue())
+        self.assertIn("python3 -m engine.build_index", err.getvalue())
+        self.assertNotIn("Errno", err.getvalue())
+
     def test_cli_refuses_impossible_port(self):
         with mock.patch("sys.stderr"), mock.patch.object(api, "App"):
             self.assertEqual(api.main(["--port", "99999"]), 2)
@@ -900,6 +1416,16 @@ class DocumentationTests(unittest.TestCase):
         sura = re.search(r'<sura index="2" .*?</sura>', xml, re.S).group()
         ayah = re.search(r'<aya index="255" text="([^"]*)"', sura).group(1)
         self.assertTrue(ayah.startswith(quoted[0] + " "))
+
+    def test_api_md_lists_the_routes_parameters_and_errors(self):
+        doc = (REPO / "engine/API.md").read_text(encoding="utf-8")
+        table = dict(re.findall(r"^\| `(\w+)` \| ([0-9, ]+) \|", doc, re.M))
+        self.assertEqual(table, {c: ", ".join(map(str, st)) for c, (st, _) in api.ERRORS.items()})
+        rows = dict(re.findall(r"^\| `(/[^`]*)`[^|]* \| (.*?) \|", doc[doc.index("## Routes"):doc.index("### Errors")], re.M))
+        self.assertEqual(set(rows), {r.path for r in api.ROUTES})
+        for r in api.ROUTES:
+            for p in r.params:
+                self.assertIn(f"`{p.name}`", rows[r.path])
 
 
 if __name__ == "__main__":

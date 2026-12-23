@@ -194,6 +194,92 @@ Query latency is dominated by encoding the question; the brute-force search over
   removed for similarity (see Method), and the remaining 36 pass the local check, which measures surface
   similarity only.
 
+## Interface for a later semantic layer (specification only)
+
+**Nothing in this section exists.** No code, vectors or model are in the engine, and the results and the
+recommendation above are unchanged. This fixes what a later, separately approved layer must do, so that it cannot
+weaken the rules of the engine. "Must" marks a requirement for accepting it.
+
+### Boundaries
+
+- A separate optional module and process. `engine/` stays standard library only: the model runtime runs outside it
+  (as the evaluation container does) and passes in only a query vector. No engine module may import it.
+- Lexical search must work, unchanged, when the layer is absent, broken or switched off. Off is the default.
+- Embedded text: `text_loose` of the index, never the verbatim text (finding 1). Displayed text: the verbatim
+  ayah from the verified index, never text taken from the vector file or the model.
+- No generated text of any kind: the layer returns references, not answers.
+
+### Vector file
+
+One file per model, built offline and never committed. Little-endian, no pickle and nothing executable:
+
+| Part | Content |
+|---|---|
+| bytes 0-7 | ASCII `QVEC0001` |
+| bytes 8-11 | unsigned 32-bit length H of the header, at most 65,536 |
+| next H bytes | header, UTF-8 JSON object with exactly the keys below |
+| padding | zero bytes up to the next multiple of 64 |
+| data | `count` x `dim` IEEE 754 float32, row by row; row n (from 0) is ayah id n + 1 of the index; then end of file |
+
+Header keys: `format` (1), `count` (6236), `dim`, `dtype` (`"<f4"`), `normalised` (true: each row has length 1
+within 0.001), `text_column` (`"text_loose"`), `normalization_version`, `index_content_sha256`,
+`ayah_text_sha256`, `model` (`repo`, `revision`, `files` with their sha256), `pooling`, `query_prefix`,
+`passage_prefix`, `max_tokens`, `builder_sha256`, `runtime` (package versions), `data_sha256` (of the data part).
+
+### Pins
+
+A committed lock file, changed only by reviewed commits, must hold the sha256 of the whole vector file, of
+every model and tokenizer file, and of the runtime's wheels. When the layer starts it must refuse to run unless
+all of these hold: file sha256 equals the lock; exact file size; `index_content_sha256`, `ayah_text_sha256` and
+`normalization_version` equal those of the open, fully verified index; every value finite; row lengths within
+tolerance; model files equal the lock. A new index or normalisation version makes the vectors invalid; they are
+rebuilt, never adapted.
+
+### Query and response
+
+`semantic_search(con, vectors, query_vector, limit=10) -> dict`, where `query_vector` has `dim` finite numbers and
+length 1. Score: dot product, rounded to a documented number of decimals before sorting; ties in mushaf order.
+Limit 1-50, with no "all results": every ayah has some similarity, so a total would mean nothing. The query text
+follows the same input checks as `engine.search` (length, valid Unicode) before it reaches the model.
+
+The response has the shape of `engine.rank`, with these differences:
+
+| Field | Value |
+|---|---|
+| `mode`, `semantic`, `heuristic` | `"semantic"`, `true`, `true` |
+| `model` | repository, revision and vector-file sha256 |
+| `semantic_notice` | fixed text: the order is a statistical model's similarity, not meaning, interpretation, relevance or authority; an ayah listed here may be unrelated to the question |
+| `total_ayat`, `matches`, `matched_words_norm` | absent: there are no counted hits and no matching words, and none may be invented |
+| each result | `ref`, `surah`, `ayah`, `text_original`, `text_sha256` from the verified index, `rank`, `similarity`, `heuristic: true` |
+
+Before sending, every response must pass a closed validator like `validate_rank` (exact keys, verbatim text and
+hash, order). A fused list (RRF) must name, per result, the lists it came from and its rank in each. Semantic and
+lexical results must never be shown as one unlabelled list, and semantic results never as exact-word counts.
+
+### Failure behaviour
+
+| Case | Behaviour |
+|---|---|
+| layer not installed or switched off | the API says so with its own error code; lexical modes unaffected |
+| any pin, size, version or number check fails | the layer stays off and logs the reason; no partial use, no automatic download or rebuild |
+| model process down, slow (fixed time limit) or returning a wrong vector | error for this request; never a silent switch to lexical results under the semantic label |
+| memory limit reached | the model process ends, not the engine |
+
+### To decide and measure first
+
+Owner decisions: whether to have the layer at all; which model and its licence check; where it may run and with
+how much memory; who words and reviews `semantic_notice` (a scholar should see how results are presented).
+
+Measurements, with acceptance thresholds written down **before** the run:
+
+1. human review of `questions_public.json`, and a larger question set judged by people, with a held-out part;
+2. the comparison against `engine.rank` (the lexical search that now exists), not against word mode, with paired
+   intervals; also exact-word queries, where the layer must not make results worse;
+3. harm check: how often unrelated ayat are shown for questions without an answer in the text, and on sensitive
+   questions. A similarity threshold needs its own data;
+4. int8 against float32: quality, memory, latency; peak memory of a query-only process;
+5. that a rebuild on the target host gives the same file, or how large the differences are.
+
 ## Open items (for the coordinator)
 
 - Review round 1 ([audits/2026-12-20/engine-p4-review-round1.md](../audits/2026-12-20/engine-p4-review-round1.md))

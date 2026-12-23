@@ -4,15 +4,18 @@
     python3 -m engine.api                      # http://127.0.0.1:8723/  (loopback only)
     python3 -m engine.api --port 0             # any free port
     python3 -m engine.api --host 0.0.0.0       # REFUSED: not a loopback address
-    python3 -m engine.api --host 0.0.0.0 --allow-remote   # only after an independent security review
+    python3 -m engine.api --host 0.0.0.0 --allow-remote --allowed-host NAME   # only after a security review
 
 Routes (GET only; every other method gets 405):
     /                       static page (engine/web/index.html)
     /health                 engine and index status
     /search?q=&mode=&limit=&offset=
     /ayah/{surah}:{ayah}
-    /surah/{n}
+    /surahs                 metadata of the 114 surahs, no Quran text
+    /surah/{n}?from=&to=    a surah, or a range of its ayat
+    /stats                  counts of ayat, words, marks and letters (engine/stats.py)
     /assistant?q=&limit=    cite-only assistant (engine/assistant.py)
+    /openapi.json           OpenAPI 3.1 description, generated from ROUTES, SEARCH_MODES and ERRORS below
 
 Layers: ``App.handle(method, target, headers)`` is a pure function returning (status, headers, body) and
 knows nothing about the HTTP server; ``_Handler`` adapts it to http.server. A FastAPI (or any ASGI/WSGI)
@@ -20,7 +23,7 @@ adapter can call ``App.handle`` the same way once its dependencies have been rev
 
 Every JSON response is UTF-8 (ensure_ascii=False) and carries the derived-data notice and the Tanzil
 attribution. Every response is checked by its route's validator (assistant.validate_answer, validate_search,
-validate_ayah, validate_surah: closed schemas with checked values, verbatim text against the start-up copy)
+validate_ayah, validate_surah, validate_surahs, validate_stats, validate_health: closed schemas with checked values, verbatim text against the start-up copy)
 before it is sent; a response that fails is replaced by a 500 error and its content is not sent. The index
 file is pinned at start-up (503 if it changes); connections have a total deadline and a bounded count.
 """
@@ -39,18 +42,20 @@ import signal
 import threading
 import time
 import unicodedata
+from collections.abc import Callable, Container, Mapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "engine"
 
-from . import DEFAULT_INDEX, ROOT, __version__  # noqa: E402
-from . import assistant  # noqa: E402
-from .normalize import exact_form  # noqa: E402
-from .search import DERIVED_NOTICE, MODES, SearchError, get_ayah, open_index, search  # noqa: E402
+from . import DEFAULT_INDEX, ROOT, SURAH_COUNT, __version__  # noqa: E402
+from . import assistant, openapi, rank, spelling, stats  # noqa: E402
+from .normalize import exact_form, query_words  # noqa: E402
+from .search import DERIVED_NOTICE, SearchError, _plan, get_ayah, open_index, search  # noqa: E402
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8723
@@ -61,17 +66,17 @@ MAX_OFFSET = 10000
 WEB_PAGE = Path(__file__).resolve().parent / "web" / "index.html"
 LOOPBACK_NAMES = ("localhost", "127.0.0.1", "[::1]")
 _BIDI = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200e\u200f")
+MAX_AYAH = 286               # ayat of the longest surah (upper bound of from= and to=; tested)
 _INT = re.compile(r"[0-9]{1,5}")
+_AYAH_NUMBER = re.compile(r"[1-9][0-9]{0,2}")  # from= and to=: no zero padding
 EXACT_MIN_LETTERS = 2        # exact mode: base letters required after removing marks
 EXACT_MAX_CANDIDATES = 1000  # exact mode: refuse queries whose substring occurs in more ayat (cost bound)
 EXPENSIVE_SLOTS = 2          # concurrent /search and /assistant requests; more wait up to EXPENSIVE_WAIT
 EXPENSIVE_WAIT = 2.0         # seconds, then 503
+STATS_WAIT = 5.0             # seconds a first /stats request waits for another one's computation, then 503
 DEADLINE = 10.0              # seconds: total lifetime of one connection (headers, handling, response)
 READ_TIMEOUT = 5.0           # seconds: one socket read
 MAX_CONNECTIONS = 32         # concurrent connections (handler threads); more get 503 at once
-ALLOWED_PARAMS = {"/search": {"q", "mode", "limit", "offset"}, "/assistant": {"q", "limit"},
-                  "/health": set(), "/": set()}
-
 BASE_HEADERS = (
     ("X-Content-Type-Options", "nosniff"),
     ("Cache-Control", "no-store"),
@@ -86,10 +91,6 @@ JSON_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-ac
 _LOG_ESCAPES = {c: f"\\x{c:02x}" for c in (*range(0x20), *range(0x7F, 0xA0))} | {ord("\\"): "\\\\"}
 
 
-_LOGGABLE = re.compile(r"[A-Z]{1,10} /(?:index\.html|health|search|assistant|ayah/[0-9]{1,3}:[0-9]{1,3}|surah/[0-9]{1,3})?"
-                       r"(?: HTTP/[0-9.]{1,4})?")
-
-
 def _log_failure(what: str) -> None:
     """Server-side failures are always logged (also with --quiet): the kind only, never a message, path or query."""
     try:
@@ -98,10 +99,43 @@ def _log_failure(what: str) -> None:
         pass
 
 
+# Every error this server can send: code -> (statuses, meaning). ApiError refuses a code that is not here, and
+# /openapi.json and the table in engine/API.md are generated from it or tested against it.
+ERRORS: dict[str, tuple[tuple[int, ...], str]] = {
+    "bad_request": ((400, 414, 431, 505), "malformed HTTP: request line, headers or version"),
+    "bad_target": ((400,), "the request target cannot be parsed"),
+    "bad_encoding": ((400,), "the path is not valid UTF-8"),
+    "bad_query": ((400,), "the query string is malformed, or the engine cannot search the text"),
+    "bad_character": ((400,), "a control, unassigned, private-use or bidirectional-override character"),
+    "body_not_allowed": ((400,), "a GET request with a body"),
+    "duplicate_header": ((400,), "Host or Content-Length given more than once"),
+    "unknown_parameter": ((400,), "a parameter this route does not have"),
+    "duplicate_parameter": ((400,), "a parameter given twice"),
+    "bad_parameter": ((400,), "a parameter value outside its allowed values"),
+    "bad_range": ((400,), "from/to are not a range inside the surah"),
+    "bad_reference": ((400,), "the path is not a surah or ayah reference in ASCII digits"),
+    "empty": ((400,), "q is missing or blank"),
+    "too_long": ((400,), "q is longer than allowed"),
+    "query_too_short": ((400,), "exact mode: too few letters"),
+    "no_searchable_word": ((400,), "q has no word left after normalisation, in any mode but exact"),
+    "too_many_words": ((400,), "ranked or modern mode: more words than the mode accepts"),
+    "query_too_common": ((400,), "exact mode: the text occurs in too many ayat"),
+    "cross_site": ((403,), "a browser request from another site, or from another origin (port) of this one"),
+    "not_found": ((404,), "no such route, surah or ayah"),
+    "method_not_allowed": ((405,), "a method other than GET"),
+    "target_too_long": ((414,), "the request target is longer than allowed"),
+    "bad_host": ((421,), "the Host header is not allowed"),
+    "internal_error": ((500,), "unexpected failure; no detail is given"),
+    "citation_validation_failed": ((500,), "the response failed validation and was withheld"),
+    "busy": ((503,), "too many connections or concurrent searches; retry"),
+    "index_changed": ((503,), "the index file changed since start-up; restart the server"),
+}
+
+
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, code: str, message: str):
         super().__init__(message)
-        self.status, self.code, self.message = status, code, message
+        self.status, self.code, self.message = ERRORS[code][0][0], code, message
 
 
 class BindRefused(Exception):
@@ -127,23 +161,159 @@ def check_bind(host: str, allow_remote: bool = False) -> None:
 
 def _clean_text(value: str, name: str, max_len: int = MAX_QUERY) -> str:
     if len(value) > max_len:
-        raise ApiError(400, "too_long", f"{name} longer than {max_len} characters")
+        raise ApiError("too_long", f"{name} longer than {max_len} characters")
     for ch in value:
         if unicodedata.category(ch) in ("Cc", "Cs", "Co", "Cn") or ch in _BIDI:
-            raise ApiError(400, "bad_character", f"{name} contains a control or unassigned character")
+            raise ApiError("bad_character", f"{name} contains a control or unassigned character")
     value = value.strip()
     if not value:
-        raise ApiError(400, "empty", f"{name} is empty")
+        raise ApiError("empty", f"{name} is empty")
     return value
 
 
-def _int(params: dict, name: str, default: int, lo: int, hi: int) -> int:
-    raw = params.get(name)
-    if raw is None:
-        return default
-    if not _INT.fullmatch(raw) or not lo <= int(raw) <= hi:
-        raise ApiError(400, "bad_parameter", f"{name} must be an integer from {lo} to {hi}")
-    return int(raw)
+# --- parameters, search modes and routes: the handlers and /openapi.json read the same tables ---------------
+class Param(NamedTuple):
+    name: str
+    kind: str                                  # "text", "integer" or "choice"
+    about: str
+    default: object = None                     # None: required for text, "not given" for an integer
+    lo: int = 1                                # integer: smallest value
+    hi: int = 0                                # integer: largest value; text: most characters
+    choices: Container[str] | Mapping = ()     # choice: the allowed values, in order
+    pattern: re.Pattern = _INT
+
+    def parse(self, raw: str | None):
+        if self.kind == "text":
+            return _clean_text(raw or "", self.name, self.hi)
+        if raw is None:
+            return self.default
+        if self.kind == "choice":
+            if raw not in self.choices:
+                raise ApiError("bad_parameter", f"{self.name} must be one of {', '.join(self.choices)}")
+            return raw
+        if not self.pattern.fullmatch(raw) or not self.lo <= int(raw) <= self.hi:
+            raise ApiError("bad_parameter", f"{self.name} must be an integer from {self.lo} to {self.hi}")
+        return int(raw)
+
+
+class SearchMode(NamedTuple):
+    """One value of /search?mode=. ``run`` returns the shape of engine.search.search.
+
+    A mode of engine.search leaves ``validate`` None and is checked by assistant.validate_search. An optional mode
+    lives in its own module and names its own closed validator, which gets the response as ``run`` returned it, and
+    names every field it adds or changes, with its JSON schema: /openapi.json shows them, and a response with any
+    other field is withheld (assistant.validate_optional_mode)."""
+    about: str
+    run: Callable[[object, str, int, int], dict]             # (con, query, limit, offset)
+    check: Callable[[str], None] | None = None               # refuse a query before it takes a search slot
+    validate: Callable[[object, dict, str, int, int], list[str]] | None = None  # (src, payload, query, limit, offset)
+    schema: Mapping[str, dict] = {}                          # top-level fields
+    result_schema: Mapping[str, dict] = {}                   # fields of each result
+    match_schema: Mapping[str, dict] = {}                    # fields of each match
+    prepare: Callable[[object, object], None] | None = None  # (con, src) at start-up: build what the first call needs
+
+
+def _check_exact(q: str) -> None:
+    if sum(1 for c in exact_form(q)[0] if c.isalpha() and not unicodedata.combining(c)) < EXACT_MIN_LETTERS:
+        raise ApiError("query_too_short", f"exact mode needs at least {EXACT_MIN_LETTERS} letters")
+
+
+def _check_words(q: str) -> None:
+    if not _plan(q, "word"):
+        raise ApiError("no_searchable_word", "query has no searchable letters after normalisation")
+
+
+def _check_modern(q: str) -> None:
+    _check_words(q)
+    if max(len(q.split()), len(query_words(q, "loose"))) > spelling.MAX_WORDS:
+        raise ApiError("too_many_words", f"modern mode takes at most {spelling.MAX_WORDS} words")
+
+
+def _check_ranked(q: str) -> None:
+    _check_words(q)
+    if len(set(_plan(q, "word"))) > rank.MAX_WORDS:  # counts ignored words too, so rank_search never refuses later
+        raise ApiError("too_many_words", f"ranked mode takes at most {rank.MAX_WORDS} different words")
+
+
+def _prepare_modern(con, src) -> None:
+    """Build both word tables (the index's and the verified text's), and check one real answer with them."""
+    q = "\u0627\u0644\u0635\u0644\u0627\u0629"  # a word only the spelling rules find
+    res = spelling.spelling_search(con, q, 1, 0)
+    if not res["results"] or spelling.validate_spelling(src, res, q, False, 1, 0):
+        raise SearchError("modern mode does not agree with the verified text")
+
+
+def _run_exact(con, q: str, limit: int, offset: int) -> dict:
+    # cost bound: count candidate ayat first (cheap substring scan of the derived column)
+    n = con.execute("SELECT count(*) FROM ayah_norm WHERE instr(text_marks, ?) > 0", (exact_form(q)[0],)).fetchone()[0]
+    if n > EXACT_MAX_CANDIDATES:
+        raise ApiError("query_too_common", "exact query occurs in too many ayat; add letters "
+                       "or use word, phrase or prefix mode")
+    return search(con, q, "exact", limit, offset)
+
+
+# A new mode is one entry here (see "Adding a search mode" in engine/API.md).
+SEARCH_MODES: dict[str, SearchMode] = {
+    "word": SearchMode("ayat containing every word", lambda con, q, n, o: search(con, q, "word", n, o),
+                       _check_words),
+    "phrase": SearchMode("the words next to each other, in order", lambda con, q, n, o: search(con, q, "phrase", n, o),
+                         _check_words),
+    "prefix": SearchMode("words starting with each query word", lambda con, q, n, o: search(con, q, "prefix", n, o),
+                         _check_words),
+    "exact": SearchMode("the text as typed, marks included", _run_exact, _check_exact),
+    "ranked": SearchMode(
+        "ayat with any of the words, by lexical closeness (not relevance)",
+        lambda con, q, n, o: rank.rank_search(con, q, n, o), _check_ranked,
+        lambda src, p, q, n, o: rank.validate_rank(src, p, q, n, o),
+        **openapi.RANKED, prepare=lambda con, src: rank.prepare_validation(src)),
+    "modern": SearchMode(
+        "every word, also in modern spelling, by rules an AI agent wrote and no linguist has reviewed",
+        lambda con, q, n, o: spelling.spelling_search(con, q, n, o), _check_modern,
+        lambda src, p, q, n, o: spelling.validate_spelling(src, p, q, False, n, o),
+        **openapi.MODERN, prepare=_prepare_modern),
+}
+
+
+class Route(NamedTuple):
+    path: str                                  # OpenAPI template
+    pattern: str                               # regular expression of the whole path, also what the log may quote
+    handler: str                               # method of App
+    about: str
+    response: str | None                       # schema name in engine/openapi.py; None: the HTML page
+    params: tuple[Param, ...] = ()
+    path_params: tuple[Param, ...] = ()        # described only: the pattern reads them, a wrong number is a 404
+    errors: tuple[str, ...] = ()               # besides openapi.COMMON_ERRORS
+
+
+_INDEX_ERRORS = ("citation_validation_failed", "index_changed")
+_TEXT_ERRORS = ("empty", "too_long", "bad_parameter", *_INDEX_ERRORS)
+_SURAH = Param("surah", "integer", "surah number", hi=SURAH_COUNT)
+ROUTES = (
+    Route("/", r"/(?:index\.html)?", "_page", "The search page (also /index.html)", None),
+    Route("/health", r"/health", "_health", "Engine and index status", "Health", errors=_INDEX_ERRORS),
+    Route("/search", r"/search", "_search", "Search the verbatim text", "Search", (
+        Param("q", "text", "the text to search for", hi=MAX_QUERY),
+        Param("mode", "choice", "how to match", "word", choices=SEARCH_MODES),
+        Param("limit", "integer", "most results to return", 20, 1, MAX_LIMIT),
+        Param("offset", "integer", "results to skip", 0, 0, MAX_OFFSET)),
+        errors=("query_too_short", "query_too_common", "no_searchable_word", "too_many_words", *_TEXT_ERRORS)),
+    Route("/assistant", r"/assistant", "_assistant", "Cite-only assistant: verbatim ayat for a question", "Answer", (
+        Param("q", "text", "references and words", hi=assistant.MAX_QUESTION),
+        Param("limit", "integer", "most ayat to return", assistant.DEFAULT_LIMIT, 1, assistant.MAX_LIMIT)),
+        errors=_TEXT_ERRORS),
+    Route("/ayah/{surah}:{ayah}", r"/ayah/([0-9]{1,3}):([0-9]{1,3})", "_ayah", "One ayah", "Ayah",
+          path_params=(_SURAH, Param("ayah", "integer", "ayah number in the surah", hi=MAX_AYAH)),
+          errors=("bad_reference", "not_found", *_INDEX_ERRORS)),
+    Route("/surahs", r"/surahs", "_surahs", "Metadata of all surahs, without Quran text", "Surahs",
+          errors=_INDEX_ERRORS),
+    Route("/surah/{surah}", r"/surah/([0-9]{1,3})", "_surah", "A surah, or a range of its ayat", "Surah", (
+        Param("from", "integer", "first ayah (default: 1)", hi=MAX_AYAH, pattern=_AYAH_NUMBER),
+        Param("to", "integer", "last ayah (default: the last of the surah)", hi=MAX_AYAH, pattern=_AYAH_NUMBER)),
+        (_SURAH,), ("bad_reference", "bad_parameter", "bad_range", "not_found", *_INDEX_ERRORS)),
+    Route("/stats", r"/stats", "_stats", "Counts of ayat, words, marks and letters", "Stats", errors=_INDEX_ERRORS),
+    Route("/openapi.json", r"/openapi\.json", "_openapi", "This description", "OpenApi"),
+)
+_LOGGABLE = re.compile(rf"[A-Z]{{1,10}} (?:{'|'.join(r.pattern for r in ROUTES)})(?: HTTP/[0-9.]{{1,4}})?")
 
 
 def _page_and_csp(page: bytes) -> tuple[bytes, str]:
@@ -174,11 +344,18 @@ class App:
         # are not shared across the server's per-request threads.
         # The file is pinned by identity: requests are refused (503) if it is replaced or modified later,
         # so derived data (tokens, FTS) cannot be swapped under the verified start-up copy.
-        before = self._identity()
+        try:
+            before = self._identity()
+        except FileNotFoundError:  # the same words as open_index, instead of a bare "[Errno 2]"
+            raise SearchError(f"index not found: {self.index} (run: python3 -m engine.build_index)") from None
         con = open_index(self.index, verify="full")
         try:
             self.verified = assistant.VerifiedText(con)
             self.tanzil_notice = self.verified.tanzil_notice
+            # Word tables of the optional modes (about 1.5 s): built here, before any request can race for them.
+            for mode in SEARCH_MODES.values():
+                if mode.prepare:
+                    mode.prepare(con, self.verified)
         finally:
             con.close()
         if self._identity() != before:
@@ -186,6 +363,10 @@ class App:
         self.pinned = before
         self.allowed_hosts = allowed_hosts  # None: no Host check; otherwise lower-case host names
         self.page, self.page_csp = _page_and_csp(WEB_PAGE.read_bytes())
+        self.description = json.dumps(openapi.document(ROUTES, SEARCH_MODES, ERRORS), ensure_ascii=False,
+                                      separators=(",", ":")).encode("utf-8")
+        self.stats_lock = threading.Lock()
+        self.stats: dict | None = None  # computed by the first /stats request (about a second), then kept
 
     def _identity(self) -> tuple:
         st = os.stat(self.index)
@@ -199,7 +380,7 @@ class App:
         except OSError:
             same = False
         if not same:
-            raise ApiError(503, "index_changed", "the index file changed since start-up; restart the server")
+            raise ApiError("index_changed", "the index file changed since start-up; restart the server")
 
     # -- response helpers -------------------------------------------------------------------------
     @staticmethod
@@ -207,8 +388,12 @@ class App:
         payload.setdefault("notice", DERIVED_NOTICE)
         payload.setdefault("attribution", assistant.TANZIL_ATTRIBUTION)
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        return status, [("Content-Type", "application/json; charset=utf-8"), ("Content-Security-Policy", JSON_CSP),
-                        *BASE_HEADERS], body
+        return status, App._json_headers(), body
+
+    @staticmethod
+    def _json_headers() -> list[tuple[str, str]]:
+        return [("Content-Type", "application/json; charset=utf-8"), ("Content-Security-Policy", JSON_CSP),
+                *BASE_HEADERS]
 
     def error(self, status: int, code: str, message: str) -> tuple[int, list[tuple[str, str]], bytes]:
         status_out, headers, body = self._json(status, {"error": {"status": status, "code": code,
@@ -227,22 +412,22 @@ class App:
         headers = {k.lower(): v for k, v in pairs}
         try:
             if method != "GET":
-                raise ApiError(405, "method_not_allowed", "this API is read-only: GET only")
+                raise ApiError("method_not_allowed", "this API is read-only: GET only")
             for h in ("host", "content-length"):
                 if names.count(h) > 1:
-                    raise ApiError(400, "duplicate_header", f"{h} header given more than once")
+                    raise ApiError("duplicate_header", f"{h} header given more than once")
             if self.allowed_hosts is not None:
                 host = headers.get("host", "").lower()
                 name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
                 if name not in self.allowed_hosts:
-                    raise ApiError(421, "bad_host", "Host header not allowed for this server")
-            if headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
+                    raise ApiError("bad_host", "Host header not allowed for this server")
+            if headers.get("sec-fetch-site", "").strip().lower() in ("cross-site", "same-site"):
                 # a page on another site (browser fetch, even no-cors) must not use the local API's slots
-                raise ApiError(403, "cross_site", "cross-site browser requests are refused")
+                raise ApiError("cross_site", "browser requests from another site or origin are refused")
             if headers.get("content-length", "0") not in ("", "0") or "transfer-encoding" in headers:
-                raise ApiError(400, "body_not_allowed", "GET requests must not carry a body")
+                raise ApiError("body_not_allowed", "GET requests must not carry a body")
             if len(target) > MAX_TARGET:
-                raise ApiError(414, "target_too_long", f"request target longer than {MAX_TARGET} characters")
+                raise ApiError("target_too_long", f"request target longer than {MAX_TARGET} characters")
             return self._route(target)
         except ApiError as e:
             return self.error(e.status, e.code, e.message)
@@ -254,46 +439,33 @@ class App:
         try:
             parts = urlsplit(target)  # raises for an absolute-form target with a malformed authority ("http://[")
         except ValueError:
-            raise ApiError(400, "bad_target", "request target is malformed") from None
+            raise ApiError("bad_target", "request target is malformed") from None
         try:
             path = unquote(parts.path, errors="strict")
         except UnicodeDecodeError:
-            raise ApiError(400, "bad_encoding", "path is not valid UTF-8") from None
+            raise ApiError("bad_encoding", "path is not valid UTF-8") from None
         if "\x00" in path or any(unicodedata.category(c) == "Cc" for c in path):
-            raise ApiError(400, "bad_character", "path contains a control character")
-        allowed = ALLOWED_PARAMS.get(path, set())
+            raise ApiError("bad_character", "path contains a control character")
+        route, m = next(((r, m) for r in ROUTES if (m := re.fullmatch(r.pattern, path))), (None, None))
+        allowed = {p.name for p in route.params} if route else set()
         try:
             pairs = parse_qsl(parts.query, keep_blank_values=True, strict_parsing=bool(parts.query),
                               encoding="utf-8", errors="strict", max_num_fields=8)
         except (ValueError, UnicodeDecodeError):
-            raise ApiError(400, "bad_query", "query string is malformed or not valid UTF-8") from None
+            raise ApiError("bad_query", "query string is malformed or not valid UTF-8") from None
         params: dict[str, str] = {}
         for k, v in pairs:
             if k not in allowed:
-                raise ApiError(400, "unknown_parameter", f"unknown parameter {k[:40]!r}")
+                raise ApiError("unknown_parameter", f"unknown parameter {k[:40]!r}")
             if k in params:
-                raise ApiError(400, "duplicate_parameter", f"parameter {k!r} given twice")
+                raise ApiError("duplicate_parameter", f"parameter {k!r} given twice")
             params[k] = v
-        if path in ("/", "/index.html"):
-            return 200, [("Content-Type", "text/html; charset=utf-8"), ("Content-Security-Policy", self.page_csp),
-                         *BASE_HEADERS], self.page
-        if path == "/health":
-            return self._emit(self._health(), assistant.validate_citations)
-        if path == "/search":
-            return self._search(params)
-        if path == "/assistant":
-            return self._assistant(params)
-        m = re.fullmatch(r"/ayah/([0-9]{1,3}):([0-9]{1,3})", path)
-        if m:
-            s, a = int(m.group(1)), int(m.group(2))
-            return self._emit(self._ayah(s, a), lambda v, p: assistant.validate_ayah(v, p, s, a))
-        m = re.fullmatch(r"/surah/([0-9]{1,3})", path)
-        if m:
-            n = int(m.group(1))
-            return self._emit(self._surah(n), lambda v, p: assistant.validate_surah(v, p, n))
-        if path.startswith(("/ayah/", "/surah/")):
-            raise ApiError(400, "bad_reference", "use /ayah/{surah}:{ayah} or /surah/{n} with decimal numbers")
-        raise ApiError(404, "not_found", "no such route")
+        if route is None:
+            if path.startswith(("/ayah/", "/surah/")):
+                raise ApiError("bad_reference", "use /ayah/{surah}:{ayah} or /surah/{n} with decimal numbers")
+            raise ApiError("not_found", "no such route")
+        values = [int(g) for g in m.groups()] + [p.parse(params.get(p.name)) for p in route.params]
+        return getattr(self, route.handler)(*values)
 
     def _emit(self, payload: dict, validator):
         """Validate the complete payload against the start-up-verified text; refuse to send anything that fails."""
@@ -313,7 +485,7 @@ class App:
         try:
             out = fn(con)
         except SearchError as e:
-            raise ApiError(400, "bad_query", str(e)) from None
+            raise ApiError("bad_query", str(e)) from None
         finally:
             con.close()
         self._check_pinned()  # also after: a swap during the request is refused, not served
@@ -322,13 +494,20 @@ class App:
     def _expensive(self, fn):
         """Bound concurrent search/assistant work (each holds the GIL for up to a few hundred ms)."""
         if not self.expensive.acquire(timeout=EXPENSIVE_WAIT):
-            raise ApiError(503, "busy", "too many concurrent search requests; retry")
+            raise ApiError("busy", "too many concurrent search requests; retry")
         try:
             return fn()
         finally:
             self.expensive.release()
 
-    def _health(self) -> dict:
+    def _page(self):
+        return 200, [("Content-Type", "text/html; charset=utf-8"), ("Content-Security-Policy", self.page_csp),
+                     *BASE_HEADERS], self.page
+
+    def _openapi(self):
+        return 200, self._json_headers(), self.description  # fixed at start-up; holds no Quran text
+
+    def _health(self):
         def run(con):
             meta = dict(con.execute("SELECT key, value FROM meta"))
             ayat = con.execute("SELECT count(*) FROM ayah").fetchone()[0]
@@ -339,67 +518,92 @@ class App:
                               "normalization_version": meta.get("normalization_version"),
                               "verified_at_startup": "full"},
                     "tanzil_notice": self.tanzil_notice}
-        return self._with_index(run)
+        return self._emit(self._with_index(run), assistant.validate_health)
 
-    def _search(self, params: dict):
-        q = _clean_text(params.get("q", ""), "q")
-        mode = params.get("mode", "word")
-        if mode not in MODES:
-            raise ApiError(400, "bad_parameter", f"mode must be one of {', '.join(MODES)}")
-        limit = _int(params, "limit", 20, 1, MAX_LIMIT)
-        offset = _int(params, "offset", 0, 0, MAX_OFFSET)
-        if mode == "exact":
-            needle = exact_form(q)[0]
-            if sum(1 for c in needle if c.isalpha() and not unicodedata.combining(c)) < EXACT_MIN_LETTERS:
-                raise ApiError(400, "query_too_short", f"exact mode needs at least {EXACT_MIN_LETTERS} letters")
+    def _search(self, q: str, mode: str, limit: int, offset: int):
+        m = SEARCH_MODES[mode]
+        if m.check:
+            try:
+                m.check(q)
+            except SearchError as e:
+                raise ApiError("bad_query", str(e)) from None
 
         def run(con):
-            if mode == "exact":
-                # cost bound: count candidate ayat first (cheap substring scan of the derived column)
-                n = con.execute("SELECT count(*) FROM ayah_norm WHERE instr(text_marks, ?) > 0",
-                                (needle,)).fetchone()[0]
-                if n > EXACT_MAX_CANDIDATES:
-                    raise ApiError(400, "query_too_common", "exact query occurs in too many ayat; add letters "
-                                   "or use word, phrase or prefix mode")
-            res = search(con, q, mode, limit, offset)
+            res = m.run(con, q, limit, offset)
             names = dict(con.execute("SELECT number, name_ar FROM surah"))
             for r in res["results"]:
                 r["surah_name_ar"] = names[r["surah"]]
             res["limit"] = limit
             return res
         payload = self._expensive(lambda: self._with_index(run))
-        return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset))
+        if m.validate is None:
+            return self._emit(payload, lambda v, p: assistant.validate_search(v, p, q, mode, limit, offset))
+        return self._emit(payload, lambda v, p: assistant.validate_optional_mode(
+            v, p, q, mode, limit, offset, (m.schema, m.result_schema, m.match_schema),
+            lambda src, own: m.validate(src, own, q, limit, offset)))
 
-    def _ayah(self, s: int, a: int) -> dict:
+    def _ayah(self, s: int, a: int):
         def run(con):
             r = get_ayah(con, s, a)
             if r is None:
-                raise ApiError(404, "not_found", f"no ayah {s}:{a} in the canonical text")
+                raise ApiError("not_found", f"no ayah {s}:{a} in the canonical text")
             r["surah_name_ar"] = con.execute("SELECT name_ar FROM surah WHERE number = ?", (s,)).fetchone()[0]
             del r["matches"]
             return {"ayah": r}
-        return self._with_index(run)
+        return self._emit(self._with_index(run), lambda v, p: assistant.validate_ayah(v, p, s, a))
 
-    def _surah(self, n: int) -> dict:
+    def _surahs(self):
         def run(con):
-            row = con.execute("SELECT number, name_ar, name_translit, name_en, revelation, revelation_order, "
-                              "ayah_count, bismillah_original FROM surah WHERE number = ?", (n,)).fetchone()
+            keys = assistant.SURAH_LIST_KEYS
+            rows = con.execute(f"SELECT {', '.join(keys)} FROM surah ORDER BY number")  # noqa: S608 (fixed names)
+            return {"surahs": [dict(zip(keys, row)) for row in rows], "metadata_source": assistant.METADATA_SOURCE}
+        return self._emit(self._with_index(run), assistant.validate_surahs)
+
+    def _surah(self, n: int, first: int | None, last: int | None):
+        def run(con):
+            keys = assistant.SURAH_KEYS
+            row = con.execute(f"SELECT {', '.join(keys)} FROM surah WHERE number = ?", (n,)).fetchone()  # noqa: S608
             if row is None:
-                raise ApiError(404, "not_found", f"no surah {n}; surahs are numbered 1 to 114")
-            keys = ("number", "name_ar", "name_translit", "name_en", "revelation", "revelation_order",
-                    "ayah_count", "bismillah_original")
+                raise ApiError("not_found", f"no surah {n}; surahs are numbered 1 to {SURAH_COUNT}")
             surah = dict(zip(keys, row))
+            lo, hi = 1 if first is None else first, surah["ayah_count"] if last is None else last
+            if not lo <= hi <= surah["ayah_count"]:
+                raise ApiError("bad_range", f"surah {n} needs 1 <= from <= to <= {surah['ayah_count']}")
             ayat = [{"ref": f"{n}:{a}", "surah": n, "ayah": a, "text_original": t, "text_sha256": h}
                     for a, t, h in con.execute("SELECT ayah, text_original, text_sha256 FROM ayah WHERE surah = ? "
-                                               "ORDER BY ayah", (n,))]
-            return {"surah": surah, "ayat": ayat, "tanzil_notice": self.tanzil_notice}
-        return self._with_index(run)
+                                               "AND ayah BETWEEN ? AND ? ORDER BY ayah", (n, lo, hi))]
+            out = {"surah": surah, "ayat": ayat, "tanzil_notice": self.tanzil_notice}
+            if first is not None or last is not None:
+                out["range"] = {"from": lo, "to": hi}
+            return out
+        return self._emit(self._with_index(run), lambda v, p: assistant.validate_surah(v, p, n, first, last))
 
-    def _assistant(self, params: dict):
-        q = _clean_text(params.get("q", ""), "q", assistant.MAX_QUESTION)
-        limit = _int(params, "limit", assistant.DEFAULT_LIMIT, 1, assistant.MAX_LIMIT)
+    def _stats(self):
+        """The counts of engine.stats that validate_stats can count again from the verified text. The word-form
+        frequencies are left out: they could not be checked that way at a small cost (python3 -m engine.stats)."""
+        def run(con):
+            full = stats.compute(con, top=0)
+            return {"stats_version": full["stats_version"], "engine_version": full["engine_version"],
+                    "index": {k: full["index"][k] for k in assistant.STATS_INDEX_KEYS},
+                    "definitions": assistant.STATS_DEFINITIONS,
+                    "totals": {k: full["totals"][k] for k in assistant.STATS_TOTALS},
+                    "revelation": full["revelation"],
+                    "surahs": [{k: x[k] for k in assistant.STATS_SURAH_KEYS} for x in full["surahs"]]}
+
+        if self.stats is None:  # the lock before the slot: requests that only wait do not keep a search out
+            if not self.stats_lock.acquire(timeout=STATS_WAIT):
+                raise ApiError("busy", "the counts are being computed; retry")
+            try:
+                if self.stats is None:
+                    self.stats = self._expensive(lambda: self._with_index(run))
+            finally:
+                self.stats_lock.release()
+        self._check_pinned()
+        return self._emit(dict(self.stats), assistant.validate_stats)
+
+    def _assistant(self, q: str, limit: int):
         payload = self._expensive(lambda: self._with_index(lambda con: assistant.answer(con, q, limit)))
-        return self._emit(payload, lambda v, p: assistant.validate_answer(v, p, q))
+        return self._emit(payload, lambda v, p: assistant.validate_answer(v, p, q, limit))
 
 
 # --- http.server adapter -------------------------------------------------------------------------------

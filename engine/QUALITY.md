@@ -132,5 +132,105 @@ A form can also be right for the wrong reason: الربك (37:149 أَلِرَب
 but the reading the heuristic reports (article ال + ربك) is wrong; the text is interrogative أ + ل + ربك. Not handled: verb affixes, future سـ, oath تـ,
 vocative يا, interrogative أ, tanwin alef, dual and plural endings, open teh without a suffix.
 
+## Ranked any-word search (optional, separate)
+
+[`rank.py`](rank.py): `engine.rank.rank_search(con, query, limit=20, offset=0)` or `python3 -m engine.rank QUERY`.
+Word mode needs every word of the query in one ayah, so a question typed as a sentence usually finds nothing.
+Ranked search takes the same words at the same levels, needs only one of them, leaves out the assistant's
+fixed list of question words (reported in `ignored_words`), and orders by BM25. It is not one of `search.MODES`.
+Order: score rounded to 4 decimals, highest first; equal scores in mushaf order. Every response says
+(`rank_notice`) that a score is lexical closeness, not relevance, authority or meaning. `validate_rank`
+recomputes the whole response from the verified text, without FTS5: `total_ayat`, which ayat, their scores and
+their order must all be equal, so a wrong total, a repeated ayah or a left-out closer ayah is refused. It shares
+the normalisation, the stop words and the level rule with the search, so it cannot find an error in those.
+
+Measured on 2026-12-23 with `python3 -m engine.eval.compare` (nothing was tuned on these sets; the metric
+functions are those of [`eval/evaluate.py`](eval/evaluate.py), checked by hand-computed cases in
+[`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py), where the baselines also reproduce the public numbers recorded on 2026-12-20).
+Intervals: 95 % paired bootstrap, 2,000 resamples, seed 20261223, difference ranked - other.
+
+| Set | n | System | Hit@1 | Hit@5 | Hit@10 | MRR@10 | nDCG@10 |
+|---|---:|---|---:|---:|---:|---:|---:|
+| public questions | 36 | word mode | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| | | `lex_or_sw` (evaluation baseline) | 0.333 | 0.528 | 0.556 | 0.408 | 0.370 |
+| | | **ranked** | 0.333 | 0.500 | 0.556 | 0.406 | 0.367 |
+| | | ranked - word | +0.333 [+0.194, +0.500] | +0.500 [+0.333, +0.667] | +0.556 [+0.389, +0.722] | +0.406 [+0.268, +0.554] | +0.367 [+0.250, +0.495] |
+| | | ranked - `lex_or_sw` | 0.000 [0.000, 0.000] | -0.028 [-0.083, 0.000] | 0.000 [0.000, 0.000] | -0.003 [-0.010, +0.005] | -0.003 [-0.011, +0.003] |
+| golden queries | 44 | word mode | 0.818 | 0.818 | 0.818 | 0.818 | 0.818 |
+| | | ranked | 0.818 | 0.818 | 0.841 | 0.821 | 0.825 |
+| modern spelling | 90 | word mode | 0.322 | 0.389 | 0.389 | 0.350 | 0.311 |
+| | | ranked | 0.389 | 0.422 | 0.433 | 0.403 | 0.351 |
+
+How to read this:
+
+- **The public questions were written by an AI agent and await human review**, their gold lists are
+  incomplete, and there are 36 of them. The numbers show that ranked search returns something useful where word
+  mode returns nothing. They do not show how good it is for real readers.
+- Of the 36 questions, 12 share no content word with their gold ayat. Ranked search finds none of them, like
+  any lexical search. On the other 24 its Hit@10 is 0.833.
+- Ranked search and the evaluation baseline are not shown to differ.
+- The golden and modern sets are built from words, so they are regression checks, not measures of quality. An
+  expected miss counts against the ayat its author wanted. Word mode's results are in mushaf order, so its
+  rank-based values only say that the first results are right. The golden and modern differences are small and
+  most of their intervals touch or contain 0: ranking does **not** solve modern spelling.
+- Several metrics and sets are compared without correction for multiple comparisons.
+
+## Modern-spelling reference set
+
+[`golden/modern-spelling.json`](golden/modern-spelling.json): 99 queries in modern (imla'i) spelling, with the
+ayat a reader who types them wants. It is a **target** for a spelling-aware search, not a description of today's
+engine: word mode finds 0 ayat for السماوات, which stands in 180. Queries, categories and reasons were written by an AI agent and
+await human review; the expected values are computed and recomputed by `ModernSpellingSetTests`.
+
+| Field | Meaning |
+|---|---|
+| `id`, `query`, `mode` | `word` (one word) or `phrase` (consecutive words) |
+| `category`, `reason` | what the entry tests, and why it is there |
+| `flags` | spelling facts of this query that the general rules may not assume (below) |
+| `pair_with` | for an ambiguous pair: the other query. The two must share no word form |
+| `expected_ayat`, `expected_refs` | number of ayat, and all references in mushaf order |
+| `forms` | the distinct verbatim words matched, so that a reader can check the entry by eye |
+
+Categories: dagger-alef 23, ambiguous-pair 18, phrase 12, negative 9, alef-omitted-in-modern-spelling 7,
+waw-for-alef 5, letter-count 5, ya-for-alef 4, small-letters 4, hamza-madda 4, hamza-seat 4, open-teh 4.
+
+**Matcher rules** (`modern_word_regex`, `modern_hits` in the test file). No engine module is used, and the set was
+made without reading [`spelling.py`](spelling.py). The verbatim word is read with its vowels; it must match as a whole, so
+an attached particle, article or suffix is another word:
+
+- ا = ا or ٱ, a dagger alef, و directly followed by a dagger alef, or (not at the end) ى directly followed by one;
+- a dagger alef must be read as ا. It may be skipped only with the flag `omitted-alef`, for words that modern
+  spelling itself writes without the alef (الرحمن, هذا). This is what keeps ملك and مالك apart;
+- final ى = ى that is bare after a fatha; ي = any other ى, ي, or a small yeh. With the flag `final-alef-for-ya`,
+  final ى may also be a plain ا;
+- any hamza letter = any hamza letter or sign, whatever its seat; آ = hamza + long a. A hamza is never skipped;
+- ة = ة; with the flag `open-teh` also ت;
+- لل = two lams, or one lam with a shadda; و and ن may be the small letters U+06E5 and U+06E8;
+- a letter carrying U+06DF is silent and may be read or skipped (مائة and مئة both match);
+- the small waw U+06E5 and small yeh U+06E6 may be read or skipped: داود needs the small waw of the text skipped,
+  because modern spelling leaves it out. The small high yeh U+06E7 and small noon U+06E8 are never skipped;
+- vowels, shadda, madd, pause signs and tatweel are skipped; يا is joined to the next word.
+
+Limits: homographs stay together (سنة is year, practice and slumber); the two places where الأيكة is written
+without its first alef (26:176, 38:13) are not covered by any rule, so the word was left out of the set;
+typing habits such as ه for ة are negatives by decision.
+
+**Doubtful entries, for a human linguist** (listed by the independent reviewer; the entries are unchanged):
+
+| Entry | Expected ayat | Question |
+|---|---:|---|
+| M79 ملاك | 0 | Is a negative right, or does a reader who types it want the word for angel, which the text writes without the long alef? |
+| M86 الحياه | 0 | ه for ة is common in typing. Should a spelling-aware search accept it? |
+| M77 علي | 16 | Many people type final ي for ى, and then mean على. Is the strict reading the wanted one? |
+| M56 الرحمان | 45 | Not the standard modern spelling. Should it count as a spelling variant at all? |
+| M60 سنة | 17 | Merged homographs: year, practice, slumber |
+| M61 ملك | 31 | Merged homographs: angel, king, dominion |
+| M63 علم | 58 | Merged homographs: knew, taught, knowledge |
+| M40 آمنوا | 254 | Merged homographs: the perfect (they believed) and the imperative (believe) |
+
+**Found with this set:** the golden entry for إبراهيم (G40) names ابرهيم as the query that finds it instead, and that finds
+40 ayat. The text has the word in 52: in the other 12 every occurrence is written with a small high yeh,
+which the normalisation removes. The golden value is right for its query, but it is not the whole word.
+
 Quran words on this page are from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, https://tanzil.net,
 and are not covered by the engine's MIT licence.
