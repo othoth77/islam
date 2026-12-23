@@ -19,9 +19,12 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import threading
+import time
 import unicodedata
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -259,6 +262,38 @@ class SpellingTests(unittest.TestCase):
         table = spelling.key_table(self.con)
         with contextlib.closing(search.open_index(self.index, verify="none")) as other:
             self.assertIs(spelling.key_table(other), table)
+
+    def test_concurrent_first_queries_build_the_table_once(self):
+        built, answers, start = [], [], threading.Barrier(4)
+
+        class Slow(spelling.KeyTable):
+            def __init__(self, forms):
+                built.append(1)
+                time.sleep(0.3)      # every other thread asks for the table meanwhile
+                super().__init__(forms)
+
+        def ask():
+            with contextlib.closing(search.open_index(self.index, verify="none")) as con:
+                start.wait(30)
+                answers.append(spelling.spelling_search(con, "الصلاة", limit=0)["total_ayat"])
+        spelling._cache.clear()
+        with mock.patch.object(spelling, "KeyTable", Slow):
+            threads = [threading.Thread(target=ask) for _ in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(60)
+        self.assertEqual((len(built), answers), (1, [55] * 4))
+        spelling._cache.clear()
+
+    def test_alef_madda_is_a_reading_not_a_guess(self):
+        """آ in a word with another hamza is hamza + alef: named query_madda, and used even when the word as typed
+        matches something, where the guess query_hamza_omitted is not tried."""
+        rules = {x for r in self.modern("آباؤنا")["results"] for x in r["rules"]}
+        self.assertIn("query_madda", rules)
+        self.assertNotIn("query_hamza_omitted", rules)
+        self.assertEqual([k for k, r in spelling._query_plan("آباؤنا", 20)[0][2].items() if r == ("query_madda",)],
+                         ["ءاباءنا"])
 
     def test_bad_input(self):
         for bad in ("", "  ", "\u064E", "!!", "\ud800", " ".join(["ما"] * (spelling.MAX_WORDS + 1)),
