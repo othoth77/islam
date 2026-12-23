@@ -87,22 +87,26 @@ Repeat it before step 1 if any head has changed. Expect seven lines: `same` for 
 #7. Anything else, or fewer lines, is a stop:
 
 ```bash
-git clone https://github.com/othoth77/islam rehearsal && cd rehearsal
-git config user.name rehearsal && git config user.email rehearsal@example.invalid   # this clone only
+( set -e                                                        # a failed clone or cd stops here, not in your own clone
+git clone https://github.com/othoth77/islam rehearsal
+cd rehearsal
+git config user.name rehearsal                                  # this clone only
+git config user.email rehearsal@example.invalid
 git checkout --detach origin/main
 changes() { git diff --no-ext-diff --no-color --no-renames --binary "$1" "$2" | grep -v '^index '; }
 fix=$(changes 22f2a37^ 22f2a37)                                 # the two added lines and their place in the file
+ok=0
 for b in v1-trust-audit engine/p1-core engine/p2-p3-quality-stats engine/p5-api engine/p4-semantic-eval \
          engine/implementation-report integration/v1-completion; do
   git merge --no-ff -m "rehearsal: $b" "origin/$b" || break
   case "$(changes "origin/$b" HEAD)" in
-    "") echo "$b same" ;;
-    "$fix") echo "$b workflow lines only" ;;
+    "") echo "$b same"; ok=$((ok+1)) ;;
+    "$fix") echo "$b workflow lines only"; ok=$((ok+1)) ;;
     *) echo "$b TREE DIFFERS"; break ;;
   esac
 done
-if [ "$(git rev-list --count --first-parent origin/main..HEAD)" = 7 ]; then python3 scripts/check_sources.py
-else echo "STOPPED EARLY: not all seven were merged"; fi
+[ "$ok" = 7 ] || { echo "STOP: only $ok of 7 merges are as expected"; exit 1; }
+python3 scripts/check_sources.py )
 ```
 
 ## Before step 1
