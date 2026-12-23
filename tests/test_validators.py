@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -469,6 +470,19 @@ class SourceRegisterTests(unittest.TestCase):
                                           encoding="utf-8")
         with self.subTest("split hamza"):
             self.assertFails(d, "letter passages from quarantined works (limit")
+
+    def test_hostile_markup_does_not_stall_the_leak_check(self):
+        """Review finding L2: 32 KB of these took 1 to 7 s, growing with the square of the length."""
+        sys.path.insert(0, str(SCRIPTS))
+        self.addCleanup(sys.path.remove, str(SCRIPTS))
+        import check_sources as cs
+        for bad in ("](" + " " * 32000, "[a]: " + " " * 32000 + "x y", "<!--" * 8000, "<?" * 16000, "<!a" * 11000,
+                    "-->" + "<!--" * 8000, "](\n" * 11000):
+            start = time.process_time()
+            cs.rendered(bad)
+            with self.subTest(bad[:8]):
+                self.assertLess(time.process_time() - start, 1.0)
+        self.assertEqual(cs.letter_run("ب<!-- ت -->ث <!-- ج](" + " " * 50 + "x)", cs.rendered), "بثج")
 
     def test_unreadable_letters_and_bidi_overrides_fail(self):
         for bad in ("\u0620", "\u08A0", "&#x755;", "\u202D", "\u2066", '<bdo dir="ltr">x</bdo>'):

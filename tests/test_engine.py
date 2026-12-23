@@ -439,6 +439,23 @@ class EngineTests(unittest.TestCase):
         with self.assertRaisesRegex(search.SearchError, "differ from the engine's schema"):
             search.open_index(self._tampered("CREATE TRIGGER t AFTER INSERT ON meta BEGIN SELECT 1; END"))
 
+    def test_index_btree_of_other_rows_is_refused_by_full(self):
+        """The (surah, ayah) b-tree pointed at a shifted copy returned 2:254 for 2:255 (review finding I1)."""
+        bad = self.tmp / "btree.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        c.executescript("CREATE TABLE s (id INTEGER PRIMARY KEY, surah INTEGER, ayah INTEGER, UNIQUE (surah, ayah));"
+                        "INSERT INTO s SELECT id - 1, surah, ayah FROM ayah WHERE id > 1; PRAGMA writable_schema=ON;"
+                        "UPDATE sqlite_master SET rootpage = (SELECT rootpage FROM sqlite_master WHERE name ="
+                        " 'sqlite_autoindex_s_1') WHERE name = 'sqlite_autoindex_ayah_1';"
+                        "DELETE FROM sqlite_master WHERE tbl_name = 's';")
+        c.close()
+        c = sqlite3.connect(bad)
+        self.assertEqual(search.get_ayah(c, 2, 255)["ref"], "2:254")  # the crafted file does mislead a lookup
+        c.close()
+        with self.assertRaisesRegex(search.SearchError, "inconsistent"):
+            search.open_index(bad, verify="full")
+
     def test_ayah_text_stored_as_blob_is_refused(self):
         with self.assertRaises(search.SearchError):
             search.open_index(self._tampered(

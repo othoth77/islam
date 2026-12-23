@@ -533,11 +533,15 @@ class ApiServerTests(unittest.TestCase):
         try:
             with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
                 self.raw(b"GET /\x1b[2J\x9b\\ HTTP/1.1\r\nHost: localhost\r\n\r\n", srv.server_address[1])
+                handler = srv.RequestHandlerClass.__new__(srv.RequestHandlerClass)
+                handler.client_address = ("127.0.0.1", 1)
+                handler.log_message("%s", "/\x1b[2J\x9b\\")  # the second line of defence, on its own
         finally:
             srv.shutdown()
             srv.server_close()
             t.join(5)
-        self.assertIn(r"GET /\x1b[2J\x9b\\ HTTP/1.1", err.getvalue())
+        self.assertIn('"[request not logged: not a known route]" 400', err.getvalue())
+        self.assertIn(r"/\x1b[2J\x9b\\", err.getvalue())
         self.assertNotRegex(err.getvalue(), "[\x00-\x09\x0b-\x1f\x7f-\x9f]")
 
     def test_log_has_no_query_and_names_internal_errors_by_type_only(self):
@@ -549,6 +553,10 @@ class ApiServerTests(unittest.TestCase):
             with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
                 self.raw(b"GET /search?q=private-words HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
                 self.raw(b"GET /search?q=private words HTTP/1.1\r\nHost: localhost\r\n\r\n", port)  # malformed line
+                for target in (b"/search%3Fq=private", b"/search;q=private", b"/search#q=private", b"http://[private",
+                               b"/private"):                                              # review finding L1
+                    self.raw(b"GET " + target + b" HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                self.raw(b"PRIVATE-private / HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
                 with mock.patch.object(api, "search", side_effect=RuntimeError("private /secret/path")):
                     out = self.raw(b"GET /search?q=private HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
                 with mock.patch.object(assistant, "validate_ayah", return_value=["private detail"]):

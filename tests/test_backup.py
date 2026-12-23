@@ -182,6 +182,12 @@ class BackupTests(unittest.TestCase):
         rc, out = self.run_cli("create", self.dest)
         self.assertEqual((rc, "shallow" in out), (2, True), out)
         self.repo = full
+        grafts = self.repo / ".git/info/grafts"
+        grafts.parent.mkdir(exist_ok=True)
+        grafts.write_text(git(self.repo, "rev-parse", "HEAD").strip() + "\n")
+        rc, out = self.run_cli("create", self.dest)
+        self.assertEqual((rc, "grafts" in out), (2, True), out)
+        grafts.unlink()
         (self.repo / backup.SOURCE).write_bytes(b"<changed/>\n")
         self.commit("source no longer matches its lock")
         rc, out = self.run_cli("create", self.dest)

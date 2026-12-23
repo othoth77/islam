@@ -186,12 +186,29 @@ UNRENDERED = re.compile(
     rf"^ {{0,3}}\[(?!\^)[^\[\]]+\]:\s*{_TARGET}[ \t]*$", re.S | re.M)
 
 
-def letter_run(text: str, hidden: re.Pattern | None = None) -> str:
+def _shorten(m: re.Match) -> str:
+    """A long run of whitespace, shortened; a line break and the next line's indentation are kept."""
+    run = m.group()
+    return "\n\n" + run.rsplit("\n", 1)[1][:4] if "\n" in run else run[:8]
+
+
+def rendered(text: str) -> str:
+    """The text without UNRENDERED, in roughly linear time. Long whitespace runs are shortened, and an opener
+    after the last closer, which can never match, is broken up, so that hostile input (many '<!--', or a
+    link target of blanks) does not make the search quadratic. No letter is added or dropped by this."""
+    text = re.sub(r"\s{8,}", _shorten, text)
+    for opener, closer in (("<!--", "-->"), ("<?", "?>"), ("<!", ">")):
+        end = text.rfind(closer) + 1
+        text = text[:end] + text[end:].replace(opener, "<\uE000" + opener[1:])
+    return UNRENDERED.sub("", text)
+
+
+def letter_run(text: str, strip=None) -> str:
     """The text's Arabic letters only, entities decoded, NFKC-normalised and folded, with nothing
-    between. Source matching ``hidden`` is removed first (before entities are decoded, so
+    between. ``strip`` is applied to the source first (before entities are decoded, so
     '&lt;b&gt;' stays visible text)."""
-    if hidden:
-        text = hidden.sub("", text)
+    if strip:
+        text = strip(text)
     return NOT_ARABIC_LETTER.sub("", normalise(text)).translate(FOLD)
 
 
@@ -200,7 +217,7 @@ def windows(text: str) -> set[int]:
     hidden in comments) and as rendered (markup removed, narrowly and widely, so letters hidden in
     comments, tags or link targets cannot break up visible text)."""
     out: set[int] = set()
-    for run in {letter_run(text), letter_run(text, HIDDEN_MARKUP), letter_run(text, UNRENDERED)}:
+    for run in {letter_run(text), letter_run(text, lambda t: HIDDEN_MARKUP.sub("", t)), letter_run(text, rendered)}:
         out.update(hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1))
     return out
 

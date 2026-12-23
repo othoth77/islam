@@ -210,7 +210,7 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
   inode or change time triggers `index_changed`: rebuilding it, `chmod`, `chown`, and also a **hard link** to it
   (so no hard-link backups of the served file). Reading or copying it does not.
 - Log (stderr): one line per request with the client address, method, path and status. The query string is never
-  logged (`?[query not logged]`) and control characters are escaped. `--quiet` turns these lines off. Server
+  logged (`?[query not logged]`), a request line that is not exactly one of the routes is not quoted at all, and control characters are escaped. `--quiet` turns these lines off. Server
   failures are always logged, by kind only: `ERROR: internal error: <exception type>`, `ERROR: citation validation
   failed: response withheld`, `ERROR: connection handler: <exception type>`.
 - The page uses fonts installed on the reader's device; without one that has the Quranic letters and signs, the

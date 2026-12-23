@@ -86,6 +86,10 @@ JSON_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-ac
 _LOG_ESCAPES = {c: f"\\x{c:02x}" for c in (*range(0x20), *range(0x7F, 0xA0))} | {ord("\\"): "\\\\"}
 
 
+_LOGGABLE = re.compile(r"[A-Z]{1,10} /(?:index\.html|health|search|assistant|ayah/[0-9]{1,3}:[0-9]{1,3}|surah/[0-9]{1,3})?"
+                       r"(?: HTTP/[0-9.]{1,4})?")
+
+
 def _log_failure(what: str) -> None:
     """Server-side failures are always logged (also with --quiet): the kind only, never a message, path or query."""
     try:
@@ -482,8 +486,11 @@ class _Handler(BaseHTTPRequestHandler):
             pass
 
     def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
-        """Log the request line without its query string: what people search for is not recorded."""
+        """Log method, path and status. What people search for is not recorded: the query string never is, and a
+        request line that is not exactly one of the routes (such as '/search%3Fq=...') is not quoted at all."""
         line, query, _ = self.requestline.partition("?")
+        if not _LOGGABLE.fullmatch(line):
+            line, query = "[request not logged: not a known route]", ""
         self.log_message('"%s" %s', line + ("?[query not logged]" if query else ""), str(int(code)))
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - signature from the base class

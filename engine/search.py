@@ -88,7 +88,7 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
       ``text_sha256`` equals the sha256 of its ``text_original``; the digest of all verbatim ayat equals
       ``ayah_text_sha256`` in engine/index-lock.json. A changed character in any ayah is refused.
     * ``full``: also recomputes ``content_sha256`` (schema, tokens, normalised text) against the lock and
-      runs the FTS5 integrity check (on an in-memory copy, since the file is open read-only), so
+      runs SQLite's integrity check and the FTS5 integrity check (on an in-memory copy, since the file is open read-only), so
       tampering with derived data or the full-text index is refused too (slower: about a second).
     * ``none``: metadata only (for tests that inspect broken indexes).
     """
@@ -120,6 +120,8 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
         mem = sqlite3.connect(":memory:")
         try:
             con.backup(mem)
+            if mem.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:  # e.g. an index b-tree of other rows
+                raise SearchError("the index file is internally inconsistent; rebuild the index")
             mem.execute("INSERT INTO ayah_fts(ayah_fts, rank) VALUES ('integrity-check', 1)")
         except sqlite3.DatabaseError as e:
             raise SearchError(f"the full-text index does not match the indexed text: {e}") from e

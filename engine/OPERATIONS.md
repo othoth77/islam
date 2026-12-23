@@ -61,7 +61,7 @@ shell without job control starts `&` jobs with SIGINT ignored; stop those with S
 ## Logs and data protection
 
 - By default each request writes one line to stderr with the client address, method, path and status. **The search text
-  is never logged**, and control characters are escaped. `--quiet` turns these lines off; use it for anything other than
+  is never logged**, not even from a malformed request, and control characters are escaped. `--quiet` turns these lines off; use it for anything other than
   debugging, because `/ayah/...` and `/surah/...` paths still show what was read.
 - Questions about religion can reveal a person's beliefs, which many privacy laws treat as sensitive. Do not collect them.
 - The API stores no queries, sets no cookies and makes no outgoing connections. Answers carry `Cache-Control: no-store`.
@@ -84,7 +84,7 @@ Keep each version in its own checkout and point a `current` link at the one in u
 
 **Rollback:** point `current` at the previous folder and restart. No data needs migrating. Do not carry an index from one
 version to another: an index that does not match the version's lock is refused with exit code 2, and rebuilding takes
-seconds.
+seconds. Do not run `ANALYZE` or `PRAGMA optimize` on an index either: they add tables, and it is then refused.
 
 ## Backup
 

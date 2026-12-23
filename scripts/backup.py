@@ -2,7 +2,7 @@
 """Back up this repository to one full-history git bundle, and prove that it restores.
 
     python3 scripts/backup.py create <dir>          # -> <dir>/islam-<UTC time>/islam.bundle + islam.manifest.json
-    python3 scripts/backup.py verify <bundle>       # manifest, sha256, ref list, complete history (about 1 s)
+    python3 scripts/backup.py verify <bundle>       # manifest, sha256, ref list, no missing base commit (about 1 s)
     python3 scripts/backup.py restore-test <bundle> # restore into a temp dir, compare every ref, run the validators
 
 What is saved: every branch, tag, refs/backup/* ref and remote-tracking ref of this clone, and HEAD, with
@@ -110,6 +110,8 @@ def create(dest: Path, now: datetime.datetime | None = None) -> Path:
         raise CannotRun("the backup folder must be outside the repository")
     if text(git(ROOT, "rev-parse", "--is-shallow-repository")) != "false":
         raise CannotRun("this is a shallow clone; a backup needs the full history (git fetch --unshallow)")
+    if (ROOT / text(git(ROOT, "rev-parse", "--git-path", "info/grafts"))).exists():
+        raise CannotRun("info/grafts hides part of the history; remove it (git replace --convert-graft-file)")
     now = now or datetime.datetime.now(datetime.timezone.utc)
     final = dest / now.strftime("islam-%Y%m%dT%H%M%SZ")
     if os.path.lexists(final):
