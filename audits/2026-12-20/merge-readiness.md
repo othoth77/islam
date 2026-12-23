@@ -363,9 +363,16 @@ decision alone.
 
 ## Merge procedure for the owner (not executed)
 
-1. Restore GitHub Actions (billing), and let `validate` run on #2's head `45d8a02`. Then merge #2 into `main`.
-2. Use **Create a merge commit**, or Rebase and merge, for each PR, not Squash. A squash would make the next PR's
-   diff against `main` show the squashed commits again.
-3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Then let
-   `validate` run and merge, in the order #3 → #5 → #4 → #6 → #7.
+**Corrected on 2026-12-23.** This section used to allow "Rebase and merge" as well. That was wrong.
+
+1. Restore GitHub Actions (billing), and let `validate` run on #2's head `45d8a02`. A re-run of an old run reuses its
+   old merge commit, so close and reopen the PR to get a fresh one. Then merge #2 into `main`.
+2. Use **Create a merge commit** for every PR. **Never use Rebase and merge or Squash.** 24 of the 27 quarantined works
+   cite `last_published` commits (`23535ce`, `02dad7f`) that are on #2's branch and not on `main`. Only a merge commit
+   brings them into `main`'s history. After a rebase or a squash, `check_sources.py` fails on `main`: 145
+   errors in a clone of `main` alone, 0 after a merge commit (simulated locally on 2026-12-23).
+3. After each merge, change the next PR's base to `main`, because automatic branch deletion is off. Changing the base does
+   not start `validate`: close and reopen the PR. Then let it pass and merge, in the order #3 → #5 → #4 → #6 → #7.
+   Do not merge #3–#7 into their present base branches. GitHub allows it, because those branches are not protected, but it
+   would change the head of an earlier PR without any check.
 4. Tag or release v1.0.0 only when the release gate passes G1–G8 on the commit to be tagged. Today G8 is BLOCKED.
