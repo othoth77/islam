@@ -46,7 +46,7 @@ Healthy means HTTP 200, `"status":"ok"`, 114 surahs, 6,236 ayat, and `source_sha
 The first `/stats` request after a start takes about a second and uses one of the two search slots; later ones reuse the result.
 Do not use `/stats` as a health check.
 
-To compare every ayah in the source, the index and the Markdown files, without the server (about a second):
+To compare every ayah in the source, the index and the Markdown files, without the server (about five seconds):
 
 ```bash
 python3 -m engine.provenance --all       # first line: VERIFIED: 6236 of 6236 ayat ...; exit code 0

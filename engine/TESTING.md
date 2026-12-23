@@ -62,7 +62,7 @@ words. The set is a target written by an AI agent and awaits human review. Word 
 | [`tests/test_engine_search_modes.py`](../tests/test_engine_search_modes.py) (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
 | [`tests/test_engine_rank.py`](../tests/test_engine_rank.py) (18 tests) | Order, scores and labels of ranked search, and its validator |
 | [`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py) (9 tests) | The evaluation metrics against hand-computed cases, the comparison tool, and the folder guard of the evaluation scripts. The only test file that loads evaluation scripts, by path |
-| [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (29 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
+| [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (30 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
 
 ## API and assistant tests (P5)
 
@@ -106,7 +106,7 @@ source or the rules change, the test fails.
 
 ## Security tests of the scripts
 
-[`tests/test_security_hardening.py`](../tests/test_security_hardening.py) (22 tests, no network: every download is a fake) covers bounded retries, https only and the
+[`tests/test_security_hardening.py`](../tests/test_security_hardening.py) (23 tests, no network: every download is a fake) covers bounded retries, https only and the
 size limit in `verify_upstream.py`, the importer's refusal to delete folders it did not write, relative backup folders, and
 the limits of the example systemd unit.
 

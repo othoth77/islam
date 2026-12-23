@@ -235,8 +235,10 @@ Every route also has a closed schema with checked **values**, so no field can ca
 
 #### What validation does not prove
 
-The validators show that what is sent is verbatim, matches the query and is labelled correctly. They do not search
-again, so they do not prove that nothing is missing:
+The validators show that what is sent is verbatim, matches the query and is labelled correctly. Those of `ranked` and
+`modern` also recompute the whole answer from the start-up copy, so a missing hit or a wrong total is refused; they share
+the search's rules, so an error in a rule is not found. The validators of the other modes do not search again, so they do
+not prove that nothing is missing:
 
 - `total_ayat` must be a possible count (0 to 6,236) and the number of results must be exactly what `total_ayat`, `limit`
   and `offset` imply. A wrong total that still fits a full page passes, and so does a consistent answer that leaves out

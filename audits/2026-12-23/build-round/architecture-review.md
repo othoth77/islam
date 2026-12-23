@@ -250,3 +250,18 @@ After the stack is merged:
 The code of `embed_onnx.py`, `import_openiti.py` and the Local CI harness was not reviewed.
 The seven-merge rehearsal was not repeated. The branches of the other agents were empty when this was written, so
 actual conflicts between them are not known.
+
+## Status after the build round (added later the same day)
+
+The review above describes `851d9b6` and is unchanged. State on the integration branch:
+
+| State | Findings |
+|---|---|
+| Fixed or documented | A1, A2, A6, A7, A10, A14, A16 (`stats --out` also refuses to replace the index), A17 |
+| Partly | A4 (one integration branch exists; the rehearsal with eight pull requests has not run), A13 (`canonical_marks`, `TOKEN_COLUMN` and `SURAH_DIR` are still unused), A18 (folder renamed; the ignore rule is unchanged) |
+| Open, after the stack is merged | A5, A9, A11, A15 |
+| Owner decision | A3, A8 |
+| No action | A12 |
+
+The current dependency map is in [engine/DEVELOPER_GUIDE.md](../../../engine/DEVELOPER_GUIDE.md#module-dependencies).
+`engine/provenance.py` now loads `scripts/build_quran.py` by path, so `engine/` depends on that one script.

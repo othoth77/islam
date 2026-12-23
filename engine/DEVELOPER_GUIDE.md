@@ -44,7 +44,6 @@ graph TD
   NORM --> SE
   BI -. schema and digests .-> SE
   SE --> AF[affix: heuristic]
-  NORM --> AF
   SE --> SP[spelling: derived]
   NORM --> SP
   AS --> SP
@@ -59,7 +58,13 @@ graph TD
   BI --> ST
   SE --> AS[assistant: answers, and the validators of all routes]
   NORM --> AS
+  ST --> AS
   AS --> API[api]
+  SP --> API
+  RK --> API
+  SP --> OA
+  RK --> OA
+  BQ[scripts/build_quran.py: rendering] -. loaded by path .-> PV
   SE --> API
   NORM --> API
   ST --> API

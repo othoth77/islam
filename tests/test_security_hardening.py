@@ -357,6 +357,12 @@ class StatsOutputTests(unittest.TestCase):
             rc, text = self.run_stats(Path(d) / "file/out.json")
             self.assertEqual((rc, "cannot write" in text), (1, True), text)
 
+    def test_out_refuses_the_index(self):
+        with unittest.mock.patch.object(stats, "_atomic_write") as write:
+            rc, text = self.run_stats(stats.DEFAULT_INDEX)
+        self.assertEqual((rc, "refusing to replace the index" in text), (1, True), text)
+        write.assert_not_called()
+
     def test_out_replaces_a_hard_link_and_leaves_its_target_alone(self):
         with tempfile.TemporaryDirectory() as d:
             kept, out = Path(d) / "kept", Path(d) / "out.json"

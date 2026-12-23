@@ -41,7 +41,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "engine"
 
-from . import ROOT, __version__  # noqa: E402
+from . import DEFAULT_INDEX, ROOT, __version__  # noqa: E402
 from .build_index import _atomic_write, content_digest  # noqa: E402
 from .search import DERIVED_NOTICE, SearchError, open_index  # noqa: E402
 
@@ -154,6 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     out, root = args.out.resolve(), ROOT.resolve()
     if out.is_relative_to(root) and not out.is_relative_to(root / "build"):
         print(f"ERROR: refusing to write inside the repository outside build/: {out}")
+        return 1
+    if out == Path(args.index or DEFAULT_INDEX).resolve():
+        print(f"ERROR: refusing to replace the index: {out}")
         return 1
     try:
         mode = out.stat().st_mode & 0o777 if out.exists() else None
