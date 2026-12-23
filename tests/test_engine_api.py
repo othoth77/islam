@@ -12,7 +12,9 @@ import json
 import random
 import re
 import shutil
+import signal
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -770,6 +772,52 @@ class BindTests(unittest.TestCase):
     def test_cli_refuses_remote_bind(self):
         with mock.patch("sys.stderr"):
             self.assertEqual(api.main(["--host", "0.0.0.0", "--port", "0"]), 2)
+
+
+    def test_cli_refuses_impossible_port(self):
+        with mock.patch("sys.stderr"), mock.patch.object(api, "App"):
+            self.assertEqual(api.main(["--port", "99999"]), 2)
+
+
+@unittest.skipUnless(hasattr(signal, "SIGTERM") and sys.platform != "win32", "POSIX signals")
+class ShutdownTests(unittest.TestCase):
+    """The real process: a signal lets accepted requests finish and exits 0."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="engine-api-stop-"))
+        cls.db = cls.tmp / "quran-index.sqlite"
+        build_index.build(cls.db, REPO)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_signal_finishes_accepted_requests(self):
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            p = subprocess.Popen([sys.executable, "-m", "engine.api", "--port", "0", "--quiet", "--index", str(self.db)],
+                                 cwd=REPO, stderr=subprocess.PIPE)
+            try:
+                port = int(re.search(rb":(\d+)/", p.stderr.readline()).group(1))
+                s = socket.create_connection(("127.0.0.1", port), timeout=15)
+                with s:
+                    s.sendall(b"GET /surah/2 HTTP/1.1\r\nHost: localhost\r\n")  # accepted, headers not complete
+                    time.sleep(0.3)
+                    p.send_signal(sig)
+                    time.sleep(1.0)  # longer than the accept loop's poll interval
+                    s.sendall(b"\r\n")
+                    r = http.client.HTTPResponse(s)
+                    r.begin()
+                    self.assertEqual(r.status, 200)
+                    self.assertEqual(len(json.loads(r.read())["ayat"]), 286)
+                self.assertEqual(p.wait(15), 0, sig)
+                with self.assertRaises(ConnectionRefusedError):
+                    socket.create_connection(("127.0.0.1", port), timeout=5)
+            finally:
+                if p.poll() is None:
+                    p.kill()
+                p.wait()
+                p.stderr.close()
 
 
 class ParseTests(unittest.TestCase):

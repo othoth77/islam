@@ -35,7 +35,9 @@ import re
 import socket
 import os
 import sys
+import signal
 import threading
+import time
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -510,6 +512,11 @@ class _Server(ThreadingHTTPServer):
         finally:
             self.slots.release()
 
+    def drain(self, timeout: float) -> bool:
+        """After server_close(): wait until every accepted connection has been answered (all slots free)."""
+        end = time.monotonic() + timeout
+        return all(self.slots.acquire(timeout=max(0.0, end - time.monotonic())) for _ in range(self.max_connections))
+
     def handle_error(self, request, client_address) -> None:
         pass  # connection errors (resets, expired deadlines) are not logged with tracebacks
 
@@ -542,6 +549,17 @@ def make_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, index: Path 
     return cls((bare, port), handler)
 
 
+def _stop_on_signals(srv: ThreadingHTTPServer) -> None:
+    """SIGTERM and SIGINT stop accepting and let main() finish the accepted requests; a second one ends at once."""
+    def stop(signum, frame):
+        for s in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(s, signal.SIG_DFL)
+        threading.Thread(target=srv.shutdown, daemon=True).start()  # shutdown() blocks until serve_forever ends
+
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, stop)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Read-only local API over the Quran index (GET only).")
     ap.add_argument("--host", default=DEFAULT_HOST, help="bind address (default 127.0.0.1; loopback only)")
@@ -555,20 +573,22 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         srv = make_server(args.host, args.port, args.index, args.allow_remote, args.quiet, tuple(args.allowed_host))
-    except (BindRefused, SearchError, OSError) as e:
+    except (BindRefused, SearchError, OSError, OverflowError) as e:  # OverflowError: port above 65535
         print("ERROR:", e, file=sys.stderr)
         return 2
+    except KeyboardInterrupt:  # Ctrl-C during the start-up verification
+        return 130
     if args.allow_remote and not is_loopback(args.host):
         print("WARNING: non-loopback bind; this API has not had an independent security review.", file=sys.stderr)
+    _stop_on_signals(srv)
     host, port = srv.server_address[:2]
     print(f"serving read-only on http://{'[' + host + ']' if ':' in host else host}:{port}/ (Ctrl-C to stop)",
           file=sys.stderr)
     try:
         srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
     finally:
         srv.server_close()
+    srv.drain(DEADLINE)  # no connection lives longer than its deadline
     return 0
 
 
