@@ -42,7 +42,7 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import ROOT, __version__  # noqa: E402
-from .build_index import content_digest  # noqa: E402
+from .build_index import _atomic_write, content_digest  # noqa: E402
 from .search import DERIVED_NOTICE, SearchError, open_index  # noqa: E402
 
 STATS_VERSION = 1
@@ -153,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: refusing to write inside the repository outside build/: {out}")
         return 1
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text, encoding="utf-8")
+    _atomic_write(out, text)  # a new file moved into place: a hard link is replaced, not written through
     print(f"wrote {out}")
     return 0
 

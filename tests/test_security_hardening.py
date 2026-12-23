@@ -17,10 +17,11 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT)]
 import backup  # noqa: E402
 import import_openiti  # noqa: E402
 import verify_upstream as vu  # noqa: E402
+from engine import stats  # noqa: E402
 
 URL = "https://example.org/f"
 
@@ -259,6 +260,19 @@ class BackupPathTests(unittest.TestCase):
             finally:
                 os.chdir(cwd)
             self.assertEqual(bundle.parent.stat().st_mode & 0o077, 0, "it holds quarantined texts: owner only")
+
+
+class StatsOutputTests(unittest.TestCase):
+    def test_out_replaces_a_hard_link_and_leaves_its_target_alone(self):
+        with tempfile.TemporaryDirectory() as d:
+            kept, out = Path(d) / "kept", Path(d) / "out.json"
+            kept.write_text("keep")
+            os.link(kept, out)
+            with unittest.mock.patch.object(stats, "open_index"), contextlib.redirect_stdout(io.StringIO()), \
+                    unittest.mock.patch.object(stats, "compute", return_value={"a": 1}):
+                self.assertEqual(stats.main(["--out", str(out)]), 0)
+            self.assertEqual((kept.read_text(), json.loads(out.read_text())), ("keep", {"a": 1}))
+            self.assertEqual(sorted(p.name for p in Path(d).iterdir()), ["kept", "out.json"])
 
 
 class ExampleUnitTests(unittest.TestCase):
