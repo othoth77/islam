@@ -367,6 +367,21 @@ class EngineTests(unittest.TestCase):
                 pass  # empty after normalisation is a clean refusal
         self.assertEqual(search.search(self.con, "يعقلون OR تعقلون")["total_ayat"], 0)
 
+    def test_characters_unknown_to_the_fts_tokenizer_do_not_widen_a_query(self):
+        """Python counts U+19B0 as a letter, FTS5's unicode61 does not and drops it: «ما» + U+19B0 used to
+        return all 918 ayat of «ما», without a single match span."""
+        for q in ("ما\u19b0", "ما \u19b0", "ما x", "ما 255"):
+            for mode in ("word", "phrase", "prefix"):
+                self.assertEqual(search.search(self.con, q, mode)["total_ayat"], 0, (q, mode))
+        for col in ("form_strict", "form_loose"):  # the premise of search.INDEX_WORD
+            forms = [f for (f,) in self.con.execute(f"SELECT DISTINCT {col} FROM token WHERE kind = 'word'")]
+            self.assertEqual([f for f in forms if not search.INDEX_WORD.fullmatch(f)], [])
+
+    def test_lone_surrogate_in_query_is_a_clean_error(self):
+        for mode in search.MODES:
+            with self.assertRaises(search.SearchError, msg=mode):
+                search.search(self.con, "ما\ud800", mode)
+
     def test_get_ayah(self):
         r = search.get_ayah(self.con, 1, 1)
         self.assertEqual(r["text_original"], independent_ayat()[0][2])
@@ -397,6 +412,11 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(search.SearchError):
             search.open_index(self._tampered("UPDATE ayah SET text_original = ?, text_sha256 = ? WHERE id = 1",
                                              (changed, sha(changed.encode()))))
+
+    def test_ayah_text_stored_as_blob_is_refused(self):
+        with self.assertRaises(search.SearchError):
+            search.open_index(self._tampered(
+                "UPDATE ayah SET text_original = CAST(text_original AS BLOB) WHERE id = 1"))
 
     def test_swapped_references_are_refused(self):
         bad = self.tmp / "swap.sqlite"

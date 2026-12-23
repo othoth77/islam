@@ -13,7 +13,8 @@ Modes:
 * prefix - each query word matches normalised words starting with it (wider, approximate).
 * exact  - the query (surrounding whitespace removed) must occur in the verbatim ayah covering whole letters
            with all their marks. Tolerated: composed vs decomposed characters (NFC/NFD) and the order
-           of marks on one letter (shadda+fatha = fatha+shadda).
+           of marks on one letter (shadda+fatha = fatha+shadda). A query that itself starts with a mark is
+           the one exception: its first match position may lie inside a letter's marks.
 
 Word and prefix: each query word containing a hamza is matched hamza-preserving (ماء ≠ ما); a word
 without hamza is matched hamza-insensitive (ما also finds ماء). Phrase: one level for the whole phrase.
@@ -26,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 import unicodedata
@@ -50,6 +52,10 @@ class SearchError(Exception):
 
 
 LIMIT_MAX = 1000
+# Every normalised word of the index consists of these letters only (tested). A query word with any other
+# character cannot match, and must not reach FTS5: its tokenizer silently drops characters it does not
+# know (e.g. U+19B0), so «ما» + U+19B0 would match every ayah containing «ما».
+INDEX_WORD = re.compile("[\u0621-\u064A]+")
 VERIFY_LEVELS = ("text", "full", "none")
 
 
@@ -87,7 +93,7 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     if len(rows) != AYAH_COUNT:
         raise SearchError(f"index has {len(rows)} ayat, expected {AYAH_COUNT}")
     for _, _, text, digest in rows:
-        if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
+        if not isinstance(text, str) or hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
             raise SearchError("an ayah's text does not match its recorded sha256; rebuild the index")
     if ayah_text_digest((s, a, t) for s, a, t, _ in rows) != lock.get("ayah_text_sha256"):
         raise SearchError("the index's ayat (references or text) differ from the pinned text; rebuild the index")
@@ -205,6 +211,10 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
     query = query.strip()
     if not query:
         raise SearchError("empty query")
+    try:
+        query.encode("utf-8")
+    except UnicodeEncodeError as e:  # lone surrogate, e.g. an undecodable byte in a command-line argument
+        raise SearchError("query is not valid Unicode text") from e
     plan: list[tuple[str, str]] = []
     needle = ""
     if mode == "exact":
@@ -220,7 +230,8 @@ def search(con: sqlite3.Connection, query: str, mode: str = "word", limit: int |
         if not plan:
             raise SearchError("query has no searchable letters after normalisation")
         ids = [r[0] for r in con.execute(
-            "SELECT rowid FROM ayah_fts WHERE ayah_fts MATCH ? ORDER BY rowid", (_fts_query(plan, mode),))]
+            "SELECT rowid FROM ayah_fts WHERE ayah_fts MATCH ? ORDER BY rowid", (_fts_query(plan, mode),))] \
+            if all(INDEX_WORD.fullmatch(w) for w, _ in plan) else []
         levels = {lv for _, lv in plan}
         level_desc = LEVEL_NAME[levels.pop()] if len(levels) == 1 else "mixed"
     page = ids[offset:offset + limit if limit is not None else None]
