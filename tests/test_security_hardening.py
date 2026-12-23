@@ -10,6 +10,7 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import unittest.mock
 import urllib.error
@@ -65,6 +66,7 @@ class DownloadTests(unittest.TestCase):
 
     def test_transient_errors_are_retried_and_printed(self):
         for exc in (TimeoutError("The read operation timed out"), ConnectionResetError(104, "reset"),
+                    urllib.error.URLError(ConnectionRefusedError(111, "refused")),
                     http.client.RemoteDisconnected("closed"), urllib.error.URLError(TimeoutError("timed out")),
                     urllib.error.URLError(socket.gaierror(socket.EAI_AGAIN, "try again")),
                     urllib.error.URLError(OSError(101, "Network is unreachable")),
@@ -114,15 +116,49 @@ class DownloadTests(unittest.TestCase):
         self.assertEqual(self.fetch(response(), response(), clock=lambda: next(ticks)), b"data")
         self.assertIn("not complete after 300 s", self.out.getvalue())
 
+    def test_an_attempt_that_never_answers_is_given_up(self):
+        """Also covers headers sent byte by byte, which no check inside _once would see."""
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        class Stalled(FakeOpener):
+            def open(self, req, timeout=None):
+                if not self.calls:
+                    self.calls.append(req.full_url)
+                    release.wait(30)
+                    raise ConnectionError("released")
+                return super().open(req, timeout)
+        out = io.StringIO()
+        with unittest.mock.patch.object(vu, "ATTEMPT_SECONDS", 0.2), contextlib.redirect_stdout(out):
+            self.assertEqual(vu.Downloader(Stalled(response()), lambda s: None).fetch("w1", URL), b"data")
+        self.assertIn("no complete answer after 0.2 s", out.getvalue())
+
+    def test_the_body_of_a_redirect_is_not_read(self):
+        read = []
+
+        class Body(io.BytesIO):
+            def read(self, *a):
+                read.append(a)
+                return super().read(*a)
+        redirect = vu.HttpsRedirects()
+        redirect.parent = unittest.mock.Mock()
+        for code in (301, 302, 303, 307):
+            req = urllib.request.Request(URL)
+            req.timeout = 1
+            getattr(redirect, f"http_error_{code}")(req, Body(b"x" * 100), code, "m", {"location": URL + "2"})
+        self.assertEqual(redirect.parent.open.call_count, 4)
+        self.assertEqual(redirect.parent.open.call_args.args[0].full_url, URL + "2")
+        self.assertEqual(read, [])
+
     def test_only_https(self):
         for url in ("http://example.org/f", "file:///etc/hostname", "ftp://example.org/f", "data:,x", "https:///f", "f"):
             with self.subTest(url=url), self.assertRaises(vu.Refused):
                 self.fetch(response(), url=url)
             self.assertEqual(self.opener.calls, [])
-        redirect, req = vu.HttpsRedirects(), urllib.request.Request(URL)
+        redirect, req, fp = vu.HttpsRedirects(), urllib.request.Request(URL), unittest.mock.Mock()
         with self.assertRaises(vu.Refused):
-            redirect.redirect_request(req, None, 302, "Found", {}, "http://example.org/f")
-        self.assertEqual(redirect.redirect_request(req, None, 302, "Found", {}, URL + "2").full_url, URL + "2")
+            redirect.redirect_request(req, fp, 302, "Found", {}, "http://example.org/f")
+        self.assertEqual(redirect.redirect_request(req, fp, 302, "Found", {}, URL + "2").full_url, URL + "2")
         self.assertTrue(any(isinstance(h, vu.HttpsRedirects) for h in vu.Downloader().opener.handlers))
 
     def test_server_text_cannot_write_control_characters(self):
@@ -189,42 +225,70 @@ class VerifyRunTests(unittest.TestCase):
                     self.assertNotIn(URL, self.opener.calls)
 
     def test_unknown_option_is_refused(self):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
-            self.run_main(argv=["--ofline"])
-        self.assertEqual(e.exception.code, 2)
+        for option in ("--ofline", "--off"):       # abbreviations are not accepted either
+            with self.subTest(option=option), contextlib.redirect_stderr(io.StringIO()), \
+                    self.assertRaises(SystemExit) as e:
+                self.run_main(argv=[option])
+            self.assertEqual(e.exception.code, 2)
 
 
 class ImporterDeletionTests(unittest.TestCase):
-    def test_a_folder_with_other_content_is_not_deleted(self):
-        source = "#META#Header#End#\n# text PageV01P001\n"
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            (root / "sources").mkdir()
-            (root / "src").mkdir()
-            (root / "src/f").write_text(source)
-            (root / "sources/openiti-works.json").write_text(json.dumps([{
-                "id": "t1", "dest": "fiqh/hanafi", "title_en": "T", "title_ar": "T", "author_ar": "A",
-                "author_death_ah": 1, "openiti_version": "f", "openiti_file": "f", "openiti_status": "pri",
-                "edition": "e", "source_url": URL, "upstream_sha256": vu.sha(source.encode())}]))
-            other = root / "fiqh/hanafi/other-work"
-            other.mkdir(parents=True)
-            (other / "vol-01.md").write_text("keep")
+    SOURCE = "#META#Header#End#\n# text PageV01P001\n"
 
-            def run():
-                out = io.StringIO()
-                with unittest.mock.patch.multiple(import_openiti, ROOT=root, WORKS=root / "sources/openiti-works.json"), \
-                        unittest.mock.patch.object(sys, "argv", ["x", str(root / "src")]), \
-                        contextlib.redirect_stdout(out):
-                    return import_openiti.main(), out.getvalue()
-            rc, out = run()
-            self.assertEqual(rc, 1, out)
-            self.assertIn("REFUSED t1", out)
-            self.assertEqual((other / "vol-01.md").read_text(), "keep")
-            (other / "vol-01.md").unlink()
-            other.rmdir()
-            for _ in range(2):      # into an empty folder, then over its own earlier output
-                rc, out = run()
-                self.assertEqual(rc, 0, out)
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for name in ("sources", "src"):
+            (self.root / name).mkdir()
+        (self.root / "src/f").write_text(self.SOURCE)
+
+    def run_import(self, dest):
+        (self.root / "sources/openiti-works.json").write_text(json.dumps([{
+            "id": "t1", "dest": dest, "title_en": "T", "title_ar": "T", "author_ar": "A",
+            "author_death_ah": 1, "openiti_version": "f", "openiti_file": "f", "openiti_status": "pri",
+            "edition": "e", "source_url": URL, "upstream_sha256": vu.sha(self.SOURCE.encode())}]))
+        out = io.StringIO()
+        with unittest.mock.patch.multiple(import_openiti, ROOT=self.root,
+                                          WORKS=self.root / "sources/openiti-works.json"), \
+                unittest.mock.patch.object(sys, "argv", ["x", str(self.root / "src")]), contextlib.redirect_stdout(out):
+            return import_openiti.main(), out.getvalue()
+
+    def test_section_folders_are_refused(self):
+        for dest in ("fiqh/hanafi", "fiqh/hanafi/", "fiqh/./hanafi", "aqeedah/texts", "tafsir/saadi"):
+            with self.subTest(dest=dest):
+                readme = self.root / dest / "README.md"
+                readme.parent.mkdir(parents=True, exist_ok=True)
+                readme.write_text("section page")
+                rc, out = self.run_import(dest)
+                self.assertEqual((rc, "dest is a section" in out), (1, True), out)
+                self.assertEqual(readme.read_text(), "section page")
+
+    def test_only_its_own_earlier_output_is_replaced(self):
+        dest = self.root / "fiqh/w"
+        dest.mkdir(parents=True)
+        for _ in range(2):          # into an empty folder, then over its own output
+            rc, out = self.run_import("fiqh/w")
+            self.assertEqual(rc, 0, out)
+        own = (dest / "vol-01.md").read_bytes()
+
+        def symlink(p):
+            (self.root / "elsewhere.md").write_bytes(own)
+            p.symlink_to(self.root / "elsewhere.md")
+        for name, make in (("other-work", Path.mkdir), ("vol-02.md", Path.mkdir), ("vol-02.md", symlink),
+                           ("notes.md", lambda p: p.write_bytes(own)),
+                           ("vol-02.md", lambda p: p.write_bytes(own.replace(b"work_id: t1", b"work_id: t2"))),
+                           ("README.md", lambda p: p.write_text("written by a person"))):
+            with self.subTest(name=name):
+                p = dest / name
+                p.unlink(missing_ok=True)
+                make(p)
+                rc, out = self.run_import("fiqh/w")
+                self.assertEqual(rc, 1, out)
+                self.assertIn(f"did not write ('{name}')", out)
+                self.assertTrue(os.path.lexists(p))
+                self.assertEqual((dest / "vol-01.md").read_bytes(), own)
+                p.rmdir() if p.is_dir() and not p.is_symlink() else p.unlink()
 
 
 class BackupPathTests(unittest.TestCase):
@@ -263,14 +327,39 @@ class BackupPathTests(unittest.TestCase):
 
 
 class StatsOutputTests(unittest.TestCase):
+    def run_stats(self, out):
+        text = io.StringIO()
+        with unittest.mock.patch.object(stats, "open_index"), contextlib.redirect_stdout(text), \
+                unittest.mock.patch.object(stats, "compute", return_value={"a": 1}):
+            return stats.main(["--out", str(out)]), text.getvalue()
+
+    def test_out_keeps_the_mode_of_an_existing_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "out.json"
+            out.write_text("old")
+            out.chmod(0o600)
+            self.assertEqual(self.run_stats(out)[0], 0)
+            self.assertEqual((out.stat().st_mode & 0o777, json.loads(out.read_text())), (0o600, {"a": 1}))
+
+    def test_out_refuses_what_is_not_a_regular_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            fifo = Path(d) / "fifo"
+            os.mkfifo(fifo)
+            for out in (fifo, Path(d), Path(os.devnull)):
+                with self.subTest(out=out), unittest.mock.patch.object(stats, "_atomic_write") as write:
+                    rc, text = self.run_stats(out)
+                    self.assertEqual((rc, "not a regular file" in text), (1, True), text)
+                    write.assert_not_called()
+            (Path(d) / "file").write_text("x")
+            rc, text = self.run_stats(Path(d) / "file/out.json")
+            self.assertEqual((rc, "cannot write" in text), (1, True), text)
+
     def test_out_replaces_a_hard_link_and_leaves_its_target_alone(self):
         with tempfile.TemporaryDirectory() as d:
             kept, out = Path(d) / "kept", Path(d) / "out.json"
             kept.write_text("keep")
             os.link(kept, out)
-            with unittest.mock.patch.object(stats, "open_index"), contextlib.redirect_stdout(io.StringIO()), \
-                    unittest.mock.patch.object(stats, "compute", return_value={"a": 1}):
-                self.assertEqual(stats.main(["--out", str(out)]), 0)
+            self.assertEqual(self.run_stats(out)[0], 0)
             self.assertEqual((kept.read_text(), json.loads(out.read_text())), ("keep", {"a": 1}))
             self.assertEqual(sorted(p.name for p in Path(d).iterdir()), ["kept", "out.json"])
 
