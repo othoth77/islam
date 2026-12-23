@@ -138,6 +138,18 @@ class SpellingTests(unittest.TestCase):
                 hits = {h["form_original"] for h in self.modern(typed, limit=0)["matched_forms"][typed]}
                 self.assertIn(w, hits)
 
+    def test_small_seen_above_and_below(self):
+        for query, want in (("المسيطرون", ["52:37"]), ("بسطة", ["2:247", "7:69"]), ("ويبسط", ["2:245"]), ("بمسيطر", [])):
+            self.assertEqual(refs(self.modern(query)), want, query)
+        self.assertEqual([r for r, t in self.ayat if re.search("ص[\u064B-\u0652]*\u06E3", t)], ["52:37"])
+        self.assertEqual([r for r, t in self.ayat if re.search("ص[\u064B-\u0652]*\u06DC", t)], ["2:245", "7:69"])
+
+    def test_an_exception_holds_with_a_maddah(self):
+        """رَءَا is written رَءَآ in 11:70, before a hamza."""
+        self.assertIn("11:70", refs(self.modern("رأى")))
+        want = [ref for ref, ws in self.words.items() for w, _ in ws if w == "رَءَآ"]
+        self.assertEqual(want, ["11:70"])
+
     def test_vocative(self):
         joined = re.compile("^ي\u064E\u0640" + DAGGER)
         want = [ref for ref, ws in self.words.items() if any(joined.match(w) or r in ("يا", "يبنوم") for w, r in ws)]
@@ -289,7 +301,7 @@ class SpellingTests(unittest.TestCase):
         c = spelling.collisions(self.con)
         got = {"keys_added": c["keys_added"], "forms_with_added_key": c["forms_with_added_key"],
                "merged": len(c["merged"]), "different_sound": len(c["different_sound"]), "split_forms": c["split_forms"]}
-        self.assertEqual(got, {"keys_added": 3211, "forms_with_added_key": 3517, "merged": 101,
+        self.assertEqual(got, {"keys_added": 3212, "forms_with_added_key": 3519, "merged": 101,
                                "different_sound": 41, "split_forms": 67})
         doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
         for name, n in got.items():

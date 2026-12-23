@@ -75,7 +75,7 @@ can never invent a match.
 | `silent_letter` | a letter marked silent (U+06DF) left out, except the waw of أولئك and أولي, which modern spelling keeps | العلماء ← ٱلْعُلَمَـٰٓؤُا۟ |
 | `silent_final_alef` | silent alef after a final waw left out, only after a u-sound or in ٱلرِّبَوٰا۟ | الربا ← ٱلرِّبَوٰا۟ |
 | `small_letter` | small waw, yeh or noon standing for a letter written in full; not the long vowel of the pronoun ـه | النبيين ← ٱلنَّبِيِّـۧنَ |
-| `small_seen` | sad with a small seen above → seen | بسطة ← بَصْۜطَةً |
+| `small_seen` | sad with a small seen above (2:245, 7:69) or below (52:37) → seen | بسطة ← بَصْۜطَةً |
 | `double_lam` | alef wasla + one doubled lam written with two; not in ٱلَّذِى, ٱلَّذِينَ, ٱلَّتِى | الليل ← ٱلَّيْلِ |
 | `plural_alef` | final waw after hamza gets the alef of the plural | جاءوا ← جَآءُو |
 | `open_teh` | open teh → teh marbuta, for 17 listed nouns | رحمة ← رَحْمَتَ |
@@ -90,7 +90,7 @@ noun from verb. The 17 nouns are those the text writes with an open teh where mo
 in ـٰت are excluded, so جنة does not find جَنَّـٰتٍ.
 
 **Exceptions.** 29 forms in `EXCEPTIONS`, each with its reason: final alef for alef maksura (رَءَا → رأى), the second
-yeh of "gives life" (يُحْىِ → يحيي), ابن → بن, and single words such as لَتَّخَذْتَ → لاتخذت and يَبْنَؤُمَّ → يا ابن أم.
+yeh of "gives life" (يُحْىِ → يحيي), ابن → بن (needed between two names, but applied everywhere: names are not recognised), and single words such as لَتَّخَذْتَ → لاتخذت and يَبْنَؤُمَّ → يا ابن أم.
 
 ## Over-matching, measured
 
@@ -98,8 +98,8 @@ yeh of "gives life" (يُحْىِ → يحيي), ابن → بن, and single wor
 
 | Figure | Value | Meaning |
 |---|---|---|
-| `forms_with_added_key` | 3,517 | word forms a rule applies to (11,183 of 77,433 words) |
-| `keys_added` | 3,211 | loose keys reached by rules |
+| `forms_with_added_key` | 3,519 | word forms a rule applies to (11,185 of 77,433 words) |
+| `keys_added` | 3,212 | loose keys reached by rules |
 | `merged` | 101 | keys that join forms word mode keeps apart |
 | `different_sound` | 41 | of these, keys where an added form is vocalised differently from every written one |
 | `split_forms` | 67 | forms also read as several words |
@@ -128,6 +128,8 @@ The figures count forms of the index. They do not bound what an arbitrary typed 
 
 - Attached particles are not removed: والصلاة and الصلاة are different words here, as in word mode.
 - Two words of the text that modern spelling joins are not joined: فيما does not find فِى followed by مَا.
+- المسيطرون finds 52:37, but بمسيطر does not find بِمُصَيْطِرٍ (88:22): the text has no small seen there, and no
+  rule replaces an unmarked sad.
 - باسم does not find بِسْمِ.
 - The hamza-free spelling keeps the letter the text has under the hamza: العلماء is found, العلما is not.
 - A hamza typed where the text has alef wasla (إبن), and ه for ة (الصلاه), are not repaired.
