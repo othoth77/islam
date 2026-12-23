@@ -40,7 +40,6 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import search as _search  # noqa: E402
-from .normalize import level_of, query_words  # noqa: E402
 
 _COLUMN = {"strict": "form_strict", "loose": "form_loose"}
 
@@ -124,7 +123,7 @@ def affix_search(con: sqlite3.Connection, query: str, limit: int | None = None, 
     query = query.strip()
     if not query:
         raise _search.SearchError("empty query")
-    plan = [(w, level_of(part)) for part in query.split() for w in query_words(part, level_of(part))]
+    plan = _search._plan(query, "word")
     if not plan:
         raise _search.SearchError("query has no searchable letters after normalisation")
     per_word: list[tuple[str, str, dict[str, dict]]] = []

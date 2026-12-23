@@ -38,8 +38,8 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import AYAH_COUNT, DEFAULT_INDEX, INDEX_SCHEMA_VERSION, QURAN_XML_SHA256, ROOT  # noqa: E402
-from .normalize import (NORMALIZATION_VERSION, exact_form, has_hamza, level_of,  # noqa: E402
-                        query_words)  # noqa: E402
+from .normalize import (NORMALIZATION_VERSION, QUERY_SPLIT, exact_form, has_hamza, level_of,  # noqa: E402
+                        normalize, query_words)  # noqa: E402
 
 MODES = ("word", "phrase", "prefix", "exact")
 DERIVED_NOTICE = ("text_original is the verbatim Quran text: Tanzil Quran Text (Uthmani, Version 1.1), Copyright (C) "
@@ -157,17 +157,27 @@ def _q(w: str) -> str:
     return '"' + w.replace('"', '""') + '"'
 
 
+def query_parts(query: str) -> list[str]:
+    """The typed words of a query, in NFD with their marks.
+
+    Whitespace separates words, and so does every character that separates them after normalisation: "a-b" is
+    "a b" (see normalize.QUERY_SPLIT). Vowel and hamza signs do not separate, although they are not word characters.
+    """
+    text = unicodedata.normalize("NFD", query)
+    separators = {ord(c): " " for c in set(text) if QUERY_SPLIT.fullmatch(normalize(c, "loose"))}
+    return text.translate(separators).split()
+
+
 def _plan(query: str, mode: str) -> list[tuple[str, str]]:
     """Query words with their level. Word/prefix: per word. Phrase: one level for the whole phrase
     (strict if any word has a hamza), because an FTS5 phrase is matched in one column."""
-    parts = query.split()  # level per whitespace-separated part (marks would break a \W split)
     if mode == "phrase":
         level = "strict" if has_hamza(query) else "loose"
         return [(w, level) for w in query_words(query, level)]
     if mode not in ("word", "prefix"):
         raise _unknown_mode(mode)
     plan = []
-    for part in parts:
+    for part in query_parts(query):  # so that a hamza in one word does not set the level of its neighbour
         lv = level_of(part)
         plan.extend((w, lv) for w in query_words(part, lv))
     return plan

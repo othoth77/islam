@@ -278,7 +278,7 @@ def key_table(con: sqlite3.Connection) -> KeyTable:
 def _query_plan(query: str, max_key: int) -> list[tuple[str, str, dict[str, tuple[str, ...]]]]:
     """Per query word: the word, its level (as in word mode), and the keys to look up with their query-side rules."""
     plan = []
-    for part in query.split():
+    for part in _search.query_parts(query):
         level = level_of(part)
         words = query_words(part, level)
         madda = query_words(_nfd(part).replace(ALEF + MADDAH, HAMZA + ALEF), level) if level == "strict" else words

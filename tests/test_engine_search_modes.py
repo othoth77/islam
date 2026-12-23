@@ -10,7 +10,7 @@ from unittest import mock
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import build_index, search  # noqa: E402
+from engine import affix, build_index, search, spelling  # noqa: E402
 
 
 class SearchModeTests(unittest.TestCase):
@@ -36,6 +36,30 @@ class SearchModeTests(unittest.TestCase):
                      lambda: search._row(self.con, 1, plan, "ranked", ""), lambda: search._row(self.con, 1, [], "", "")):
             with self.assertRaises(search.SearchError):
                 call()
+
+    def test_a_separator_ends_the_reach_of_a_hamza(self):
+        """«الأرض-ما» is «الأرض ما»: the hamza of one word does not make the other hamza-preserving."""
+        spaced = "الأرض ما"
+        for sep in ("-", "،", "/", "_", " - "):
+            joined = spaced.replace(" ", sep)
+            for run in (lambda q: search.search(self.con, q), lambda q: search.search(self.con, q, "prefix"),
+                        lambda q: affix.affix_search(self.con, q), lambda q: spelling.spelling_search(self.con, q)):
+                a, b = run(joined), run(spaced)
+                self.assertEqual({**a, "query": ""}, {**b, "query": ""}, sep)
+        self.assertEqual([w["level"] for w in search.search(self.con, "الأرض-ما", limit=0)["word_levels"]],
+                         ["hamza-preserving", "hamza-insensitive"])
+
+    def test_marks_do_not_split_a_word(self):
+        for word in ("ٱلْأَرْضِ", "شَيْـًٔا", "الأَرْضِ", "ٱلسَّمَـٰوَٰتِ"):
+            self.assertEqual(len(search.query_parts(word)), 1, word)
+
+    def test_planning_of_the_golden_queries_is_unchanged(self):
+        """Without a separator inside a word, the plan is the one made per whitespace-separated word."""
+        golden = json.loads((REPO / "engine/golden/search-golden.json").read_text(encoding="utf-8"))["queries"]
+        for e in golden:
+            if e["mode"] in ("word", "prefix"):
+                levels = [lv for _, lv in search._plan(e["query"], e["mode"])]
+                self.assertEqual(levels, e["word_levels"], e["query"])
 
 
 if __name__ == "__main__":
