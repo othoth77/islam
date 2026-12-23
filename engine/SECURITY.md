@@ -1,9 +1,10 @@
 # Security
 
-## Scope of v0.1.0
+## Scope
 
-Local command-line tool and Python library. No server, no network access, no credentials, no
-third-party packages.
+A local command-line tool, a Python library and a read-only HTTP API on loopback ([API.md](API.md)). The engine
+makes no outgoing connection, uses no credentials and has no third-party packages. Nothing is deployed. The table covers the
+engine and the maintenance scripts that delete, download or copy; the API's own threat model is in API.md.
 
 | Risk | Control |
 |---|---|
@@ -13,6 +14,10 @@ third-party packages.
 | Query injection | Queries are passed as bound SQL parameters; FTS5 query strings are built from quoted, escaped terms only, so FTS operators in user input are not interpreted (tested) |
 | XML attacks | Input is the pinned file only (sha256 checked before parsing); `xml.etree` does not fetch external entities |
 | Supply chain | Standard library only, enforced by a test |
+| Downloads (`scripts/verify_upstream.py`, not part of the engine) | https only, redirects included; at most 64 MB per file; time limits per read and per attempt; the sha256 decides. Only transient network errors are retried (at most 3 attempts per file, 10 retries per run, each one printed); a wrong hash, HTTP 4xx and a file that is too large fail at once (tested without network) |
+| Files outside the scratch folder (`verify_upstream.py`, `import_openiti.py`) | Upstream file names must be plain names, destinations must be work folders without symbolic links; the importer refuses to delete a folder that holds anything it did not write (tested) |
+| Backups | They hold the texts of the quarantined works, so the backup folder is readable by its owner only (tested); a copy made elsewhere gets the permissions you give it. `restore-test` runs scripts from the bundle: use it on your own backups only |
+| Search text in crash files | The example systemd unit sets `LimitCORE=0`: a core dump could hold what people searched for |
 | Secrets | None used or stored; the repository's existing checks apply |
 
 ## Rules for later phases
@@ -26,7 +31,8 @@ third-party packages.
   `--allow-remote` requires `--allowed-host`, so the Host check is never disabled; value-level closed
   schemas on every route; index file pinned by identity (503 if it changes); exact-mode cost bounds;
   total connection deadline, connection limit, cross-site browser requests refused. Independent review
-  (two rounds) is in `audits/2026-12-20/`; it is not a review for public exposure.
+  (two rounds) is in `audits/2026-12-20/`, a later internal one in `audits/2026-12-23/build/security-review.md`;
+  neither is a review for public exposure.
 - **Dependencies:** each added package is pinned with hashes and recorded in [DATA_SOURCES.md](DATA_SOURCES.md)
   with its licence; no GPL in `engine/`.
 
