@@ -84,7 +84,7 @@ SHAPES = {
 NOTICES = {"notice": DERIVED_NOTICE, "rank_notice": RANK_NOTICE, "spelling_notice": SPELLING_NOTICE}
 CLAIMS_NOTE = "Copied from the response, not verified."
 MODE_NOT_CHECKED = {
-    "ranked": "mode ranked: the order, ranks, scores, matched_words_norm, ignored_words, unmatchable_words "
+    "ranked": "mode ranked: the order, ranks, scores, matched_words_norm, ignored_words, unmatchable_words, "
               "only_stopwords and rank_version (engine.rank.validate_rank checks them)",
     "modern": "mode modern: matched_forms, rules, phrase, exact_word_total_ayat and spelling_version "
               "(engine.spelling.validate_spelling checks them)",
@@ -97,6 +97,7 @@ NOT_CHECKED = (
     "one ayah or a search report: the index's derived words and surah data beyond their digest in engine/index-lock.json; "
     "if that record was changed to match, only --all, which rebuilds the index, shows it",
     "the SQLite full-text (FTS5) tables, which hold no verbatim text (engine.search verify level 'full' checks them)",
+    "extra files under quran/ outside quran/surahs/ (scripts/validate_quran.py checks the folder)",
     "legal questions: attribution and licence are quoted as recorded in the repository",
 )
 
