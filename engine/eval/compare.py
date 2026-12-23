@@ -35,10 +35,9 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
-    __package__ = "engine.eval"
 
-from .. import rank, search as _search  # noqa: E402
-from . import evaluate, lexical  # noqa: E402
+from engine import rank, search as _search  # noqa: E402
+from engine.eval import evaluate, lexical  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 METRICS = ("hit@1", "hit@5", "hit@10", "mrr@10", "ndcg@10")
