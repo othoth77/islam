@@ -80,6 +80,8 @@ MemoryMax=256M
 MemorySwapMax=0
 TasksMax=96
 LimitNOFILE=256
+# No core dumps: the memory of a crashed process can hold what people searched for.
+LimitCORE=0
 CPUQuota=100%
 
 [Install]
