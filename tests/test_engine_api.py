@@ -131,6 +131,11 @@ class ApiServerTests(unittest.TestCase):
         d2, _, _ = self.get_json("/surah/2")
         self.assertEqual(len(d2["ayat"]), 286)
         self.assertTrue(d2["surah"]["bismillah_original"])
+        # a whole surah is a copy of a large part of the text: it carries Tanzil's complete copyright block
+        self.assertEqual(d2["tanzil_notice"], self.get_json("/health")[0]["tanzil_notice"])
+        self.assertIn("https://tanzil.net", d2["tanzil_notice"].replace("http:", "https:"))
+        for altered in ({k: v for k, v in d2.items() if k != "tanzil_notice"}, {**d2, "tanzil_notice": "changed"}):
+            self.assertTrue(assistant.validate_surah(self.con, altered, 2))
         for x in d2["ayat"]:
             self.assertEqual(x["text_sha256"], sha(x["text_original"]))
         self.get_json("/surah/115", 404)

@@ -268,6 +268,8 @@ class VerifiedText:
         self.surahs = {row[0]: dict(zip(SURAH_KEYS, row)) for row in con.execute(
             f"SELECT {', '.join(SURAH_KEYS)} FROM surah")}  # noqa: S608 (fixed names)
         self.bismillah = {n: r["bismillah_original"] for n, r in self.surahs.items()}
+        row = con.execute("SELECT value FROM meta WHERE key = 'tanzil_notice'").fetchone()
+        self.tanzil_notice = row[0] if row else None  # Tanzil's full copyright block, served with whole surahs
         self.names = {n: (r["name_ar"], r["ayah_count"]) for n, r in self.surahs.items()}
 
     def ayah(self, s: int, a: int) -> tuple[str, str] | None:
@@ -539,8 +541,10 @@ def validate_ayah(con, payload: dict, surah: int, ayah: int) -> list[str]:
 def validate_surah(con, payload: dict, number: int) -> list[str]:
     src = _source(con)
     errors = validate_citations(src, payload)
-    if not isinstance(payload, dict) or set(payload) != {"surah", "ayat", "notice", "attribution"}:
+    if not isinstance(payload, dict) or set(payload) != {"surah", "ayat", "tanzil_notice", "notice", "attribution"}:
         return errors + ["surah: keys differ from the closed schema"]
+    if not src.tanzil_notice or payload["tanzil_notice"] != src.tanzil_notice:
+        errors.append("surah: the Tanzil copyright block is missing or was altered")
     if payload["surah"] != src.surahs.get(number):
         errors.append("surah: surah record differs from the index")
     errors += _check_items(src, payload["ayat"], SURAH_AYAH_KEYS, "surah.ayat")

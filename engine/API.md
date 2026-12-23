@@ -26,17 +26,18 @@ routes, validation and citation checks would not change.
 ## Routes
 
 All routes are `GET`. Any other method (including `HEAD` and `OPTIONS`) gets `405` with `Allow: GET` (no body
-for `HEAD`). Unknown query parameters, repeated parameters, a request body, duplicate `Host` or
+for `HEAD`). Unknown query parameters, repeated parameters, a request body (`Content-Length` above 0 or any
+`Transfer-Encoding`), a malformed or blank request line, duplicate `Host` or
 `Content-Length` headers and HTTP/0.9 request lines are refused with `400`. Numbers in paths and parameters
 are ASCII digits only.
 
 | Route | Parameters | Returns |
 |---|---|---|
-| `/` | none | The static page |
+| `/` (also `/index.html`) | none | The static page |
 | `/health` | none | `status`, `engine_version`, `read_only`, `index` (surah/ayah counts, source sha256, schema and normalisation versions, `verified_at_startup`), `tanzil_notice` (the full Tanzil copyright block stored in the index) |
 | `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`; `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
 | `/ayah/{surah}:{ayah}` | none | `{"ayah": {ref, surah, ayah, surah_name_ar, text_original, text_sha256}}`; `404` if the ayah does not exist |
-| `/surah/{n}` | none | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...]}` |
+| `/surah/{n}` | none | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...], "tanzil_notice"}`: the whole surah carries the full Tanzil copyright block |
 | `/assistant` | `q` (required, at most 200 characters), `limit` 1–50 (default 10) | Cite-only answer, see below |
 
 Every JSON response (errors included) is UTF-8 with `ensure_ascii=False` and carries:
@@ -44,9 +45,10 @@ Every JSON response (errors included) is UTF-8 with `ensure_ascii=False` and car
 - `notice`: `engine.search.DERIVED_NOTICE` (what is Quran text, what is derived);
 - `attribution`: the Tanzil attribution (Tanzil Quran Text, Uthmani, Version 1.1, Copyright (C) 2007-2026
   Tanzil Project, CC BY 3.0, verbatim copies only, https://tanzil.net). The complete Tanzil copyright block
-  is served once, in `/health` as `tanzil_notice`, rather than repeated in every response.
+  is served as `tanzil_notice` by `/surah/{n}` and `/health`; the other responses carry the attribution only.
 
-Errors: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Codes include `bad_query`,
+Errors: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Codes: `bad_query`, `bad_request`
+(malformed HTTP: 400, 414, 431 or 505), `bad_target`, `bad_encoding`, `cross_site` (403),
 `bad_parameter`, `unknown_parameter`, `duplicate_parameter`, `too_long`, `bad_character`, `empty`,
 `bad_reference`, `not_found`, `method_not_allowed`, `bad_host`, `target_too_long`, `body_not_allowed`,
 `duplicate_header`, `query_too_short`, `query_too_common`, `citation_validation_failed`, `index_changed` (503),
@@ -77,7 +79,10 @@ no tafsir, no translation, no paraphrase, no summary, and it attributes no meani
 language model and no network.
 
 1. **Explicit references** are read from the question: `2:255`, `٢:٢٥٥`, `البقرة 255`, `سورة البقرة آية 255`,
-   `آل عمران 18` (surah names as stored in the index, compared after normalisation). At most 10.
+   `آل عمران 18` (surah names as stored in the index, compared after normalisation). At most 10. A number that is
+   not a valid ayah (`2:0`, `2:999`) is reported in `references_not_found`. **Ranges are not expanded**: `2:255-257`
+   gives 2:255 only, and `257` is listed in `ignored_words`. A surah name takes the number after it even across
+   punctuation, but not across a numeric reference («البقرة 2:255 3» is 2:255 only).
 2. **Arabic words** of the question are normalised (rules of [`normalize.py`](normalize.py)); a short, fixed list
    of question and function words (ما، من، في، معنى، تفسير، سورة، آية ...) is dropped and reported back in
    `derived.ignored_words`, as are Latin words. At most 8 words are used.
@@ -171,6 +176,23 @@ request.
 | `/assistant?q=يعقلون&limit=50` | 6.2 / 7.5 ms |
 | `/surah/2` (286 ayat) | 7.3 / 9.3 ms |
 | `/` | 0.8 / 1.2 ms |
+
+## Running and stopping
+
+- The `serving read-only on http://...` line on stderr appears after the full verification; the port is open just
+  before it. Exit codes: 0 stopped by a signal, 2 start-up refused (bind, port, index), 130 interrupted by Ctrl-C while verifying.
+- `SIGTERM` and `SIGINT`: accepting stops within 0.5 s, accepted requests are finished (at most 10 s, the connection
+  deadline), exit code 0. A second signal ends the process at once. A connection still in the listen queue is reset.
+- `/health` gives 200 only when the index file is still the verified one; `503 index_changed` needs a restart, `503
+  busy` means that 32 connections are open. `/` does not check the index. Anything that changes the index file's
+  inode or change time triggers `index_changed`: rebuilding it, `chmod`, `chown`, and also a **hard link** to it
+  (so no hard-link backups of the served file). Reading or copying it does not.
+- Log (stderr): one line per request with the client address, method, path and status. The query string is never
+  logged (`?[query not logged]`) and control characters are escaped. `--quiet` turns these lines off. Server
+  failures are always logged, by kind only: `ERROR: internal error: <exception type>`, `ERROR: citation validation
+  failed: response withheld`, `ERROR: connection handler: <exception type>`.
+- The page uses fonts installed on the reader's device; without one that has the Quranic letters and signs, the
+  browser draws boxes. The text sent is complete either way.
 
 ## Security
 

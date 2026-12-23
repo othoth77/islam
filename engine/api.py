@@ -174,7 +174,7 @@ class App:
         con = open_index(self.index, verify="full")
         try:
             self.verified = assistant.VerifiedText(con)
-            self.tanzil_notice = dict(con.execute("SELECT key, value FROM meta")).get("tanzil_notice")
+            self.tanzil_notice = self.verified.tanzil_notice
         finally:
             con.close()
         if self._identity() != before:
@@ -388,7 +388,7 @@ class App:
             ayat = [{"ref": f"{n}:{a}", "surah": n, "ayah": a, "text_original": t, "text_sha256": h}
                     for a, t, h in con.execute("SELECT ayah, text_original, text_sha256 FROM ayah WHERE surah = ? "
                                                "ORDER BY ayah", (n,))]
-            return {"surah": surah, "ayat": ayat}
+            return {"surah": surah, "ayat": ayat, "tanzil_notice": self.tanzil_notice}
         return self._with_index(run)
 
     def _assistant(self, params: dict):
