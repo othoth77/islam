@@ -31,7 +31,7 @@ engine and the maintenance scripts that delete, download or copy; the API's own 
   `--allow-remote` requires `--allowed-host`, so the Host check is never disabled; value-level closed
   schemas on every route; index file pinned by identity (503 if it changes); exact-mode cost bounds;
   total connection deadline, connection limit, cross-site browser requests refused. Independent review
-  (two rounds) is in `audits/2026-12-20/`, a later internal one in `audits/2026-12-23/build/security-review.md`;
+  (two rounds) is in `audits/2026-12-20/`, a later internal one in `audits/2026-12-23/build-round/security-review.md`;
   neither is a review for public exposure.
 - **Dependencies:** each added package is pinned with hashes and recorded in [DATA_SOURCES.md](DATA_SOURCES.md)
   with its licence; no GPL in `engine/`.
