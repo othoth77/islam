@@ -19,9 +19,12 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import threading
+import time
 import unicodedata
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -29,6 +32,14 @@ sys.path.insert(0, str(REPO))
 from engine import QURAN_XML, assistant, build_index, search, spelling  # noqa: E402
 
 GOLDEN = REPO / "engine/golden/search-golden.json"
+MODERN = REPO / "engine/golden/modern-spelling.json"
+# Entries of the modern reference set where this mode returns more than the target: id -> ayat it returns only
+# because of (word mode, which returns them too; the vocative written joined; the interrogative of 10:51 and 10:91).
+EXTRA = {
+    "M04": (0, 1, 0), "M30": (1, 0, 0), "M33": (0, 4, 0), "M35": (0, 1, 0), "M39": (0, 0, 2), "M61": (2, 1, 0),
+    "M62": (0, 1, 0), "M63": (16, 0, 0), "M65": (43, 0, 0), "M67": (6, 0, 0), "M69": (1, 0, 0), "M71": (2, 0, 0),
+    "M73": (3, 0, 0), "M75": (2, 0, 0), "M76": (21, 0, 0), "M77": (591, 0, 0),
+}
 DAGGER = "\u0670"
 SIGNS = re.compile("[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u0621]")   # everything that is not a rasm letter
 
@@ -127,6 +138,34 @@ class SpellingTests(unittest.TestCase):
                 self.assertTrue(want)
                 self.assertEqual(refs(self.modern(query)), want)
 
+    def test_modern_reference_set(self):
+        """All 99 entries: no expected ayah is missing, and every extra ayah is counted and explained above.
+
+        The set was made without reading engine/spelling.py; its expected values come from the XML."""
+        entries = json.loads(MODERN.read_text(encoding="utf-8"))["queries"]
+        self.assertEqual(len(entries), 99)
+        found = {}
+        for e in entries:
+            with self.subTest(id=e["id"], query=e["query"]):
+                got = {r["ref"]: r for r in self.modern(e["query"], phrase=e["mode"] == "phrase")["results"]}
+                self.assertEqual(sorted(set(e["expected_refs"]) - set(got)), [])
+                extra = set(got) - set(e["expected_refs"])
+                if not extra:
+                    continue
+                word = extra & set(refs(search.search(self.con, e["query"], e["mode"])))
+                vocative = {r for r in extra - word
+                            if all("vocative_split" in m["rules"] for m in got[r]["matches"])}
+                rest = extra - word - vocative
+                self.assertLessEqual(rest, {"10:51", "10:91"})
+                found[e["id"]] = (len(word), len(vocative), len(rest))
+        self.assertEqual(found, EXTRA)
+
+    def test_omitted_endings_are_a_documented_limit(self):
+        doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
+        for query in ("المنادي", "أكرمني", "سندعو", "بمسيطر"):
+            self.assertEqual(self.modern(query)["total_ayat"], 0, query)
+            self.assertIn(query, doc)
+
     def test_dagger_alef_typed_as_alef(self):
         """Every 25th form with a dagger alef on a consonant: typed with a full alef, it is found."""
         forms = {w for ws in self.words.values() for w, _ in ws if DAGGER in w and not re.search("[وى]" + DAGGER, w)}
@@ -137,6 +176,18 @@ class SpellingTests(unittest.TestCase):
             with self.subTest(form=w, typed=typed):
                 hits = {h["form_original"] for h in self.modern(typed, limit=0)["matched_forms"][typed]}
                 self.assertIn(w, hits)
+
+    def test_small_seen_above_and_below(self):
+        for query, want in (("المسيطرون", ["52:37"]), ("بسطة", ["2:247", "7:69"]), ("ويبسط", ["2:245"]), ("بمسيطر", [])):
+            self.assertEqual(refs(self.modern(query)), want, query)
+        self.assertEqual([r for r, t in self.ayat if re.search("ص[\u064B-\u0652]*\u06E3", t)], ["52:37"])
+        self.assertEqual([r for r, t in self.ayat if re.search("ص[\u064B-\u0652]*\u06DC", t)], ["2:245", "7:69"])
+
+    def test_an_exception_holds_with_a_maddah(self):
+        """رَءَا is written رَءَآ in 11:70, before a hamza."""
+        self.assertIn("11:70", refs(self.modern("رأى")))
+        want = [ref for ref, ws in self.words.items() for w, _ in ws if w == "رَءَآ"]
+        self.assertEqual(want, ["11:70"])
 
     def test_vocative(self):
         joined = re.compile("^ي\u064E\u0640" + DAGGER)
@@ -226,6 +277,14 @@ class SpellingTests(unittest.TestCase):
         for bad in (None, [], "x", {}):
             self.assertTrue(spelling.validate_spelling(src, bad, "ما", False, 3, 0))
 
+    def test_a_lone_surrogate_in_the_text_is_a_problem_not_a_crash(self):
+        src = assistant.VerifiedText(self.con)
+        bad = self.modern("ما", limit=1)
+        bad["results"][0]["text_original"] += "\ud800"
+        for errors in (assistant.validate_citations(src, bad), spelling.validate_spelling(src, bad, "ما", False, 1, 0)):
+            self.assertTrue(any("text_original differs" in e for e in errors))
+            self.assertTrue(any("text_sha256 does not match" in e for e in errors))
+
     def test_limit_offset_and_determinism(self):
         for phrase, query in ((False, "السماوات"), (True, "يا أيها الذين آمنوا")):
             whole = self.modern(query, phrase=phrase)
@@ -240,14 +299,60 @@ class SpellingTests(unittest.TestCase):
         with contextlib.closing(search.open_index(self.index, verify="none")) as other:
             self.assertIs(spelling.key_table(other), table)
 
+    def test_concurrent_first_queries_build_the_table_once(self):
+        built, answers, start = [], [], threading.Barrier(4)
+
+        class Slow(spelling.KeyTable):
+            def __init__(self, forms):
+                built.append(1)
+                time.sleep(0.3)      # every other thread asks for the table meanwhile
+                super().__init__(forms)
+
+        def ask():
+            with contextlib.closing(search.open_index(self.index, verify="none")) as con:
+                start.wait(30)
+                answers.append(spelling.spelling_search(con, "الصلاة", limit=0)["total_ayat"])
+        spelling._cache.clear()
+        with mock.patch.object(spelling, "KeyTable", Slow):
+            threads = [threading.Thread(target=ask) for _ in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(60)
+        self.assertEqual((len(built), answers), (1, [55] * 4))
+        spelling._cache.clear()
+
+    def test_alef_madda_is_a_reading_not_a_guess(self):
+        """آ in a word with another hamza is hamza + alef: named query_madda, and used even when the word as typed
+        matches something, where the guess query_hamza_omitted is not tried."""
+        rules = {x for r in self.modern("آباؤنا")["results"] for x in r["rules"]}
+        self.assertIn("query_madda", rules)
+        self.assertNotIn("query_hamza_omitted", rules)
+        self.assertEqual([k for k, r in spelling._query_plan("آباؤنا", 20)[0][2].items() if r == ("query_madda",)],
+                         ["ءاباءنا"])
+
     def test_bad_input(self):
         for bad in ("", "  ", "\u064E", "!!", "\ud800", " ".join(["ما"] * (spelling.MAX_WORDS + 1)),
                     "-".join(["ما"] * (spelling.MAX_WORDS + 1))):
             with self.subTest(query=ascii(bad[:10])), self.assertRaises(search.SearchError):
                 self.modern(bad)
-        for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -1}):
-            with self.assertRaises(search.SearchError):
+        for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -1}, {"limit": 1.0}, {"offset": 0.0},
+                   {"limit": True}, {"offset": None}, {"phrase": 1}):
+            with self.subTest(**kw), self.assertRaises(search.SearchError):
                 self.modern("ما", **kw)
+
+    def test_validator_refuses_every_request_the_search_refuses(self):
+        src = assistant.VerifiedText(self.con)
+        good = self.modern("ما", limit=1)
+        for query in ("", " ", "\u064E", "ما\ud800", " ".join(["ما"] * 300), None):
+            with self.subTest(query=ascii(query)[:20]):
+                with self.assertRaises(search.SearchError):
+                    self.modern(query, limit=1)
+                errors = spelling.validate_spelling(src, {**good, "query": query}, query, False, 1, 0)
+                self.assertTrue(any("not a valid request" in e for e in errors), errors)
+        for limit, offset in ((1.0, 0), (1, 0.0), (-1, 0), (1, None)):
+            errors = spelling.validate_spelling(src, good, "ما", False, limit, offset)
+            self.assertTrue(any("not a valid request" in e for e in errors), errors)
 
     def test_hostile_input_never_widens(self):
         for query in ("الصلاة\u19B0", "الصلاة OR", '"الصلاة" NEAR/2 xyz', "الصلاة*x", "' OR 1=1 --", "ا" * 50000 + "ء",
@@ -289,7 +394,7 @@ class SpellingTests(unittest.TestCase):
         c = spelling.collisions(self.con)
         got = {"keys_added": c["keys_added"], "forms_with_added_key": c["forms_with_added_key"],
                "merged": len(c["merged"]), "different_sound": len(c["different_sound"]), "split_forms": c["split_forms"]}
-        self.assertEqual(got, {"keys_added": 3211, "forms_with_added_key": 3517, "merged": 101,
+        self.assertEqual(got, {"keys_added": 3212, "forms_with_added_key": 3519, "merged": 101,
                                "different_sound": 41, "split_forms": 67})
         doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
         for name, n in got.items():

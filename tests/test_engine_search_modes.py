@@ -63,7 +63,7 @@ class SearchModeTests(unittest.TestCase):
 
     def test_every_mode_refuses_the_same_limits_and_offsets(self):
         for run in (search.search, affix.affix_search, spelling.spelling_search):
-            for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -3}):
+            for kw in ({"limit": -1}, {"limit": search.LIMIT_MAX + 1}, {"offset": -3}, {"limit": 2.0}, {"offset": 0.0}):
                 with self.subTest(run=run.__name__, **kw), self.assertRaises(search.SearchError):
                     run(self.con, "رحمة", **kw)
             self.assertEqual(run(self.con, "رحمة", limit=0)["results"], [])

@@ -60,7 +60,7 @@ RULES = {
     "silent_letter": "a letter marked silent (U+06DF) is left out",
     "silent_final_alef": "the silent alef after a final waw is left out",
     "small_letter": "a small waw, yeh or noon that stands for a letter is written in full",
-    "small_seen": "a sad with a small seen above (U+06DC) is written as seen",
+    "small_seen": "a sad with a small seen above (U+06DC) or below (U+06E3) is written as seen",
     "double_lam": "alef wasla + one doubled lam is written with two lams (not in the relative pronouns that keep one)",
     "plural_alef": "a final waw after hamza gets the silent alef of the plural",
     "open_teh": "an open teh ending one of the listed nouns is written as teh marbuta",
@@ -79,7 +79,8 @@ ALEF, WAW, YEH, MAKSURA, TATWEEL, HAMZA = "\u0627", "\u0648", "\u064A", "\u0649"
 WASLA, LAM, TEH, MARBUTA, HEH, SAD, SEEN, NOON = (
     "\u0671", "\u0644", "\u062A", "\u0629", "\u0647", "\u0635", "\u0633", "\u0646")
 FATHA, DAMMA, KASRA, SHADDA, SUKUN, MADDAH, HAMZA_ABOVE = "\u064E", "\u064F", "\u0650", "\u0651", "\u0652", "\u0653", "\u0654"
-DAGGER, SMALL_SEEN, SILENT = "\u0670", "\u06DC", "\u06DF"
+DAGGER, SILENT = "\u0670", "\u06DF"
+SMALL_SEEN = frozenset("\u06DC\u06E3")     # above (2:245, 7:69) and below (52:37)
 SMALL_WAW, SMALL_YEH, SMALL_HIGH_YEH, SMALL_NOON = "\u06E5", "\u06E6", "\u06E7", "\u06E8"
 _VOWELLED = frozenset("\u064B\u064C\u064D\u064E\u064F\u0650\u0652")
 
@@ -92,7 +93,7 @@ OPEN_TEH = frozenset(("رحمت", "نعمت", "سنت", "لعنت", "كلمت", 
 # Exceptions: (verbatim form, modern spelling as separate words, reason). Every form is a word of the text.
 _FINAL_YEH = "modern spelling ends in alef maksura, this rasm in alef"
 _YUHYI = "modern spelling writes both yehs; here the second is neither written nor marked"
-_IBN = "between two names modern spelling drops the alef"
+_IBN = "modern spelling drops the alef between two names; applied to every place, since names are not recognised"
 EXCEPTIONS = (
     ("رَءَا", "رأى", _FINAL_YEH), ("رَّءَا", "رأى", _FINAL_YEH), ("وَرَءَا", "ورأى", _FINAL_YEH),
     ("وَنَـَٔا", "ونأى", _FINAL_YEH), ("تَرَٰٓءَا", "تراءى", _FINAL_YEH), ("لَدَا", "لدى", _FINAL_YEH),
@@ -117,7 +118,13 @@ def _nfd(text: str) -> str:
     return unicodedata.normalize("NFD", text)
 
 
-_EXCEPTIONS = {_nfd(f): tuple(m.split()) for f, m, _ in EXCEPTIONS}
+def _exception(form: str) -> tuple[str, ...]:
+    """The modern words listed for a form. The maddah sign only lengthens before a hamza in the next word, so
+    رَءَآ (11:70) is the listed رَءَا."""
+    return _EXCEPTIONS.get(_nfd(form).replace(MADDAH, ""), ())
+
+
+_EXCEPTIONS = {_nfd(f).replace(MADDAH, ""): tuple(m.split()) for f, m, _ in EXCEPTIONS}
 _WASL_ALEF = re.compile(f"^[\u0648\u0641]{FATHA}{SEEN}{SUKUN}{TATWEEL}{FATHA}{HAMZA_ABOVE}{LAM}")
 
 Units = list[tuple[str, str]]
@@ -164,7 +171,7 @@ def _options(units: Units, i: int) -> list[tuple[str, str | None]]:
         out.append(((WAW if base == SMALL_WAW else YEH) + marks, "small_letter"))
     elif SMALL_HIGH_YEH in marks or SMALL_NOON in marks:
         out.append((base + marks + (YEH if SMALL_HIGH_YEH in marks else NOON), "small_letter"))
-    if base == SAD and SMALL_SEEN in marks:
+    if base == SAD and SMALL_SEEN & set(marks):
         out.append((SEEN + marks, "small_seen"))
     if base == LAM and SHADDA in marks and i and units[i - 1][0] == WASLA and not last and \
             not (units[i + 1][0] in ("\u0630", TEH) and KASRA in units[i + 1][1]):
@@ -191,7 +198,7 @@ def _part_keys(units: Units, extra: tuple[str, ...] = ()) -> Keys:
     """Every key of one word: each rule may be applied or not, at each place it fits."""
     options = [_options(units, i) for i in range(len(units))]
     form = "".join(b + m for b, m in units)
-    asks, modern = _WASL_ALEF.match(form), _EXCEPTIONS.get(form, ())
+    asks, modern = _WASL_ALEF.match(form), _exception(form)
     if not extra and not asks and len(modern) != 1 and all(len(o) == 1 for o in options):
         return {}      # no rule applies: only the form word mode finds
     spellings: dict[str, frozenset[str]] = {"": frozenset(extra)}
@@ -224,7 +231,7 @@ def segmentations(form: str) -> list[list[Keys]]:
         head: Keys = {}
         _add(head, (WAW if lead else "") + YEH + ALEF, ("vocative_split",))
         out.append([head, _part_keys(units[lead + 2:], ("vocative_split",))])
-    modern = _EXCEPTIONS.get(_nfd(form), ())
+    modern = _exception(form)
     if len(modern) > 1:
         parts: list[Keys] = []
         for word in modern:
@@ -467,6 +474,23 @@ def _find(store: _IndexWords | _TextWords, query: str, phrase: bool, limit: int 
             "notice": _search.DERIVED_NOTICE}, page
 
 
+def _check_request(query: str, phrase: bool, limit: int | None, offset: int) -> None:
+    """Raise SearchError for a request this mode does not answer. Used by the search and by its validator."""
+    _search.check_page(limit, offset)
+    if not isinstance(query, str) or not isinstance(phrase, bool):
+        raise _search.SearchError("query must be a string and phrase true or false")
+    try:
+        query.encode("utf-8")
+    except UnicodeEncodeError as e:
+        raise _search.SearchError("query is not valid Unicode text") from e
+    if len(query.split()) > MAX_WORDS or len(query_words(query, "loose")) > MAX_WORDS:
+        raise _search.SearchError(f"query has more than {MAX_WORDS} words")
+    if not query.strip():
+        raise _search.SearchError("empty query")
+    if not _search._plan(query, "phrase" if phrase else "word"):
+        raise _search.SearchError("query has no searchable letters after normalisation")
+
+
 def spelling_search(con: sqlite3.Connection, query: str, limit: int | None = None, offset: int = 0,
                     phrase: bool = False) -> dict:
     """Search with modern spelling. All words must occur in the ayah; with ``phrase`` they must be consecutive.
@@ -474,10 +498,8 @@ def spelling_search(con: sqlite3.Connection, query: str, limit: int | None = Non
     The hamza level is chosen per query word as in word mode, also inside a phrase. Raises SearchError for the
     same bad input as ``search.search``, and for more than MAX_WORDS words.
     """
-    if len(query.split()) > MAX_WORDS or len(query_words(query, "loose")) > MAX_WORDS:
-        raise _search.SearchError(f"query has more than {MAX_WORDS} words")
-    _search.check_page(limit, offset)
-    exact = _search.search(con, query, "phrase" if phrase else "word", limit=0)  # refuses other bad input
+    _check_request(query, phrase, limit, offset)
+    exact = _search.search(con, query, "phrase" if phrase else "word", limit=0)
     res, page = _find(_IndexWords(con, key_table(con)), query, phrase, limit, offset)
     res["exact_word_total_ayat"] = exact["total_ayat"]
     res["results"] = [{**_search._row(con, i, [], "word", ""), "matches": matches, "derived": True,
@@ -541,9 +563,7 @@ def validate_spelling(src, payload: dict, query: str, phrase: bool, limit: int |
     if not isinstance(results, list) or any(not isinstance(r, dict) or set(r) != RESULT_KEYS for r in results):
         return errors + ["spelling.results: fields outside the closed schema"]
     try:
-        _search.check_page(limit, offset)
-        if not _search._plan(query, "phrase" if phrase else "word"):
-            raise _search.SearchError("query has no searchable letters after normalisation")
+        _check_request(query, phrase, limit, offset)
     except _search.SearchError as e:
         return errors + [f"spelling: not a valid request: {e}"]
     words = _words_of(src)
