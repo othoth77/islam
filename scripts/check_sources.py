@@ -69,7 +69,9 @@ DIMENSIONS = {
 LEGAL_REVIEW = {"not-done", "done"}
 TOP_LEVEL = {".git", ".github", "CHANGELOG.md", "CONTENT_STATUS.md", "CONTRIBUTING.md", "LICENSES.md",
              "QUALITY_POLICY.md", "README.md", "RESEARCH_BACKLOG.md", "ROADMAP.md", "SOURCES.md",
-             "audits", "scripts", "sources", "tests", ".gitignore", *CONTENT_DIRS}
+             "audits", "scripts", "sources", "tests", ".gitignore", "engine", *CONTENT_DIRS}
+# Git-ignored local outputs (derived search index, bytecode). Never committed; skipped by the size check.
+IGNORED_LOCAL = {"build", "__pycache__"}
 README_MAX = 8 * 1024
 # Folders inside the content directories that are sections, not works. Any other folder must be
 # (or contain) a published work, so text cannot be parked in an unregistered folder.
@@ -115,6 +117,27 @@ CLAIM_RE = re.compile(
 FM_FIELDS = {"licence_status": "licence", "provenance": "provenance", "integrity": "integrity",
              "human_comparison": "human_comparison", "scholarly_review": "scholarly_review"}
 SHA40 = re.compile(r"[0-9a-f]{40}")
+
+
+def git_tracked_ignored_local(require: bool | None = None) -> list[str]:
+    """Tracked files under build/ or any __pycache__/.
+
+    If ROOT is a git checkout (``.git`` present) or ``require`` is true, a git failure raises RuntimeError
+    (reported as an error), so the check never passes silently. Without git metadata (e.g. a source
+    tarball) there is nothing tracked and the check is skipped.
+    """
+    if require is None:
+        require = (ROOT / ".git").exists()
+    if not require:
+        return []
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--", *sorted(IGNORED_LOCAL),
+                              ":(glob)**/__pycache__/**"], capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise RuntimeError(f"git ls-files failed: {e}") from e
+    if out.returncode != 0:
+        raise RuntimeError(f"git ls-files failed: {out.stderr.decode('utf-8', 'replace').strip()}")
+    return [p for p in out.stdout.decode("utf-8", "replace").split("\0") if p]
 
 
 def sha(p: Path) -> str:
@@ -579,12 +602,14 @@ def main() -> int:
             if not ok:
                 errors.append(f"unregistered folder: {sub.relative_to(ROOT)} (not a work folder or its parent)")
     for top in ROOT.iterdir():
-        if top.name not in TOP_LEVEL:
+        if top.name not in TOP_LEVEL and top.name not in IGNORED_LOCAL:
             errors.append(f"unexpected top-level entry: {top.name}")
     for f in ROOT.rglob("*"):
         if not f.is_file() or ".git" in f.relative_to(ROOT).parts:
             continue
         rel = f.relative_to(ROOT)
+        if rel.parts[0] in IGNORED_LOCAL or "__pycache__" in rel.parts:
+            continue  # local, git-ignored outputs; that they are not tracked is checked below
         size = f.stat().st_size
         problem = size_problem(rel.as_posix(), size)
         if problem:
@@ -594,6 +619,13 @@ def main() -> int:
                 errors.extend(content_problems(rel.as_posix(), f.read_bytes()))
             except OSError as exc:
                 errors.append(f"{rel}: cannot be read ({type(exc).__name__})")
+    try:
+        tracked = git_tracked_ignored_local()
+    except RuntimeError as e:
+        errors.append(f"cannot check for tracked files in build/ and __pycache__/: {e}")
+        tracked = []
+    for rel in tracked:
+        errors.append(f"{rel}: tracked by git inside a local-output folder (build/ or __pycache__/ must not be committed)")
     for e in entries:
         texts = [json.dumps(e.get("licence_evidence", {}), ensure_ascii=False), e.get("notes", "")]
         if any(CLAIM_RE.search(t or "") for t in texts) and e.get("licence_evidence", {}).get("legal_review") != "done":

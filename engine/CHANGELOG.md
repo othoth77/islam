@@ -1,0 +1,24 @@
+# Engine changelog
+
+## 0.1.0 — 2026-12-20 (P1, core)
+
+- Derived SQLite FTS5 index built from Tanzil Uthmani v1.1 (sha256 pinned), verbatim ayah text with
+  per-ayah sha256, tokens with spans into the verbatim text, normalised search column.
+- Normalisation rules v4: NFD first; two levels, hamza-preserving (for query words with a hamza) and
+  hamza-insensitive; search modes word, phrase, prefix, exact (composition and mark order ignored,
+  whole letters only).
+- Index verified on open (every ayah's sha256 and the pinned digest of all references and texts);
+  `verify="full"` also checks the derived tables and the FTS5 index.
+- Independent review round 1 (A7) addressed: symlink-safe atomic writes of index and manifest, hamza
+  merging («ماء»/«ما»), tamper detection, percent-encoded read-only URI, check_sources reports tracked
+  files in `build/`/`__pycache__/`, full Tanzil notice, stronger tests.
+- Independent review round 2 addressed: NFC/NFD queries, references in the pinned digest, FTS integrity
+  in full verification, whole-letter exact matching, symlink check before resolving, error not masked
+  by temp cleanup, check_sources fails closed inside a checkout, hamza level per word, file modes.
+- Seat rule fixed for marks that NFD orders between a seat letter and its hamza sign (small low meem in
+  52:21 «ٱمْرِئٍۭ»; found by the P2/P3 independent statistics test); strict forms checked against an
+  independent derivation. Normalisation version raised to 4, so an index built with the earlier v3
+  rules is refused on open.
+- Reproducible build with `content_sha256` and `index-lock.json`; `--check` mode used by CI.
+- Tests: source integrity, counts, round trip, reference counts (22, 24), reproducibility, licence rules.
+- MIT licence for `engine/`.
