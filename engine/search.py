@@ -148,6 +148,11 @@ TOKEN_COLUMN = {"strict": "form_strict", "loose": "form_loose"}
 LEVEL_NAME = {"strict": "hamza-preserving", "loose": "hamza-insensitive"}
 
 
+def _unknown_mode(mode: str) -> SearchError:
+    """For every branch on the mode: a mode nobody implemented must fail, not run as word search."""
+    return SearchError(f"mode {mode!r} is not implemented here")
+
+
 def _q(w: str) -> str:
     return '"' + w.replace('"', '""') + '"'
 
@@ -159,6 +164,8 @@ def _plan(query: str, mode: str) -> list[tuple[str, str]]:
     if mode == "phrase":
         level = "strict" if has_hamza(query) else "loose"
         return [(w, level) for w in query_words(query, level)]
+    if mode not in ("word", "prefix"):
+        raise _unknown_mode(mode)
     plan = []
     for part in parts:
         lv = level_of(part)
@@ -169,6 +176,8 @@ def _plan(query: str, mode: str) -> list[tuple[str, str]]:
 def _fts_query(plan: list[tuple[str, str]], mode: str) -> str:
     if mode == "phrase":
         return f"{COLUMN[plan[0][1]]} : (" + _q(" ".join(w for w, _ in plan)) + ")"
+    if mode not in ("word", "prefix"):
+        raise _unknown_mode(mode)
     star = "*" if mode == "prefix" else ""
     return " AND ".join(f"{COLUMN[lv]} : ({_q(w)}{star})" for w, lv in dict.fromkeys(plan))  # each word once
 
@@ -190,6 +199,8 @@ def _exact_matches(text: str, needle: str) -> list[dict]:
 
 
 def _row(con: sqlite3.Connection, ayah_id: int, plan: list[tuple[str, str]], mode: str, needle: str) -> dict:
+    if mode not in ("word", "phrase", "prefix", "exact"):
+        raise _unknown_mode(mode)
     s, a, text, digest = con.execute(
         "SELECT surah, ayah, text_original, text_sha256 FROM ayah WHERE id = ?", (ayah_id,)).fetchone()
     matches = []
