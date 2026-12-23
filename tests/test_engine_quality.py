@@ -40,7 +40,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import QURAN_XML, affix, build_index, search  # noqa: E402
+from engine import QURAN_XML, QURAN_XML_SHA256, affix, build_index, search  # noqa: E402
 from engine.normalize import NORMALIZATION_VERSION, query_words  # noqa: E402
 
 GOLDEN = REPO / "engine/golden/search-golden.json"
@@ -165,6 +165,82 @@ def independent_norm(word: str, level: str) -> str:
             out.append(ch)
     kept = "".join(c for c in out if unicodedata.category(c) == "Lo")
     return kept.replace("\u0671", "\u0627").replace("\u0649", "\u064a")
+
+
+# --- modern spelling (engine/golden/modern-spelling.json) -------------------------------------------
+# An independent reader of the Uthmani words: a modern-spelled query becomes a regular expression over the
+# VERBATIM word, using its vowels and signs. No engine module is used. Rules: engine/QUALITY.md.
+MODERN = REPO / "engine/golden/modern-spelling.json"
+MODERN_FLAGS = ("omitted-alef", "final-alef-for-ya", "open-teh")
+_DAGGER, _SILENT = "\u0670", "\u06DF"
+# May stand between two letters unread. Not listed, so never skipped: dagger alef, hamza signs, and the small
+# yeh U+06E7 and small noon U+06E8, which stand for letters that modern spelling writes.
+_SKIP = "".join(c for c in IGNORABLE if c not in "\u0670\u0654\u0655\u06E7\u06E8")
+_ALEF_Y = "(?<=[\u064B\u064E])\u0649(?![\u064C-\u0652])"  # ى read as a long a: after a fatha, itself bare
+_HAMZA = "(?:[\u0621\u0623\u0625\u0624\u0626]|[\u0627\u0648\u064A\u0649]?" + _VOWELS + "[\u0654\u0655])"
+
+
+def modern_word_regex(word: str, flags=()) -> re.Pattern:
+    """Regular expression for the Uthmani writings of one word in modern (imla'i) spelling."""
+    if not re.fullmatch("[\u0621-\u063A\u0641-\u064A]+", word):
+        raise ValueError(f"not a bare modern word: {word!r}")
+    skip = re.escape(_SKIP) + (_DAGGER if "omitted-alef" in flags else "")
+    gap = "(?:[" + skip + "]|[\u0627\u0648\u064A\u0649]" + _SILENT + ")*"
+    atoms, i = [], 0
+    while i < len(word):
+        ch, last = word[i], i == len(word) - 1
+        if word[i:i + 2] == "لل":  # written with one lam and a shadda in ٱلَّيْلِ
+            atoms.append("(?:ل" + gap + "ل|ل(?=[" + re.escape(_SKIP) + "]*\u0651))")
+            i += 2
+            continue
+        if ch == "ا":
+            atom = "(?:[اٱ]|\u0670|و\u0653?\u0670" + ("" if last else "|ى\u0653?\u0670") + ")"
+        elif ch == "آ":
+            atom = _HAMZA + gap + "[ا\u0670]"
+        elif ch in "ءأإؤئ":
+            atom = _HAMZA
+        elif ch == "ى":
+            atom = "(?:" + _ALEF_Y + "\u0653?\u0670?" + ("|ا" if "final-alef-for-ya" in flags else "") + ")"
+        elif ch == "ي":
+            atom = "(?:[ي\u06E6\u06E7]|(?!" + _ALEF_Y + ")ى(?!\u0653?\u0670))"
+        elif ch == "و":
+            atom = "(?:و(?!\u0653?\u0670)|\u06E5)"
+        elif ch == "ن":
+            atom = "[ن\u06E8]"
+        elif ch == "ة":
+            atom = "[ةت]" if "open-teh" in flags else "ة"
+        else:
+            atom = ch
+        atoms.append(atom)
+        i += 1
+    return re.compile(gap + gap.join(atoms) + gap)
+
+
+def modern_words(query: str) -> list[str]:
+    """Query words, with the vocative يا joined to the next word as the Uthmani text always writes it."""
+    out: list[str] = []
+    for w in query.split():
+        if out and out[-1] == "يا":
+            out[-1] += w
+        else:
+            out.append(w)
+    return out
+
+
+def modern_hits(entry: dict, ayat: list[tuple[int, int, str]]) -> tuple[list[str], list[str]]:
+    """(refs, distinct verbatim words matched, sorted) of a modern-spelling entry: consecutive whole words."""
+    regs = [modern_word_regex(w, entry["flags"]) for w in modern_words(entry["query"])]
+    vocabulary = {w for _, _, t in ayat for w in t.split(" ")}  # each distinct word is tried once
+    ok = [{w for w in vocabulary if r.fullmatch(w)} for r in regs]
+    refs, forms = [], set()
+    for s, a, t in ayat:
+        words = [w for w in t.split(" ") if not is_mark_token(w)]
+        found = {" ".join(words[i:i + len(ok)]) for i in range(len(words) - len(ok) + 1)
+                 if all(words[i + k] in ok[k] for k in range(len(ok)))}
+        if found:
+            refs.append(f"{s}:{a}")
+            forms |= found
+    return refs, sorted(forms)
 
 
 PATTERN_LETTER = {"A": "ا", "Y": "ي", "W": "و", "Z": "ء", "H": ""}
@@ -294,6 +370,83 @@ class GoldenSearchTests(_IndexCase):
                          search.search(self.con, tanzil, "exact")["total_ayat"])
         self.assertEqual(search.search(self.con, canonical)["total_ayat"],
                          search.search(self.con, tanzil)["total_ayat"])
+
+
+class ModernSpellingSetTests(unittest.TestCase):
+    """The reference set against the independent reader above. The engine is not tested here."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load(MODERN)
+        cls.queries = cls.data["queries"]
+        cls.by_id = {q["id"]: q for q in cls.queries}
+        cls.ayat = xml_ayat()
+
+    def test_file_is_well_formed(self):
+        self.assertEqual(self.data["schema"], 1)
+        self.assertEqual(self.data["source"], {"path": QURAN_XML, "sha256": QURAN_XML_SHA256})
+        self.assertIn("awaiting human review", self.data["status"])
+        self.assertIn("CC BY 3.0", self.data["licence"])
+        self.assertGreaterEqual(len(self.queries), 40)
+        self.assertEqual(len(self.by_id), len(self.queries), "duplicate ids")
+        self.assertEqual(len({q["query"] for q in self.queries}), len(self.queries), "duplicate queries")
+        for q in self.queries:
+            with self.subTest(q["id"]):
+                self.assertTrue(q["reason"])
+                self.assertLessEqual(set(q["flags"]), set(MODERN_FLAGS))
+                self.assertEqual(q["mode"], "phrase" if " " in q["query"] else "word")
+                self.assertEqual(q["expected_ayat"], len(q["expected_refs"]))
+                self.assertEqual(q["category"] == "negative", not q["expected_refs"])
+        self.assertGreaterEqual(sum(q["category"] == "negative" for q in self.queries), 5)
+
+    def test_ambiguous_pairs_share_no_word(self):
+        pairs = [q for q in self.queries if q["category"] == "ambiguous-pair"]
+        self.assertGreaterEqual(len(pairs), 10)
+        for q in pairs:
+            other = self.by_id[q["pair_with"]]
+            self.assertEqual(other["pair_with"], q["id"])
+            self.assertFalse(set(q["forms"]) & set(other["forms"]), q["id"])
+
+    def test_rederivation_from_the_verbatim_text(self):
+        for q in self.queries:
+            with self.subTest(q["id"], query=q["query"]):
+                refs, forms = modern_hits(q, self.ayat)
+                self.assertEqual(refs, q["expected_refs"])
+                self.assertEqual(forms, q["forms"])
+
+    def test_agrees_with_the_golden_set_on_shared_queries(self):
+        """Two matchers written differently (explicit patterns there, general rules here) give the same ayat."""
+        golden = load(GOLDEN)["queries"]
+        by_id = {q["id"]: q for q in golden}
+        wanted = {q["query"]: by_id[q["found_instead_by"]] if q.get("expected_miss") else q
+                  for q in golden if q["mode"] in ("word", "phrase")}
+        # Known differences: the open teh of رحمة is a separate golden query, and the golden entry for
+        # إبراهيم names a query that cannot see the 15 words written with the small high yeh.
+        differ = {"رحمة", "إبراهيم"}
+        shared = 0
+        for q in self.queries:
+            g = wanted.get(q["query"])
+            if g is None or g.get("expected_refs") is None:
+                continue
+            shared += 1
+            with self.subTest(q["id"], query=q["query"]):
+                if q["query"] in differ:
+                    self.assertLess(set(g["expected_refs"]), set(q["expected_refs"]))
+                else:
+                    self.assertEqual(g["expected_refs"], q["expected_refs"])
+        self.assertGreaterEqual(shared, 10)
+
+    def test_reader_rules_on_single_words(self):
+        yes = [("الصلاة", "ٱلصَّلَوٰةَ", ()), ("الليل", "ٱلَّيْلِ", ()), ("مئة", "مِا۟ئَةَ", ()), ("هدى", "هُدًى", ()),
+               ("آيات", "ءَايَـٰتٍ", ()), ("هذا", "هَـٰذَا", ("omitted-alef",)), ("رحمة", "رَحْمَتَ", ("open-teh",))]
+        no = [("كتب", "كِتَـٰبٌ", ()), ("هذا", "هَـٰذَا", ()), ("رحمة", "رَحْمَتَ", ()), ("هدا", "هُدًى", ()),
+              ("هدي", "هُدًى", ()), ("علي", "عَلَىٰ", ()), ("على", "عَلَىَّ", ()), ("الصلوة", "ٱلصَّلَوٰةَ", ())]
+        words = {w for _, _, t in self.ayat for w in t.split(" ")}
+        for want, cases in ((True, yes), (False, no)):
+            for q, w, flags in cases:
+                with self.subTest(q, word=w):
+                    self.assertIn(w, words)  # the example is a verbatim word of the text
+                    self.assertEqual(bool(modern_word_regex(q, flags).fullmatch(w)), want)
 
 
 class AffixHeuristicTests(_IndexCase):
