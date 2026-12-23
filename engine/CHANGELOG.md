@@ -1,5 +1,34 @@
 # Engine changelog
 
+## Unreleased — build round (2026-12-23)
+
+- Added: source evidence (`engine/provenance.py`).
+- Added: modern-spelling mode (`engine/spelling.py`, `SPELLING.md`), derived and separate from `search.MODES`, with its own validator,
+  `validate_spelling`. Attached particles are not removed; 101 keys join forms that word mode keeps apart; the rules were made
+  by an AI agent and no linguist has reviewed them.
+- Added: ranked any-word search (`engine/rank.py`) with its own validator, `validate_rank`. It is separate from `search.MODES`; a
+  score is lexical closeness, not relevance. It finds nothing for a question that shares no word with the ayah, and it does not
+  solve modern spelling.
+- Added for the evaluation only: the comparison tool `engine/eval/compare.py` and the reference set
+  `engine/golden/modern-spelling.json` (written by an AI agent, awaiting human review); the evaluation scripts are hardened (not
+  yet run in this form).
+- API: new routes `/surahs`, `/surah/{n}?from=&to=`, `/stats` and `/openapi.json` (OpenAPI 3.1, `engine/openapi.py`); one table of all
+  error codes.
+- API: browser requests from another local port (`same-site`) are refused like cross-site ones; the number of results must fit
+  `total_ayat`, `limit` and `offset`, otherwise the answer is withheld; an unknown search mode is rejected, where the validator
+  used to accept it as word search.
+- Page: a surah or a range of it can be shown; ayat fall back to a general font when no Quran font is installed.
+- Fixed: the hamza level is chosen per word also when a character other than a space separates the words. الأرض-ما now finds 91 ayat,
+  before 81, because the hamza of the first word also set the level of the second.
+- Fixed: a search mode without an implementation is refused instead of running as word search.
+- Fixed: `affix` checks `limit` and `offset` like the other modes.
+- `verify_upstream.py` retries transient network errors only (3 attempts per file, 10 retries per run), https only, 64 MB per file;
+  the importer refuses to delete folders it did not write; `backup.py` accepts relative folders on Python 3.10 and 3.11.
+- `stats --out` replaces a hard link instead of writing through it.
+- Documentation: Arabic [user guide](USER_GUIDE.ar.md), [developer guide](DEVELOPER_GUIDE.md), restore checklist and list of what is
+  untested in [OPERATIONS.md](OPERATIONS.md), module and test tables completed.
+- Heavy tests of this round are postponed: [list](../audits/2026-12-23/build-round/deferred-tests.md).
+
 ## Unreleased — completion review (2026-12-23)
 
 - A letter that FTS5 does not know no longer widens a query to unrelated ayat; malformed queries raise `SearchError`.

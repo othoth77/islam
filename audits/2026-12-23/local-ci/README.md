@@ -57,7 +57,8 @@ The runs are `20261223T093639Z-final` and `20261223T144825Z-final3`. Their logs 
 - In the second run of #5, the informational gate preview showed one failed G1: 26 of 27 pinned sources resolved. The preview
   cannot fail the job on a branch. The same check passed before it in that run, in the separate gate run, and twice more
   afterwards. A short download failure is likely, but the output does not name the cause. `verify_upstream.py` does not retry, so a real
-  `validate` run can fail the same way; re-run it then.
+  `validate` run can fail the same way; re-run it then. (True for the heads tested here. The branch `build/security` of the
+  later build round adds bounded retries for transient network errors.)
 - On every head, 166 of 166 fingerprints match and `quran/` and `sources/` are the same.
 - 27 of 27 tamper cases were caught on #2, #7 and #8. They were not run on #3, #5, #4 and #6, whose `scripts/`, `quran/` and
   `sources/` equal those of #7.
