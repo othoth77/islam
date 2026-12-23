@@ -29,7 +29,7 @@ Rules:
 | D-16 | `build/spelling` with the reference set of `build/ranking`: comparison of `engine.spelling` with all 99 entries of `engine/golden/modern-spelling.json`. A developer's light check of the test passed on the branch; that is not the CI run | `python3 -m unittest tests.test_engine_spelling.SpellingTests.test_modern_reference_set` | Runs with the full suite in CI | none | NOT RUN |
 | D-17 | `build/security` at `838aa86`: download retries, time and size limits, redirects | `scripts/verify_upstream.py` against the real 27 files; so far it has run against fake servers only | The owner postponed the downloads | network, shared lock | NOT RUN |
 | D-18 | `build/security`: `backup.py`, `import_openiti.py`, `stats.py`, example unit | `python3 -m unittest tests.test_backup tests.test_validators tests.test_engine_stats`; the unit loaded by systemd | Only parts were run | none | NOT RUN |
-| D-19 | `build/provenance` at `862d740`: evidence tool | `scripts/validate_quran.py`, `python3 -m engine.build_index --check`, `tests.test_engine_provenance` on the merged commit | Owner's decision | none | NOT RUN |
+| D-19 | `build/provenance` at `ea251f6`: evidence tool | `scripts/validate_quran.py`, `python3 -m engine.build_index --check`, `tests.test_engine_provenance` on the merged commit | Owner's decision | none | NOT RUN |
 | D-20 | `build/api-modes` at `060f5e5`: `modern` and `ranked` over HTTP; start-up is slower (about 2.6 s instead of 1.0 s) | The whole of `tests.test_engine_api`, `ShutdownTests` first; benchmark and soak test (D-11, D-12) with both modes | Owner's decision | shared lock for the benchmark | NOT RUN |
 
 ## What is known about D-01

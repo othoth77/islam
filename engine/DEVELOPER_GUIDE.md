@@ -54,6 +54,8 @@ graph TD
   BI --> PV
   NORM --> PV
   XML --> PV
+  SP -. notice .-> PV
+  RK -. notice .-> PV
   SE --> ST[stats]
   BI --> ST
   SE --> AS[assistant: answers, and the validators of all routes]
