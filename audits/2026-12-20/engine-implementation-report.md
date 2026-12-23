@@ -21,7 +21,7 @@ review are outside what this work could do or claim.
 
 ## Pull requests and commits
 
-The PRs form one linear stack on #2 (the V1 trust audit, head `45d8a02`, after the owner-approved F1, L1 and L2 fixes), which is not merged:
+The PRs form one linear stack on #2 (the V1 trust audit, head `45d8a02` when this was written and `22f2a37` since 2026-12-23, after the owner-approved F1, L1 and L2 fixes), which is not merged:
 #2 ← #3 ← #5 ← #4 ← #6 ← #7. Each PR's base is the previous PR's branch (restacked on 2026-12-20, then rebased onto
 #2's final head; see [merge-readiness.md](merge-readiness.md)).
 

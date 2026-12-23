@@ -82,17 +82,19 @@ Reverting the merges of #7, #6, #4, #5 and #3 in that order (`git revert -m 1`) 
 Repeated with #2 at `22f2a37` and #8 with #2 merged in: no conflicts; #2 and #8 give the tree of the PR head,
 #3 to #7 differ from it by the two workflow lines only. `check_sources.py` and `validate_quran.py` pass after each of the
 seven merges, and the 256 tests pass on the last one. This ran before this text was added to #8.
-Repeat it before step 1 if any head has changed. A line other than `same` or `workflow lines only` is a stop:
+Repeat it before step 1 if any head has changed. Any line other than `same` or `workflow lines only` is a stop:
 
 ```bash
 git clone https://github.com/othoth77/islam rehearsal && cd rehearsal
 git checkout --detach origin/main
+lines() { git diff -U0 "$1" "$2" | grep '^[-+]'; }
+fix=$(lines 22f2a37^ 22f2a37)                                   # exactly the two added lines
 for b in v1-trust-audit engine/p1-core engine/p2-p3-quality-stats engine/p5-api engine/p4-semantic-eval \
          engine/implementation-report integration/v1-completion; do
   git merge --no-ff -m "rehearsal: $b" "origin/$b" || break
-  case "$(git diff --numstat "origin/$b" HEAD)" in
+  case "$(lines "origin/$b" HEAD)" in
     "") echo "$b same" ;;
-    "$(printf '2\t0\t.github/workflows/validate.yml')") echo "$b workflow lines only" ;;
+    "$fix") echo "$b workflow lines only" ;;
     *) echo "$b TREE DIFFERS"; break ;;
   esac
 done
@@ -188,7 +190,8 @@ the first three rows with simulated GitHub answers:
 **Not run to the end:** `release_gate.py v1.0.0` on the rehearsed final merge commit was started and then cancelled, because
 the shared machine was overloaded. On that commit these passed when run one by one: `validate_quran`,
 `validate_markdown`, `check_sources`, `check_duplicates`, `build_quran` and `build_register` with no diff, and
-`build_index --check`. `verify_upstream` and the full test suite were not run on it.
+`build_index --check`. `verify_upstream` and the full test suite were not run on it, but both passed later on a simulated
+merge of all seven heads ([results](local-ci/README.md)). The gate itself has not been run on a merge commit.
 
 Never use `--skip-github` for a release decision. It always leaves G8 failed.
 

@@ -75,6 +75,9 @@ Known from memory file (not re-verified here): GitHub Actions jobs never start o
 The "production release" of this repository is the GitHub repository itself: the public `main` branch plus a `vX.Y.Z` tag and GitHub Release, unless the owner defines another target. Consumers read it via github.com, clone, or raw.githubusercontent.com.
 
 ### Release plan (PLAN ONLY — owner actions, not to be executed by agents; Issue #1 forbids automatic merge/release)
+**Corrected on 2026-12-23:** GitHub no longer requires an approving review, and the merge steps are in
+[the release plan](../2026-12-23/release-plan.md).
+
 Preconditions: owner approval; release_gate.py v1.0.0 ALLOWED, which today requires G6 CHANGELOG `v1.0.0` entry, G8 GitHub `validate` green (blocked by Actions billing), and G4 satisfied (holds only because classical works are quarantined; Hafs = explicit licence).
 1. Merge PR #2 into main (normal merge, required check `validate` green, 1 approval — no admin bypass).
 2. On merged main: add CHANGELOG v1.0.0 entry via PR; run `python3 scripts/release_gate.py v1.0.0` -> ALLOWED.
@@ -82,7 +85,7 @@ Preconditions: owner approval; release_gate.py v1.0.0 ALLOWED, which today requi
 4. Create GitHub Release from the tag (notes from CHANGELOG; state limited scope: Hafs only, Qalun/Warsh missing, classical works quarantined).
 
 ### Rollback (owner only)
-**Corrected on 2026-12-23: do not revert the merge of #2.** `main` still holds the classical works at `f09c6d4`, so the
+**Corrected on 2026-12-23: do not revert the merge of #2**, before or after the tag. `main` still holds the classical works at `f09c6d4`, so the
 revert below would publish them again. See [the release plan](../2026-12-23/release-plan.md).
 
 - Before tag: `git revert -m 1 <merge-commit>` via a PR (no force-push; force-push/deletion disabled on main).

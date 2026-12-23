@@ -1,6 +1,7 @@
 # Completion review, 2026-12-23
 
-Branch `integration/v1-completion`, on top of #7 (`29f2227`). The heads of #2 to #7 were not changed.
+Branch `integration/v1-completion`, on top of #7 (`29f2227`). The review did not change the heads of #2 to #7. #2 then got one
+commit of its own, `22f2a37`, which is merged here.
 **Nothing here was merged, tagged, released or deployed, and GitHub Actions has not run successfully** (the account is
 locked for billing). The reviews below were done by AI agents. They are not a human, scholarly or legal review.
 

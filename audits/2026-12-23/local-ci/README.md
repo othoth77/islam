@@ -24,7 +24,7 @@ The same 256 tests also passed directly (outside Local CI) on Python 3.12.14, th
    variable. **Fixed in #2 by `22f2a37`**, which is merged into #8. The ignore file
    of #3 is not enough: with it the clean-tree step passes, and then `check_sources.py` of #2 fails on the `.pyc` files (#3
    also changes that script). Setting `PYTHONDONTWRITEBYTECODE: "1"` for the job in `validate.yml` is enough for every step
-   from the first to `check_duplicates.py`; the later steps were not replayed here.
+   from the first to `check_duplicates.py`. The later steps were replayed afterwards, see the next section.
 2. In `7780da4`, six tamper cases were counted as caught without a printed reason. A crash would have looked the same.
    In `960a9c0` every case prints its reason; five of the six are refused for the intended one.
 3. The sixth, "F3 G8 with GITHUB_ACTIONS env and no API access", **never ran in the container**: it set a `PATH` without
@@ -36,3 +36,30 @@ The same 256 tests also passed directly (outside Local CI) on Python 3.12.14, th
 [harness/tamper_more.v3.sh](harness/tamper_more.v3.sh) runs the F3 case, prints every reason, and does not count a crash or
 a command that did not start as a catch. The other
 scripts are the ones in [the earlier harness](../../2026-12-20/local-ci/README.md). Local paths are replaced by placeholders.
+
+## All seven heads, with GitHub's own steps
+
+Later the same day the `run:` steps of each head's own `validate.yml` were replayed, with only the environment that file
+sets, and the release gate was run on each head. This is Local CI on Python 3.14, not GitHub Actions (Python 3.12).
+
+| PR | Head | Workflow steps | Tests | Release gate |
+|---|---|---|---|---|
+| #2 | `22f2a37` | 9 of 9 | 96 | G1 to G7 PASS, G8 BLOCKED |
+| #3 | `d59dfb4` | 10 of 10 | 144 | the same |
+| #5 | `663028a` | 10 of 10 | 167 | the same |
+| #4 | `5f02368` | 10 of 10 | 215 | the same |
+| #6 | `91e73c9` | 10 of 10 | 216 | the same |
+| #7 | `29f2227` | 10 of 10 | 216 | the same |
+| #8 | `b24c515` | 10 of 10 | 256 | the same |
+
+- #2, #3, #5 and #4 failed the download step first, because the machine had lost its network. They passed in a full second run.
+- In the second run of #5, the informational gate preview showed one failed G1: 26 of 27 pinned sources resolved. The preview
+  cannot fail the job on a branch. The same check passed before it in that run, in the separate gate run, and twice more
+  afterwards. A short download failure is likely, but the output does not name the cause. `verify_upstream.py` does not retry, so a real
+  `validate` run can fail the same way; re-run it then.
+- On every head, 166 of 166 fingerprints match and `quran/` and `sources/` are the same.
+- 27 of 27 tamper cases were caught on #2, #7 and #8. They were not run on #3, #5, #4 and #6, whose `scripts/`, `quran/` and
+  `sources/` equal those of #7.
+- The merges of all seven in order, simulated locally, gave no conflict, and the last commit passed the 10 steps with 256 tests.
+
+The head of #8 that contains this section is newer than the one in the table. Its result is a comment on #8.

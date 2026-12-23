@@ -15,6 +15,9 @@ was merged, tagged, released or deployed.** Local CI is not GitHub CI, and no Gi
 | 5 | [#6](https://github.com/othoth77/islam/pull/6) | `engine/p4-semantic-eval` ← `engine/p5-api` | `91e73c9` | 216 | PASS | G1–G7 PASS, **G8 BLOCKED** | APPROVE; restacks APPROVE; stack review: APPROVE WITH CONDITIONS (L3); fifth restack, L3 and N1 fixes: APPROVE |
 | 6 | [#7](https://github.com/othoth77/islam/pull/7) | `engine/implementation-report` ← `engine/p4-semantic-eval` | this update (see the PR comment) | see the PR comment | see the PR comment | see the PR comment | changes only `audits/`; review of `3374433`: APPROVE WITH CONDITIONS (record the current heads, done by this update) |
 
+**Update of 2026-12-23:** the head of #2 is now `22f2a37`, one commit after the `45d8a02` tested here. The current heads,
+and what the change means for the merges, are in the [release plan](../2026-12-23/release-plan.md).
+
 All six PRs show `MERGEABLE` on GitHub. A head that contains its own Local CI log cannot exist, so #7's own run is
 recorded in a PR comment rather than in this file.
 
@@ -365,7 +368,7 @@ decision alone.
 
 **Corrected on 2026-12-23.** This section used to allow "Rebase and merge" as well. That was wrong.
 
-1. Restore GitHub Actions (billing), and let `validate` run on #2's head `45d8a02`. A re-run of an old run reuses its
+1. Restore GitHub Actions (billing), and let `validate` run on #2's head `22f2a37`. A re-run of an old run reuses its
    old merge commit, so close and reopen the PR to get a fresh one. Then merge #2 into `main`.
 2. Use **Create a merge commit** for every PR. **Never use Rebase and merge or Squash.** 24 of the 27 quarantined works
    cite `last_published` commits (`23535ce`, `02dad7f`) that are on #2's branch and not on `main`. Only a merge commit
