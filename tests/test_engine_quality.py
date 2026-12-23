@@ -41,7 +41,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import QURAN_XML, affix, build_index, search  # noqa: E402
-from engine.normalize import query_words  # noqa: E402
+from engine.normalize import NORMALIZATION_VERSION, query_words  # noqa: E402
 
 GOLDEN = REPO / "engine/golden/search-golden.json"
 AFFIX_LABELS = REPO / "engine/golden/affix-labels.json"
@@ -238,6 +238,13 @@ class GoldenSearchTests(_IndexCase):
             for part, pat, lv in zip(q["query"].split(), q["pattern"], q["word_levels"]):
                 with self.subTest(q["id"], word=part):
                     self.assertEqual("".join(PATTERN_LETTER.get(c, c) for c in pat), independent_norm(part, lv))
+
+    def test_documents_name_the_current_normalisation_version(self):
+        for name in ("QUALITY.md", "STATISTICS.md", "ARCHITECTURE.md", "BUILD.md"):
+            text = (REPO / "engine" / name).read_text(encoding="utf-8")
+            found = re.findall(r"(?i:normalisation)(?: rules)?,? \(?v?(\d+)", text)
+            self.assertTrue(found, name)
+            self.assertEqual(set(found), {str(NORMALIZATION_VERSION)}, name)
 
     def test_reference_counts_are_in_the_golden_set(self):
         got = {(q["query"], q["mode"]): q["expected_ayat"] for q in self.golden["queries"]}

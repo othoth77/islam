@@ -64,7 +64,7 @@ Each has `"expected_miss": true` and `found_instead_by`, naming the query that f
 | إنا لله وإنا إليه راجعون | phrase | 0 | Tanzil رَٰجِعُونَ → رجعون | …رجعون 1 (2:156) |
 | آمنوا | exact | 0 | after NFD the query is ا + maddah U+0653; Tanzil writes ءَامَنُوا۟ (hamza + alef, no maddah) | word mode 254 |
 
-## Conflations found (precision limits of the rules, v3)
+## Conflations found (precision limits of the rules, normalisation v4)
 
 - إنّ، إنْ، أنْ، أنّ are one form at both levels (ءن strict, 1,351 ayat; ان loose). Typed without hamza
   (ان, loose) the query also counts ءَانٍ (55:44, "boiling"): 1,352. Typed with hamza it does not.
@@ -80,19 +80,22 @@ Each has `"expected_miss": true` and `found_instead_by`, naming the query that f
   the yeh; a strict query امرئ now finds 6 ayat including 52:21.
 - على (preposition) and عَلِىٌّ (once, bare) → علي.
 - عَلَّمَ (taught), عَلِمَ (knew), عِلْم (knowledge), عَـٰلِم → علم.
-- الكتب is both al-kitāb and al-kutub in Uthmani rasm.
+- كتب (64 ayat) mixes كِتَـٰب (book), كُتُب (books), كَتَبَ (wrote) and كُتِبَ (was written). With the article,
+  الكتب (151 ayat) is always ٱلْكِتَـٰب in this text.
 
 These follow from the rules, which favour recall; they are not bugs. Exact mode separates them.
 
 ## Exact mode and mark order
 
 Tanzil orders shadda before the short vowel (U+0651 U+064E), while NFC and many keyboards produce
-U+064E U+0651. Exact mode (engine v3) decomposes both sides (NFD) and ignores the order of marks on one
+U+064E U+0651. Exact mode decomposes both sides (NFD) and ignores the order of marks on one
 letter, so both orders find the same ayat (`test_exact_mode_ignores_mark_order`, golden G25 = G27), and
 a match must cover whole letters. Otherwise it is exact: آمنوا becomes ا + U+0653 + منوا, which Tanzil
 does not contain (it writes ءَامَنُوا۟), so exact آمنوا still finds nothing (G11). Whole letters: exact
 عَلِم (meem without its vowel) finds 0 ayat, because every such meem in the text carries a vowel and a
 match may not end between a letter and its marks; a plain substring search would find 33 (G54).
+One exception: a query that itself starts with a mark may begin inside a letter's marks, so its
+spans can start with part of a letter; start a query with a letter to get whole letters only.
 
 ## Heuristic affix mode (optional, separate)
 

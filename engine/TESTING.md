@@ -46,6 +46,7 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 |---|---|
 | Golden queries: engine == independent regex computation over the XML == stored values; level per query word | `tests/test_engine_quality.py` `GoldenSearchTests` |
 | Golden patterns correspond to their queries (second, category-based normaliser) | `test_patterns_correspond_to_their_queries` |
+| Documents name the current normalisation version | `test_documents_name_the_current_normalisation_version` |
 | Heuristic affix mode labelled (envelope and rows), separate, superset of word mode, measured against hand labels | `AffixHeuristicTests` |
 | Statistics equal independent counts (6,236 ayat, 77,433 words, 4,379 marks, 325,386 letters, metadata, word frequency at both levels, every figure in STATISTICS.md) | `tests/test_engine_stats.py` |
 
