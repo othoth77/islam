@@ -435,6 +435,49 @@ class SourceRegisterTests(unittest.TestCase):
             (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
         self.assertFails(d, "letter passages from quarantined works across")
 
+    def test_leak_with_invisible_or_lookalike_changes_fails(self):
+        """One change in every word that a reader of the page does not see."""
+        noise = {"multi-line tag": '<i\ntitle="ب"></i>', "quoted >": '<i title=">ب"></i>',
+                 "link target": "[](x/ب)", "nested target": "[](x(a(ب)))", "link title": '[](x "ب)")',
+                 "angle target": "[](<ب )>)", "image": "![ب](x)", "reference": "[][ب]", "instruction": "<?ب?>",
+                 "declaration": "<!X ب>"}
+        edits = {k: (lambda w, v=v: w[:2] + v + w[2:]) for k, v in noise.items()}
+        edits["definition"] = lambda w: w + "\n\n[ب]: x 'ب'\n\n"
+        edits["reversed"] = None
+        edits["stray comment"] = edits["link target"]
+        for name, edit in edits.items():
+            d, words = self.leak_repo()
+            (d / "audits/notes").mkdir(parents=True)
+            for i in range(0, 1200, 60):
+                ws = words[i:i + 60]
+                chunk = " ".join(map(edit, ws)) if edit else " ".join(ws)[::-1]
+                if name == "stray comment":     # visible inside a paragraph; hides nothing
+                    chunk = 'x <!-- <a "\n' + chunk
+                (d / f"audits/notes/n{i:04d}.md").write_text(chunk + "\n", encoding="utf-8")
+            with self.subTest(name):
+                self.assertFails(d, "letter passages from quarantined works across")
+        for name, old, new in (("U+06D5", "ه", "\u06D5"), ("noon ghunna", "ن", "\u06BA")):
+            d, words = self.leak_repo()
+            (d / "audits").mkdir(exist_ok=True)
+            (d / "audits/page.md").write_text(" ".join(words[:400]).replace(old, new) + "\n", encoding="utf-8")
+            with self.subTest(name):
+                self.assertFails(d, "letter passages from quarantined works (limit")
+        body = " ".join(["كتاب مؤمن سئل"] + ["قال المؤلف رحمه الله وسئل المؤمن"] * 200)
+        d, _ = self.make_quarantined_with({"fiqh/w1/vol-01.md": body + "\n"})
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/page.md").write_text(body[:4000].replace("ؤ", "و\u034F\u0654").replace("ئ", "ي\u034F\u0654"),
+                                          encoding="utf-8")
+        with self.subTest("split hamza"):
+            self.assertFails(d, "letter passages from quarantined works (limit")
+
+    def test_unreadable_letters_and_bidi_overrides_fail(self):
+        for bad in ("\u0620", "\u08A0", "&#x755;", "\u202D", "\u2066", '<bdo dir="ltr">x</bdo>'):
+            d, _ = self.leak_repo()
+            (d / "audits").mkdir(exist_ok=True)
+            (d / "audits/page.md").write_text(f"x {bad} y\n", encoding="utf-8")
+            with self.subTest(ascii(bad)):
+                self.assertFails(d, "the leak check cannot read")
+
     def test_leak_wrapped_in_hidden_markup_fails(self):
         """N13: text wrapped in HTML comments, an unclosed comment or tag attributes is hidden on the
         rendered page but present in the raw file; entity-escaped tags render as visible text."""

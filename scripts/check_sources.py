@@ -83,12 +83,24 @@ SECTION_DIRS = {"aqeedah", "aqeedah/texts", "fiqh", "fiqh/hanafi", "fiqh/hanbali
 # The largest such file had 3,230 letters on 2026-12-20; one quarantined volume has well over 100,000.
 # Counted after NFKC (presentation forms U+FB50-U+FEFF fold to base letters) with diacritics and
 # tatweel removed, over the basic and extended Arabic letter ranges.
-ARABIC_LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
-NOT_ARABIC_LETTER = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]+")
+LETTERS = r"\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06D5\u06EE\u06EF\u06FA-\u06FF"
+ARABIC_LETTER = re.compile(f"[{LETTERS}]")
+NOT_ARABIC_LETTER = re.compile(f"[^{LETTERS}]+")
+# Arabic letters outside LETTERS (dotless and African forms, Supplement, Extended blocks). The leak check
+# drops them, and several look the same as a common letter inside a word (U+0620 as yeh). Nothing here
+# needs them, nor bidi overrides or <bdo>, which show letters stored in reverse as normal text. Code
+# (.py) may name a few.
+UNREADABLE = re.compile("[\u0620\u063B-\u063F\u066E\u066F\u0750-\u077F\u0870-\u0887\u0889-\u088F\u08A0-\u08C9"
+                        "\U00010EC0-\U00010EC7\U0001EE00-\U0001EEFF"
+                        "\u202A-\u202E\u2066-\u2069]|<bdo\\s[^>]*dir", re.I)
+UNREADABLE_MAX_PY = 20
 FOLD = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
                       "\u0629": "\u0647", "\u06C3": "\u0647", "\u06C1": "\u0647", "\u06BE": "\u0647",
                       "\u06D5": "\u0647", "\u0649": "\u064A", "\u06CC": "\u064A", "\u06D2": "\u064A",
-                      "\u06CD": "\u064A", "\u06D0": "\u064A", "\u06A9": "\u0643", "\u06AA": "\u0643"})
+                      "\u06CD": "\u064A", "\u06D0": "\u064A", "\u06A9": "\u0643", "\u06AA": "\u0643",
+                      # noon ghunna looks like noon inside a word; a hamza kept apart from its seat
+                      # (waw + U+034F + U+0654) looks composed but loses the hamza here
+                      "\u06BA": "\u0646", "\u0624": "\u0648", "\u0626": "\u064A"})
 # Leak check: every file in the tree is compared with the 166 files of the quarantined works as
 # they were last published (read from git). Both sides are reduced to their run of Arabic letters with
 # every separator and every other character removed, so spaces of any kind, invisible or control
@@ -157,21 +169,38 @@ def normalise(text: str) -> str:
 HIDDEN_MARKUP = re.compile(r"<!--.*?(?:-->|\Z)|</?[A-Za-z][^<>\n]*>", re.S)
 
 
-def letter_run(text: str, strip_markup: bool = False) -> str:
+# The same and more, for a third reading: tags that span lines or hold '>' in a quoted value, <? ?> and
+# <! > constructs, link and image targets with their titles, image descriptions, reference labels and
+# link reference definitions. Only closed, well-formed constructs count: a stray '<!--' inside a
+# paragraph is visible text and must not swallow the rest of the file. It can remove visible text, so it
+# does not replace HIDDEN_MARKUP: as an additional reading it can never hide a passage the others find.
+_DEST = r"(?:[^\s()\\]|\\.)*"
+for _ in range(3):  # balanced parentheses in a link target
+    _DEST = rf"(?:[^\s()\\]|\\.|\({_DEST}\))*"
+_TITLE = r"""(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?"""
+_TARGET = rf"(?:<[^<>\n]*>|{_DEST}){_TITLE}"
+UNRENDERED = re.compile(
+    r"<!--.*?-->|<\?.*?\?>|<![A-Za-z\[][^>]*>|"
+    r"""</?[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][A-Za-z0-9_.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*/?>|"""
+    rf"(?:!\[[^\[\]]*\]|\])(?:\(\s*{_TARGET}\s*\)|\[[^\[\]]*\])|"
+    rf"^ {{0,3}}\[(?!\^)[^\[\]]+\]:\s*{_TARGET}[ \t]*$", re.S | re.M)
+
+
+def letter_run(text: str, hidden: re.Pattern | None = None) -> str:
     """The text's Arabic letters only, entities decoded, NFKC-normalised and folded, with nothing
-    between. With strip_markup, HTML comments and tags in the source are removed first (before
-    entities are decoded, so '&lt;b&gt;' stays visible text)."""
-    if strip_markup:
-        text = HIDDEN_MARKUP.sub("", text)
+    between. Source matching ``hidden`` is removed first (before entities are decoded, so
+    '&lt;b&gt;' stays visible text)."""
+    if hidden:
+        text = hidden.sub("", text)
     return NOT_ARABIC_LETTER.sub("", normalise(text)).translate(FOLD)
 
 
 def windows(text: str) -> set[int]:
-    """Every WINDOW-letter passage of the text, read both as it is (raw files and clones carry text
-    hidden in comments) and as rendered (markup removed, so letters hidden in comments or tags
-    cannot break up visible text)."""
+    """Every WINDOW-letter passage of the text, read as it is (raw files and clones carry text
+    hidden in comments) and as rendered (markup removed, narrowly and widely, so letters hidden in
+    comments, tags or link targets cannot break up visible text)."""
     out: set[int] = set()
-    for run in (letter_run(text), letter_run(text, strip_markup=True)):
+    for run in {letter_run(text), letter_run(text, HIDDEN_MARKUP), letter_run(text, UNRENDERED)}:
         out.update(hash(run[i:i + WINDOW]) for i in range(len(run) - WINDOW + 1))
     return out
 
@@ -198,6 +227,10 @@ def content_problems(rel: str, data: bytes) -> list[str]:
     if bad:
         out.append(f"{rel}: control characters {', '.join(bad[:5])}; "
                    "every file outside a published work must be plain UTF-8 text (UTF-16 or binary?)")
+    odd = UNREADABLE.findall(normalise(text))
+    if len(odd) > (UNREADABLE_MAX_PY if rel.endswith(".py") else 0):
+        out.append(f"{rel}: {len(odd)} rare Arabic letters, bidi overrides or <bdo> tags the leak check cannot "
+                   f"read ({', '.join(sorted({ascii(c) for c in odd})[:5])})")
     n = arabic_letters(text)
     limit = ARABIC_MAX_CONTENT if rel.split("/", 1)[0] in CONTENT_DIRS else ARABIC_MAX_OTHER
     if n > limit:
@@ -415,7 +448,8 @@ def check_leaks(entries: list[dict], errors: list[str]) -> None:
                 continue
             run = letter_run(quarantined_body(blob.stdout.decode("utf-8", errors="replace")))
             for i in range(0, len(run) - WINDOW + 1, STRIDE):
-                hit = where.get(hash(run[i:i + WINDOW]))
+                probe = run[i:i + WINDOW]   # also backwards: a bidi override shows reversed letters as text
+                hit = where.get(hash(probe)) or where.get(hash(probe[::-1]))
                 if hit:
                     total += 1
                     for rel in hit:
