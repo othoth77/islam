@@ -2,7 +2,7 @@
 
 A local HTTP API over the derived index ([`api.py`](api.py)), a cite-only assistant
 ([`assistant.py`](assistant.py)) and one static page ([`web/index.html`](web/index.html)).
-Python standard library only. Tests: [`tests/test_engine_api.py`](../tests/test_engine_api.py).
+[`openapi.py`](openapi.py) describes the API in OpenAPI 3.1. Python standard library only. Tests: [`tests/test_engine_api.py`](../tests/test_engine_api.py).
 
 ```bash
 python3 -m engine.build_index                 # once: build build/quran-index.sqlite
@@ -37,22 +37,83 @@ are ASCII digits only.
 | `/health` | none | `status`, `engine_version`, `read_only`, `index` (surah/ayah counts, source sha256, schema and normalisation versions, `verified_at_startup`), `tanzil_notice` (the full Tanzil copyright block stored in the index) |
 | `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`; `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
 | `/ayah/{surah}:{ayah}` | none | `{"ayah": {ref, surah, ayah, surah_name_ar, text_original, text_sha256}}`; `404` if the ayah does not exist |
-| `/surah/{n}` | none | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...], "tanzil_notice"}`: the whole surah carries the full Tanzil copyright block |
+| `/surahs` | none | `{"surahs": [{number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count}, ...], "metadata_source"}`: all 114, no Quran text (the basmala is left out too). `metadata_source` credits Tanzil Quran Metadata |
+| `/surah/{surah}` | `from`, `to` (both optional) | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...], "tanzil_notice"}`: the full Tanzil copyright block comes with it. With `from` or `to`, only those ayat and `"range": {"from", "to"}`; an open end is the first or last ayah. Both are 1-286 without leading zeros (`bad_parameter`) and must satisfy `from <= to <= ayah_count` (`bad_range`); nothing is clipped silently |
+| `/stats` | none | `stats_version`, `engine_version`, `index` (sha256 values and versions), `definitions`, `totals` (surahs, ayat, words, marks, tokens, letters), `revelation`, `surahs` (114 rows); see [Statistics](#statistics) |
 | `/assistant` | `q` (required, at most 200 characters), `limit` 1–50 (default 10) | Cite-only answer, see below |
+| `/openapi.json` | none | OpenAPI 3.1 description of all of this; see [OpenAPI](#openapi) |
 
-Every JSON response (errors included) is UTF-8 with `ensure_ascii=False` and carries:
+Every JSON response (errors included) is UTF-8 with `ensure_ascii=False` and, except `/openapi.json` (which has
+them as `info.x-notice` and `info.x-attribution`), carries:
 
 - `notice`: `engine.search.DERIVED_NOTICE` (what is Quran text, what is derived);
 - `attribution`: the Tanzil attribution (Tanzil Quran Text, Uthmani, Version 1.1, Copyright (C) 2007-2026
   Tanzil Project, CC BY 3.0, verbatim copies only, https://tanzil.net). The complete Tanzil copyright block
   is served as `tanzil_notice` by `/surah/{n}` and `/health`; the other responses carry the attribution only.
 
-Errors: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Codes: `bad_query`, `bad_request`
-(malformed HTTP: 400, 414, 431 or 505), `bad_target`, `bad_encoding`, `cross_site` (403),
-`bad_parameter`, `unknown_parameter`, `duplicate_parameter`, `too_long`, `bad_character`, `empty`,
-`bad_reference`, `not_found`, `method_not_allowed`, `bad_host`, `target_too_long`, `body_not_allowed`,
-`duplicate_header`, `query_too_short`, `query_too_common`, `citation_validation_failed`, `index_changed` (503),
-`busy` (503), `internal_error`. Messages never contain tracebacks, paths or exception text.
+### Errors
+
+Every error has the same shape: `{"error": {"status", "code", "message"}, "notice", "attribution"}`. Branch on
+`code`; `message` is for people and may change. Messages never contain tracebacks, paths or exception text. This is
+the complete list (`api.ERRORS`; the server cannot raise a code that is not in it):
+
+| Code | Status | Meaning |
+|---|---|---|
+| `bad_request` | 400, 414, 431, 505 | Malformed HTTP: request line, headers or version |
+| `bad_target` | 400 | The request target cannot be parsed |
+| `bad_encoding` | 400 | The path is not valid UTF-8 |
+| `bad_query` | 400 | The query string is malformed, or the engine cannot search the text |
+| `bad_character` | 400 | A control, unassigned, private-use or bidirectional-override character |
+| `body_not_allowed` | 400 | A GET request with a body |
+| `duplicate_header` | 400 | Host or Content-Length given more than once |
+| `unknown_parameter` | 400 | A parameter this route does not have |
+| `duplicate_parameter` | 400 | A parameter given twice |
+| `bad_parameter` | 400 | A parameter value outside its allowed values |
+| `bad_range` | 400 | From/to are not a range inside the surah |
+| `bad_reference` | 400 | The path is not a surah or ayah reference in ASCII digits |
+| `empty` | 400 | Q is missing or blank |
+| `too_long` | 400 | Q is longer than allowed |
+| `query_too_short` | 400 | Exact mode: too few letters |
+| `query_too_common` | 400 | Exact mode: the text occurs in too many ayat |
+| `cross_site` | 403 | A browser request from another site |
+| `not_found` | 404 | No such route, surah or ayah |
+| `method_not_allowed` | 405 | A method other than GET |
+| `target_too_long` | 414 | The request target is longer than allowed |
+| `bad_host` | 421 | The Host header is not allowed |
+| `internal_error` | 500 | Unexpected failure; no detail is given |
+| `citation_validation_failed` | 500 | The response failed validation and was withheld |
+| `busy` | 503 | Too many connections or concurrent searches; retry |
+| `index_changed` | 503 | The index file changed since start-up; restart the server |
+
+### Statistics
+
+`/stats` serves the counts of [`stats.py`](stats.py), with the definitions of [STATISTICS.md](STATISTICS.md). They are
+computed by the first request (about a second; it uses one of the two search slots, and concurrent first requests wait
+for the same computation) and kept until the server stops. Before each response, every figure is compared with a
+second count made from the start-up copy of the verbatim text instead of the token table. The word-form frequencies
+and the numbers of distinct forms are **not** served, because checking them the same way would need the whole text to be
+normalised again; `python3 -m engine.stats` prints them.
+
+### OpenAPI
+
+`/openapi.json` is built at start-up from the tables the handlers themselves use: `api.ROUTES` (paths, parameters,
+limits, defaults), `api.SEARCH_MODES` and `api.ERRORS`. The response schemas are in `openapi.py`; each names the closed
+key set its validator checks, and any difference stops the server from starting. Tests check real responses and refusals
+of every route against it, and try each parameter at and just beyond its described limits.
+
+### Adding a search mode
+
+One entry in `api.SEARCH_MODES` adds a value of `mode=`; the parameter check, the OpenAPI description, the search slots,
+the logging rules and the validation follow from it. The entry has:
+
+- `run(con, query, limit, offset)`: returns the shape of `engine.search.search`, with `mode` set to the new name.
+- `profile`: an `assistant.SearchProfile` that says how the validator recomputes the plan and `match_level` from the
+  query, when a span is a hit, the order of the results, and one value check for each extra field (`fields`,
+  `result_fields`). Verbatim text, sha256, references, spans and the common fields are always checked.
+- `schema` and `result_schema`: a JSON schema for each extra field.
+- `check(query)` (optional): refuses a query before it takes a search slot.
+
+An extra field that is not named in both the profile and the schemas stops the start or withholds the response.
 
 ### Example
 
@@ -144,9 +205,12 @@ Every route also has a closed schema with checked **values**, so no field can ca
   closed keys, canonical unique refs in mushaf order, index surah names; **every hit carries at least one span,
   and every span matches a query word** (or, in exact mode, contains the query's exact form).
 - **`validate_ayah`** / **`validate_surah`**: closed keys; the requested ref; for `/surah`, the surah record
-  equals the index row and `ayat` are exactly the surah's ayat in order.
+  equals the index row and `ayat` are exactly the surah's ayat (or the requested range) in order.
+- **`validate_surahs`**, **`validate_stats`**, **`validate_health`**: equal, value by value, to what the start-up copy
+  gives.
 
-The API runs the route's validator on every response before sending it; on failure it sends `500
+The API runs the route's validator on every response before sending it (the page and `/openapi.json` are fixed at
+start-up and hold no ayah); on failure it sends `500
 citation_validation_failed` and none of the payload. Tests inject free text into every field of an answer and of
 the other payloads and expect rejection, and check the withheld responses.
 
@@ -167,6 +231,9 @@ Verifying on every request (`text`, opened twice for route and validation) would
 the costs below.
 
 ## Performance
+
+`/surahs`, `/surah/{n}` with a range, `/stats` and `/openapi.json` were added after these measurements and have not been
+benchmarked.
 
 Measured on 2026-12-23 with the normalisation v4 index, Python 3.14.4, on a 6-core/12-thread desktop CPU of 2017
 (AMD Ryzen 5 1600), 30 GiB RAM. The machine was **heavily loaded by other work** (load average 32-50), and server and client ran
@@ -216,6 +283,9 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
 - The page uses fonts installed on the reader's device; without one that has the Quranic letters and signs, the
   browser draws boxes. The text sent is complete either way.
 
+- The page searches, and shows a surah or a range of it. Each ayah is shown with its reference, its source and its
+  sha256. Every control has a label and works from the keyboard; results are announced through a status region.
+
 ## Security
 
 | Control | Detail |
@@ -227,7 +297,7 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
 | Public exposure | **Not permitted before an independent security review.** `--allow-remote` exists only for that later step, requires at least one `--allowed-host` (the Host check is never off) and prints a warning |
 | DNS rebinding | When bound to loopback, the `Host` header must be `localhost`, `127.0.0.1` or `[::1]` (any port), else `421`; extra names only with `--allowed-host`; two `Host` headers give `400` |
 | Cross-site pages | A browser request marked `Sec-Fetch-Site: cross-site` gets `403 cross_site`, so a page on another site cannot use the two search slots (requests without the header, such as curl, are unaffected) |
-| Input limits | `q` at most 200 characters; control, unassigned, private-use and bidirectional-override characters refused; strict UTF-8; `limit`/`offset` decimal and bounded; at most 8 query fields; request target at most 2048 characters; no body |
+| Input limits | `q` at most 200 characters; control, unassigned, private-use and bidirectional-override characters refused; strict UTF-8; `limit`, `offset`, `from` and `to` decimal and bounded; at most 8 query fields; request target at most 2048 characters; no body |
 | Query injection | Unchanged from P1: bound SQL parameters and quoted FTS5 terms |
 | Errors | JSON only, also for malformed request lines; no tracebacks or internal messages |
 | Headers | `Content-Type` with charset, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Resource-Policy: same-origin`; `Server: quran-engine-api` (no Python version) |
