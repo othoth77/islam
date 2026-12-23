@@ -424,6 +424,21 @@ class EngineTests(unittest.TestCase):
             search.open_index(self._tampered("UPDATE ayah SET text_original = ?, text_sha256 = ? WHERE id = 1",
                                              (changed, sha(changed.encode()))))
 
+    def test_view_in_place_of_a_table_is_refused(self):
+        """A view can return the pinned text during the check and other text afterwards (audit A8)."""
+        bad = self.tmp / "view.sqlite"
+        shutil.copy(self.db, bad)
+        c = sqlite3.connect(bad)
+        c.executescript("PRAGMA legacy_alter_table=ON; ALTER TABLE ayah RENAME TO real_ayah;"
+                        "CREATE VIEW ayah AS SELECT id, surah, ayah, CASE WHEN strftime('%s','now') > 0"
+                        " THEN text_original ELSE 'x' END AS text_original, text_sha256 FROM real_ayah;")
+        c.close()
+        for level in ("text", "full"):
+            with self.assertRaisesRegex(search.SearchError, "differ from the engine's schema"):
+                search.open_index(bad, verify=level)
+        with self.assertRaisesRegex(search.SearchError, "differ from the engine's schema"):
+            search.open_index(self._tampered("CREATE TRIGGER t AFTER INSERT ON meta BEGIN SELECT 1; END"))
+
     def test_ayah_text_stored_as_blob_is_refused(self):
         with self.assertRaises(search.SearchError):
             search.open_index(self._tampered(

@@ -66,10 +66,25 @@ def _lock(root: Path = ROOT) -> dict:
         raise SearchError(f"cannot read engine/index-lock.json: {e}") from e
 
 
+def _objects(con: sqlite3.Connection) -> set[tuple]:
+    return set(con.execute("SELECT type, name, tbl_name, sql FROM sqlite_master"))
+
+
+def _expected_objects() -> set[tuple]:
+    from .build_index import SCHEMA
+    mem = sqlite3.connect(":memory:")
+    try:
+        mem.executescript(SCHEMA)
+        return _objects(mem)
+    finally:
+        mem.close()
+
+
 def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     """Check that an open index matches this engine and the pinned text. Raises SearchError.
 
-    * ``text`` (default): metadata (source sha256, schema and normalisation versions); 6,236 ayat; every
+    * ``text`` (default): the tables and indexes are exactly those of the engine's schema (a view in place
+      of a table could change its rows after the check); metadata (source sha256, schema and normalisation versions); 6,236 ayat; every
       ``text_sha256`` equals the sha256 of its ``text_original``; the digest of all verbatim ayat equals
       ``ayah_text_sha256`` in engine/index-lock.json. A changed character in any ayah is refused.
     * ``full``: also recomputes ``content_sha256`` (schema, tokens, normalised text) against the lock and
@@ -80,6 +95,8 @@ def verify_index(con: sqlite3.Connection, level: str = "text") -> None:
     from .build_index import ayah_text_digest, content_digest  # local import: build_index imports search-free
     if level not in VERIFY_LEVELS:
         raise SearchError(f"unknown verify level {level!r}")
+    if level != "none" and _objects(con) != _expected_objects():
+        raise SearchError("the index's tables differ from the engine's schema; rebuild the index")
     meta = dict(con.execute("SELECT key, value FROM meta"))
     if meta.get("source_sha256") != QURAN_XML_SHA256:
         raise SearchError("index was built from a different source text; rebuild it")

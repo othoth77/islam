@@ -942,6 +942,33 @@ class UpstreamRederivationTests(unittest.TestCase):
               "### | باب الاختبار\n# قال المصنف رحمه الله هذا نص قديم للاختبار PageV01P001\n"
               "# وهذا سطر ثان من المتن PageV01P002\n")
 
+    def test_importer_refuses_paths_outside_the_work_folders(self):
+        """The importer deletes and refills dest, so a JSON edit must not point it elsewhere (audit A9)."""
+        d = Path(tempfile.mkdtemp(prefix="islam-imp-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        (d / "repo/sources").mkdir(parents=True)
+        (d / "repo/fiqh").mkdir()
+        (d / "src").mkdir()
+        (d / "src/f").write_text(self.SOURCE, encoding="utf-8")
+        victim = d / "victim"
+        victim.mkdir()
+        (victim / "keep.txt").write_text("keep", encoding="utf-8")
+        (d / "repo/fiqh/link").symlink_to(victim)
+        for dest, name in ((str(victim), "f"), ("fiqh/../../victim", "f"), ("fiqh/link", "f"), ("fiqh", "f"),
+                           ("scripts/x", "f"), ("fiqh/w", "../src/f"), ("fiqh/w", str(d / "src/f"))):
+            (d / "repo/sources/openiti-works.json").write_text(json.dumps([{
+                "id": "t1", "dest": dest, "title_en": "T", "title_ar": "T", "author_ar": "A",
+                "author_death_ah": 1, "openiti_version": "f", "openiti_file": name, "openiti_status": "pri",
+                "edition": "e", "source_url": "https://example.org/f",
+                "upstream_sha256": sha(d / "src/f")}]), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(SCRIPTS / "import_openiti.py"), str(d / "src")],
+                               env=dict(os.environ, ISLAM_ROOT=str(d / "repo")), capture_output=True, text=True)
+            with self.subTest(dest=dest, name=name):
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("REFUSED t1", r.stdout)
+                self.assertTrue((victim / "keep.txt").is_file())
+                self.assertTrue((d / "repo/fiqh").is_dir())
+
     def test_rederivation(self):
         d = Path(tempfile.mkdtemp(prefix="islam-up-"))
         self.addCleanup(shutil.rmtree, d, True)
