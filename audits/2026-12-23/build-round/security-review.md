@@ -12,16 +12,16 @@ handed to other agents, and the known limits stay as they are.
 |---|---|---|---|---|---|
 | S1 | operational | `scripts/verify_upstream.py`, `fetch` | no retry | one timeout among 29 downloads failed the whole check (seen in Local CI) | at most 3 attempts per file and 10 retries per run, pauses of 2 s and 8 s, each retry printed |
 | S2 | low | same, `main` | `openiti_file` was joined to the scratch folder unchecked | a change to JSON files alone could make the script write a file at any path the user can write. Reproduced: a file appeared outside the scratch folder. The importer's own check (audit A9) runs only afterwards. It needs a person to run the script on an unreviewed change | only plain file names; refused before any download |
-| S3 | low | same, `fetch` | any URL scheme, redirects to http, no size limit, no total time limit | the sha256 protects the content, so the risk is a local file read as a "download" (reproduced with `file://`), memory use and a hanging run | https on every hop, 64 MB per file (largest pinned work: about 29 MB), 60 s per read, 300 s per attempt |
+| S3 | low | same, `fetch` | any URL scheme, redirects to http, no size limit, no total time limit | the sha256 protects the content, so the risk is a local file read as a "download" (reproduced with `file://`), memory use and a hanging run | https on every hop, 64 MB per file (largest pinned work: about 29 MB), 60 s per read, 300 s per attempt with headers and redirects included; the body of a redirect is not read |
 | S4 | low | same, `main` | unknown options were ignored | a mistyped `--offline` went online without a word | unknown options are refused (exit 2) |
-| S5 | low | `scripts/import_openiti.py`, `main` | `dest` could be a section such as `fiqh/hanafi`; the importer deleted it with every work in it | a wrong line in the JSON deletes other works from the working copy; git still has them if they were committed | refuses a folder that holds anything it did not write; nothing is deleted |
+| S5 | low | `scripts/import_openiti.py`, `main` | `dest` could be a section such as `fiqh/hanafi`; the importer deleted it with every work in it | a wrong line in the JSON deletes other works from the working copy; git still has them if they were committed | section folders are refused, and so is an existing folder unless every entry is a regular file that looks like an earlier import of the same work (hash line in `README.md`, `work_id` at the start of a volume). Later edits inside such files are not noticed |
 | S6 | low | `scripts/backup.py`, `create` | a relative folder failed on Python 3.10 and 3.11 (git runs elsewhere, and `mkdtemp` keeps the path relative there); a ref name that is not UTF-8 stopped it with a traceback | no backup is made; nothing is damaged. The first was reproduced by simulating the old `mkdtemp`, not on those versions | the folder is made absolute; ref names pass through as bytes |
-| S7 | low | `engine/deploy/quran-engine.service.example` | core dumps were not switched off | a dump could hold search text, which can reveal beliefs. Example only, never installed | `LimitCORE=0` |
-| P2 | low | `engine/stats.py`, `main` | `--out` wrote in place, so a hard link was written through (reproduced) | the path check cannot see that the link's other name is a tracked file | `build_index._atomic_write`: a new file is moved into place |
+| S7 | low | `engine/deploy/quran-engine.service.example` | no core file limit was set | a dump could hold search text, which can reveal beliefs. Example only, never installed | `LimitCORE=0`. This is **not** a guarantee: where `kernel.core_pattern` pipes to a program (as on the development machine), the program is still started and decides what it keeps. The unit says so now |
+| P2 | low | `engine/stats.py`, `main` | `--out` wrote in place, so a hard link was written through (reproduced) | the path check cannot see that the link's other name is a tracked file | `build_index._atomic_write`: a new file is moved into place. An existing file keeps its mode; devices, pipes and folders are refused |
 
 What counts as transient in S1: timeouts, resets, unreachable network, temporary DNS failure, a TLS connection cut short, a body
 shorter than announced, and HTTP 502, 503 or 504. HTTP 4xx (408 and 429 included), HTTP 500, a bad certificate, a file that is
-too large and a wrong sha256 fail at once. A wrong hash is compared once, after a complete download, so a retry cannot turn it
+too large and a wrong sha256 fail at once. A refused connection is retried too. A wrong hash is compared once, after a complete download, so a retry cannot turn it
 into a pass. The final failure still exits with 1. If every server stalls, the run can exceed the 30 minutes of the workflow
 job, which then fails.
 
@@ -70,8 +70,26 @@ P1 went to the API agent, P3 and P4 to the ranking agent. Their branches show wh
 The Python files under `engine/eval/` and the harness scripts under `audits/` were not reviewed. No real download, backup of
 this repository, load test or start of the systemd unit was made.
 
+## Independent review of this branch, and the responses
+
+A second agent reviewed the branch at `bcf2c7d` and approved it with nits. Each one was checked against the code first; all
+were right and none was declined.
+
+| # | Finding | Response | Test |
+|---|---|---|---|
+| R1 | the importer judged an existing folder by file names only: a section holding just its `README.md` was accepted and the page replaced | sections refused; `README.md` and volumes must look like this work's own import | `test_section_folders_are_refused`, `test_only_its_own_earlier_output_is_replaced` |
+| R2 | urllib read the body of a redirect without a limit | the body is no longer read | `test_the_body_of_a_redirect_is_not_read` |
+| R3 | the 300 s limit did not cover headers, redirects and chunk-size lines | the whole attempt runs in a thread and is given up after 300 s. That thread keeps one connection until the server stops or the script exits | `test_an_attempt_that_never_answers_is_given_up` |
+| R4 | `stats --out` changed the mode of an existing file and ended in a traceback for `/dev/null` or `/dev/stdout` | mode kept; anything but a regular file refused; write errors give one line and exit 1 | `StatsOutputTests` |
+| R5 | `LimitCORE=0` does not bind a piped `core_pattern` | claim corrected in the unit, `engine/SECURITY.md` and S7 | none: a kernel setting |
+| R6 | `retries_left == 0` should be `<= 0`; refused connections were retried but not named | both changed | refused connection added to the retry test |
+| R7 | two mutants survived: `allow_abbrev=False`, and the link and file checks of the importer | tests added | `test_unknown_option_is_refused`, `test_only_its_own_earlier_output_is_replaced` |
+
+Ten single-line mutants of these guards were run afterwards; each made a test fail. The 300 s limit holds per attempt, not
+for the run: with every server stalled the run is ended by the 30 minutes of the workflow job.
+
 ## Tests
 
-`tests/test_security_hardening.py` (17 tests, no network, Python 3.14 and 3.12), `tests/test_backup.py` (10) and
+`tests/test_security_hardening.py` (22 tests, no network, Python 3.14 and 3.12), `tests/test_backup.py` (10) and
 `UpstreamRederivationTests` (2) pass on the changed scripts as a developer check, not CI. **Postponed:** the full suite, the real
 `verify_upstream.py`, `check_sources.py`, `backup.py create` and `restore-test` on this repository, and the release gate.
