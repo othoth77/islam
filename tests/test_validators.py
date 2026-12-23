@@ -684,6 +684,17 @@ class SourceRegisterTests(unittest.TestCase):
         self.assertIn("vendor: submodule (gitlink) in HEAD", r.stdout)
         self.assertNotIn("vendor: submodule (gitlink);", r.stdout)
 
+    def test_tracked_symlink_fails(self):
+        """A committed link such as quran/surahs/001.md -> ~/file makes build_quran.py overwrite the target."""
+        d, _ = self.leak_repo()
+        (d / "audits").mkdir(exist_ok=True)
+        (d / "audits/link.md").symlink_to("/etc/hostname")
+        self.git(d, "add", "audits/link.md")
+        self.assertFails(d, "audits/link.md: symbolic link;")
+        self.git(d, "commit", "-qm", "link")
+        self.git(d, "rm", "-q", "--cached", "audits/link.md")
+        self.assertFails(d, "audits/link.md: symbolic link in HEAD")
+
     def test_attribute_check_reads_attributes_not_path_patterns(self):
         """F1 review nit: only attributes after the path pattern count."""
         sys.path.insert(0, str(SCRIPTS))

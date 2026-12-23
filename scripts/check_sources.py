@@ -286,7 +286,9 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
     Local outputs that git ignores, such as an index built under build/, are not part of the tree and
     are not read: they hold derived copies of the Quran in other spellings and would only raise false
     alarms. No tracked or addable path is skipped, whatever its folder or name. Paths themselves must be
-    plain ASCII. Local `git replace` refs are ignored (see git()). Any git failure, an empty index, a submodule or an attribute that rewrites content is an error (fail closed)."""
+    plain ASCII. Local `git replace` refs are ignored (see git()). Any git failure, an empty index, a submodule, a symbolic link (the
+    build scripts would write through it, outside the repository) or an attribute that rewrites content is
+    an error (fail closed)."""
     def run(*args: str) -> bytes | None:
         r = git(*args)
         if r.returncode:
@@ -307,6 +309,8 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
         indexed.append(rel)
         if mode == "160000":
             errors.append(f"{rel}: submodule (gitlink); its content cannot be checked")
+        elif mode == "120000":
+            errors.append(f"{rel}: symbolic link; only regular files are allowed")
         else:
             blobs.setdefault(oid, []).append(rel)
     for rec in paths(head):                       # "<mode> <type> <oid>\t<path>"
@@ -314,6 +318,8 @@ def leak_check_files(errors: list[str]) -> list[tuple[str, bytes]]:
         mode, kind, oid = meta.split(" ")
         if kind == "commit":
             errors.append(f"{rel}: submodule (gitlink) in HEAD; its content cannot be checked")
+        elif mode == "120000":
+            errors.append(f"{rel}: symbolic link in HEAD; only regular files are allowed")
         else:
             blobs.setdefault(oid, []).append(rel)
     if not indexed:
