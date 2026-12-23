@@ -130,7 +130,7 @@ class ProvenanceTests(unittest.TestCase):
                           .split("\n")[copy_["line"] - 1])
 
     def test_all_ayat(self):
-        with mock.patch.object(provenance.Evidence, "_rebuilt", type(self).real_rebuilt):
+        with self.real_rebuild():
             rep = provenance.Evidence(self.con).verify_all()
         self.assertEqual(rep["status"], "VERIFIED")
         self.assertEqual(rep["ayat_checked"], AYAH_COUNT)
@@ -239,6 +239,35 @@ class ProvenanceTests(unittest.TestCase):
             self.assertEqual(failed(ev.verify_all()), names)
             self.assertEqual(failed(ev.record(2, 1)), names - {"index.rebuilt"})
         self.assertIn("only --all", " ".join(provenance.provenance(self.con, 1, 1)["not_checked"]))
+
+    def real_rebuild(self):
+        return mock.patch.object(provenance.Evidence, "_rebuilt", type(self).real_rebuilt)
+
+    def test_source_lock_of_a_wrong_shape(self):
+        for text in ("[]", '{"files": []}', "{}", '{"files": {}}'):
+            root = self.tree()
+            (root / "quran/metadata/source-lock.json").write_text(text, encoding="utf-8")
+            with self.real_rebuild():
+                rep = provenance.Evidence(self.con, root).verify_all()
+            self.assertFailed(rep, "source.sha256.source_lock", "metadata.sha256.source_lock")
+            self.assertEqual([c["check"] for c in rep["checks"] if c["result"] == "NOT_RUN"], ["index.rebuilt"])
+
+    def test_temporary_index_cannot_be_built(self):
+        for error in (sqlite3.OperationalError("database or disk is full"), OSError(28, "No space left on device")):
+            with self.real_rebuild(), mock.patch.object(provenance, "build", side_effect=error):
+                code, out, err = self.run_cli("--all", "--index", str(self.db))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("cannot build the temporary index", err)
+
+    def test_temporary_folder_inside_the_examined_tree_is_refused(self):
+        root = self.tree()
+        inside = root / "quran" / "tmp"
+        for temp, tree in ((inside, root), (REPO / "engine", root)):
+            before = sorted(tree.rglob("*"))
+            with self.real_rebuild(), mock.patch.object(provenance.tempfile, "gettempdir", return_value=str(temp)):
+                with self.assertRaisesRegex(provenance.ProvenanceError, "set TMPDIR"):
+                    provenance.Evidence(self.con, root).verify_all()
+            self.assertEqual(sorted(tree.rglob("*")), before)
 
     def test_metadata_xml_changed_together_with_its_records(self):
         rel = "quran/metadata/source/tanzil-quran-data-v1.0.xml"

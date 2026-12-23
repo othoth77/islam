@@ -10,7 +10,8 @@ python3 -m engine.provenance --query TEXT [--mode phrase] [--limit 20] [--json]
 ```
 
 Exit code: `0` verified; `1` a check failed, or a search had no result to verify; `2` no evidence could be produced
-(bad reference or query, no index file). The index must exist (`python3 -m engine.build_index`).
+(bad reference or query, no index file, or no room for the temporary index of `--all`). `--all` refuses a folder for temporary
+files (`TMPDIR`) that lies inside the repository. The index must exist (`python3 -m engine.build_index`).
 
 From Python: `provenance(con, surah, ayah, root)` and `evidence_report(con, response, root)`, where `response` comes
 from `engine.search.search`. For many ayat, create one `Evidence(con, root)` and call `record`, `report` or `verify_all`:

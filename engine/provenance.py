@@ -386,13 +386,20 @@ class Evidence:
         rec = self.ayah(surah, ayah)
         return {**rec, **self.base(), "checks": self.checks + rec["checks"]}
 
-    def _rebuilt(self) -> str | None:
-        """content_sha256 of an index built now, in a temporary folder, from the XML files under root."""
+    def _rebuilt(self) -> str:
+        """content_sha256 of an index built now, in a temporary folder, from the XML files under root. They and their
+        source lock were verified before, so a failure here is one of the machine, not of the evidence."""
         try:
-            with tempfile.TemporaryDirectory(prefix="quran-provenance-") as d:
+            temp = Path(tempfile.gettempdir()).resolve()
+            for tree in (self.root.resolve(), Path(__file__).resolve().parent.parent):
+                if temp.is_relative_to(tree):
+                    raise ProvenanceError("the folder for temporary files is inside the repository; set TMPDIR to a "
+                                          "folder outside it")
+            with tempfile.TemporaryDirectory(prefix="quran-provenance-", dir=temp) as d:
                 return build(Path(d) / "index.sqlite", self.root)["content_sha256"]
-        except (BuildError, OSError, ValueError, KeyError):
-            return None
+        except (BuildError, OSError, sqlite3.Error) as e:
+            raise ProvenanceError(f"cannot build the temporary index for the comparison ({type(e).__name__}); is there "
+                                  "free space for temporary files?") from e
 
     def verify_all(self) -> dict:
         """Every ayah of the source, plus: no ayah more or less in the index and in the Markdown files."""
@@ -406,9 +413,12 @@ class Evidence:
                 ("markdown.full_file", [k for k, hits in self.markdown(FULL_MD)["lines"].items() for _ in hits])):
             checks.append(_check(f"{name}.references", "the references, in order, = those of the XML (compared by "
                                  "sha256)", _sha(repr(keys).encode()), _sha(repr(found).encode()), self.trusted))
+        locked = self._dict(self._json(SOURCE_LOCK), "files")  # the build refuses other values
+        buildable = self.renderable and self.pins["source_lock"] == self.sha and \
+            locked.get(Path(METADATA_XML).name) == self.meta_sha
         checks.append(_check("index.rebuilt", "digest of the index (words, normalised text, surah data, metadata; not the "
                              "full-text tables) = the digest of an index built now from the pinned XML files",
-                             self._rebuilt() if self.renderable else None, self.content, self.renderable))
+                             self._rebuilt() if buildable else None, self.content, buildable))
         differing = [rel for rel, digest in self.rendered.items() if _sha(self._read(rel)) != digest]
         checks.append(_check("generated.files", f"every file {RENDERER} writes under quran/ = the file in the tree, byte "
                              "for byte (number of files that differ)", 0, len(differing), self.renderable))
