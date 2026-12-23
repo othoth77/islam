@@ -458,7 +458,7 @@ class ApiServerTests(unittest.TestCase):
     def test_bad_inputs(self):
         cases = [
             "/search", "/search?q=", "/search?q=%20%20", "/search?q=" + quote("ب" * 201),
-            "/search?q=a%00b", "/search?q=a%0Ab", "/search?q=" + quote("‮يعقلون"), "/search?q=%FF",
+            "/search?q=a%00b", "/search?q=a%0Ab", "/search?q=" + quote("\u202eيعقلون"), "/search?q=%FF",
             "/search?q=" + quote("يعقلون") + "&mode=regex", "/search?q=x&limit=0", "/search?q=x&limit=101",
             "/search?q=x&limit=-1", "/search?q=x&limit=1e3", "/search?q=x&offset=10001",
             "/search?q=x&q=y", "/search?q=x&debug=1", "/search?q", "/assistant?q=" + quote("ا" * 201),
@@ -534,6 +534,30 @@ class ApiServerTests(unittest.TestCase):
             t.join(5)
         self.assertIn(r"GET /\x1b[2J\x9b\\ HTTP/1.1", err.getvalue())
         self.assertNotRegex(err.getvalue(), "[\x00-\x09\x0b-\x1f\x7f-\x9f]")
+
+    def test_log_has_no_query_and_names_internal_errors_by_type_only(self):
+        srv = api.make_server("127.0.0.1", 0, app=self.srv.app)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            port = srv.server_address[1]
+            with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                self.raw(b"GET /search?q=private-words HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                self.raw(b"GET /search?q=private words HTTP/1.1\r\nHost: localhost\r\n\r\n", port)  # malformed line
+                with mock.patch.object(api, "search", side_effect=RuntimeError("private /secret/path")):
+                    out = self.raw(b"GET /search?q=private HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+                with mock.patch.object(assistant, "validate_ayah", return_value=["private detail"]):
+                    self.raw(b"GET /ayah/1:1 HTTP/1.1\r\nHost: localhost\r\n\r\n", port)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(5)
+        log = err.getvalue()
+        self.assertNotIn("private", log)
+        self.assertIn('"GET /search?[query not logged]" 200', log)
+        self.assertIn("ERROR: internal error: RuntimeError\n", log)
+        self.assertIn("ERROR: citation validation failed: response withheld\n", log)
+        self.assertNotIn(b"RuntimeError", out)
 
     # --- methods and headers ---------------------------------------------------------------------
     def test_only_get_is_allowed(self):

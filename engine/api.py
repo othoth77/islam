@@ -60,7 +60,7 @@ MAX_LIMIT = 100
 MAX_OFFSET = 10000
 WEB_PAGE = Path(__file__).resolve().parent / "web" / "index.html"
 LOOPBACK_NAMES = ("localhost", "127.0.0.1", "[::1]")
-_BIDI = set("‪‫‬‭‮⁦⁧⁨⁩‎‏")
+_BIDI = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200e\u200f")
 _INT = re.compile(r"[0-9]{1,5}")
 EXACT_MIN_LETTERS = 2        # exact mode: base letters required after removing marks
 EXACT_MAX_CANDIDATES = 1000  # exact mode: refuse queries whose substring occurs in more ayat (cost bound)
@@ -84,6 +84,14 @@ JSON_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-ac
 
 # The request line is client data: control characters (terminal escape sequences) never reach the log raw.
 _LOG_ESCAPES = {c: f"\\x{c:02x}" for c in (*range(0x20), *range(0x7F, 0xA0))} | {ord("\\"): "\\\\"}
+
+
+def _log_failure(what: str) -> None:
+    """Server-side failures are always logged (also with --quiet): the kind only, never a message, path or query."""
+    try:
+        sys.stderr.write(f"ERROR: {what}\n")
+    except (OSError, ValueError, AttributeError):  # no usable stderr must not break the response
+        pass
 
 
 class ApiError(Exception):
@@ -234,7 +242,8 @@ class App:
             return self._route(target)
         except ApiError as e:
             return self.error(e.status, e.code, e.message)
-        except Exception:  # noqa: BLE001 - never leak internals or tracebacks
+        except Exception as e:  # noqa: BLE001 - never leak internals or tracebacks
+            _log_failure(f"internal error: {type(e).__name__}")
             return self.error(500, "internal_error", "internal error")
 
     def _route(self, target: str):
@@ -288,6 +297,7 @@ class App:
         payload.setdefault("attribution", assistant.TANZIL_ATTRIBUTION)
         problems = validator(self.verified, payload)
         if problems:
+            _log_failure("citation validation failed: response withheld")
             return self.error(500, "citation_validation_failed",
                               "response withheld: an ayah text or hash did not match the canonical index")
         return self._json(200, payload)
@@ -471,6 +481,11 @@ class _Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
 
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        """Log the request line without its query string: what people search for is not recorded."""
+        line, query, _ = self.requestline.partition("?")
+        self.log_message('"%s" %s', line + ("?[query not logged]" if query else ""), str(int(code)))
+
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - signature from the base class
         if not self.quiet:
             sys.stderr.write("%s - %s\n" % (self.address_string(), (format % args).translate(_LOG_ESCAPES)))
@@ -518,7 +533,9 @@ class _Server(ThreadingHTTPServer):
         return all(self.slots.acquire(timeout=max(0.0, end - time.monotonic())) for _ in range(self.max_connections))
 
     def handle_error(self, request, client_address) -> None:
-        pass  # connection errors (resets, expired deadlines) are not logged with tracebacks
+        e = sys.exc_info()[1]
+        if e is not None and not isinstance(e, OSError):  # resets and expired deadlines are normal, not failures
+            _log_failure(f"connection handler: {type(e).__name__}")
 
 
 class _Server6(_Server):
