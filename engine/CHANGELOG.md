@@ -2,18 +2,22 @@
 
 ## Unreleased — build round (2026-12-23)
 
-- Added: source evidence (`engine/provenance.py`).
-- Added: modern-spelling mode (`engine/spelling.py`, `SPELLING.md`), derived and separate from `search.MODES`, with its own validator,
+- Added: source evidence ([`provenance.py`](provenance.py)).
+- Added: modern-spelling mode ([`spelling.py`](spelling.py), [`SPELLING.md`](SPELLING.md)), derived and separate from `search.MODES`, with its own validator,
   `validate_spelling`. Attached particles are not removed; 101 keys join forms that word mode keeps apart; the rules were made
   by an AI agent and no linguist has reviewed them.
-- Added: ranked any-word search (`engine/rank.py`) with its own validator, `validate_rank`. It is separate from `search.MODES`; a
+- Added: ranked any-word search ([`rank.py`](rank.py)) with its own validator, `validate_rank`. It is separate from `search.MODES`; a
   score is lexical closeness, not relevance. It finds nothing for a question that shares no word with the ayah, and it does not
   solve modern spelling.
 - Added for the evaluation only: the comparison tool `engine/eval/compare.py` and the reference set
   `engine/golden/modern-spelling.json` (written by an AI agent, awaiting human review); the evaluation scripts are hardened (not
   yet run in this form).
-- API: new routes `/surahs`, `/surah/{n}?from=&to=`, `/stats` and `/openapi.json` (OpenAPI 3.1, `engine/openapi.py`); one table of all
+- API: new routes `/surahs`, `/surah/{n}?from=&to=`, `/stats` and `/openapi.json` (OpenAPI 3.1, [`openapi.py`](openapi.py)); one table of all
   error codes.
+- API and page: the search modes `modern` and `ranked`, each with its own closed validator, a note on what it is not, and the
+  spelling rules shown with every ayah. Start-up takes about 1.6 s and 30 MiB more, because their word tables are built then.
+- API: new error codes `no_searchable_word` (it was `bad_query`) and `too_many_words`; a match span given twice is refused; a first
+  `/stats` request that waits no longer holds a search slot; a missing index says how to build it.
 - API: browser requests from another local port (`same-site`) are refused like cross-site ones; the number of results must fit
   `total_ayat`, `limit` and `offset`, otherwise the answer is withheld; an unknown search mode is rejected, where the validator
   used to accept it as word search.

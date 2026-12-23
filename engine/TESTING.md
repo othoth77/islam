@@ -58,10 +58,10 @@ words. The set is a target written by an AI agent and awaits human review. Word 
 
 | File | What is tested |
 |---|---|
-| `tests/test_engine_spelling.py` (21 tests) | Modern spelling: expected ayat computed from the XML, superset of word and phrase mode, words that must stay apart, pinned over-matching figures, its validator |
-| `tests/test_engine_search_modes.py` (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
-| `tests/test_engine_rank.py` (20 tests) | Order, scores and labels of ranked search, its validator, and the metric functions against hand-computed cases |
-| `tests/test_engine_provenance.py` (19 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
+| [`tests/test_engine_spelling.py`](../tests/test_engine_spelling.py) (21 tests) | Modern spelling: expected ayat computed from the XML, superset of word and phrase mode, words that must stay apart, pinned over-matching figures, its validator |
+| [`tests/test_engine_search_modes.py`](../tests/test_engine_search_modes.py) (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
+| [`tests/test_engine_rank.py`](../tests/test_engine_rank.py) (20 tests) | Order, scores and labels of ranked search, its validator, and the metric functions against hand-computed cases |
+| [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (19 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
 
 ## API and assistant tests (P5)
 
@@ -93,7 +93,7 @@ source or the rules change, the test fails.
 ## Known limits (reported, not hidden)
 
 - In word, phrase, prefix and exact mode the Uthmani rasm is not converted to modern spelling, so «السموات» (modern) does not match «ٱلسَّمَـٰوَٰتِ»
-  (normalised «السموت»). Use `engine.spelling` (derived, limits in `SPELLING.md`) or type the Uthmani rasm; [QUALITY.md](QUALITY.md#expected-misses-recorded-not-hidden) lists examples.
+  (normalised «السموت»). Use `engine.spelling` (derived, limits in [`SPELLING.md`](SPELLING.md)) or type the Uthmani rasm; [QUALITY.md](QUALITY.md#expected-misses-recorded-not-hidden) lists examples.
 - A query word without hamza is hamza-insensitive by design: «ما» also finds «ماء» (918 ayat), «الله» also
   finds the interrogative «ءَآللَّهُ» (27:59). Type the hamza to match it exactly.
 - The hamza-preserving level ignores the seat of the hamza, so «إن» and «أن» are the same query
@@ -105,7 +105,7 @@ source or the rules change, the test fails.
 
 ## Security tests of the scripts
 
-`tests/test_security_hardening.py` (17 tests, no network: every download is a fake) covers bounded retries, https only and the
+[`tests/test_security_hardening.py`](../tests/test_security_hardening.py) (17 tests, no network: every download is a fake) covers bounded retries, https only and the
 size limit in `verify_upstream.py`, the importer's refusal to delete folders it did not write, relative backup folders, and
 the limits of the example systemd unit.
 

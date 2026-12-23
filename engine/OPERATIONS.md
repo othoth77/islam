@@ -24,8 +24,9 @@ python3 -m engine.api --quiet            # http://127.0.0.1:8723/
 | `provenance` | 0 / 1 / 2 | verified / a check failed / no evidence could be produced |
 | `scripts/backup.py` | 0 / 1 / 2 | done / the backup is damaged, incomplete or does not restore / wrong usage or cannot run |
 
-The build took 3 s on a quiet machine ([BUILD.md](BUILD.md)) and 7 to 12 s on a busy one. The API starts in about 1 s,
-because it checks the whole index first, and peaks at 49 MB of memory (measured).
+The build took 3 s on a quiet machine ([BUILD.md](BUILD.md)) and 7 to 12 s on a busy one. The API starts in about 2.6 s,
+because it checks the whole index and builds the word tables of the modes `modern` and `ranked` first, and peaks at about
+85 MiB of memory during start-up (one measurement on 2026-12-23).
 
 [`deploy/quran-engine.service.example`](deploy/quran-engine.service.example) is an example systemd unit for a later,
 approved installation. It is not installed anywhere and has never been started. `systemd-analyze verify` accepts it, and
@@ -51,7 +52,7 @@ To compare every ayah in the source, the index and the Markdown files, without t
 python3 -m engine.provenance --all       # first line: VERIFIED: 6236 of 6236 ayat ...; exit code 0
 ```
 
-What it does and does not show: `engine/PROVENANCE.md`. Answers of the server:
+What it does and does not show: [`PROVENANCE.md`](PROVENANCE.md). Answers of the server:
 
 | Answer | Meaning | Action |
 |---|---|---|
