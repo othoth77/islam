@@ -171,6 +171,7 @@ def independent_norm(word: str, level: str) -> str:
 # An independent reader of the Uthmani words: a modern-spelled query becomes a regular expression over the
 # VERBATIM word, using its vowels and signs. No engine module is used. Rules: engine/QUALITY.md.
 MODERN = REPO / "engine/golden/modern-spelling.json"
+MODERN_2 = REPO / "engine/golden/modern-spelling-2.json"
 MODERN_FLAGS = ("omitted-alef", "final-alef-for-ya", "open-teh")
 _DAGGER, _SILENT = "\u0670", "\u06DF"
 # May stand between two letters unread. Not listed, so never skipped: dagger alef, hamza signs, and the small
@@ -447,6 +448,48 @@ class ModernSpellingSetTests(unittest.TestCase):
                 with self.subTest(q, word=w):
                     self.assertIn(w, words)  # the example is a verbatim word of the text
                     self.assertEqual(bool(modern_word_regex(q, flags).fullmatch(w)), want)
+
+
+class ModernSpellingSet2Tests(unittest.TestCase):
+    """The second reference set: the reader above plus places listed by hand. The engine is not tested here."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load(MODERN_2)
+        cls.queries = cls.data["queries"]
+        cls.ayat = xml_ayat()
+
+    def test_file_is_well_formed(self):
+        self.assertEqual(self.data["schema"], 1)
+        self.assertEqual(self.data["source"], {"path": QURAN_XML, "sha256": QURAN_XML_SHA256})
+        self.assertIn("awaiting human review", self.data["status"])
+        self.assertIn("CC BY 3.0", self.data["licence"])
+        first = load(MODERN)["queries"]
+        self.assertEqual(len({q["id"] for q in first + self.queries}), len(first) + len(self.queries), "duplicate ids")
+        self.assertEqual(len({q["query"] for q in first + self.queries}), len(first) + len(self.queries), "duplicate queries")
+        for q in self.queries:
+            with self.subTest(q["id"]):
+                self.assertTrue(q["reason"])
+                self.assertLessEqual(set(q["flags"]), set(MODERN_FLAGS))
+                self.assertEqual(q["mode"], "phrase" if " " in q["query"] else "word")
+                self.assertEqual(q["expected_ayat"], len(q["expected_refs"]))
+                self.assertEqual(q["category"] == "negative", not q["expected_refs"])
+
+    def test_rederivation_from_the_verbatim_text(self):
+        """Expected = what the reader finds + the hand-listed places, whose form must stand there verbatim."""
+        order = {f"{s}:{a}": n for n, (s, a, _) in enumerate(self.ayat)}
+        text = {f"{s}:{a}": " ".join(w for w in t.split(" ") if not is_mark_token(w)) for s, a, t in self.ayat}
+        for q in self.queries:
+            with self.subTest(q["id"], query=q["query"]):
+                refs, forms = modern_hits(q, self.ayat)
+                for extra in q["also"]:
+                    self.assertTrue(extra["refs"])
+                    self.assertNotIn(extra["form"], forms, "the reader finds it already")
+                    for ref in extra["refs"]:
+                        self.assertIn(f" {extra['form']} ", f" {text[ref]} ")
+                    refs, forms = refs + extra["refs"], forms + [extra["form"]]
+                self.assertEqual(sorted(set(refs), key=order.get), q["expected_refs"])
+                self.assertEqual(sorted(forms), q["forms"])
 
 
 class AffixHeuristicTests(_IndexCase):

@@ -22,6 +22,9 @@ normalisation version and token count (sqlite3 connections cannot carry a weak r
 one per request). Hits are always read from the caller's connection, so a stale table could only miss, never
 invent, a match. A query is limited to MAX_WORDS words.
 
+Final ى and ي are one letter in this engine, so على and علي find the same ayat (word mode does too, and nothing word
+mode finds may be left out). The label ``final_letter_differs`` tells them apart, per match.
+
 The rules and the exception list were written by an AI agent from the forms in the Tanzil text. They have
 not been reviewed by a linguist or a scholar of the Quranic orthography.
 """
@@ -37,6 +40,7 @@ import threading
 import unicodedata
 import weakref
 from collections import OrderedDict, defaultdict
+from collections.abc import Callable
 from pathlib import Path
 
 if __package__ in (None, ""):
@@ -47,11 +51,12 @@ from . import search as _search  # noqa: E402
 from .assistant import VerifiedText, _source, validate_citations  # noqa: E402
 from .normalize import level_of, normalize, query_words  # noqa: E402
 
-SPELLING_VERSION = 1
+SPELLING_VERSION = 2
 MAX_WORDS = 200    # the longest ayah has fewer words; also far below SQLite's expression depth limit
 CACHE_SIZE = 2
 LEVELS = ("strict", "loose")
 AS_WRITTEN = "as_written"
+FINAL_DIFFERS = "final_letter_differs"
 
 RULES = {
     AS_WRITTEN: "the form word mode matches; no spelling rule used",
@@ -64,9 +69,14 @@ RULES = {
     "double_lam": "alef wasla + one doubled lam is written with two lams (not in the relative pronouns that keep one)",
     "plural_alef": "a final waw after hamza gets the silent alef of the plural",
     "open_teh": "an open teh ending one of the listed nouns is written as teh marbuta",
+    "pausal_alef": "a final alef read only in pause (U+06E0) is left out (not in أنا and لكنا)",
+    "omitted_yeh": "a final yeh the text does not write is written: at listed places, and 'my' after the vocative",
+    "omitted_waw": "a final waw the text does not write is written, at listed places",
+    "hamza_seat": "a hamza without a seat letter, typed without its sign, leaves the seat modern spelling gives it",
     "wasl_alef": "the alef of the imperative of 'ask', absent after waw or feh, is written",
     "vocative_split": "the vocative joined to its word is written as a separate word",
     "exception": "a single form from the exception list",
+    "final_letter_differs": "a label, not a rule: the typed final ى or ي is the other letter by the vowels of this form",
     "query_madda": "query side: alef madda is read as hamza + alef",
     "query_hamza_omitted": "query side: one bare alef is read as a hamza (or hamza + alef) the user left out; only if nothing else matches",
 }
@@ -79,7 +89,7 @@ ALEF, WAW, YEH, MAKSURA, TATWEEL, HAMZA = "\u0627", "\u0648", "\u064A", "\u0649"
 WASLA, LAM, TEH, MARBUTA, HEH, SAD, SEEN, NOON = (
     "\u0671", "\u0644", "\u062A", "\u0629", "\u0647", "\u0635", "\u0633", "\u0646")
 FATHA, DAMMA, KASRA, SHADDA, SUKUN, MADDAH, HAMZA_ABOVE = "\u064E", "\u064F", "\u0650", "\u0651", "\u0652", "\u0653", "\u0654"
-DAGGER, SILENT = "\u0670", "\u06DF"
+DAGGER, SILENT, PAUSAL = "\u0670", "\u06DF", "\u06E0"
 SMALL_SEEN = frozenset("\u06DC\u06E3")     # above (2:245, 7:69) and below (52:37)
 SMALL_WAW, SMALL_YEH, SMALL_HIGH_YEH, SMALL_NOON = "\u06E5", "\u06E6", "\u06E7", "\u06E8"
 _VOWELLED = frozenset("\u064B\u064C\u064D\u064E\u064F\u0650\u0652")
@@ -92,6 +102,10 @@ OPEN_TEH = frozenset(("رحمت", "نعمت", "سنت", "لعنت", "كلمت", 
 
 # Exceptions: (verbatim form, modern spelling as separate words, reason). Every form is a word of the text.
 _FINAL_YEH = "modern spelling ends in alef maksura, this rasm in alef"
+_MAKSURA = "modern spelling usually ends in alef after the vocative, this rasm in alef maksura"
+_NOON = "modern spelling writes the noon of emphasis as noon, this rasm as tanwin on an alef"
+_HAMZA = "modern spelling has a hamza, this reading a waw"
+_RIYA = "modern spelling has a yeh, this reading a hamza"
 _YUHYI = "modern spelling writes both yehs; here the second is neither written nor marked"
 _IBN = "modern spelling drops the alef between two names; applied to every place, since names are not recognised"
 EXCEPTIONS = (
@@ -111,7 +125,54 @@ EXCEPTIONS = (
     ("يَبْنَؤُمَّ", "يا ابن أم", "three words joined in one"),
     ("هَـٰٓأَنتُمْ", "ها أنتم", "two words joined in one"),
     ("وَأَلَّوِ", "وأن لو", "two words joined in one"),
+    ("فَإِلَّمْ", "فإن لم", "two words joined in one"), ("أَلَّن", "أن لن", "two words joined in one"),
+    ("بِسْمِ", "باسم", "the alef of the noun is not written"),
+    ("رِئَآءَ", "رياء", _RIYA), ("وَرِئَآءَ", "ورياء", _RIYA),
+    ("كُفُوًا", "كفؤا", _HAMZA), ("هُزُوًا", "هزؤا", _HAMZA),
+    ("لَنَسْفَعًۢا", "لنسفعن", _NOON), ("وَلَيَكُونًا", "وليكونن", _NOON),
+    ("يَـٰوَيْلَتَىٰ", "يا ويلتا", _MAKSURA), ("يَـٰحَسْرَتَىٰ", "يا حسرتا", _MAKSURA),
+    ("يَـٰٓأَسَفَىٰ", "يا أسفا", _MAKSURA),
+    ("وَمِيكَىٰلَ", "وميكائيل", "modern spelling usually has the longer form of the name"),
 )
+
+# Final letters the text leaves out: (verbatim form, places). The vowel that remains (kasra, damma) also ends
+# thousands of other words, so no general rule is possible: the AI agent named each place from what it knows of
+# the orthography, and only the listed places match. Seven of the forms also occur elsewhere as complete words.
+OMITTED_YEH = (
+    ("فَٱرْهَبُونِ", "2:40 16:51"), ("فَٱتَّقُونِ", "2:41 16:2 23:52 39:16"), ("تَكْفُرُونِ", "2:152"),
+    ("ٱلدَّاعِ", "2:186 54:6 54:8"), ("دَعَانِ", "2:186"), ("وَٱتَّقُونِ", "2:197"), ("ٱتَّبَعَنِ", "3:20"),
+    ("وَأَطِيعُونِ", "3:50 26:108 26:110 26:126 26:131 26:144 26:150 26:163 26:179 43:63 71:3"),
+    ("وَخَافُونِ", "3:175"), ("يُؤْتِ", "4:146"), ("وَٱخْشَوْنِ", "5:3 5:44"), ("هَدَىٰنِ", "6:80"),
+    ("كِيدُونِ", "7:195"), ("تُنظِرُونِ", "7:195 10:71 11:55"), ("نُنجِ", "10:103"), ("تَسْـَٔلْنِ", "11:46"),
+    ("تُخْزُونِ", "11:78 15:69"), ("يَأْتِ", "11:105"), ("فَأَرْسِلُونِ", "12:45"), ("تَقْرَبُونِ", "12:60"),
+    ("تُؤْتُونِ", "12:66"), ("تُفَنِّدُونِ", "12:94"), ("ٱلْمُتَعَالِ", "13:9"), ("مَتَابِ", "13:30"),
+    ("عِقَابِ", "13:32 38:14 40:5"), ("مَـَٔابِ", "13:36"), ("وَعِيدِ", "14:14 50:14 50:45"),
+    ("أَشْرَكْتُمُونِ", "14:22"), ("دُعَآءِ", "14:40"), ("تَفْضَحُونِ", "15:68"), ("أَخَّرْتَنِ", "17:62"),
+    ("ٱلْمُهْتَدِ", "17:97 18:17"), ("يَهْدِيَنِ", "18:24"), ("تَرَنِ", "18:39"), ("يُؤْتِيَنِ", "18:40"),
+    ("نَبْغِ", "18:64"), ("تُعَلِّمَنِ", "18:66"), ("بِٱلْوَادِ", "20:12 79:16 89:9"), ("تَتَّبِعَنِ", "20:93"),
+    ("فَٱعْبُدُونِ", "21:25 21:92 29:56"), ("تَسْتَعْجِلُونِ", "21:37"), ("وَٱلْبَادِ", "22:25"),
+    ("نَكِيرِ", "22:44 34:45 35:26 67:18"), ("لَهَادِ", "22:54"), ("كَذَّبُونِ", "23:26 23:39 26:117"),
+    ("يَحْضُرُونِ", "23:98"), ("ٱرْجِعُونِ", "23:99"), ("تُكَلِّمُونِ", "23:108"),
+    ("يُكَذِّبُونِ", "26:12 28:34"), ("يَقْتُلُونِ", "26:14 28:33"), ("سَيَهْدِينِ", "26:62 37:99 43:27"),
+    ("يَهْدِينِ", "26:78"), ("وَيَسْقِينِ", "26:79"), ("يَشْفِينِ", "26:80"), ("يُحْيِينِ", "26:81"),
+    ("وَادِ", "27:18"), ("تَشْهَدُونِ", "27:32"), ("أَتُمِدُّونَنِ", "27:36"), ("ٱلْوَادِ", "28:30"),
+    ("بِهَـٰدِ", "30:53"), ("كَٱلْجَوَابِ", "34:13"), ("يُرِدْنِ", "36:23"), ("يُنقِذُونِ", "36:23"),
+    ("فَٱسْمَعُونِ", "36:25"), ("لَتُرْدِينِ", "37:56"), ("صَالِ", "37:163"), ("عَذَابِ", "38:8"),
+    ("عِبَادِ", "39:17"), ("ٱلتَّلَاقِ", "40:15"), ("ٱلتَّنَادِ", "40:32"), ("ٱتَّبِعُونِ", "40:38"),
+    ("ٱلْجَوَارِ", "42:32 55:24 81:16"), ("وَٱتَّبِعُونِ", "43:61"), ("تَرْجُمُونِ", "44:20"),
+    ("فَٱعْتَزِلُونِ", "44:21"), ("يُنَادِ", "50:41"), ("ٱلْمُنَادِ", "50:41"), ("لِيَعْبُدُونِ", "51:56"),
+    ("يُطْعِمُونِ", "51:57"), ("يَسْتَعْجِلُونِ", "51:59"), ("تُغْنِ", "54:5"),
+    ("وَنُذُرِ", "54:16 54:18 54:21 54:30 54:37 54:39"), ("نَذِيرِ", "67:17"), ("فَكِيدُونِ", "77:39"),
+    ("يَسْرِ", "89:4"), ("أَكْرَمَنِ", "89:15"), ("أَهَـٰنَنِ", "89:16"), ("دِينِ", "109:6"),
+)
+OMITTED_WAW = (
+    ("وَيَدْعُ", "17:11"), ("وَيَمْحُ", "42:24"), ("يَدْعُ", "54:6"), ("وَصَـٰلِحُ", "66:4"),
+    ("سَنَدْعُ", "96:18"),
+)
+_ENDINGS = {form: (letter, rule, frozenset(places.split())) for letter, rule, table in
+             ((YEH, "omitted_yeh", OMITTED_YEH), (WAW, "omitted_waw", OMITTED_WAW)) for form, places in table}
+# loose forms that keep the alef marked U+06E0 in modern spelling: the pronoun أنا and what is built on it
+_KEEPS_PAUSAL_ALEF = frozenset(("انا", "وانا", "فانا", "لكنا"))
 
 
 def _nfd(text: str) -> str:
@@ -148,6 +209,15 @@ def _is_open_teh_noun(units: Units) -> bool:
     return loose in OPEN_TEH or (loose[0] in "وفبل" and loose[1:] in OPEN_TEH)
 
 
+def _hamza_seat(units: Units, i: int) -> str:
+    """The letter modern spelling puts under a hamza that the text writes without one, by the vowels around it."""
+    marks, (before, before_marks) = units[i][1], units[i - 1] if i else ("", "")
+    if KASRA in marks or "\u064D" in marks or KASRA in before_marks or (
+            before in (YEH, MAKSURA) and not {FATHA, DAMMA} & set(before_marks)):
+        return YEH
+    return WAW if {DAMMA, "\u064C"} & set(marks) or DAMMA in before_marks else ALEF
+
+
 def _options(units: Units, i: int) -> list[tuple[str, str | None]]:
     """The spellings of unit ``i``: as written first, then what each rule gives."""
     base, marks = units[i]
@@ -167,6 +237,13 @@ def _options(units: Units, i: int) -> list[tuple[str, str | None]]:
                 out.append(("", "silent_final_alef"))
         elif not (base == WAW and not last and units[i + 1][0] == LAM):     # modern spelling keeps the waw of أولئك, أولي
             out.append(("", "silent_letter"))
+    if last and base == ALEF and PAUSAL in marks and \
+            normalize("".join(b + m for b, m in units), "loose") not in _KEEPS_PAUSAL_ALEF:
+        out.append(("", "pausal_alef"))
+    if base == TATWEEL and HAMZA_ABOVE in marks:
+        seat = _hamza_seat(units, i)
+        if seat != ALEF or not (DAGGER in marks or (not last and units[i + 1][0] == ALEF)):      # آ is one letter
+            out.append((seat + marks, "hamza_seat"))
     if (base == SMALL_WAW and not last) or (base == SMALL_YEH and not (last and i and units[i - 1][0] == HEH)):
         out.append(((WAW if base == SMALL_WAW else YEH) + marks, "small_letter"))
     elif SMALL_HIGH_YEH in marks or SMALL_NOON in marks:
@@ -222,7 +299,8 @@ def _part_keys(units: Units, extra: tuple[str, ...] = ()) -> Keys:
 
 
 def segmentations(form: str) -> list[list[Keys]]:
-    """The readings of a verbatim word form: as one word, and as several modern words where a rule splits it."""
+    """The readings of a verbatim word form: as one word, as several modern words where a rule splits it, and, last,
+    with the final letter the text leaves out at the places listed for the form."""
     units = _units(form)
     out = [[_part_keys(units)]]
     lead = 1 if units[0] == (WAW, FATHA) else 0
@@ -230,7 +308,12 @@ def segmentations(form: str) -> list[list[Keys]]:
             DAGGER in units[lead + 1][1]:
         head: Keys = {}
         _add(head, (WAW if lead else "") + YEH + ALEF, ("vocative_split",))
-        out.append([head, _part_keys(units[lead + 2:], ("vocative_split",))])
+        called = units[lead + 2:]
+        keys = _part_keys(called, ("vocative_split",))
+        if KASRA in called[-1][1] and called[-1][0] not in (YEH, MAKSURA):      # يَـٰقَوْمِ: "my" is only a vowel
+            for k, rules in _part_keys([*called, (YEH, "")], ("vocative_split", "omitted_yeh")).items():
+                keys.setdefault(k, rules)
+        out.append([head, keys])
     modern = _exception(form)
     if len(modern) > 1:
         parts: list[Keys] = []
@@ -238,6 +321,9 @@ def segmentations(form: str) -> list[list[Keys]]:
             parts.append({})
             _add(parts[-1], word, ("exception",))
         out.append(parts)
+    if form in _ENDINGS:
+        letter, rule, _ = _ENDINGS[form]
+        out.append([_part_keys([*units, (letter, "")], (rule,))])
     return out
 
 
@@ -250,6 +336,7 @@ class KeyTable:
     def __init__(self, forms) -> None:
         self.places: dict[tuple[str, str], list[tuple[Place, tuple[str, ...]]]] = defaultdict(list)
         self.splits: dict[str, list[int]] = {}    # form -> number of parts of each segmentation (split forms only)
+        self.bound: dict[str, tuple[int, frozenset[str]]] = {}     # form -> segmentation valid only at these ayat
         self.loose: dict[str, str] = {}
         self.max_key = 0
         for form in sorted(forms):
@@ -257,6 +344,8 @@ class KeyTable:
             segs = segmentations(form)
             if len(segs) > 1:
                 self.splits[form] = [len(s) for s in segs]
+            if form in _ENDINGS:
+                self.bound[form] = (len(segs) - 1, _ENDINGS[form][2])
             for s, parts in enumerate(segs):
                 for p, keys in enumerate(parts):
                     for k, rules in keys.items():
@@ -307,11 +396,24 @@ def _query_plan(query: str, max_key: int) -> list[tuple[str, str, dict[str, tupl
     return plan
 
 
+def _last_letters(query: str) -> list[str]:
+    """The last letter typed of every word of _query_plan, in its order; "" inside a part that is several words."""
+    out: list[str] = []
+    for part in _search.query_parts(query):
+        words = query_words(part, level_of(part))
+        letters = [c for c in _nfd(part) if c.isalpha()]
+        out += [letters[-1] if letters else ""] if len(words) == 1 else [""] * len(words)
+    return out
+
+
 class _IndexWords:
     """The words of an open index, as the matching below reads them."""
 
     def __init__(self, con: sqlite3.Connection, table: KeyTable) -> None:
         self.con, self.table = con, table
+
+    def ref(self, ayah_id: int) -> str:
+        return "{}:{}".format(*self.con.execute("SELECT surah, ayah FROM ayah WHERE id = ?", (ayah_id,)).fetchone())
 
     def with_key(self, level: str, key: str) -> list[tuple[str, int]]:
         column = {"strict": "form_strict", "loose": "form_loose"}[level]
@@ -348,6 +450,9 @@ class _TextWords:
         self.words = [[w for w in row if w[2] not in marks] for row in self.words]
         self.table = KeyTable(form for form in self.ayat_of if form not in marks)
 
+    def ref(self, ayah_id: int) -> str:
+        return "{}:{}".format(*self.refs[ayah_id])
+
     def with_key(self, level: str, key: str) -> list[tuple[str, int]]:
         return [(form, i) for form in self.by_key.get((level, key), ()) for i in self.ayat_of[form]]
 
@@ -356,6 +461,12 @@ class _TextWords:
 
     def of_ayah(self, ayah_id: int) -> list[tuple[int, int, str]]:
         return self.words[ayah_id]
+
+
+def _stands(store: _IndexWords | _TextWords, form: str, seg: int, ayah_id: int) -> bool:
+    """Whether this reading of the form is allowed in the ayah: only an omitted ending is bound to listed places."""
+    seg_bound, places = store.table.bound.get(form, (None, ()))
+    return seg != seg_bound or store.ref(ayah_id) in places
 
 
 def _lookup(store: _IndexWords | _TextWords, level: str,
@@ -385,11 +496,35 @@ def _lookup_keys(store: _IndexWords | _TextWords, level: str,
             if place in places:
                 continue
             places[place] = tuple(sorted({*rules, *query_rules}))
-            ids.update(store.with_form(place[0]))
+            ids.update(i for i in store.with_form(place[0]) if _stands(store, place[0], place[1], i))
     return places, ids
 
 
-def _phrase_hits(forms: list[str], table: KeyTable, hits: list[dict[Place, tuple[str, ...]]]) -> dict[int, set[str]]:
+def _final_read(form: str) -> str | None:
+    """The modern final letter of a form written with ى, ي or a small yeh at its end: ى for a long a, else ي."""
+    units = _units(form)
+    base, marks = units[-1]
+    if base in (YEH, SMALL_YEH):
+        return None if HAMZA_ABOVE in marks else YEH
+    if base != MAKSURA or HAMZA_ABOVE in marks or len(units) < 2:
+        return None
+    long_a = DAGGER in marks or (not _VOWELLED & set(marks) and SHADDA not in marks and
+                                 {FATHA, "\u064B"} & set(units[-2][1]))
+    return MAKSURA if long_a else YEH
+
+
+def _label_final(table: KeyTable, places: dict[Place, tuple[str, ...]], typed: set[str]) -> dict[Place, tuple[str, ...]]:
+    """Name the places whose final ى or ي is not the typed one. The engine treats them as one letter, and word mode
+    finds both, so they are told apart by this label and not left out. ``typed``: the final letters typed for the word."""
+    if not typed or not typed <= {YEH, MAKSURA}:
+        return places
+    return {(form, s, p): rules if p < table.splits.get(form, (1,))[s if form in table.splits else 0] - 1
+            or _final_read(form) in (None, *typed) else tuple(sorted({*rules, FINAL_DIFFERS}))
+            for (form, s, p), rules in places.items()}
+
+
+def _phrase_hits(forms: list[str], table: KeyTable, hits: list[dict[Place, tuple[str, ...]]],
+                 stands: Callable[[str, int], bool]) -> dict[int, set[str]]:
     """Token positions (with rules) covered by consecutive occurrences of the query words.
 
     A phrase may begin or end inside a split token («أيها الذين» begins inside يَـٰٓأَيُّهَا); the whole token is
@@ -403,6 +538,8 @@ def _phrase_hits(forms: list[str], table: KeyTable, hits: list[dict[Place, tuple
             step: dict[int, dict[int, set[str]]] = {}
             for done, path in states.items():
                 for s, size in enumerate(table.splits.get(forms[t], (1,))):
+                    if not stands(forms[t], s):
+                        continue
                     for first in range(size if t == start else 1):
                         q, used = done, set()
                         for p in range(first, size):
@@ -428,12 +565,14 @@ def _matches(store: _IndexWords | _TextWords, ayah_id: int, hits: list[dict[Plac
     """The match spans of an ayah; empty if a phrase does not occur in it."""
     toks = store.of_ayah(ayah_id)
     if phrase:
-        found = _phrase_hits([t[2] for t in toks], store.table, hits)
+        found = _phrase_hits([t[2] for t in toks], store.table, hits, lambda f, s: _stands(store, f, s, ayah_id))
     else:
+        here = {t[2] for t in toks}
         rules_of: dict[str, set[str]] = defaultdict(set)
         for places in hits:
-            for (form, _, _), rules in places.items():
-                rules_of[form].update(rules)
+            for (form, s, _), rules in places.items():
+                if form in here and _stands(store, form, s, ayah_id):
+                    rules_of[form].update(rules)
         found = {i: rules_of[t[2]] for i, t in enumerate(toks) if t[2] in rules_of}
     return [{"start": toks[i][0], "end": toks[i][1], "form_original": toks[i][2], "rules": sorted(found[i])}
             for i in sorted(found)]
@@ -443,11 +582,15 @@ def _find(store: _IndexWords | _TextWords, query: str, phrase: bool, limit: int 
           offset: int) -> tuple[dict, list[tuple[int, list[dict]]]]:
     """Everything a response derives from the query, and the page as (ayah id, matches)."""
     plan = _query_plan(query, store.table.max_key)
+    typed: dict[tuple[str, str], set[str]] = defaultdict(set)     # the last letters typed, before ى and ي become one
+    for (word, level, _), last in zip(plan, _last_letters(query)):
+        typed[word, level].add(last)
     looked_up: dict[tuple[str, str], tuple[dict[Place, tuple[str, ...]], set[int]]] = {}
     ids: set[int] | None = None
     for word, level, keys in plan:
         if (word, level) not in looked_up:
-            looked_up[word, level] = _lookup(store, level, keys)
+            places, found = _lookup(store, level, keys)
+            looked_up[word, level] = _label_final(store.table, places, typed[word, level]), found
         got = looked_up[word, level][1]
         ids = set(got) if ids is None else ids & got
     ordered = sorted(ids or ())
@@ -612,6 +755,8 @@ def collisions(con: sqlite3.Connection) -> dict:
       form has. These are candidates for different words; many are other inflections of one word. The sorting is
       mechanical, not a linguistic judgement.
     * ``split_forms``: forms that are also read as several words.
+    * ``omitted_endings``: forms with a final letter the text leaves out. They match at listed ayat only and are not
+      counted in ``merged`` and ``different_sound``.
     """
     table = key_table(con)
     written: dict[str, set[str]] = defaultdict(set)
@@ -632,7 +777,8 @@ def collisions(con: sqlite3.Connection) -> dict:
     return {"keys_added": sum(1 for level, _ in table.places if level == "loose"),
             "forms_with_added_key": len({place[0] for (level, _), places in table.places.items() if level == "loose"
                                          for place, _ in places}),
-            "merged": merged, "different_sound": different, "split_forms": len(table.splits)}
+            "merged": merged, "different_sound": different,
+            "split_forms": sum(max(parts) > 1 for parts in table.splits.values()), "omitted_endings": len(table.bound)}
 
 
 def main(argv: list[str] | None = None) -> int:

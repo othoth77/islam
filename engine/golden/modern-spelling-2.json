@@ -1,0 +1,1560 @@
+{
+ "schema": 1,
+ "title": "Modern-spelling reference set 2 for the Quran Research Engine",
+ "status": "queries, categories, reasons and the lists in also written by an AI agent on 2026-12-30, awaiting human review; no linguist has seen them; the rest computed",
+ "licence": "MIT for queries and annotations. The words in forms and also are verbatim from Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, verbatim copies only, https://tanzil.net; not covered by the engine's MIT licence.",
+ "source": {
+  "path": "quran/metadata/source/tanzil-quran-uthmani-v1.1.xml",
+  "sha256": "8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417"
+ },
+ "counts_are": "numbers of ayat (not occurrences); refs are surah:ayah in mushaf order; forms are the distinct verbatim words matched",
+ "provenance": "Written before the rules it tests, but by an agent that had read engine/spelling.py, unlike set 1. Expected = modern_hits() of tests/test_engine_quality.py (the reader of set 1, unchanged) plus the places in also. The test recomputes every entry and checks that every form in also stands verbatim at each of its refs. Rules: engine/QUALITY.md.",
+ "expected_means": "ayat holding a WHOLE word (no attached particle or suffix) that a modern writer would spell exactly like the query; for a phrase, consecutive whole words. This is a target for a spelling-aware search, not a description of what the engine finds today.",
+ "also_means": "places where the agent judged by hand that a modern writer spells the word like the query although the letters of the text differ in a way the reader does not know (an ending left out, two words joined). A judgement, not a computation.",
+ "flags": {
+  "omitted-alef": "modern spelling itself leaves out a long alef that the text marks with a dagger alef",
+  "final-alef-for-ya": "modern final ى may be a plain ا in the text",
+  "open-teh": "modern final ة may be ت in the text"
+ },
+ "queries": [
+  {
+   "id": "N01",
+   "query": "المنادي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلْمُنَادِ",
+     "refs": ["50:41"]
+    }
+   ],
+   "expected_refs": ["50:41"],
+   "expected_ayat": 1,
+   "forms": [
+    "ٱلْمُنَادِ"
+   ]
+  },
+  {
+   "id": "N02",
+   "query": "الداعي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلدَّاعِ",
+     "refs": ["2:186", "54:6", "54:8"]
+    }
+   ],
+   "expected_refs": ["2:186", "20:108", "54:6", "54:8"],
+   "expected_ayat": 4,
+   "forms": [
+    "ٱلدَّاعِ",
+    "ٱلدَّاعِىَ"
+   ]
+  },
+  {
+   "id": "N03",
+   "query": "المهتدي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلْمُهْتَدِ",
+     "refs": ["17:97", "18:17"]
+    }
+   ],
+   "expected_refs": ["7:178", "17:97", "18:17"],
+   "expected_ayat": 3,
+   "forms": [
+    "ٱلْمُهْتَدِ",
+    "ٱلْمُهْتَدِى"
+   ]
+  },
+  {
+   "id": "N04",
+   "query": "التنادي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلتَّنَادِ",
+     "refs": ["40:32"]
+    }
+   ],
+   "expected_refs": ["40:32"],
+   "expected_ayat": 1,
+   "forms": [
+    "ٱلتَّنَادِ"
+   ]
+  },
+  {
+   "id": "N05",
+   "query": "التلاقي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلتَّلَاقِ",
+     "refs": ["40:15"]
+    }
+   ],
+   "expected_refs": ["40:15"],
+   "expected_ayat": 1,
+   "forms": [
+    "ٱلتَّلَاقِ"
+   ]
+  },
+  {
+   "id": "N06",
+   "query": "المتعالي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلْمُتَعَالِ",
+     "refs": ["13:9"]
+    }
+   ],
+   "expected_refs": ["13:9"],
+   "expected_ayat": 1,
+   "forms": [
+    "ٱلْمُتَعَالِ"
+   ]
+  },
+  {
+   "id": "N07",
+   "query": "الجواري",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلْجَوَارِ",
+     "refs": ["42:32", "55:24", "81:16"]
+    }
+   ],
+   "expected_refs": ["42:32", "55:24", "81:16"],
+   "expected_ayat": 3,
+   "forms": [
+    "ٱلْجَوَارِ"
+   ]
+  },
+  {
+   "id": "N08",
+   "query": "الوادي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "ٱلْوَادِ",
+     "refs": ["28:30"]
+    }
+   ],
+   "expected_refs": ["28:30"],
+   "expected_ayat": 1,
+   "forms": [
+    "ٱلْوَادِ"
+   ]
+  },
+  {
+   "id": "N09",
+   "query": "يأتي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also; elsewhere the same form is the jussive, which modern spelling writes without yeh",
+   "also": [
+    {
+     "form": "يَأْتِ",
+     "refs": ["11:105"]
+    }
+   ],
+   "expected_refs": ["2:109", "2:247", "2:254", "2:258", "2:269", "5:52", "5:54", "6:158", "7:53", "9:24", "11:105", "12:48", "12:49", "13:31", "13:38", "14:31", "16:33", "30:43", "40:78", "41:40", "42:47", "61:6", "63:10", "92:18"],
+   "expected_ayat": 24,
+   "forms": [
+    "يَأْتِ",
+    "يَأْتِى",
+    "يَأْتِىَ",
+    "يَأْتِىٓ",
+    "يُؤْتِى"
+   ]
+  },
+  {
+   "id": "N10",
+   "query": "يؤتي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also; in 5:20 the same form is the jussive",
+   "also": [
+    {
+     "form": "يُؤْتِ",
+     "refs": ["4:146"]
+    }
+   ],
+   "expected_refs": ["2:109", "2:247", "2:254", "2:258", "2:269", "4:146", "5:52", "5:54", "6:158", "7:53", "9:24", "12:48", "12:49", "13:31", "13:38", "14:31", "16:33", "30:43", "40:78", "41:40", "42:47", "61:6", "63:10", "92:18"],
+   "expected_ayat": 24,
+   "forms": [
+    "يَأْتِى",
+    "يَأْتِىَ",
+    "يَأْتِىٓ",
+    "يُؤْتِ",
+    "يُؤْتِى"
+   ]
+  },
+  {
+   "id": "N11",
+   "query": "نبغي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "نَبْغِ",
+     "refs": ["18:64"]
+    }
+   ],
+   "expected_refs": ["12:65", "18:64"],
+   "expected_ayat": 2,
+   "forms": [
+    "نَبْغِ",
+    "نَبْغِى"
+   ]
+  },
+  {
+   "id": "N12",
+   "query": "يسري",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "يَسْرِ",
+     "refs": ["89:4"]
+    }
+   ],
+   "expected_refs": ["89:4"],
+   "expected_ayat": 1,
+   "forms": [
+    "يَسْرِ"
+   ]
+  },
+  {
+   "id": "N13",
+   "query": "أكرمني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "أَكْرَمَنِ",
+     "refs": ["89:15"]
+    }
+   ],
+   "expected_refs": ["89:15"],
+   "expected_ayat": 1,
+   "forms": [
+    "أَكْرَمَنِ"
+   ]
+  },
+  {
+   "id": "N14",
+   "query": "أهانني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "أَهَـٰنَنِ",
+     "refs": ["89:16"]
+    }
+   ],
+   "expected_refs": ["89:16"],
+   "expected_ayat": 1,
+   "forms": [
+    "أَهَـٰنَنِ"
+   ]
+  },
+  {
+   "id": "N15",
+   "query": "دعاني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "دَعَانِ",
+     "refs": ["2:186"]
+    }
+   ],
+   "expected_refs": ["2:186"],
+   "expected_ayat": 1,
+   "forms": [
+    "دَعَانِ"
+   ]
+  },
+  {
+   "id": "N16",
+   "query": "هداني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "هَدَىٰنِ",
+     "refs": ["6:80"]
+    }
+   ],
+   "expected_refs": ["6:80", "6:161", "39:57"],
+   "expected_ayat": 3,
+   "forms": [
+    "هَدَىٰنِ",
+    "هَدَىٰنِى"
+   ]
+  },
+  {
+   "id": "N17",
+   "query": "يهديني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "يَهْدِينِ",
+     "refs": ["26:78"]
+    }
+   ],
+   "expected_refs": ["26:78", "28:22"],
+   "expected_ayat": 2,
+   "forms": [
+    "يَهْدِينِ",
+    "يَهْدِيَنِى"
+   ]
+  },
+  {
+   "id": "N18",
+   "query": "فاعبدوني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "فَٱعْبُدُونِ",
+     "refs": ["21:25", "21:92", "29:56"]
+    }
+   ],
+   "expected_refs": ["21:25", "21:92", "29:56"],
+   "expected_ayat": 3,
+   "forms": [
+    "فَٱعْبُدُونِ"
+   ]
+  },
+  {
+   "id": "N19",
+   "query": "وأطيعوني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَأَطِيعُونِ",
+     "refs": ["3:50", "26:108", "26:110", "26:126", "26:131", "26:144", "26:150", "26:163", "26:179", "43:63", "71:3"]
+    }
+   ],
+   "expected_refs": ["3:50", "26:108", "26:110", "26:126", "26:131", "26:144", "26:150", "26:163", "26:179", "43:63", "71:3"],
+   "expected_ayat": 11,
+   "forms": [
+    "وَأَطِيعُونِ"
+   ]
+  },
+  {
+   "id": "N20",
+   "query": "واخشوني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَٱخْشَوْنِ",
+     "refs": ["5:3", "5:44"]
+    }
+   ],
+   "expected_refs": ["2:150", "5:3", "5:44"],
+   "expected_ayat": 3,
+   "forms": [
+    "وَٱخْشَوْنِ",
+    "وَٱخْشَوْنِى"
+   ]
+  },
+  {
+   "id": "N21",
+   "query": "تنظروني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "تُنظِرُونِ",
+     "refs": ["7:195", "10:71", "11:55"]
+    }
+   ],
+   "expected_refs": ["7:195", "10:71", "11:55"],
+   "expected_ayat": 3,
+   "forms": [
+    "تُنظِرُونِ"
+   ]
+  },
+  {
+   "id": "N22",
+   "query": "عقابي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "عِقَابِ",
+     "refs": ["13:32", "38:14", "40:5"]
+    }
+   ],
+   "expected_refs": ["13:32", "38:14", "40:5"],
+   "expected_ayat": 3,
+   "forms": [
+    "عِقَابِ"
+   ]
+  },
+  {
+   "id": "N23",
+   "query": "وعيدي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَعِيدِ",
+     "refs": ["14:14", "50:14", "50:45"]
+    }
+   ],
+   "expected_refs": ["14:14", "50:14", "50:45"],
+   "expected_ayat": 3,
+   "forms": [
+    "وَعِيدِ"
+   ]
+  },
+  {
+   "id": "N24",
+   "query": "ونذري",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَنُذُرِ",
+     "refs": ["54:16", "54:18", "54:21", "54:30", "54:37", "54:39"]
+    }
+   ],
+   "expected_refs": ["54:16", "54:18", "54:21", "54:30", "54:37", "54:39"],
+   "expected_ayat": 6,
+   "forms": [
+    "وَنُذُرِ"
+   ]
+  },
+  {
+   "id": "N25",
+   "query": "عبادي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "عِبَادِ",
+     "refs": ["39:17"]
+    }
+   ],
+   "expected_refs": ["2:186", "15:42", "15:49", "17:65", "18:102", "21:105", "23:109", "25:17", "34:13", "39:17", "89:29"],
+   "expected_ayat": 11,
+   "forms": [
+    "عِبَادِ",
+    "عِبَادِى",
+    "عِبَادِىَ",
+    "عِبَادِىٓ",
+    "عِبَـٰدِى"
+   ]
+  },
+  {
+   "id": "N26",
+   "query": "ديني",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also; elsewhere the same form is the genitive without a pronoun",
+   "also": [
+    {
+     "form": "دِينِ",
+     "refs": ["109:6"]
+    }
+   ],
+   "expected_refs": ["10:104", "39:14", "109:6"],
+   "expected_ayat": 3,
+   "forms": [
+    "دِينِ",
+    "دِينِى"
+   ]
+  },
+  {
+   "id": "N27",
+   "query": "عذابي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also; elsewhere the same form is the genitive without a pronoun",
+   "also": [
+    {
+     "form": "عَذَابِ",
+     "refs": ["38:8"]
+    }
+   ],
+   "expected_refs": ["7:156", "14:7", "15:50", "38:8", "54:16", "54:18", "54:21", "54:30", "54:37", "54:39"],
+   "expected_ayat": 10,
+   "forms": [
+    "عَذَابِ",
+    "عَذَابِى",
+    "عَذَابِىٓ"
+   ]
+  },
+  {
+   "id": "N28",
+   "query": "دعائي",
+   "mode": "word",
+   "category": "omitted-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also; in 41:49 the same form is the genitive without a pronoun",
+   "also": [
+    {
+     "form": "دُعَآءِ",
+     "refs": ["14:40"]
+    }
+   ],
+   "expected_refs": ["14:40", "71:6"],
+   "expected_ayat": 2,
+   "forms": [
+    "دُعَآءِ",
+    "دُعَآءِىٓ"
+   ]
+  },
+  {
+   "id": "N29",
+   "query": "لكم دينكم ولي ديني",
+   "mode": "phrase",
+   "category": "phrase",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "لَكُمْ دِينُكُمْ وَلِىَ دِينِ",
+     "refs": ["109:6"]
+    }
+   ],
+   "expected_refs": ["109:6"],
+   "expected_ayat": 1,
+   "forms": [
+    "لَكُمْ دِينُكُمْ وَلِىَ دِينِ"
+   ]
+  },
+  {
+   "id": "N30",
+   "query": "دعوة الداعي إذا دعاني",
+   "mode": "phrase",
+   "category": "phrase",
+   "flags": [],
+   "reason": "final yeh of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ",
+     "refs": ["2:186"]
+    }
+   ],
+   "expected_refs": ["2:186"],
+   "expected_ayat": 1,
+   "forms": [
+    "دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ"
+   ]
+  },
+  {
+   "id": "N31",
+   "query": "يا عبادي",
+   "mode": "phrase",
+   "category": "vocative-yeh",
+   "flags": [],
+   "reason": "the pronoun yeh (\"me\", \"my\") not written in the text at the places in also",
+   "also": [
+    {
+     "form": "يَـٰعِبَادِ",
+     "refs": ["39:10", "39:16", "43:68"]
+    }
+   ],
+   "expected_refs": ["29:56", "39:10", "39:16", "39:53", "43:68"],
+   "expected_ayat": 5,
+   "forms": [
+    "يَـٰعِبَادِ",
+    "يَـٰعِبَادِىَ"
+   ]
+  },
+  {
+   "id": "N32",
+   "query": "يا قومي",
+   "mode": "phrase",
+   "category": "vocative-yeh",
+   "flags": [],
+   "reason": "a second usual spelling of يا قوم, with the pronoun yeh written",
+   "also": [
+    {
+     "form": "يَـٰقَوْمِ",
+     "refs": ["2:54", "5:20", "5:21", "6:78", "6:135", "7:59", "7:61", "7:65", "7:67", "7:73", "7:79", "7:85", "7:93", "10:71", "10:84", "11:28", "11:50", "11:51", "11:61", "11:63", "11:78", "11:84", "11:88", "11:92", "20:86", "20:90", "23:23", "27:46", "29:36", "36:20", "39:39", "40:29", "40:30", "40:38", "40:39", "43:51", "61:5", "71:2"]
+    },
+    {
+     "form": "وَيَـٰقَوْمِ",
+     "refs": ["11:29", "11:30", "11:52", "11:64", "11:85", "11:89", "11:93", "40:32", "40:41"]
+    }
+   ],
+   "expected_refs": ["2:54", "5:20", "5:21", "6:78", "6:135", "7:59", "7:61", "7:65", "7:67", "7:73", "7:79", "7:85", "7:93", "10:71", "10:84", "11:28", "11:29", "11:30", "11:50", "11:51", "11:52", "11:61", "11:63", "11:64", "11:78", "11:84", "11:85", "11:88", "11:89", "11:92", "11:93", "20:86", "20:90", "23:23", "27:46", "29:36", "36:20", "39:39", "40:29", "40:30", "40:32", "40:38", "40:39", "40:41", "43:51", "61:5", "71:2"],
+   "expected_ayat": 47,
+   "forms": [
+    "وَيَـٰقَوْمِ",
+    "يَـٰقَوْمِ"
+   ]
+  },
+  {
+   "id": "N33",
+   "query": "يا أبتي",
+   "mode": "phrase",
+   "category": "vocative-yeh",
+   "flags": [],
+   "reason": "a second usual spelling of يا أبت, with the pronoun yeh written",
+   "also": [
+    {
+     "form": "يَـٰٓأَبَتِ",
+     "refs": ["12:4", "12:100", "19:42", "19:43", "19:44", "19:45", "28:26", "37:102"]
+    }
+   ],
+   "expected_refs": ["12:4", "12:100", "19:42", "19:43", "19:44", "19:45", "28:26", "37:102"],
+   "expected_ayat": 8,
+   "forms": [
+    "يَـٰٓأَبَتِ"
+   ]
+  },
+  {
+   "id": "N34",
+   "query": "سندعو",
+   "mode": "word",
+   "category": "omitted-waw",
+   "flags": [],
+   "reason": "final waw of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "سَنَدْعُ",
+     "refs": ["96:18"]
+    }
+   ],
+   "expected_refs": ["96:18"],
+   "expected_ayat": 1,
+   "forms": [
+    "سَنَدْعُ"
+   ]
+  },
+  {
+   "id": "N35",
+   "query": "ويمحو",
+   "mode": "word",
+   "category": "omitted-waw",
+   "flags": [],
+   "reason": "final waw of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَيَمْحُ",
+     "refs": ["42:24"]
+    }
+   ],
+   "expected_refs": ["42:24"],
+   "expected_ayat": 1,
+   "forms": [
+    "وَيَمْحُ"
+   ]
+  },
+  {
+   "id": "N36",
+   "query": "ويدعو",
+   "mode": "word",
+   "category": "omitted-waw",
+   "flags": [],
+   "reason": "final waw of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَيَدْعُ",
+     "refs": ["17:11"]
+    }
+   ],
+   "expected_refs": ["17:11"],
+   "expected_ayat": 1,
+   "forms": [
+    "وَيَدْعُ"
+   ]
+  },
+  {
+   "id": "N37",
+   "query": "يدعو",
+   "mode": "word",
+   "category": "omitted-waw",
+   "flags": [],
+   "reason": "final waw of modern spelling not written in the text at the places in also; in 23:117 the same form is the jussive",
+   "also": [
+    {
+     "form": "يَدْعُ",
+     "refs": ["54:6"]
+    }
+   ],
+   "expected_refs": ["2:221", "10:25", "22:12", "22:13", "35:6", "39:8", "46:5", "54:6", "84:11"],
+   "expected_ayat": 9,
+   "forms": [
+    "يَدْعُ",
+    "يَدْعُوا۟",
+    "يَدْعُوٓا۟"
+   ]
+  },
+  {
+   "id": "N38",
+   "query": "وصالحو",
+   "mode": "word",
+   "category": "omitted-waw",
+   "flags": [],
+   "reason": "final waw of modern spelling not written in the text at the places in also",
+   "also": [
+    {
+     "form": "وَصَـٰلِحُ",
+     "refs": ["66:4"]
+    }
+   ],
+   "expected_refs": ["66:4"],
+   "expected_ayat": 1,
+   "forms": [
+    "وَصَـٰلِحُ"
+   ]
+  },
+  {
+   "id": "N39",
+   "query": "الظنون",
+   "mode": "word",
+   "category": "pausal-alef",
+   "flags": [],
+   "reason": "the text writes a pausal alef (U+06E0) that modern spelling usually leaves out",
+   "also": [
+    {
+     "form": "ٱلظُّنُونَا۠",
+     "refs": ["33:10"]
+    }
+   ],
+   "expected_refs": ["33:10"],
+   "expected_ayat": 1,
+   "forms": [
+    "ٱلظُّنُونَا۠"
+   ]
+  },
+  {
+   "id": "N40",
+   "query": "الرسول",
+   "mode": "word",
+   "category": "pausal-alef",
+   "flags": [],
+   "reason": "the text writes a pausal alef (U+06E0) that modern spelling usually leaves out",
+   "also": [
+    {
+     "form": "ٱلرَّسُولَا۠",
+     "refs": ["33:66"]
+    }
+   ],
+   "expected_refs": ["2:143", "2:214", "2:285", "3:53", "3:86", "4:42", "4:59", "4:61", "4:64", "4:80", "4:83", "4:115", "4:170", "5:41", "5:67", "5:83", "5:92", "5:99", "5:104", "7:157", "9:13", "9:88", "9:99", "12:50", "20:96", "22:78", "24:54", "24:56", "24:63", "25:7", "25:27", "25:30", "29:18", "33:66", "47:32", "47:33", "48:12", "58:8", "58:9", "58:12", "59:7", "60:1", "64:12", "73:16"],
+   "expected_ayat": 44,
+   "forms": [
+    "ٱلرَّسُولَ",
+    "ٱلرَّسُولَا۠",
+    "ٱلرَّسُولُ",
+    "ٱلرَّسُولِ"
+   ]
+  },
+  {
+   "id": "N41",
+   "query": "السبيل",
+   "mode": "word",
+   "category": "pausal-alef",
+   "flags": [],
+   "reason": "the text writes a pausal alef (U+06E0) that modern spelling usually leaves out",
+   "also": [
+    {
+     "form": "ٱلسَّبِيلَا۠",
+     "refs": ["33:67"]
+    }
+   ],
+   "expected_refs": ["2:108", "2:177", "2:215", "4:36", "4:44", "5:12", "5:60", "5:77", "8:41", "9:60", "9:93", "13:33", "16:9", "17:26", "25:17", "27:24", "28:22", "29:29", "29:38", "30:38", "33:4", "33:67", "40:37", "42:42", "43:37", "59:7", "60:1", "76:3", "80:20"],
+   "expected_ayat": 29,
+   "forms": [
+    "ٱلسَّبِيلَ",
+    "ٱلسَّبِيلَا۠",
+    "ٱلسَّبِيلُ",
+    "ٱلسَّبِيلِ"
+   ]
+  },
+  {
+   "id": "N42",
+   "query": "باسم",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "the text leaves out the alef of اسم in بسم",
+   "also": [
+    {
+     "form": "بِسْمِ",
+     "refs": ["1:1", "11:41", "27:30"]
+    }
+   ],
+   "expected_refs": ["1:1", "11:41", "27:30", "56:74", "56:96", "69:52", "96:1"],
+   "expected_ayat": 7,
+   "forms": [
+    "بِسْمِ",
+    "بِٱسْمِ"
+   ]
+  },
+  {
+   "id": "N43",
+   "query": "رياء",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern yeh, a second hamza in the text",
+   "also": [
+    {
+     "form": "رِئَآءَ",
+     "refs": ["2:264", "4:38"]
+    }
+   ],
+   "expected_refs": ["2:264", "4:38"],
+   "expected_ayat": 2,
+   "forms": [
+    "رِئَآءَ"
+   ]
+  },
+  {
+   "id": "N44",
+   "query": "كفؤا",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern hamza, plain waw in the text",
+   "also": [
+    {
+     "form": "كُفُوًا",
+     "refs": ["112:4"]
+    }
+   ],
+   "expected_refs": ["112:4"],
+   "expected_ayat": 1,
+   "forms": [
+    "كُفُوًا"
+   ]
+  },
+  {
+   "id": "N45",
+   "query": "هزؤا",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern hamza, plain waw in the text",
+   "also": [
+    {
+     "form": "هُزُوًا",
+     "refs": ["2:67", "2:231", "5:57", "5:58", "18:56", "18:106", "21:36", "25:41", "31:6", "45:9", "45:35"]
+    }
+   ],
+   "expected_refs": ["2:67", "2:231", "5:57", "5:58", "18:56", "18:106", "21:36", "25:41", "31:6", "45:9", "45:35"],
+   "expected_ayat": 11,
+   "forms": [
+    "هُزُوًا"
+   ]
+  },
+  {
+   "id": "N46",
+   "query": "لنسفعن",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "the noon of emphasis is written as tanwin on an alef in the text",
+   "also": [
+    {
+     "form": "لَنَسْفَعًۢا",
+     "refs": ["96:15"]
+    }
+   ],
+   "expected_refs": ["96:15"],
+   "expected_ayat": 1,
+   "forms": [
+    "لَنَسْفَعًۢا"
+   ]
+  },
+  {
+   "id": "N47",
+   "query": "وليكونن",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "the noon of emphasis is written as tanwin on an alef in the text",
+   "also": [
+    {
+     "form": "وَلَيَكُونًا",
+     "refs": ["12:32"]
+    }
+   ],
+   "expected_refs": ["12:32"],
+   "expected_ayat": 1,
+   "forms": [
+    "وَلَيَكُونًا"
+   ]
+  },
+  {
+   "id": "N48",
+   "query": "يا ويلتا",
+   "mode": "phrase",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern final alef, final ى in the text",
+   "also": [
+    {
+     "form": "يَـٰوَيْلَتَىٰ",
+     "refs": ["25:28"]
+    },
+    {
+     "form": "يَـٰوَيْلَتَىٰٓ",
+     "refs": ["5:31", "11:72"]
+    }
+   ],
+   "expected_refs": ["5:31", "11:72", "25:28"],
+   "expected_ayat": 3,
+   "forms": [
+    "يَـٰوَيْلَتَىٰ",
+    "يَـٰوَيْلَتَىٰٓ"
+   ]
+  },
+  {
+   "id": "N49",
+   "query": "يا حسرتا",
+   "mode": "phrase",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern final alef, final ى in the text",
+   "also": [
+    {
+     "form": "يَـٰحَسْرَتَىٰ",
+     "refs": ["39:56"]
+    }
+   ],
+   "expected_refs": ["39:56"],
+   "expected_ayat": 1,
+   "forms": [
+    "يَـٰحَسْرَتَىٰ"
+   ]
+  },
+  {
+   "id": "N50",
+   "query": "يا أسفا",
+   "mode": "phrase",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern final alef, final ى in the text",
+   "also": [
+    {
+     "form": "يَـٰٓأَسَفَىٰ",
+     "refs": ["12:84"]
+    }
+   ],
+   "expected_refs": ["12:84"],
+   "expected_ayat": 1,
+   "forms": [
+    "يَـٰٓأَسَفَىٰ"
+   ]
+  },
+  {
+   "id": "N51",
+   "query": "وميكائيل",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "the usual modern form of the name; the text has a shorter form",
+   "also": [
+    {
+     "form": "وَمِيكَىٰلَ",
+     "refs": ["2:98"]
+    }
+   ],
+   "expected_refs": ["2:98"],
+   "expected_ayat": 1,
+   "forms": [
+    "وَمِيكَىٰلَ"
+   ]
+  },
+  {
+   "id": "N52",
+   "query": "بمسيطر",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern seen, sad in the text without a small seen",
+   "also": [
+    {
+     "form": "بِمُصَيْطِرٍ",
+     "refs": ["88:22"]
+    }
+   ],
+   "expected_refs": ["88:22"],
+   "expected_ayat": 1,
+   "forms": [
+    "بِمُصَيْطِرٍ"
+   ]
+  },
+  {
+   "id": "N53",
+   "query": "إذن",
+   "mode": "word",
+   "category": "single-word",
+   "flags": [],
+   "reason": "modern noon, tanwin on an alef in the text",
+   "also": [
+    {
+     "form": "إِذًا",
+     "refs": ["2:145", "4:140", "5:106", "5:107", "6:56", "7:90", "10:106", "11:31", "12:14", "12:79", "15:8", "17:42", "17:75", "17:100", "18:14", "18:20", "18:57", "23:34", "23:91", "26:20", "26:42", "29:48", "36:24", "53:22", "54:24", "79:12"]
+    }
+   ],
+   "expected_refs": ["2:145", "4:140", "5:106", "5:107", "6:56", "7:90", "9:61", "10:59", "10:106", "11:31", "12:14", "12:70", "12:79", "15:8", "17:42", "17:75", "17:100", "18:14", "18:20", "18:57", "20:109", "22:39", "23:34", "23:91", "24:36", "26:20", "26:42", "29:48", "34:23", "36:24", "53:22", "54:24", "69:12", "78:38", "79:12"],
+   "expected_ayat": 35,
+   "forms": [
+    "أَذِنَ",
+    "أَذَّنَ",
+    "أُذُنٌ",
+    "أُذُنُ",
+    "أُذِنَ",
+    "إِذًا"
+   ]
+  },
+  {
+   "id": "N54",
+   "query": "فإن لم",
+   "mode": "phrase",
+   "category": "joined-or-split",
+   "flags": [],
+   "reason": "the text joins two words that modern spelling separates at 11:14",
+   "also": [
+    {
+     "form": "فَإِلَّمْ",
+     "refs": ["11:14"]
+    }
+   ],
+   "expected_refs": ["2:24", "2:265", "2:279", "2:282", "4:11", "4:23", "4:91", "11:14", "12:60", "24:28", "28:50", "33:5", "58:12"],
+   "expected_ayat": 13,
+   "forms": [
+    "فَإِلَّمْ",
+    "فَإِن لَّمْ"
+   ]
+  },
+  {
+   "id": "N55",
+   "query": "أن لن",
+   "mode": "phrase",
+   "category": "joined-or-split",
+   "flags": [],
+   "reason": "the text joins two words that modern spelling separates at the places in also",
+   "also": [
+    {
+     "form": "أَلَّن",
+     "refs": ["18:48", "75:3"]
+    }
+   ],
+   "expected_refs": ["18:48", "21:87", "22:15", "47:29", "48:12", "64:7", "72:5", "72:7", "72:12", "73:20", "75:3", "84:14", "90:5"],
+   "expected_ayat": 13,
+   "forms": [
+    "أَلَّن",
+    "أَن لَّن"
+   ]
+  },
+  {
+   "id": "N56",
+   "query": "وحيثما",
+   "mode": "word",
+   "category": "joined-or-split",
+   "flags": [],
+   "reason": "the text separates what modern spelling joins",
+   "also": [
+    {
+     "form": "وَحَيْثُ مَا",
+     "refs": ["2:144", "2:150"]
+    }
+   ],
+   "expected_refs": ["2:144", "2:150"],
+   "expected_ayat": 2,
+   "forms": [
+    "وَحَيْثُ مَا"
+   ]
+  },
+  {
+   "id": "N57",
+   "query": "ما لهذا الكتاب",
+   "mode": "phrase",
+   "category": "joined-or-split",
+   "flags": [],
+   "reason": "the text writes the preposition with ما",
+   "also": [
+    {
+     "form": "مَالِ هَـٰذَا ٱلْكِتَـٰبِ",
+     "refs": ["18:49"]
+    }
+   ],
+   "expected_refs": ["18:49"],
+   "expected_ayat": 1,
+   "forms": [
+    "مَالِ هَـٰذَا ٱلْكِتَـٰبِ"
+   ]
+  },
+  {
+   "id": "N58",
+   "query": "يسالونك",
+   "mode": "word",
+   "category": "hamza-omitted",
+   "flags": [],
+   "reason": "typed without its hamza, as this engine accepts for other words; in the text the hamza has no seat letter",
+   "also": [
+    {
+     "form": "يَسْـَٔلُونَكَ",
+     "refs": ["2:189", "2:215", "2:217", "2:219", "5:4", "7:187", "8:1", "79:42"]
+    }
+   ],
+   "expected_refs": ["2:189", "2:215", "2:217", "2:219", "5:4", "7:187", "8:1", "79:42"],
+   "expected_ayat": 8,
+   "forms": [
+    "يَسْـَٔلُونَكَ"
+   ]
+  },
+  {
+   "id": "N59",
+   "query": "كهيية",
+   "mode": "word",
+   "category": "hamza-omitted",
+   "flags": [],
+   "reason": "typed without its hamza, as this engine accepts for other words; in the text the hamza has no seat letter",
+   "also": [
+    {
+     "form": "كَهَيْـَٔةِ",
+     "refs": ["3:49", "5:110"]
+    }
+   ],
+   "expected_refs": ["3:49", "5:110"],
+   "expected_ayat": 2,
+   "forms": [
+    "كَهَيْـَٔةِ"
+   ]
+  },
+  {
+   "id": "N60",
+   "query": "مسوولا",
+   "mode": "word",
+   "category": "hamza-omitted",
+   "flags": [],
+   "reason": "typed without its hamza, as this engine accepts for other words; in the text the hamza has no seat letter",
+   "also": [
+    {
+     "form": "مَسْـُٔولًا",
+     "refs": ["17:34", "17:36", "33:15"]
+    }
+   ],
+   "expected_refs": ["17:34", "17:36", "33:15"],
+   "expected_ayat": 3,
+   "forms": [
+    "مَسْـُٔولًا"
+   ]
+  },
+  {
+   "id": "N61",
+   "query": "على",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them",
+   "also": [],
+   "expected_refs": ["2:5", "2:7", "2:20", "2:23", "2:31", "2:45", "2:47", "2:59", "2:61", "2:80", "2:89", "2:90", "2:96", "2:97", "2:102", "2:106", "2:109", "2:113", "2:122", "2:143", "2:148", "2:169", "2:175", "2:177", "2:180", "2:181", "2:183", "2:184", "2:185", "2:193", "2:204", "2:236", "2:238", "2:241", "2:243", "2:250", "2:251", "2:253", "2:259", "2:260", "2:264", "2:283", "2:284", "2:286", "3:26", "3:29", "3:33", "3:42", "3:61", "3:72", "3:75", "3:78", "3:81", "3:84", "3:93", "3:94", "3:97", "3:98", "3:103", "3:135", "3:144", "3:147", "3:149", "3:152", "3:153", "3:159", "3:164", "3:165", "3:179", "3:189", "3:194", "4:17", "4:25", "4:30", "4:32", "4:33", "4:34", "4:41", "4:43", "4:47", "4:50", "4:54", "4:81", "4:85", "4:86", "4:95", "4:100", "4:103", "4:111", "4:133", "4:135", "4:136", "4:141", "4:156", "4:165", "4:169", "4:171", "5:2", "5:3", "5:6", "5:8", "5:13", "5:17", "5:19", "5:21", "5:26", "5:32", "5:40", "5:46", "5:52", "5:54", "5:68", "5:78", "5:92", "5:93", "5:99", "5:103", "5:107", "5:108", "5:117", "5:120", "6:12", "6:17", "6:21", "6:24", "6:25", "6:27", "6:30", "6:31", "6:34", "6:35", "6:37", "6:39", "6:46", "6:54", "6:57", "6:65", "6:69", "6:71", "6:83", "6:86", "6:91", "6:92", "6:93", "6:102", "6:125", "6:130", "6:135", "6:139", "6:140", "6:144", "6:145", "6:154", "6:156", "7:28", "7:33", "7:37", "7:44", "7:50", "7:52", "7:54", "7:63", "7:69", "7:89", "7:93", "7:100", "7:101", "7:105", "7:137", "7:138", "7:140", "7:144", "7:169", "7:172", "8:11", "8:37", "8:41", "8:48", "8:49", "8:53", "8:58", "8:61", "8:65", "8:72", "9:15", "9:17", "9:23", "9:26", "9:27", "9:33", "9:39", "9:84", "9:87", "9:91", "9:92", "9:93", "9:97", "9:101", "9:108", "9:109", "9:117", "10:3", "10:17", "10:23", "10:33", "10:46", "10:59", "10:60", "10:68", "10:69", "10:72", "10:74", "10:83", "10:85", "10:88", "10:100", "11:4", "11:6", "11:7", "11:12", "11:17", "11:18", "11:28", "11:29", "11:44", "11:51", "11:56", "11:57", "11:63", "11:88", "11:93", "11:121", "12:5", "12:6", "12:11", "12:18", "12:21", "12:55", "12:64", "12:66", "12:69", "12:84", "12:93", "12:96", "12:99", "12:100", "12:108", "13:2", "13:4", "13:6", "13:33", "14:3", "14:11", "14:12", "14:18", "14:20", "14:38", "14:39", "15:47", "15:54", "15:90", "16:2", "16:27", "16:35", "16:37", "16:47", "16:59", "16:71", "16:75", "16:76", "16:77", "16:89", "16:99", "16:100", "16:107", "16:108", "16:116", "16:124", "17:21", "17:46", "17:55", "17:70", "17:83", "17:84", "17:88", "17:97", "17:99", "17:106", "18:1", "18:6", "18:7", "18:11", "18:14", "18:15", "18:21", "18:31", "18:42", "18:45", "18:48", "18:57", "18:64", "18:66", "18:68", "18:90", "18:94", "19:11", "19:69", "19:71", "19:83", "20:5", "20:10", "20:18", "20:39", "20:40", "20:47", "20:48", "20:61", "20:72", "20:84", "20:120", "20:130", "21:18", "21:56", "21:61", "21:65", "21:69", "21:95", "21:109", "21:112", "22:6", "22:11", "22:17", "22:28", "22:34", "22:35", "22:37", "22:39", "22:45", "22:65", "22:70", "22:78", "23:6", "23:9", "23:18", "23:28", "23:38", "23:66", "23:91", "23:95", "24:3", "24:27", "24:31", "24:33", "24:35", "24:45", "24:54", "24:58", "24:61", "24:62", "25:1", "25:16", "25:26", "25:27", "25:34", "25:40", "25:55", "25:58", "25:59", "25:63", "26:109", "26:113", "26:127", "26:145", "26:164", "26:180", "26:194", "26:198", "26:217", "26:221", "26:222", "27:15", "27:18", "27:59", "27:73", "27:76", "27:79", "28:5", "28:10", "28:12", "28:15", "28:25", "28:27", "28:28", "28:38", "28:78", "28:79", "29:18", "29:19", "29:20", "29:30", "29:34", "29:68", "30:50", "30:59", "31:5", "31:14", "31:15", "31:17", "32:4", "33:3", "33:19", "33:27", "33:30", "33:37", "33:38", "33:48", "33:52", "33:55", "33:56", "33:72", "33:73", "34:7", "34:8", "34:14", "34:21", "34:47", "34:50", "35:1", "35:11", "35:17", "35:40", "35:45", "36:4", "36:7", "36:28", "36:30", "36:56", "36:65", "36:66", "36:67", "36:70", "36:81", "37:27", "37:44", "37:50", "37:70", "37:79", "37:109", "37:114", "37:120", "37:130", "37:153", "37:181", "38:6", "38:17", "38:22", "38:24", "38:34", "39:5", "39:22", "39:32", "39:39", "39:49", "39:53", "39:56", "39:60", "39:62", "39:71", "40:6", "40:15", "40:16", "40:35", "40:61", "41:17", "41:39", "41:51", "41:53", "42:9", "42:13", "42:24", "42:29", "42:33", "42:40", "42:42", "43:13", "43:22", "43:23", "43:31", "43:43", "44:19", "44:32", "45:16", "45:18", "45:23", "46:10", "46:20", "46:33", "46:34", "47:2", "47:14", "47:16", "47:24", "47:25", "48:10", "48:17", "48:21", "48:26", "48:28", "48:29", "49:6", "49:9", "50:39", "51:13", "52:20", "52:25", "53:12", "54:12", "54:13", "54:48", "55:54", "55:76", "56:15", "56:46", "56:61", "57:2", "57:4", "57:9", "57:22", "57:23", "57:27", "57:29", "58:6", "58:14", "58:18", "59:5", "59:6", "59:7", "59:9", "59:21", "60:9", "60:12", "61:7", "61:9", "61:10", "61:14", "63:3", "63:7", "64:1", "64:7", "64:12", "65:3", "65:12", "66:8", "67:1", "67:22", "68:16", "68:22", "68:25", "68:30", "69:17", "69:34", "69:50", "70:23", "70:30", "70:34", "70:41", "71:26", "72:4", "72:5", "72:16", "72:26", "73:10", "74:10", "75:4", "75:14", "75:40", "76:1", "76:8", "76:13", "81:24", "83:2", "83:14", "83:23", "83:35", "85:7", "85:9", "86:8", "89:18", "96:11", "100:7", "104:7", "107:3"],
+   "expected_ayat": 592,
+   "forms": [
+    "عَلَى",
+    "عَلَىٰ",
+    "عَلَىٰٓ"
+   ]
+  },
+  {
+   "id": "N62",
+   "query": "إلي",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them",
+   "also": [],
+   "expected_refs": ["3:55", "4:83", "4:95", "5:28", "6:19", "6:50", "6:93", "6:145", "7:203", "9:113", "10:15", "10:71", "12:33", "17:5", "18:110", "21:108", "24:22", "24:31", "27:29", "28:24", "28:76", "29:8", "31:14", "31:15", "34:50", "35:1", "38:45", "38:70", "41:6", "44:18", "46:9", "48:16", "72:1", "73:11"],
+   "expected_ayat": 34,
+   "forms": [
+    "أُو۟لِى",
+    "أُو۟لِىٓ",
+    "إِلَىَّ"
+   ]
+  },
+  {
+   "id": "N63",
+   "query": "إلى",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them",
+   "also": [],
+   "expected_refs": ["2:14", "2:29", "2:36", "2:54", "2:76", "2:85", "2:125", "2:126", "2:136", "2:142", "2:187", "2:188", "2:195", "2:196", "2:213", "2:221", "2:240", "2:243", "2:246", "2:257", "2:258", "2:259", "2:275", "2:280", "2:281", "2:282", "3:12", "3:23", "3:49", "3:52", "3:55", "3:64", "3:101", "3:104", "3:133", "3:154", "4:2", "4:21", "4:44", "4:49", "4:51", "4:58", "4:59", "4:60", "4:61", "4:77", "4:83", "4:87", "4:90", "4:91", "4:92", "4:100", "4:142", "4:143", "4:163", "4:171", "5:6", "5:14", "5:16", "5:48", "5:58", "5:64", "5:74", "5:83", "5:104", "5:105", "5:111", "6:12", "6:38", "6:42", "6:51", "6:62", "6:71", "6:87", "6:99", "6:108", "6:112", "6:121", "6:136", "6:159", "6:161", "6:164", "7:14", "7:24", "7:59", "7:103", "7:117", "7:125", "7:135", "7:143", "7:150", "7:160", "7:164", "7:167", "7:176", "7:193", "7:198", "8:6", "8:12", "8:16", "8:36", "9:1", "9:3", "9:4", "9:38", "9:59", "9:77", "9:83", "9:94", "9:101", "9:105", "9:125", "9:127", "10:2", "10:12", "10:25", "10:30", "10:35", "10:74", "10:75", "10:87", "10:98", "11:3", "11:4", "11:8", "11:23", "11:25", "11:36", "11:43", "11:52", "11:70", "11:80", "11:88", "11:97", "11:113", "12:8", "12:46", "12:50", "12:62", "12:63", "12:81", "12:86", "12:108", "13:14", "14:1", "14:5", "14:10", "14:28", "14:30", "14:44", "15:35", "15:36", "15:38", "15:58", "15:88", "16:7", "16:48", "16:61", "16:63", "16:68", "16:70", "16:79", "16:80", "16:87", "16:121", "16:125", "17:1", "17:4", "17:29", "17:42", "17:57", "17:62", "17:67", "17:78", "18:10", "18:16", "18:19", "18:36", "18:57", "18:63", "18:87", "19:23", "19:85", "19:86", "20:22", "20:24", "20:38", "20:40", "20:43", "20:77", "20:86", "20:97", "20:115", "20:131", "21:13", "21:64", "21:71", "21:81", "21:111", "22:4", "22:5", "22:15", "22:24", "22:33", "22:54", "22:67", "23:23", "23:46", "23:50", "23:60", "23:73", "23:100", "24:31", "24:46", "24:48", "24:51", "25:23", "25:34", "25:36", "25:45", "25:57", "25:71", "26:7", "26:13", "26:50", "26:52", "26:63", "27:12", "27:45", "28:7", "28:13", "28:24", "28:32", "28:38", "28:41", "28:44", "28:71", "28:72", "28:85", "28:87", "29:14", "29:26", "29:65", "30:47", "30:50", "30:56", "31:21", "31:22", "31:24", "31:29", "31:32", "32:5", "32:11", "32:27", "33:6", "33:43", "33:46", "33:53", "34:6", "34:9", "34:31", "35:9", "35:15", "35:18", "35:45", "36:8", "36:44", "36:50", "36:51", "37:8", "37:23", "37:91", "37:99", "37:140", "37:144", "37:147", "37:148", "38:22", "38:24", "38:78", "38:79", "38:81", "39:3", "39:7", "39:17", "39:23", "39:42", "39:54", "39:71", "39:73", "40:10", "40:11", "40:24", "40:37", "40:41", "40:42", "40:43", "40:44", "40:69", "41:11", "41:19", "41:33", "41:50", "42:10", "42:14", "42:44", "42:52", "42:53", "43:14", "43:46", "44:47", "45:15", "45:26", "45:28", "46:5", "46:29", "46:30", "47:35", "48:12", "48:15", "48:16", "49:9", "50:6", "51:26", "51:32", "51:38", "51:50", "52:13", "53:10", "53:42", "54:6", "54:8", "56:50", "57:9", "57:21", "58:1", "58:8", "58:14", "59:11", "60:10", "60:11", "61:7", "61:14", "62:8", "62:9", "63:8", "63:10", "65:11", "66:3", "66:4", "66:8", "67:19", "68:32", "68:39", "68:42", "68:43", "70:43", "71:1", "71:4", "72:2", "73:15", "73:19", "75:12", "75:23", "75:30", "75:33", "76:29", "77:22", "77:29", "77:30", "78:39", "79:17", "79:18", "79:19", "79:44", "80:24", "83:31", "84:6", "84:9", "88:17", "89:28", "96:8"],
+   "expected_ayat": 382,
+   "forms": [
+    "إِلَى",
+    "إِلَىٰ",
+    "إِلَىٰٓ"
+   ]
+  },
+  {
+   "id": "N64",
+   "query": "لدى",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them",
+   "also": [],
+   "expected_refs": ["40:18"],
+   "expected_ayat": 1,
+   "forms": [
+    "لَدَى"
+   ]
+  },
+  {
+   "id": "N65",
+   "query": "النبي",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them",
+   "also": [],
+   "expected_refs": ["3:68", "7:157", "7:158", "8:64", "8:65", "8:70", "9:61", "9:73", "9:117", "33:1", "33:6", "33:13", "33:28", "33:30", "33:32", "33:38", "33:45", "33:50", "33:53", "33:56", "33:59", "49:2", "60:12", "65:1", "66:1", "66:3", "66:8", "66:9"],
+   "expected_ayat": 28,
+   "forms": [
+    "ٱلنَّبِىَّ",
+    "ٱلنَّبِىُّ",
+    "ٱلنَّبِىِّ"
+   ]
+  },
+  {
+   "id": "N66",
+   "query": "يحيى",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them",
+   "also": [],
+   "expected_refs": ["19:7", "20:74", "21:90", "87:13"],
+   "expected_ayat": 4,
+   "forms": [
+    "يَحْيَىٰ"
+   ]
+  },
+  {
+   "id": "N67",
+   "query": "يحيي",
+   "mode": "word",
+   "category": "final-letter",
+   "flags": [],
+   "reason": "final ى and final ي are the same letter in the text; only the vowels separate them; the text leaves the second yeh out at the places in also",
+   "also": [
+    {
+     "form": "يُحْىِ",
+     "refs": ["2:73", "22:6", "30:50", "36:78", "42:9", "57:17"]
+    }
+   ],
+   "expected_refs": ["2:73", "2:258", "2:259", "3:156", "7:158", "9:116", "10:56", "22:6", "23:80", "30:50", "36:78", "40:68", "42:9", "44:8", "46:33", "57:2", "57:17", "75:40"],
+   "expected_ayat": 18,
+   "forms": [
+    "يُحْـِۧىَ",
+    "يُحْىِ",
+    "يُحْىِۦ"
+   ]
+  },
+  {
+   "id": "N68",
+   "query": "الخاسرون",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: dagger alef",
+   "also": [],
+   "expected_refs": ["2:27", "2:121", "7:99", "7:178", "8:37", "9:69", "16:109", "29:52", "39:63", "58:19", "63:9"],
+   "expected_ayat": 11,
+   "forms": [
+    "ٱلْخَـٰسِرُونَ"
+   ]
+  },
+  {
+   "id": "N69",
+   "query": "خطاياكم",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: two dagger alefs",
+   "also": [],
+   "expected_refs": ["2:58", "29:12"],
+   "expected_ayat": 2,
+   "forms": [
+    "خَطَـٰيَـٰكُمْ"
+   ]
+  },
+  {
+   "id": "N70",
+   "query": "كمشكاة",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: waw written for alef",
+   "also": [],
+   "expected_refs": ["24:35"],
+   "expected_ayat": 1,
+   "forms": [
+    "كَمِشْكَوٰةٍ"
+   ]
+  },
+  {
+   "id": "N71",
+   "query": "الضعفاء",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: silent waw and alef",
+   "also": [],
+   "expected_refs": ["9:91", "14:21", "40:47"],
+   "expected_ayat": 3,
+   "forms": [
+    "ٱلضُّعَفَآءِ",
+    "ٱلضُّعَفَـٰٓؤُا۟"
+   ]
+  },
+  {
+   "id": "N72",
+   "query": "جزاء",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: hamza with and without a silent waw",
+   "also": [],
+   "expected_refs": ["2:85", "2:191", "5:29", "5:33", "5:38", "5:85", "9:26", "9:82", "9:95", "10:27", "12:25", "17:63", "18:88", "20:76", "25:15", "32:17", "34:37", "39:34", "41:28", "46:14", "54:14", "55:60", "56:24", "59:17", "76:9", "76:22", "78:26", "78:36"],
+   "expected_ayat": 28,
+   "forms": [
+    "جَزَآءً",
+    "جَزَآءًۢ",
+    "جَزَآءُ",
+    "جَزَٰٓؤُا۟"
+   ]
+  },
+  {
+   "id": "N73",
+   "query": "الملأ",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: hamza with and without a silent waw",
+   "also": [],
+   "expected_refs": ["2:246", "7:60", "7:66", "7:75", "7:88", "7:90", "7:109", "7:127", "11:27", "12:43", "23:24", "23:33", "27:29", "27:32", "27:38", "28:20", "28:38", "37:8", "38:6"],
+   "expected_ayat": 19,
+   "forms": [
+    "ٱلْمَلَأَ",
+    "ٱلْمَلَأُ",
+    "ٱلْمَلَؤُا۟",
+    "ٱلْمَلَإِ"
+   ]
+  },
+  {
+   "id": "N74",
+   "query": "لأذبحنه",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: silent alef inside the word",
+   "also": [],
+   "expected_refs": ["27:21"],
+   "expected_ayat": 1,
+   "forms": [
+    "لَأَا۟ذْبَحَنَّهُۥٓ"
+   ]
+  },
+  {
+   "id": "N75",
+   "query": "تفتأ",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: final hamza written on waw",
+   "also": [],
+   "expected_refs": ["12:85"],
+   "expected_ayat": 1,
+   "forms": [
+    "تَفْتَؤُا۟"
+   ]
+  },
+  {
+   "id": "N76",
+   "query": "سيئاتهم",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: hamza without seat, dagger alef",
+   "also": [],
+   "expected_refs": ["3:195", "5:65", "25:70", "29:7", "46:16", "47:2", "48:5"],
+   "expected_ayat": 7,
+   "forms": [
+    "سَيِّـَٔاتِهِمْ"
+   ]
+  },
+  {
+   "id": "N77",
+   "query": "بأيام",
+   "mode": "word",
+   "category": "control",
+   "flags": [],
+   "reason": "a spelling the rules in place before this file was written should already cover: yeh written for alef",
+   "also": [],
+   "expected_refs": ["14:5"],
+   "expected_ayat": 1,
+   "forms": [
+    "بِأَيَّىٰمِ"
+   ]
+  },
+  {
+   "id": "N78",
+   "query": "ربي",
+   "mode": "word",
+   "category": "trap",
+   "flags": [],
+   "reason": "trap: a rule that adds a yeh or waw to every final kasra or damma would find رَبِّ, which is another word in most places",
+   "also": [],
+   "expected_refs": ["2:258", "3:51", "5:72", "5:117", "6:15", "6:57", "6:76", "6:77", "6:78", "6:80", "6:161", "7:29", "7:33", "7:62", "7:68", "7:79", "7:93", "7:187", "7:203", "10:15", "11:28", "11:41", "11:56", "11:57", "11:61", "11:63", "11:88", "11:90", "11:92", "12:23", "12:37", "12:50", "12:53", "12:98", "12:100", "13:30", "14:39", "17:85", "17:93", "17:100", "18:22", "18:24", "18:36", "18:38", "18:40", "18:95", "18:98", "18:109", "19:36", "19:47", "19:48", "20:52", "20:105", "21:4", "25:77", "26:21", "26:62", "26:113", "26:188", "27:40", "28:22", "28:37", "28:85", "29:26", "34:36", "34:39", "34:48", "34:50", "36:27", "37:57", "37:99", "38:32", "39:13", "40:28", "40:66", "41:50", "42:10", "43:64", "72:20", "72:25", "89:15", "89:16"],
+   "expected_ayat": 82,
+   "forms": [
+    "رَبِّى",
+    "رَبِّىَ",
+    "رَبِّىٓ",
+    "رَّبِّى",
+    "رَّبِّىٓ"
+   ]
+  },
+  {
+   "id": "N79",
+   "query": "يومي",
+   "mode": "word",
+   "category": "negative",
+   "flags": [],
+   "reason": "trap: a rule that adds a yeh or waw to every final kasra or damma would find يَوْمِ",
+   "also": [],
+   "expected_refs": [],
+   "expected_ayat": 0,
+   "forms": []
+  },
+  {
+   "id": "N80",
+   "query": "العذابي",
+   "mode": "word",
+   "category": "negative",
+   "flags": [],
+   "reason": "trap: a rule that adds a yeh or waw to every final kasra or damma would find ٱلْعَذَابِ",
+   "also": [],
+   "expected_refs": [],
+   "expected_ayat": 0,
+   "forms": []
+  },
+  {
+   "id": "N81",
+   "query": "الكتابي",
+   "mode": "word",
+   "category": "negative",
+   "flags": [],
+   "reason": "trap: a rule that adds a yeh or waw to every final kasra or damma would find ٱلْكِتَـٰبِ",
+   "also": [],
+   "expected_refs": [],
+   "expected_ayat": 0,
+   "forms": []
+  },
+  {
+   "id": "N82",
+   "query": "نحنو",
+   "mode": "word",
+   "category": "negative",
+   "flags": [],
+   "reason": "trap: a rule that adds a yeh or waw to every final kasra or damma would find نَحْنُ",
+   "also": [],
+   "expected_refs": [],
+   "expected_ayat": 0,
+   "forms": []
+  },
+  {
+   "id": "N83",
+   "query": "الرحيمي",
+   "mode": "word",
+   "category": "negative",
+   "flags": [],
+   "reason": "trap: a rule that adds a yeh or waw to every final kasra or damma would find ٱلرَّحِيمِ",
+   "also": [],
+   "expected_refs": [],
+   "expected_ayat": 0,
+   "forms": []
+  },
+  {
+   "id": "N84",
+   "query": "بيتيي",
+   "mode": "word",
+   "category": "negative",
+   "flags": [],
+   "reason": "trap: a yeh added after a final yeh",
+   "also": [],
+   "expected_refs": [],
+   "expected_ayat": 0,
+   "forms": []
+  }
+ ]
+}
