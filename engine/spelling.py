@@ -246,7 +246,7 @@ def _options(units: Units, i: int) -> list[tuple[str, str | None]]:
             out.append((seat + marks, "hamza_seat"))
         if seat == YEH and FATHA in marks and i and units[i - 1][0] in (YEH, MAKSURA) and SUKUN in units[i - 1][1]:
             out.insert(-1, (ALEF + marks, "hamza_seat"))      # استيأس has an alef, كهيئة a yeh: both are offered
-    elif base == HAMZA and i and not last and (seat := _hamza_seat(units, i)) != ALEF:      # رءوف: رؤوف, but سوءة
+    elif base == HAMZA and i and not last and HAMZA_ABOVE not in units[i - 1][1] and (seat := _hamza_seat(units, i)) != ALEF:      # رءوف: رؤوف, but سوءة, أءنا
         out.append((seat + marks, "hamza_seat"))
     if (base == SMALL_WAW and not last) or (base == SMALL_YEH and not (last and i and units[i - 1][0] == HEH)):
         out.append(((WAW if base == SMALL_WAW else YEH) + marks, "small_letter"))

@@ -85,10 +85,20 @@ def _seat_hamza(text: str) -> str:
     return text.replace(_sp.ALEF + _sp.ALEF, _sp.ALEF)
 
 
-def modern_form(form: str) -> str:
+def _pick(units: list, i: int, seat: bool) -> str:
+    """One spelling of a unit: the last rule that fits, but the alef of استيأس before the yeh of كهيئة (kept before teh and alef)."""
+    base, options = units[i][0], _sp._options(units, i)
+    texts = [t for t, rule in options if rule != "silent_final_alef" and (seat or (base, rule) != (_sp.HAMZA, "hamza_seat"))]
+    seats = [t for t, rule in options if rule == "hamza_seat"]
+    if len(seats) == 2 and units[i + 1:] and units[i + 1][0] not in (_sp.MARBUTA, _sp.ALEF):
+        return seats[0]
+    return texts[-1]
+
+
+def modern_form(form: str, seat: bool = True) -> str:
     """One modern spelling of a verbatim word (sometimes two words): every rule of engine.spelling that fits is applied.
 
-    For comparison only, never for display.
+    For comparison only, never for display. Without ``seat``, a hamza the text writes on the line stays there (يستهزءون).
     """
     listed = _sp._exception(form)
     if listed:
@@ -98,7 +108,7 @@ def modern_form(form: str) -> str:
     if len(units) > lead + 2 and units[lead] == (_sp.YEH, _sp.FATHA) and units[lead + 1][0] == _sp.TATWEEL and \
             _sp.DAGGER in units[lead + 1][1]:
         head, units = (_sp.WAW if lead else "") + _sp.YEH + _sp.ALEF + " ", units[lead + 2:]
-    text = "".join([t for t, rule in _sp._options(units, i) if rule != "silent_final_alef"][-1] for i in range(len(units)))
+    text = "".join(_pick(units, i, seat) for i in range(len(units)))
     if _sp._WASL_ALEF.match(form):
         text = text[:2] + _sp.ALEF + text[2:]
     text = _seat_hamza(text)
@@ -177,10 +187,14 @@ class _Table:
         self.length: dict[int, int] = {}
         ayat = [(i, list(forms)) for i, forms in ayat]
         words: dict[str, list[tuple[str, bool]]] = {}      # verbatim form -> its modern words; is it a function word
+        on_line: dict[str, str] = {}      # verbatim form -> its modern word with the hamza on the line, if that differs
         cuts: dict[tuple[str, str], tuple[list[str], bool]] = {}
         for form in sorted({f for _, forms in ayat for f in forms}):
             words[form] = [(normalize(w, "loose"), _is_stopword(w)) for w in modern_form(form).split()]
-            for w, stop in words[form]:
+            other = normalize(modern_form(form, seat=False), "loose") if _sp.HAMZA in form[1:] else words[form][0][0]
+            if len(words[form]) == 1 and not words[form][0][1] and other != words[form][0][0]:
+                on_line[form] = other      # its stem is that of يستهزئ, the stem of يستهزئون another
+            for w, stop in [*words[form], *((w, False) for w in [other] if form in on_line)]:
                 if not stop:
                     cuts[form, w] = _cuts(w, form) if len(words[form]) == 1 else ([w], True)
         # Stems seen without any doubt. A particle is taken off a word only if one of these is left.
@@ -188,7 +202,7 @@ class _Table:
         self.stems: set[str] = set()
         seen: dict[str, dict[str, int]] = defaultdict(dict)      # modern word -> its stems -> number of forms
         for form in words:
-            for w, stop in words[form]:
+            for w, stop in [*words[form], *((w, False) for w in [on_line.get(form)] if w)]:
                 if stop:      # kept apart, so that ماء does not find ما, and not counted in the length of the ayah
                     self.forms_of[STOP, w].append(form)
                     continue
@@ -197,7 +211,8 @@ class _Table:
                 self.stems.add(stem)
                 seen[w][stem] = seen[w].get(stem, 0) + 1
                 for level, term in zip(LEVELS, (w, stem, skeleton(stem))):
-                    self.forms_of[level, term].append(form)
+                    if form not in on_line or form not in self.forms_of[level, term]:      # one word, two spellings
+                        self.forms_of[level, term].append(form)
         self.usual = {w: max(sorted(found), key=found.get) for w, found in seen.items()}
         # The rasm of the text -> the modern word, for a query typed as the mushaf writes it (الصلوة, العلمين).
         self.modern_of = {normalize(form, "loose"): ws[0][0] for form, ws in words.items() if len(ws) == 1 and not ws[0][1]}

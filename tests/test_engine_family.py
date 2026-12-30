@@ -74,6 +74,12 @@ class FamilySearchTests(unittest.TestCase):
             refs = [[(r["ref"], r["score"]) for r in family.family_search(CON, q, 100)["results"]] for q in (typed, modern)]
             self.assertEqual(*refs)
 
+    def test_a_hamza_on_the_line_is_found_with_and_without_a_seat(self):
+        """The text has يَسْتَهْزِءُونَ: its stem is that of يستهزئ, and the spelling of today is يستهزئون."""
+        for query, least in (("يستهزئ", 16), ("يستهزئون", 14), ("يقرأ", 2), ("يشاء", 114), ("جاؤوا", 19), ("رؤوف", 11),
+                             ("إسرائيل", 40), ("استيأسوا", 1), ("كهيئة", 2)):
+            self.assertGreaterEqual(family.family_search(CON, query, 1)["total_ayat"], least, query)
+
     def test_a_hamza_keeps_its_letter(self):
         """Normalising twice, with and then without hamza, would turn أصحاب into صحاب."""
         self.assertEqual(family.normalize(family.modern_form("أَصْحَـٰبُ"), "loose"), "اصحاب")

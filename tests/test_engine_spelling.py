@@ -485,13 +485,14 @@ class SpellingTests(unittest.TestCase):
             got = [[r["ref"] for r in spelling.spelling_search(self.con, w)["results"]] for w in (typed, signed)]
             self.assertTrue(got[0], typed)
             self.assertEqual(*got)
+        self.assertEqual(spelling.spelling_search(self.con, "أينا")["total_ayat"], 1)      # 20:71, not أَءِنَّا
 
     def test_documented_collision_counts(self):
         c = spelling.collisions(self.con)
         got = {"keys_added": c["keys_added"], "forms_with_added_key": c["forms_with_added_key"],
                "merged": len(c["merged"]), "different_sound": len(c["different_sound"]), "split_forms": c["split_forms"],
                "omitted_endings": c["omitted_endings"]}
-        self.assertEqual(got, {"keys_added": 3589, "forms_with_added_key": 3771, "merged": 109,
+        self.assertEqual(got, {"keys_added": 3582, "forms_with_added_key": 3766, "merged": 107,
                                "different_sound": 45, "split_forms": 69, "omitted_endings": 93})
         doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
         for name, n in got.items():
