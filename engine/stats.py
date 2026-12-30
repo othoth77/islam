@@ -41,8 +41,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = "engine"
 
-from . import ROOT, __version__  # noqa: E402
-from .build_index import content_digest  # noqa: E402
+from . import DEFAULT_INDEX, ROOT, __version__  # noqa: E402
+from .build_index import _atomic_write, content_digest  # noqa: E402
 from .search import DERIVED_NOTICE, SearchError, open_index  # noqa: E402
 
 STATS_VERSION = 1
@@ -148,12 +148,25 @@ def main(argv: list[str] | None = None) -> int:
     if args.out is None:
         sys.stdout.write(text)
         return 0
+    if args.out.exists() and not args.out.is_file():   # a device, pipe or folder must not be replaced by a file
+        print(f"ERROR: not a regular file: {args.out} (leave out --out to write to stdout)")
+        return 1
     out, root = args.out.resolve(), ROOT.resolve()
     if out.is_relative_to(root) and not out.is_relative_to(root / "build"):
         print(f"ERROR: refusing to write inside the repository outside build/: {out}")
         return 1
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text, encoding="utf-8")
+    if out in ((root / DEFAULT_INDEX).resolve(), Path(args.index or DEFAULT_INDEX).resolve()):
+        print(f"ERROR: refusing to replace the index: {out}")
+        return 1
+    try:
+        mode = out.stat().st_mode & 0o777 if out.exists() else None
+        out.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(out, text)  # a new file moved into place: a hard link is replaced, not written through
+        if mode is not None:
+            out.chmod(mode)
+    except OSError as e:
+        print(f"ERROR: cannot write {out}: {e.strerror}")
+        return 1
     print(f"wrote {out}")
     return 0
 

@@ -1,0 +1,47 @@
+[19:38:43] output /var/tmp/lci-islam/20261230T193843Z-pr9build; harness d441228f65c5e790
+PR #2 head on GitHub: 22f2a3727fedbae9341862fc6cef79363fa85a6c = tested SHA
+PR #3 head on GitHub: d59dfb4f6e71883bae1e635ab76e6c63bd334e12 = tested SHA
+PR #5 head on GitHub: 663028a6d75675449b8d1b2c27fa877560ad8eb1 = tested SHA
+PR #4 head on GitHub: 5f02368c6c3b396c8ce47c3e10c4595a03cb1669 = tested SHA
+PR #6 head on GitHub: 91e73c9ce2211ae8fb5028f3062704799307538a = tested SHA
+PR #7 head on GitHub: 29f2227f1f72f69143381af93d629ff196747794 = tested SHA
+PR #8 head on GitHub: 851d9b6e8f3ed84691c10b22ecc8a40b7a36625b = tested SHA
+PR #9 head on GitHub: d534d31ecf423404c2b12e64cbd7e571b79e36d5 = tested SHA
+Auto-merging .github/workflows/validate.yml
+simulated main after all eight: 984a293e043d9fe0947e59768d2166b9bfa246f1; differs from #9 by: [end; empty = none]
+[19:39:25] 9 clones ready
+[19:39:25] waiting for low I/O pressure, then the shared lock
+[19:39:26] network ok
+[19:39:26] lock acquired, io avg60=5.06 mem=23613MiB
+[19:41:34] JOB 9-t2 exit=0 sha=same porcelain=''
+[19:42:45] JOB 9-t0 exit=0 sha=same porcelain=''
+[19:42:45] JOB 9-t1 exit=0 sha=same porcelain=''
+[19:42:58] JOB 9-x exit=0 sha=same porcelain=''
+[19:42:59] JOB m9-x exit=0 sha=same porcelain=''
+[19:50:35] JOB 9-wf exit=1 sha=same porcelain=''
+[19:51:26] JOB 9-g exit=1 sha=same porcelain=''
+[19:52:07] JOB 8-wf exit=0 sha=same porcelain=''
+[19:53:01] JOB m9-wf exit=1 sha=same porcelain=''
+[19:53:01] lock released
+[19:53:01] network ok
+PR #2 head on GitHub: 22f2a3727fedbae9341862fc6cef79363fa85a6c = tested SHA
+PR #3 head on GitHub: d59dfb4f6e71883bae1e635ab76e6c63bd334e12 = tested SHA
+PR #5 head on GitHub: 663028a6d75675449b8d1b2c27fa877560ad8eb1 = tested SHA
+PR #4 head on GitHub: 5f02368c6c3b396c8ce47c3e10c4595a03cb1669 = tested SHA
+PR #6 head on GitHub: 91e73c9ce2211ae8fb5028f3062704799307538a = tested SHA
+PR #7 head on GitHub: 29f2227f1f72f69143381af93d629ff196747794 = tested SHA
+PR #8 head on GitHub: 851d9b6e8f3ed84691c10b22ecc8a40b7a36625b = tested SHA
+PR #9 head on GitHub: d534d31ecf423404c2b12e64cbd7e571b79e36d5 = tested SHA
+== #8: workflow steps ok 10/10, failed: ; Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah ... ok Ran 256 tests in 244.547s OK 
+grep: /var/tmp/lci-islam/20261230T193843Z-pr9build/logs/8-x.log: No such file or directory
+
+gate lines inside the workflow preview: PASS  G1 validators and tests: all pass;PASS  G2 required documentation: all present;PASS  G3 reproducible generated files: rebuild gives zero diff;PASS  G4 redistribution basis of published works: all 1 defended;PASS  G5 quarantine respected: no quarantined files in tree;PASS  G6 changelog entry: looked for a heading '## [1.0.0]';PASS  G7 scope limitations recorded: quran-qalun=not-imported, quran-warsh=not-imported;FAIL  G8 GitHub CI 'validate' succeeded: skipped (--skip-github): not evaluated;
+== #9: workflow steps ok 8/10, failed: WFSTEP exit=1 Validator test suite (tamper and negative tests); Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah ... ok Ran 405 tests in 397.575s FAILED (errors=2) 
+STEP c1_section_indexes 0;27 quarantined works; 166 fingerprints, 0 mismatch(es), 0 back in the tree; tanzil sha256 8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417;STEP c2_fingerprints 0;STEP engine_checks 0;
+gate: 7 PASS; FAIL  G8 GitHub CI 'validate' succeeded: othoth77/islam@d534d31ecf42: failure (latest completed run decides)
+gate lines inside the workflow preview: 
+== #m9: workflow steps ok 8/10, failed: WFSTEP exit=1 Validator test suite (tamper and negative tests); Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah ... ok Ran 405 tests in 397.573s FAILED (errors=2) 
+STEP c1_section_indexes 0;27 quarantined works; 166 fingerprints, 0 mismatch(es), 0 back in the tree; tanzil sha256 8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417;STEP c2_fingerprints 0;STEP engine_checks 0;
+gate lines inside the workflow preview: 
+tamper #9: caught 27, not caught 0, not run properly 0
+done

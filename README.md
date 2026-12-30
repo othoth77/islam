@@ -21,6 +21,8 @@
 | [محرك البحث](engine/README.md) | شيفرة (MIT) تبحث محليًا في نص القرآن المنشور هنا وتعيد الآيات حرفيًا مع مراجعها؛ لا تفسير ولا ترجمة |
 | [السيرة](seerah/README.md) · [التاريخ](islamic-history/README.md) · [التراجم](scholars/README.md) | محجوز |
 
+**هذه الصفحة تصف الفرع الذي تقرؤها فيه.** إلى أن تُدمج طلبات الدمج #2 إلى #8، ما زال الفرع `main` يحوي نصوص الأعمال المحجوزة ولا يحوي محرك البحث.
+
 **لم يصدر أي إصدار بعد:** لا وسم (tag) ولا Release ولا نشر على خادم. الإصدار `v1.0.0` مرشّح فقط، وشروطه في
 [ROADMAP.md](ROADMAP.md) و[QUALITY_POLICY.md](QUALITY_POLICY.md) §5.
 **Nothing has been released:** no tag, no GitHub Release, no deployment. `v1.0.0` is a release candidate.
@@ -67,8 +69,8 @@ python3 -m engine.search يعقلون       # ٢٢ آية
 python3 -m engine.api                 # واجهة محلية للقراءة فقط: http://127.0.0.1:8723/
 ```
 
-الواجهة للجهاز المحلي فقط وليست معدّة للنشر العام. التفاصيل في [engine/README.md](engine/README.md).
+الواجهة للجهاز المحلي فقط وليست معدّة للنشر العام. للمستخدم: [دليل الاستخدام بالعربية](engine/USER_GUIDE.ar.md). للمطوّر: [engine/DEVELOPER_GUIDE.md](engine/DEVELOPER_GUIDE.md). بقية التفاصيل في [engine/README.md](engine/README.md).
 
 ## حالة GitHub Actions
 
-الفحوص معرّفة في GitHub Actions (`validate`، فحص إلزامي على `main`). **ملاحظة:** حتى 2026-12-22 لا يعمل GitHub Actions على هذا الحساب بسبب قفل في الفوترة؛ لم تُسجَّل أي نتيجة ناجحة على GitHub، والنتائج المحلية لا تحل محلها. انظر [CONTRIBUTING.md](CONTRIBUTING.md) و[ROADMAP.md](ROADMAP.md).
+الفحوص معرّفة في GitHub Actions (`validate`، فحص إلزامي على `main`). **ملاحظة:** حتى 2026-12-23 لا يعمل GitHub Actions على هذا الحساب بسبب قفل في الفوترة؛ لم تُسجَّل أي نتيجة ناجحة على GitHub، والنتائج المحلية لا تحل محلها. انظر [CONTRIBUTING.md](CONTRIBUTING.md) و[ROADMAP.md](ROADMAP.md).

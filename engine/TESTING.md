@@ -50,6 +50,41 @@ python3 -m engine.build_index --check         # reproducibility against the lock
 | Heuristic affix mode labelled (envelope and rows), separate, superset of word mode, measured against hand labels | `AffixHeuristicTests` |
 | Statistics equal independent counts (6,236 ayat, 77,433 words, 4,379 marks, 325,386 letters, metadata, word frequency at both levels, every figure in STATISTICS.md) | `tests/test_engine_stats.py` |
 
+`ModernSpellingSetTests` (5 tests, same file as the golden set) recomputes the modern-spelling reference set from the verbatim
+words. The set is a target written by an AI agent and awaits human review. Word mode does not reach it.
+`test_modern_reference_set` in `tests/test_engine_spelling.py` compares `engine.spelling` with all 99 entries: 83 are
+exact, 16 have extra ayat (pinned, with the reason), none misses an ayah.
+
+## Tests of the separate modes and of source evidence
+
+| File | What is tested |
+|---|---|
+| [`tests/test_engine_spelling.py`](../tests/test_engine_spelling.py) (29 tests) | Modern spelling: expected ayat computed from the XML, superset of word and phrase mode, words that must stay apart, pinned over-matching figures, its validator |
+| [`tests/test_engine_search_modes.py`](../tests/test_engine_search_modes.py) (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
+| [`tests/test_engine_rank.py`](../tests/test_engine_rank.py) (18 tests) | Order, scores and labels of ranked search, and its validator |
+| [`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py) (9 tests) | The evaluation metrics against hand-computed cases, the comparison tool, and the folder guard of the evaluation scripts. The only test file that loads evaluation scripts, by path |
+| [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (35 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
+
+## API and assistant tests (P5)
+
+[`tests/test_engine_api.py`](../tests/test_engine_api.py) starts the server in the test process on a free loopback port.
+
+| Acceptance criterion | Tests (class `ApiServerTests` unless named) |
+|---|---|
+| Each route returns verbatim ayat with reference and sha256 | `test_search_word_counts_and_verbatim`, `test_ayah_route`, `test_surah_route`, `test_health` |
+| The assistant only cites: no free text, also for hostile questions | `test_assistant_never_adds_free_text`, `test_answer_strings_are_verbatim_or_derived_tokens`, `test_adversarial_questions_stay_cite_only` |
+| Altered text, spans or index: the answer is withheld | `test_api_withholds_a_tampered_response`, `test_tampered_index_after_startup_is_withheld`, `test_replaced_index_file_is_refused` |
+| New routes: surah list without Quran text, ranges, counts | `test_surahs_route_has_metadata_and_no_quran_text`, `test_surah_range`, `test_surah_range_refusals`, `test_stats_route`, `test_stats_are_computed_once_and_withheld_when_wrong`, `test_new_routes_share_the_request_checks` |
+| `/openapi.json` describes real answers and the enforced limits | `test_openapi_describes_real_responses`, `test_openapi_parameters_are_the_enforced_ones`, `test_openapi_has_no_quran_text` |
+| One error table, the same in code and API.md | `test_error_table`, `test_api_md_lists_the_routes_parameters_and_errors` (`DocumentationTests`) |
+| Counts fit the results; unknown modes are rejected | `test_counts_must_fit_the_results`, `test_assistant_must_not_drop_ayat_silently`, `test_unknown_search_mode_is_never_word_search`, `test_optional_search_mode_uses_its_own_validator` |
+| Bad input is a client error, never a crash or a leak | `test_bad_inputs`, `test_malformed_request_line_gets_json`, `test_internal_errors_do_not_leak` |
+| Cost, connection and time limits | `test_exact_mode_cost_bounds`, `test_expensive_requests_are_bounded`, `test_connection_limit`, `test_connection_deadline_is_total` |
+| The log never holds the search text | `test_log_has_no_query_and_names_internal_errors_by_type_only` |
+| Loopback only; Host and cross-site checks; headers | `BindTests`, `test_host_header_allowlist`, `test_cross_site_browser_requests_refused`, `test_security_headers` |
+| A signal finishes accepted requests | `ShutdownTests` |
+| The example in API.md equals the source | `DocumentationTests` |
+
 ## Where the reference counts come from
 
 «يعقلون» 22 and «تعقلون» 24 are numbers of ayat containing the word as a whole word, after
@@ -59,18 +94,28 @@ source or the rules change, the test fails.
 
 ## Known limits (reported, not hidden)
 
-- Uthmani rasm is not converted to modern spelling, so «السموات» (modern) does not match «ٱلسَّمَـٰوَٰتِ»
-  (normalised «السموت»). Query in Uthmani rasm or use `prefix`/`exact`.
+- In word, phrase, prefix and exact mode the Uthmani rasm is not converted to modern spelling, so «السموات» (modern) does not match «ٱلسَّمَـٰوَٰتِ»
+  (normalised «السموت»). Use `engine.spelling` (derived, limits in [`SPELLING.md`](SPELLING.md)) or type the Uthmani rasm; [QUALITY.md](QUALITY.md#expected-misses-recorded-not-hidden) lists examples.
 - A query word without hamza is hamza-insensitive by design: «ما» also finds «ماء» (918 ayat), «الله» also
   finds the interrogative «ءَآللَّهُ» (27:59). Type the hamza to match it exactly.
 - The hamza-preserving level ignores the seat of the hamza, so «إن» and «أن» are the same query
   (1,351 ayat), as are «سئل» and «سأل». Use exact mode to distinguish seats.
-- Exact mode with a one-letter query scans most of the text (2–3 s); callers exposing it (the API)
-  should limit such queries.
+- Exact mode with a one-letter query scans most of the text (2–3 s). The API refuses it (at least 2 letters, at most 1,000
+  candidate ayat); the command line does not.
 - `prefix` matches word beginnings only; it does not strip attached particles (و، ف، ب، ل، ال).
   Results are lexical, not root-based.
+
+## Security tests of the scripts
+
+[`tests/test_security_hardening.py`](../tests/test_security_hardening.py) (23 tests, no network: every download is a fake) covers bounded retries, https only and the
+size limit in `verify_upstream.py`, the importer's refusal to delete folders it did not write, relative backup folders, and
+the limits of the example systemd unit.
 
 ## Backup tests
 
 [`tests/test_backup.py`](../tests/test_backup.py) covers `scripts/backup.py`: create, verify, restore, and refusal of
 damaged, incomplete or misplaced backups, on synthetic repositories.
+
+## Tests that have not run
+
+Postponed tests are listed in [deferred-tests.md](../audits/2026-12-23/build-round/deferred-tests.md). They count as not run.

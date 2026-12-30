@@ -58,7 +58,7 @@ class CannotRun(Exception):
 
 def git(repo: Path, *args: str, env: dict = ENV, stdin: str | None = None, fail: type = CannotRun) -> bytes:
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, env=env,
-                       input=stdin.encode() if stdin is not None else None)
+                       input=stdin.encode("utf-8", "surrogateescape") if stdin is not None else None)
     if r.returncode:
         raise fail(f"git {args[0]} failed: {r.stderr.decode('utf-8', 'replace').strip()[-500:]}")
     return r.stdout
@@ -106,7 +106,9 @@ def fsync(path: Path) -> None:
 def create(dest: Path, now: datetime.datetime | None = None) -> Path:
     if not dest.is_dir():
         raise CannotRun(f"{dest} is not an existing folder")
-    if dest.resolve().is_relative_to(ROOT.resolve()):
+    # git runs with -C ROOT, so a relative path would name another place (mkdtemp keeps it before Python 3.12)
+    dest = dest.resolve()
+    if dest.is_relative_to(ROOT.resolve()):
         raise CannotRun("the backup folder must be outside the repository")
     if text(git(ROOT, "rev-parse", "--is-shallow-repository")) != "false":
         raise CannotRun("this is a shallow clone; a backup needs the full history (git fetch --unshallow)")

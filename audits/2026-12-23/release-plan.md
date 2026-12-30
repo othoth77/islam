@@ -41,6 +41,12 @@ GitHub Actions running ([why](local-ci/README.md)). `22f2a37` fixes that with tw
 `PYTHONDONTWRITEBYTECODE: "1"` for the job. #3 to #7 do not contain these lines; #8 does, because #2 was merged into it. So
 after steps 2 to 6 `main` differs from the PR head by exactly these two lines, and after steps 1 and 7 by nothing.
 
+**An eighth pull request.** This plan covers the seven above. The build round that started later on 2026-12-23 will be one
+pull request on top of #8. It is merged last, after #8, by the same steps. When its head exists: add it to the table, add its
+branch at the end of the rehearsal list, and change `7` to `8` in the last check and its message. The new branch must print
+`same`, so expect eight lines. Then repeat the rehearsal. It was rehearsed
+with eight on 2026-12-30 (#9 at `9f70f86`): eight lines, as expected ([log](../2026-12-30/local-ci/pr9-9f70f86-post.log)).
+
 ## Two rules that are easy to break
 
 **1. Merge commits only, never squash or rebase.** `check_sources.py` requires each quarantined work's recorded

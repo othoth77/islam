@@ -11,6 +11,7 @@ Method, results and the recommendation are in [../SEMANTIC.md](../SEMANTIC.md). 
 | `prepare.py` | Exports ayat (verbatim + normalised), Qur'an QA passages rebuilt from our ayat by reference, queries, qrels | host, stdlib |
 | `lexical.py` | bm25 OR baselines over the engine's FTS5 index (`text_loose`), plus the engine's own AND mode | host, stdlib |
 | `evaluate.py` | Metrics, RRF hybrids, selection on train+dev, aggregate JSON (no per-question rows) | host, stdlib |
+| `compare.py` | Compares two lexical retrieval functions on the committed query sets: metrics and paired bootstrap from `evaluate.py`; `python3 -m engine.eval.compare --a word --b ranked` | host, stdlib, writes nothing |
 | `requirements.lock` | Exact wheels with sha256 (verified against PyPI) | container |
 | `models.json` | Model repos, pinned commits, licences, sha256 of every file used | |
 | `fetch_models.sh` | Downloads the files listed in `models.json` (data only) and fails on any sha256 or size mismatch | host, `curl` |
@@ -33,7 +34,10 @@ derived from them are committed. Their passages and answers are mapped to our ca
 Scratch area: `/var/tmp/islam-p4/` (models, wheels, venv, data, work, outputs). Never inside the repository.
 
 ```bash
-S=/var/tmp/islam-p4; mkdir -p $S/{data,models,venv,wheels,harness,work,out,logs}
+S=/var/tmp/islam-p4; [ -e $S ] || [ -L $S ] || mkdir -m 700 $S
+# not a symlink, owned by you, not writable by group or others (if it is: check its content, then chmod go-w $S)
+[ ! -L $S ] && [ -d $S ] && [ -O $S ] && [ -z "$(find $S -maxdepth 0 -perm /022)" ] || { echo "refusing $S"; exit 4; }
+mkdir -p $S/{data,models,venv,wheels,harness,work,out,logs}
 python3 -m engine.build_index                                     # build/quran-index.sqlite
 
 # 1. data (network): Qur'an QA 2023 at commit 24bce063cd52087e62e42d0e5cb7abee26aa2845
@@ -41,7 +45,7 @@ C=24bce063cd52087e62e42d0e5cb7abee26aa2845; D=$S/data/qqa2023
 for f in Task-A/data/QQA23_TaskA_ayatec_v1.2_{train,dev,test}.tsv Task-A/data/Thematic_QPC/QQA23_TaskA_QPC_v1.1.tsv \
          Task-A/data/qrels/QQA23_TaskA_ayatec_v1.2_qrels_{train,dev,test}.gold \
          Task-A/data/qrels/verse_based_answers/ayatec_v1.2_qrels_over_verse_answers_{train,dev,test}.gold; do
-  mkdir -p "$D/$(dirname $f)"; curl -sSfL -o "$D/$f" "https://gitlab.com/bigirqu/quran-qa-2023/-/raw/$C/$f"; done
+  mkdir -p "$D/$(dirname $f)"; curl -sSfL --proto '=https' --proto-redir '=https' -o "$D/$f" "https://gitlab.com/bigirqu/quran-qa-2023/-/raw/$C/$f"; done
 
 # 2. models (network, data only) and wheels (network, inside a container)
 cp engine/eval/*.sh engine/eval/requirements.lock engine/eval/container/embed_onnx.py $S/harness/
