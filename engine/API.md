@@ -136,8 +136,8 @@ follow from the entry. It has:
 - `prepare(con, src)` (optional): builds at start-up what the first call would otherwise build.
 
 A mode outside `engine.search` without a validator of its own stops the server from starting. A test
-checks real responses of every entry against `/openapi.json` and drops each described field once; another one requires an
-`<option>` in the page.
+checks real responses of every entry against `/openapi.json` and drops each described field once; another one requires a
+line in the page's `MODES` table (`mode: "name|explanation"`), from which the page builds its list.
 
 ### Example
 
@@ -331,8 +331,13 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
 - The page uses fonts installed on the reader's device; without one that has the Quranic letters and signs, the
   browser draws boxes. The text sent is complete either way.
 
-- The page searches, and shows a surah or a range of it. Each ayah is shown with its reference, its source and its
-  sha256. Every control has a label and works from the keyboard; results are announced through a status region.
+- The page searches (20 results at a time), and shows a surah, an ayah in its surah, or a range. Each ayah is shown with
+  its reference; its source, its sha256 and the derived data are under «التفاصيل». The copy button copies the API's text
+  unchanged, the reference and the API's `attribution`. Every control has a label and works from the keyboard; results
+  are announced through a status region.
+- The page keeps its state in the URL fragment only (`#q=&m=&p=` or `#s=&a=&b=`), which a browser does not send to the
+  server. The search itself is still a request to `/search?q=` or `/assistant?q=`, whose query string is not logged.
+  A shared or bookmarked address, and the browser's history, do contain the search text.
 
 ## Security
 
