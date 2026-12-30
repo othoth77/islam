@@ -5,6 +5,9 @@
 - Added: family search ([`family.py`](family.py), [`FAMILY.md`](FAMILY.md)), a derived ranked mode that also finds related forms of a word and
   modern spelling, with its own validator, in the API and on the page. On 36 public questions a relevant ayah is among the first
   ten for 78 % instead of 56 % in `ranked`. It joins some unrelated words, and no linguist has reviewed the rules.
+- Page: rewritten. Reading a surah and going to an ayah in it, an ayah in its context, copying with reference and credit, 20 results per page,
+  Arabic error messages, other modes offered when nothing is found, dark and print styles. The state is in the URL fragment only and
+  nothing is stored. The size limit in the test rose from 16 to 20 KiB.
 
 ## Unreleased — build round (2026-12-23)
 

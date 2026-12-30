@@ -102,7 +102,7 @@ First decide which kind it is.
      query whatever can be recomputed.
   4. Check `limit` and `offset` with `search.check_page`.
   5. To serve it over HTTP, add one entry to `api.SEARCH_MODES` with its `validate` function. API.md, "Adding a search mode",
-     lists what the entry needs; `ranked`, `family` and `modern` are the examples. A mode without its own validator stops the server from starting.
+     lists what the entry needs; the page needs a line in its `MODES` table; `ranked`, `family` and `modern` are the examples. A mode without its own validator stops the server from starting.
 - **Strict: a change to `search.py`**, only after agreement in the pull request. Every place that tells modes apart must
   change together: `MODES`, `_plan`, `_fts_query` and `_row` in `search.py`; `_span_matches`, `_expected_level` and
   `validate_search` in `assistant.py`; `SEARCH_MODES` in `api.py`; the page. Test a new mode with a query where word mode gives
