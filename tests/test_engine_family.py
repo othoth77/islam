@@ -19,7 +19,6 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import assistant, build_index, family, search  # noqa: E402
-from engine.eval import compare, evaluate  # noqa: E402
 
 
 def setUpModule():
@@ -174,14 +173,6 @@ class FamilySearchTests(unittest.TestCase):
         self.assertIn("Tanzil", out.getvalue())
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(family.main(["؟", "--index", str(INDEX)]), 1)
-
-    def test_quality_on_the_public_questions(self):
-        """A floor below the measured value (Hit@10 0.78; ranked mode 0.56), so that a change cannot lose it unnoticed."""
-        queries, qrels = compare.load_public(CON)["public"]
-        hits = {name: evaluate.evaluate({q: [[r, 0] for r in compare.SYSTEMS[name](CON, text)] for q, text in queries.items()},
-                                        qrels)[0]["hit@10"] for name in ("ranked", "family")}
-        self.assertGreaterEqual(hits["family"], 0.70)
-        self.assertGreater(hits["family"], hits["ranked"] + 0.1)
 
 
 class ValidatorTests(unittest.TestCase):

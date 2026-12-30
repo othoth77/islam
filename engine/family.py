@@ -365,8 +365,8 @@ def family_search(con: sqlite3.Connection, query: str, limit: int | None = 20, o
 def validate_family(src, payload: object, query: str, limit: int | None = 20, offset: int = 0) -> list[str]:
     """Problems of a ``family_search(con, query, limit, offset)`` response; an empty list means valid.
 
-    ``src`` is an engine.assistant.VerifiedText, or a connection to the index (slow). The whole expected answer is computed
-    from the verified text and compared in value and type, so a wrong, missing, extra or misplaced ayah, span or label is
+    ``src`` is an engine.assistant.VerifiedText, or a connection to the index (slow). The verified text gives
+    the whole expected answer, which is compared in value and type, so a wrong, missing, extra or misplaced ayah, span or label is
     refused. It shares the word rules and the formula with family_search: it cannot say whether those rules are good ones.
     """
     from .assistant import _source

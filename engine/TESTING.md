@@ -63,8 +63,8 @@ exact, 16 have extra ayat (pinned, with the reason), none misses an ayah.
 | [`tests/test_engine_spelling.py`](../tests/test_engine_spelling.py) (34 tests) | Modern spelling: expected ayat computed from the XML, superset of word and phrase mode, words that must stay apart, pinned over-matching figures, its validator |
 | [`tests/test_engine_search_modes.py`](../tests/test_engine_search_modes.py) (5 tests) | A mode without an implementation is refused; the hamza level is set per word, also across separators; one limit and offset check for all modes |
 | [`tests/test_engine_rank.py`](../tests/test_engine_rank.py) (18 tests) | Order, scores and labels of ranked search, and its validator |
-| [`tests/test_engine_family.py`](../tests/test_engine_family.py) (22 tests) | Family search: related forms, particles told from root letters, scores recomputed, a quality floor on the public questions, and its validator against every changed value |
-| [`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py) (9 tests) | The evaluation metrics against hand-computed cases, the comparison tool, and the folder guard of the evaluation scripts. The only test file that loads evaluation scripts, by path |
+| [`tests/test_engine_family.py`](../tests/test_engine_family.py) (21 tests) | Family search: related forms, particles told from root letters, scores recomputed, and its validator against every changed value |
+| [`tests/test_engine_eval_metrics.py`](../tests/test_engine_eval_metrics.py) (10 tests) | The evaluation metrics against hand-computed cases, the comparison tool, a quality floor for family search on the public questions, and the folder guard of the evaluation scripts. The only test file that loads evaluation scripts, by path |
 | [`tests/test_engine_provenance.py`](../tests/test_engine_provenance.py) (35 tests) | Every copy of an ayah compared with the pinned XML; a changed copy gives `FAILED` |
 
 ## API and assistant tests (P5)
