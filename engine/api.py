@@ -237,7 +237,10 @@ def _check_ranked(q: str) -> None:
 
 def _check_family(q: str) -> None:
     _check_words(q)
-    if len(set(query_words(q, "loose"))) > family.MAX_WORDS:
+    words = set(query_words(q, "loose"))
+    if not words:      # a hamza alone
+        raise ApiError("no_searchable_word", "query has no word to search for")
+    if len(words) > family.MAX_WORDS:
         raise ApiError("too_many_words", f"family mode takes at most {family.MAX_WORDS} different words")
 
 

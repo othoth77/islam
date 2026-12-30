@@ -1023,6 +1023,10 @@ class ApiServerTests(unittest.TestCase):
             self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
             self.assertIn(b'"bad_target"', out)
 
+    def test_a_hamza_alone_is_not_a_word_for_family_search(self):
+        st, _, body = self.req("/search?mode=family&q=" + quote("ء"))
+        self.assertEqual((st, json.loads(body)["error"]["code"]), (400, "no_searchable_word"))
+
     def test_blank_request_line_gets_a_response(self):
         out = self.raw(b"\r\n")
         self.assertRegex(out[:20], rb"^HTTP/1\.[01] 400 ")

@@ -147,7 +147,8 @@ def _cuts(word: str, form: str) -> tuple[list[str], bool]:
     if _ARTICLE.match(marked):
         for p in ARTICLES:
             if word.startswith(p) and len(word) - len(p) >= 2:      # certain, so a short word may be left: ٱلْمَآءِ
-                return [word[len(p):]], True
+                rest = word[len(p):]
+                return ["لله" if rest in ("له", "لهم") else rest], True      # الله, اللهم: not the pronoun in لَهُۥ
     lead, second, wasla = (bool(g) for g in _PARTICLES.match(marked).groups())
     if _ROOT_LETTER.match(marked) and not lead:
         return [word], True
@@ -212,11 +213,11 @@ class _Table:
 
     def _terms(self, words: list[str], only_stop: bool) -> list[tuple[str, str, str]]:
         """(level, query word, term to look up), closest level first."""
-        if only_stop:
-            return [(STOP, w, w) for w in words]
+        stops = {w for w in words if only_stop and (STOP, w) in self.forms_of}      # القرآن is a stop word by its
+        words, found = [w for w in words if w not in stops], [(STOP, w, w) for w in words if w in stops]    # strict form only
         as_modern = {w: w if w in self.usual else self.modern_of.get(w, w) for w in words}
         stems = {w: self.stem_of(m) for w, m in as_modern.items()}
-        return ([("word", w, as_modern[w]) for w in words] + [("stem", w, stems[w]) for w in words]
+        return (found + [("word", w, as_modern[w]) for w in words] + [("stem", w, stems[w]) for w in words]
                 + [("skeleton", w, skeleton(stems[w])) for w in words])
 
     def stem_of(self, word: str) -> str:
@@ -260,7 +261,10 @@ _lock = threading.Lock()
 
 
 def index_table(con: sqlite3.Connection) -> _Table:
-    """The table of this index, built on first use (about a second) and shared by later connections to the same text."""
+    """The table of this index, built on first use (about a second) and shared by later connections to the same text.
+
+    The index is recognised by the digests it states, not by its content: a program that opens altered copies must open them
+    with verify="full", as the API does."""
     ident = (*con.execute("SELECT group_concat(value, ' ') FROM (SELECT value FROM meta WHERE key IN "
                           "('ayah_text_sha256', 'normalization_version', 'source_sha256') ORDER BY key)").fetchone(),
              *con.execute("SELECT count(*) FROM token").fetchone())

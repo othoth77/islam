@@ -44,7 +44,7 @@ Share of queries with a relevant ayah among the first ten (Hit@10):
 | `public` questions | 36 | 0.56 | 0.78 |
 | Paragraphs in everyday language | 32 | 0.00 | 0.16 |
 | `golden` word lookups | 44 | 0.84 | 0.98 |
-| `modern` spelling lookups | 90 | 0.43 | 0.93 |
+| `modern` spelling lookups | 90 | 0.43 | 0.98 |
 
 - The numbers k1, b, the levels and the word list were chosen on the Qur'an QA 2023 train and dev questions. The test questions never
   decided a choice, but they were measured several times during the work, so they are not a fully unseen test.
@@ -53,17 +53,20 @@ Share of queries with a relevant ayah among the first ten (Hit@10):
 - `modern` and `golden` are word lookups, not questions.
 - Paragraphs in everyday language share few words with the text. This mode helps little there; that needs meaning search.
 - The Qur'an QA data (CC BY-NC-ND 4.0) stays local; only these totals are published. The first two rows can therefore not be repeated from
-  this repository alone. The others can: `python3 -m engine.eval.compare --a ranked --b family`.
+  this repository alone, and neither can the paragraphs, which are not in it. The other three can: `python3 -m engine.eval.compare --a ranked --b family`.
 
 Cost: the API needs about 2 s more to start and 35 MiB more memory, for the two word tables (the index's and the verified text's). A
-query takes about 7 ms with ten results, and 25-30 ms through the API with a hundred.
+query takes about 7 ms with ten results, and 25-30 ms through the API with a hundred (48 ms for «الله»).
 
 ## Known limits
 
 - It joins unrelated words that share letters: «ولد» also finds «والدين», «بنين» also finds «بنان».
 - It misses forms whose consonants change: قال and يقولون, اتّقى and وقى, and many broken plurals.
 - `total_ayat` counts ayat with any related form of any query word. Never quote it as a word count; use `word` mode or `/stats` for that.
-- The three-letter minimum leaves short words nearly untouched.
+- A noun in ة does not find its forms with a pronoun: «رحمة» misses «رحمته», «صلاة» misses «صلاتهم». Endings for them were tried and
+  lowered the result on the public questions.
+- Three letters must stay, so short words are nearly untouched: «رب» misses «ربك» and «ربهم», «جنة» misses «جنات», «أب» finds nothing.
+- Some stems are plainly wrong: «كلمة» also finds «كلما», «فرعون» finds «فرعها», «مالك» finds «مال», «والديه» finds «لديه».
 
 ## Other tools looked at
 

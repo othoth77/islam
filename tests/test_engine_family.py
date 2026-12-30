@@ -117,6 +117,29 @@ class FamilySearchTests(unittest.TestCase):
         self.assertGreater(family.family_search(CON, "إن")["total_ayat"], 0)
         self.assertEqual(family.family_search(CON, "النبي")["ignored_words"], [])
 
+    def test_every_left_out_word_of_the_text_is_found_alone(self):
+        """القرآن is left out of a question, but alone it must be found, though the text writes it otherwise (ٱلْقُرْءَانُ)."""
+        for word in sorted({*assistant._STOP_LIST, *family._MORE}):
+            if search.search(CON, word)["total_ayat"]:
+                self.assertGreater(family.family_search(CON, word, 1)["total_ayat"], 0, word)
+        self.assertEqual(*(family.family_search(CON, w, 1)["total_ayat"] for w in ("القرآن", "قرآن")))
+
+    def test_the_name_of_god_is_not_the_pronoun(self):
+        for word in ("الله", "لله", "اللهم"):
+            found = set().union(*forms(word).values())
+            self.assertLessEqual({"الله", "لله", "ولله", "اللهم"}, found, word)
+            self.assertFalse({"له", "لهم"} & found, word)
+
+    def test_a_word_given_twice_counts_once(self):
+        """«الصلاة صلاة» have one stem, whose score must not be added twice."""
+        table = family.index_table(CON)
+        terms = {t[::2] for t in table._terms(["الصلاة", "صلاة"], False)}
+        self.assertEqual(sum(level == "stem" for level, _ in terms), 1)
+        holding = {i for form, at in table.ayat_of.items() if family.normalize(form, "loose") == "بالصلوة" for i in at}
+        one, two = (dict((i, s) for s, i in table.order(w)) for w in (["صلاة"], ["الصلاة", "صلاة"]))
+        only_stem = next(i for i in two if i in holding)
+        self.assertEqual(one[only_stem], two[only_stem])
+
     def test_labels(self):
         res = family.family_search(CON, "صبر")
         self.assertEqual((res["mode"], res["derived"], res["notice"]), ("family", True, search.DERIVED_NOTICE))
