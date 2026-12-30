@@ -66,6 +66,7 @@ class ProvenanceTests(unittest.TestCase):
     def tree(self) -> Path:
         """A temporary copy of the files the module reads."""
         root = Path(tempfile.mkdtemp(dir=self.tmp))
+        self.addCleanup(shutil.rmtree, root)  # after each test: all copies together filled the 512 MB /tmp of the CI job
         shutil.copytree(REPO / "quran", root / "quran")
         for rel in ("engine/index-lock.json", "sources/source-register.json", "LICENSES.md"):
             (root / rel).parent.mkdir(exist_ok=True)
@@ -75,6 +76,7 @@ class ProvenanceTests(unittest.TestCase):
     def index(self, *statements) -> sqlite3.Connection:
         """A temporary copy of the index, changed by the given (sql, parameters)."""
         path = Path(tempfile.mkdtemp(dir=self.tmp)) / "i.sqlite"
+        self.addCleanup(shutil.rmtree, path.parent)  # runs after con.close
         shutil.copy(self.db, path)
         con = sqlite3.connect(path)
         self.addCleanup(con.close)
