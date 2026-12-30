@@ -39,6 +39,7 @@ h1{font-size:1.6rem}h2{font-size:1.15rem;margin:1rem 0 .25rem}
 <option value="exact">مطابقة حرفية</option>
 <option value="modern">الإملاء الحديث</option>
 <option value="ranked">الأقرب لفظًا</option>
+<option value="family">الأقرب لفظًا مع تصريفات الكلمة</option>
 </select>
 <button type="submit">بحث</button>
 </form>
@@ -99,6 +100,7 @@ function card(q, name, derivedInfo, matches) {
 }
 const NOTES = {
   modern: "نتائج مشتقة: قواعد الإملاء الحديث وضعها ذكاء اصطناعي ولم يراجعها لغوي. قد تطابق كلمة أخرى لها الإملاء نفسه، وقد تفوتها كلمات، فلا تنقل العدد على أنه إحصاء. القاعدة المستعملة (rules) تظهر مع كل آية.",
+  family: "نتائج مشتقة: تكفي كلمة واحدة من كلماتك أو صيغة قريبة منها (صبر: الصابرين). القواعد وضعها ذكاء اصطناعي ولم يراجعها لغوي، وقد تجمع كلمات لا صلة بينها. الترتيب بحسب تقارب الألفاظ، لا بحسب المعنى أو أهمية الآية.",
   ranked: "تكفي كلمة واحدة من كلماتك، والترتيب بحسب تقارب الألفاظ فقط، لا بحسب الصلة بالسؤال أو المعنى أو أهمية الآية."
 };
 let last = 0;  // number of the newest request: an answer to an older one is dropped, never mixed in
@@ -134,7 +136,7 @@ function showSearch(data, out) {
     out.append(card(item, item.surah_name_ar,
       {matches: item.matches.length, rules: item.rules, rank: item.rank, score: item.score}, item.matches));
   }
-  const notice = data.spelling_notice || data.rank_notice;
+  const notice = data.spelling_notice || data.family_notice || data.rank_notice;
   if (notice) out.append(english("note", notice));
 }
 function showSurah(data, out) {

@@ -53,7 +53,7 @@ if __package__ in (None, ""):
     __package__ = "engine"
 
 from . import DEFAULT_INDEX, ROOT, SURAH_COUNT, __version__  # noqa: E402
-from . import assistant, openapi, rank, spelling, stats  # noqa: E402
+from . import assistant, family, openapi, rank, spelling, stats  # noqa: E402
 from .normalize import exact_form, query_words  # noqa: E402
 from .search import DERIVED_NOTICE, SearchError, _plan, get_ayah, open_index, search  # noqa: E402
 
@@ -118,7 +118,7 @@ ERRORS: dict[str, tuple[tuple[int, ...], str]] = {
     "too_long": ((400,), "q is longer than allowed"),
     "query_too_short": ((400,), "exact mode: too few letters"),
     "no_searchable_word": ((400,), "q has no word left after normalisation, in any mode but exact"),
-    "too_many_words": ((400,), "ranked or modern mode: more words than the mode accepts"),
+    "too_many_words": ((400,), "ranked, family or modern mode: more words than the mode accepts"),
     "query_too_common": ((400,), "exact mode: the text occurs in too many ayat"),
     "cross_site": ((403,), "a browser request from another site, or from another origin (port) of this one"),
     "not_found": ((404,), "no such route, surah or ayah"),
@@ -235,6 +235,20 @@ def _check_ranked(q: str) -> None:
         raise ApiError("too_many_words", f"ranked mode takes at most {rank.MAX_WORDS} different words")
 
 
+def _check_family(q: str) -> None:
+    _check_words(q)
+    if len(set(query_words(q, "loose"))) > family.MAX_WORDS:
+        raise ApiError("too_many_words", f"family mode takes at most {family.MAX_WORDS} different words")
+
+
+def _prepare_family(con, src) -> None:
+    """Build both word tables (the index's and the verified text's), and check one real answer with them."""
+    q = "\u0635\u0628\u0631"
+    res = family.family_search(con, q, 1, 0)
+    if not res["results"] or family.validate_family(src, res, q, 1, 0):
+        raise SearchError("family mode does not agree with the verified text")
+
+
 def _prepare_modern(con, src) -> None:
     """Build both word tables (the index's and the verified text's), and check one real answer with them."""
     q = "\u0627\u0644\u0635\u0644\u0627\u0629"  # a word only the spelling rules find
@@ -266,6 +280,11 @@ SEARCH_MODES: dict[str, SearchMode] = {
         lambda con, q, n, o: rank.rank_search(con, q, n, o), _check_ranked,
         lambda src, p, q, n, o: rank.validate_rank(src, p, q, n, o),
         **openapi.RANKED, prepare=lambda con, src: rank.prepare_validation(src)),
+    "family": SearchMode(
+        "ayat with any of the words or a related form, by lexical closeness (not relevance), by rules an AI agent wrote",
+        lambda con, q, n, o: family.family_search(con, q, n, o), _check_family,
+        lambda src, p, q, n, o: family.validate_family(src, p, q, n, o),
+        **openapi.FAMILY, prepare=_prepare_family),
     "modern": SearchMode(
         "every word, also in modern spelling, by rules an AI agent wrote and no linguist has reviewed",
         lambda con, q, n, o: spelling.spelling_search(con, q, n, o), _check_modern,

@@ -35,7 +35,7 @@ are ASCII digits only.
 |---|---|---|
 | `/` (also `/index.html`) | none | The static page |
 | `/health` | none | `status`, `engine_version`, `read_only`, `index` (surah/ayah counts, source sha256, schema and normalisation versions, `verified_at_startup`), `tanzil_notice` (the full Tanzil copyright block stored in the index) |
-| `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`, `ranked`, `modern` (see [Optional modes](#optional-modes)); `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
+| `/search` | `q` (required, at most 200 characters), `mode` = `word` (default), `phrase`, `prefix`, `exact`, `ranked`, `family`, `modern` (see [Optional modes](#optional-modes)); `limit` 1–100 (default 20); `offset` 0–10000. `exact` needs at least 2 letters (marks not counted) and is refused when the substring occurs in more than 1,000 ayat | The `engine.search` result (including `match_level`: `hamza-preserving`, `hamza-insensitive`, `mixed` or `verbatim`, and `word_levels`), plus `surah_name_ar` per result and `limit`. In `exact` mode a span may be longer than the query (whole letters with their marks); it is always a verbatim slice, which the validator checks |
 | `/ayah/{surah}:{ayah}` | none | `{"ayah": {ref, surah, ayah, surah_name_ar, text_original, text_sha256}}`; `404` if the ayah does not exist |
 | `/surahs` | none | `{"surahs": [{number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count}, ...], "metadata_source"}`: all 114, no Quran text (the basmala is left out too). `metadata_source` credits Tanzil Quran Metadata |
 | `/surah/{surah}` | `from`, `to` (both optional) | `{"surah": {number, name_ar, name_translit, name_en, revelation, revelation_order, ayah_count, bismillah_original}, "ayat": [{ref, surah, ayah, text_original, text_sha256}, ...], "tanzil_notice"}`: the full Tanzil copyright block comes with it. With `from` or `to`, only those ayat and `"range": {"from", "to"}`; an open end is the first or last ayah. Both are 1-286 without leading zeros (`bad_parameter`) and must satisfy `from <= to <= ayah_count` (`bad_range`); nothing is clipped silently |
@@ -75,7 +75,7 @@ the complete list (`api.ERRORS`; the server cannot raise a code that is not in i
 | `too_long` | 400 | Q is longer than allowed |
 | `query_too_short` | 400 | Exact mode: too few letters |
 | `no_searchable_word` | 400 | Q has no word left after normalisation, in any mode but exact |
-| `too_many_words` | 400 | Ranked or modern mode: more words than the mode accepts |
+| `too_many_words` | 400 | Ranked, family or modern mode: more words than the mode accepts |
 | `query_too_common` | 400 | Exact mode: the text occurs in too many ayat |
 | `cross_site` | 403 | A browser request from another site, or from another origin (port) of this one |
 | `not_found` | 404 | No such route, surah or ayah |
@@ -105,15 +105,16 @@ of every route against it, and try each parameter at and just beyond its describ
 
 ### Optional modes
 
-They are separate from the four strict modes and never share their counts. Both accept the parameters of `/search`, use
+They are separate from the four strict modes and never share their counts. All accept the parameters of `/search`, use
 the same two slots, and return the usual fields plus their own:
 
 | Mode | What it does | Extra fields |
 |---|---|---|
 | `ranked` ([`rank.py`](rank.py)) | Ayat with **any** of the words, by lexical closeness (BM25). A score is not relevance, authority or meaning, and scores compare within one answer only. Question and function words are left out | `ranked`, `rank_version`, `ignored_words`, `only_stopwords`, `unmatchable_words`, `rank_notice`; per result `rank`, `score`, `matched_words_norm`. `query_norm` and `match_level` are null when no word can occur in the text |
+| `family` ([`family.py`](family.py), [FAMILY.md](FAMILY.md)) | Like `ranked`, and also finds related forms and modern spelling («صبر» finds «الصابرين»). **Derived:** rules by an AI agent, not reviewed by a linguist; they also join unrelated words. `total_ayat` is not a word count | `ranked`, `derived`, `family_version`, `ignored_words`, `only_stopwords`, `unmatchable_words`, `family_notice`; per result `rank`, `score`, `matched_words_norm`, `derived`; per match `how` (`word`, `stem`, `skeleton`) |
 | `modern` ([`spelling.py`](spelling.py), [SPELLING.md](SPELLING.md)) | Every word, also in modern spelling («الصلاة»: 55 ayat, 0 in word mode). **Derived:** the rules were written by an AI agent and no linguist has reviewed them. `total_ayat` is not an exact-word count | `phrase` (always false here), `derived`, `spelling_version`, `exact_word_total_ayat`, `matched_forms`, `spelling_notice`; per result `rules`, `derived`; per match `rules` |
 
-Refusals: `empty`, `too_long`, `no_searchable_word`, and `too_many_words` (more than 100 different words in `ranked`, 200
+Refusals: `empty`, `too_long`, `no_searchable_word`, and `too_many_words` (more than 100 different words in `ranked` or `family`, 200
 words in `modern`; 200 characters cannot hold that many, so this is a second line). The phrase form of modern
 spelling is available on the command line only.
 
@@ -235,7 +236,7 @@ Every route also has a closed schema with checked **values**, so no field can ca
 
 #### What validation does not prove
 
-The validators show that what is sent is verbatim, matches the query and is labelled correctly. Those of `ranked` and
+The validators show that what is sent is verbatim, matches the query and is labelled correctly. Those of `ranked`, `family` and
 `modern` also recompute the whole answer from the start-up copy, so a missing hit or a wrong total is refused; they share
 the search's rules, so an error in a rule is not found. The validators of the other modes do not search again, so they do
 not prove that nothing is missing:
@@ -309,6 +310,8 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
 - **With the optional modes** (added later; one light run each on 2026-12-23, not a benchmark): start-up 2.6 s instead of
   1.0 s, about 1.6 s of it for the word tables, and about 70 MiB RSS (peak 85 MiB) instead of 40 MiB. After that, a `modern` query took
   4-42 ms and a `ranked` one 1-58 ms with `limit=100`. The tables are never built during a request.
+- **With `family` as well** (2026-12-30, busy machine, both versions side by side, three starts each): start-up 4.9-5.0 s instead of
+  2.7-4.3 s, 120 MiB RSS instead of 85 MiB, and 25-30 ms (median) for a `family` query with `limit=100`.
 - Memory (RSS) before that: 34 MiB after start-up, 45 MiB after about 2,700 requests, peak 48 MiB. Threads and file descriptors
   returned to their start values (1 and 4). Two-hour soak on
   2026-12-30, four clients, all routes: 270,190 answers, all as expected; memory 104.7 MiB after one minute, 110.1 MiB at the end;

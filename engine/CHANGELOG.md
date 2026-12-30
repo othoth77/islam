@@ -1,5 +1,11 @@
 # Engine changelog
 
+## Unreleased — improvement round (2026-12-30)
+
+- Added: family search ([`family.py`](family.py), [`FAMILY.md`](FAMILY.md)), a derived ranked mode that also finds related forms of a word and
+  modern spelling, with its own validator, in the API and on the page. On 36 public questions a relevant ayah is among the first
+  ten for 78 % instead of 56 % in `ranked`. It joins some unrelated words, and no linguist has reviewed the rules.
+
 ## Unreleased — build round (2026-12-23)
 
 - Added: source evidence ([`provenance.py`](provenance.py)).

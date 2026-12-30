@@ -924,7 +924,7 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual((d["match_level"], d["query_norm"], d["total_ayat"]), (None, None, 0))
 
     def test_refusals_of_every_mode(self):
-        from engine import rank, spelling
+        from engine import family, rank, spelling
         for mode in api.SEARCH_MODES:
             path = f"/search?mode={mode}&q="
             for q, code in (("", "empty"), (quote("ب" * 201), "too_long"),
@@ -935,21 +935,23 @@ class ApiServerTests(unittest.TestCase):
                 st, _, body = self.req(path + quote(q))
                 self.assertIn(st, (200, 400), (mode, q, body[:200]))
         # 200 characters hold at most 100 words, so the limits are lowered to reach the refusal
-        with mock.patch.object(rank, "MAX_WORDS", 1), mock.patch.object(spelling, "MAX_WORDS", 1):
-            for mode in ("ranked", "modern"):
+        with mock.patch.object(rank, "MAX_WORDS", 1), mock.patch.object(spelling, "MAX_WORDS", 1), \
+                mock.patch.object(family, "MAX_WORDS", 1):
+            for mode in ("ranked", "modern", "family"):
                 d, _, _ = self.get_json(f"/search?mode={mode}&q=" + quote("يعقلون لقوم"), 400)
                 self.assertEqual(d["error"]["code"], "too_many_words")
 
     def test_optional_modes_are_ready_and_safe_for_concurrent_requests(self):
-        from engine import rank, spelling
+        from engine import family, rank, spelling
         app = api.App(self.db, None)
-        paths = [f"/search?mode={m}&limit=20&q=" + quote(q) for m in ("modern", "ranked")
+        paths = [f"/search?mode={m}&limit=20&q=" + quote(q) for m in ("modern", "ranked", "family")
                  for q in ("الصلاة", "السماوات", "يا أيها الذين آمنوا")]
         out: dict = {}
         with mock.patch.object(spelling, "KeyTable", side_effect=AssertionError("built after start-up")), \
                 mock.patch.object(rank, "_Postings", side_effect=AssertionError("built after start-up")), \
+                mock.patch.object(family, "_Table", side_effect=AssertionError("built after start-up")), \
                 mock.patch.object(api, "EXPENSIVE_WAIT", 30):
-            threads = [threading.Thread(target=lambda i=i: out.__setitem__(i, app.handle("GET", paths[i % 6])))
+            threads = [threading.Thread(target=lambda i=i: out.__setitem__(i, app.handle("GET", paths[i % 9])))
                        for i in range(18)]
             for t in threads:
                 t.start()
@@ -957,7 +959,7 @@ class ApiServerTests(unittest.TestCase):
                 t.join()
         self.assertEqual({r[0] for r in out.values()}, {200})
         for i in range(18):
-            self.assertEqual(out[i][2], out[i % 6][2])
+            self.assertEqual(out[i][2], out[i % 9][2])
 
     # --- input hardening -------------------------------------------------------------------------
     def test_bad_inputs(self):
@@ -1127,7 +1129,7 @@ class ApiServerTests(unittest.TestCase):
             self.assertRegex(text, rf'<(?:input|select)[^>]*id="{control}"')
         options = re.findall(r'<option value="(\w+)">', text)
         self.assertEqual(sorted(options), sorted([*api.SEARCH_MODES, "assistant"]))
-        for mode in ("modern", "ranked"):  # each optional mode says what it is not
+        for mode in ("modern", "ranked", "family"):  # each optional mode says what it is not
             self.assertRegex(text, rf'\n  {mode}: "[^"]{{60,}}"')
         self.assertIn('aria-describedby="mode-note"', text)
         self.assertNotRegex(text, r'textContent = "derived|\.size\b')  # English text needs lang; old browsers: no .size

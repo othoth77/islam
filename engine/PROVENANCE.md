@@ -68,7 +68,7 @@ sha256 given as `text_sha256`.
 ## Search modes
 
 A report accepts responses of `word`, `phrase`, `prefix`, `exact`, `ranked` (`engine/rank.py`) and `modern`
-(`engine/spelling.py`), as the search function returns them, before fields are added. Any other mode, such as the heuristic `affix`, is refused with
+(`engine/spelling.py`), as the search function returns them, before fields are added. Any other mode, such as the heuristic `affix` or `family`, is refused with
 an error. For `ranked` and `modern` only the common part (reference, text, sha256, spans) is verified, and the report says so
 under `not_checked`; `rank.validate_rank` and `spelling.validate_spelling` check the rest.
 

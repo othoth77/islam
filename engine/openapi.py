@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
-from . import AYAH_COUNT, SURAH_COUNT, __version__, assistant, rank, spelling
+from . import AYAH_COUNT, SURAH_COUNT, __version__, assistant, family, rank, spelling
 from .search import DERIVED_NOTICE, LEVEL_NAME, MODES
 from .stats import STATS_VERSION
 
@@ -74,6 +74,16 @@ RANKED = {
         "rank": {"type": "integer", "minimum": 1},
         "score": {"type": "number", "minimum": 0, "description": "lexical closeness, comparable within one answer only"},
         "matched_words_norm": _list(STR, minItems=1)}}
+FAMILY = {
+    "schema": {
+        "ranked": {"const": True}, "derived": {"const": True}, "family_version": {"const": family.FAMILY_VERSION},
+        "match_level": {"enum": [LEVEL_NAME["loose"], None],
+                        "description": "null, like query_norm, when no word of the query can occur in the text"},
+        "ignored_words": _WORDS, "only_stopwords": {"type": "boolean"}, "unmatchable_words": _WORDS,
+        "family_notice": {"const": family.FAMILY_NOTICE}},
+    "result_schema": {**RANKED["result_schema"], "derived": {"const": True}},
+    "match_schema": {"how": {"enum": list(family.LEVELS), "description": "the same word, the same stem, or only the same "
+                             "consonants of the stem"}}}
 MODERN = {
     "schema": {
         "query_norm": STR, "match_level": {"enum": [*LEVEL_NAME.values(), "mixed"]},

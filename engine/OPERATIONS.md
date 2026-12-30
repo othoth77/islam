@@ -24,9 +24,9 @@ python3 -m engine.api --quiet            # http://127.0.0.1:8723/
 | `provenance` | 0 / 1 / 2 | verified / a check failed / no evidence could be produced |
 | `scripts/backup.py` | 0 / 1 / 2 | done / the backup is damaged, incomplete or does not restore / wrong usage or cannot run |
 
-The build took 3 s on a quiet machine ([BUILD.md](BUILD.md)) and 7 to 12 s on a busy one. The API starts in about 2.6 s,
-because it checks the whole index and builds the word tables of the modes `modern` and `ranked` first, and peaks at about
-85 MiB of memory during start-up (one measurement on 2026-12-23).
+The build took 3 s on a quiet machine ([BUILD.md](BUILD.md)) and 7 to 12 s on a busy one. The API starts in about 5 s,
+because it checks the whole index and builds the word tables of the modes `modern`, `ranked` and `family` first, and peaks at about
+122 MiB of memory during start-up (three starts on a busy machine, 2026-12-30).
 
 [`deploy/quran-engine.service.example`](deploy/quran-engine.service.example) is an example systemd unit for a later,
 approved installation. It is not installed anywhere and has never been started. `systemd-analyze verify` accepts it, and
