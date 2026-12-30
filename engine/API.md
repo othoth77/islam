@@ -332,7 +332,8 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
   failures are always logged, by kind only: `ERROR: internal error: <exception type>`, `ERROR: citation validation
   failed: response withheld`, `ERROR: connection handler: <exception type>`.
 - The page uses fonts installed on the reader's device; without one that has the Quranic letters and signs, the
-  browser draws boxes. The text sent is complete either way.
+  browser draws boxes. The text sent is complete either way. [Amiri Quran](https://github.com/aliftype/amiri) (SIL OFL 1.1,
+  not part of this repository) 1.003 has all characters of the text; on Debian and Ubuntu it is in the package `fonts-hosny-amiri`.
 
 - The page searches (20 results at a time), and shows a surah, an ayah in its surah, or a range. Each ayah is shown with
   its reference; its source, its sha256 and the derived data are under «التفاصيل». The copy button copies the API's text
