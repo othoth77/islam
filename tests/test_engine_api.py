@@ -5,6 +5,7 @@ The server runs in-process on an ephemeral 127.0.0.1 port and is shut down after
 """
 import base64
 import copy
+import gc
 import hashlib
 import http.client
 import io
@@ -1236,6 +1237,21 @@ class ApiServerTests(unittest.TestCase):
     def test_ascii_digits_only(self):
         for p in ("/ayah/" + quote("٢:٢٥٥"), "/surah/" + quote("١"), "/search?q=x&limit=" + quote("٥")):
             self.assertEqual(self.req(p)[0], 400, p)
+
+    def test_finished_connections_leave_no_objects_for_the_collector(self):
+        """A handler and its deadline timer referred to each other, so every request kept about 20 KB until a late
+        run of the garbage collector: a busy server grew by tens of MiB."""
+        def handlers():
+            return sum(isinstance(o, api._Handler) for o in gc.get_objects())
+        gc.collect()
+        gc.disable()
+        self.addCleanup(gc.enable)
+        for _ in range(20):
+            self.assertEqual(self.req("/health")[0], 200)
+        end = time.monotonic() + 5  # the last handler thread may still be closing its connection
+        while handlers() and time.monotonic() < end:
+            time.sleep(0.05)
+        self.assertEqual(handlers(), 0)
 
     def test_connection_deadline_is_total(self):
         """P5-4: a client dripping bytes slower than nothing but faster than the read timeout is cut off

@@ -630,6 +630,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def finish(self) -> None:
         self._timer.cancel()
+        del self._timer  # it refers back to this handler: without the cycle, both are freed at once, not by the collector
         try:
             super().finish()
         except OSError:
