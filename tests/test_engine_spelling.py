@@ -478,12 +478,20 @@ class SpellingTests(unittest.TestCase):
         for noun in spelling.OPEN_TEH:
             self.assertTrue(any(p + noun in used for p in ("", "و", "ف", "ب", "ل")), noun)
 
+    def test_a_hamza_typed_without_its_sign(self):
+        for typed, signed in (("يستهزيون", "يستهزئون"), ("اسراييل", "إسرائيل"), ("رووف", "رؤوف"), ("رووسهم", "رؤوسهم"),
+                              ("جاووا", "جاؤوا"), ("الرويا", "الرؤيا"), ("يياس", "ييأس"), ("استياسوا", "استيأسوا"),
+                              ("كهيية", "كهيئة"), ("يسالونك", "يسألونك")):
+            got = [[r["ref"] for r in spelling.spelling_search(self.con, w)["results"]] for w in (typed, signed)]
+            self.assertTrue(got[0], typed)
+            self.assertEqual(*got)
+
     def test_documented_collision_counts(self):
         c = spelling.collisions(self.con)
         got = {"keys_added": c["keys_added"], "forms_with_added_key": c["forms_with_added_key"],
                "merged": len(c["merged"]), "different_sound": len(c["different_sound"]), "split_forms": c["split_forms"],
                "omitted_endings": c["omitted_endings"]}
-        self.assertEqual(got, {"keys_added": 3514, "forms_with_added_key": 3730, "merged": 106,
+        self.assertEqual(got, {"keys_added": 3589, "forms_with_added_key": 3771, "merged": 109,
                                "different_sound": 45, "split_forms": 69, "omitted_endings": 93})
         doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
         for name, n in got.items():

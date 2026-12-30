@@ -244,6 +244,10 @@ def _options(units: Units, i: int) -> list[tuple[str, str | None]]:
         seat = _hamza_seat(units, i)
         if seat != ALEF or not (DAGGER in marks or (not last and units[i + 1][0] == ALEF)):      # آ is one letter
             out.append((seat + marks, "hamza_seat"))
+        if seat == YEH and FATHA in marks and i and units[i - 1][0] in (YEH, MAKSURA) and SUKUN in units[i - 1][1]:
+            out.insert(-1, (ALEF + marks, "hamza_seat"))      # استيأس has an alef, كهيئة a yeh: both are offered
+    elif base == HAMZA and i and not last and (seat := _hamza_seat(units, i)) != ALEF:      # رءوف: رؤوف, but سوءة
+        out.append((seat + marks, "hamza_seat"))
     if (base == SMALL_WAW and not last) or (base == SMALL_YEH and not (last and i and units[i - 1][0] == HEH)):
         out.append(((WAW if base == SMALL_WAW else YEH) + marks, "small_letter"))
     elif SMALL_HIGH_YEH in marks or SMALL_NOON in marks:

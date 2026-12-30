@@ -123,7 +123,7 @@ written signs are read but in letters the text does not hint at, and in typing h
 | "my" after a joined vocative (يا قومي) | 5 forms, 60 words | covered, `omitted_yeh` |
 | final waw not written (سندعو) | 5 forms, 5 places | covered, `omitted_waw` |
 | alef of pause (الظنون) | 4 forms, 4 words | covered, `pausal_alef` |
-| hamza without a seat, typed without its sign (يسالونك) | 158 forms, 442 words | covered, `hamza_seat` |
+| hamza without a seat, typed without its sign (يسالونك) | 220 forms, 626 words | covered, `hamza_seat`; a hamza that modern spelling also leaves without a seat (سوءة) keeps its place |
 | single words (باسم, هزؤا, رياء, يا ويلتا, فإن لم) | 14 forms, 29 words | covered, `exception` |
 | two words of the text that modern spelling joins (فيما, ألا, أينما, وحيثما) | about 50 places | not covered: a match would need several tokens |
 | ما ل… written مَالِ (ما لهذا) | 4 places | not covered, same reason |
@@ -139,14 +139,15 @@ written signs are read but in letters the text does not hint at, and in typing h
 
 | Figure | Value | Meaning |
 |---|---|---|
-| `forms_with_added_key` | 3,730 | word forms a rule applies to (11,653 of 77,433 words) |
-| `keys_added` | 3,514 | loose keys reached by rules |
-| `merged` | 106 | keys that join forms word mode keeps apart |
+| `forms_with_added_key` | 3,771 | word forms a rule applies to (11,759 of 77,433 words) |
+| `keys_added` | 3,589 | loose keys reached by rules |
+| `merged` | 109 | keys that join forms word mode keeps apart |
 | `different_sound` | 45 | of these, keys where an added form is vocalised differently from every written one |
 | `split_forms` | 69 | forms also read as several words |
 | `omitted_endings` | 93 | forms completed at listed ayat; not counted in `merged` and `different_sound` |
 
-Joining is mostly the purpose: 61 of the 106 keys join two writings that sound the same (سُبْحَانَ and سُبْحَـٰنَ).
+Joining is mostly the purpose: 64 of the 109 keys join two writings that sound the same (سُبْحَانَ and سُبْحَـٰنَ),
+or two forms that word mode finds with neither spelling (فاووا: فَأْوُۥٓا۟ and فَآءُو, which are different words).
 Reading the other 45, the AI agent found **8 that join different words**; the rest are the same word or another
 inflection of it (نِعْمَةَ and نِعْمَتَ).
 

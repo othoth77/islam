@@ -64,7 +64,7 @@ summary{cursor:pointer;color:var(--dim);padding:.5rem 0}
 </main>
 <footer>
 <noscript><p class="err">تحتاج هذه الصفحة إلى JavaScript.</p></noscript>
-<p class="note">النص بجانب الخط الذهبي حرفي من المصدر المعتمد. أما «التفاصيل» في الإطار الرمادي فبيانات بحث مشتقة (أعداد، مواضع المطابقة، طريقة الاسترجاع) وليست من نص القرآن. لا يقدّم هذا الموقع تفسيرًا ولا ترجمة ولا شرحًا. إذا ظهرت مربعات مكان بعض الحروف أو العلامات فالخط المثبَّت على جهازك لا يدعمها، أما النص المُرسَل فكامل: ثبِّت خطًا قرآنيًا مثل Amiri Quran.</p>
+<p class="note">النص بجانب الخط الذهبي حرفي من المصدر المعتمد. أما «التفاصيل» في الإطار الرمادي فبيانات بحث مشتقة، والتظليل الأصفر على الكلمات المطابقة من عمل البحث، وليس أيٌّ منهما من نص القرآن. لا يقدّم هذا الموقع تفسيرًا ولا ترجمة ولا شرحًا. إذا ظهرت مربعات مكان بعض الحروف أو العلامات فالخط المثبَّت على جهازك لا يدعمها، أما النص المُرسَل فكامل: ثبِّت خطًا قرآنيًا مثل Amiri Quran.</p>
 <p class="note">نص القرآن: Tanzil Quran Text (Uthmani, Version 1.1)، © 2007-2026 Tanzil Project، رخصة CC BY 3.0، نسخ حرفية فقط — <a href="https://tanzil.net" rel="noopener noreferrer">tanzil.net</a></p>
 </footer>
 <p id="say" role="status"></p>
@@ -87,15 +87,19 @@ const ERRORS = {
   no_searchable_word: "لا توجد في ما كتبت كلمة يمكن البحث عنها.",
   too_many_words: "الكلمات كثيرة على هذه الطريقة.",
   query_too_common: "هذا النص في آيات كثيرة جدًا: أضف حروفًا.",
+  bad_parameter: "في العنوان رقم غير مقبول.",
+  not_found: "لا توجد سورة أو آية بهذا الرقم.",
+  too_long: "النص أطول من 200 حرف.",
   bad_range: "هذا المدى غير موجود في السورة.",
   busy: "الخادم مشغول، فأعد المحاولة.",
   index_changed: "تغيّر الفهرس: أعد تشغيل الخادم.",
   citation_validation_failed: "حُجب الرد لأن نصه لم يطابق المصدر."
 };
-const PAGE = 20;  // results on one page
+const PAGE = 20, LAST = 312;  // results on one page; 312 pages hold all 6,236 ayat
+const TITLE = document.title;
 const $ = (id) => document.getElementById(id);
 const link = (state) => "#" + new URLSearchParams(state);
-const int = (text) => /^\d{1,3}$/.test(text) ? Number(text) : 0;  // 0: not given
+const int = (text) => /^\d{1,9}$/.test(text) ? Math.min(text, 999) : 0;  // 0: not given
 const name = (mode) => MODES[mode].split("|")[0];
 const el = (tag, cls, text) =>
   Object.assign(document.createElement(tag), {className: cls || "", textContent: text || ""});
@@ -127,7 +131,8 @@ function card(item, surah, credit, matches, extra) {
   const {text_original, matches: _, ...info} = item;
   const d = el("article"), box = verbatim(text_original, matches), copy = el("button", "", "نسخ");
   const ref = "سورة " + surah + "، الآية " + item.ayah;
-  d.id = "a" + item.ayah; d.tabIndex = -1;
+  if (!matches) d.id = "a" + item.ayah;  // in the reader only: two results may have one ayah number
+  d.tabIndex = -1;
   d.setAttribute("aria-label", ref);
   copy.setAttribute("aria-label", "نسخ " + ref);
   copy.addEventListener("click", async () => {
@@ -199,7 +204,7 @@ function showSearch(data, out, q, mode, page) {
       quran && {retrieved_by: c.retrieved_by, words: c.matched_words_norm}));
   });
   if (!quran && pages > 1) {
-    out.append(row("nav", page > 1 && anchor("السابق", {q, m: mode, p: page - 1}),
+    out.append(row("nav", page > 1 && anchor("السابق", {q, m: mode, p: Math.min(page - 1, pages)}),
       "الصفحة " + page + " من " + pages, page < pages && anchor("التالي", {q, m: mode, p: page + 1})));
   }
   for (const k in info) if (/_notice$|^policy$/.test(k)) out.append(english("note", info[k]));
@@ -230,14 +235,14 @@ function showSurah(data, out, a) {
 function route() {
   const p = new URLSearchParams(location.hash.slice(1));
   const q = (p.get("q") || "").trim(), s = int(p.get("s")), a = int(p.get("a")), b = int(p.get("b"));
-  if (s) {
+  if (p.has("s")) {
     $("surah").value = s;
     $("from").value = a || "";
     $("to").value = b || "";
     load("/surah/" + s + (b ? "?" + new URLSearchParams({from: a || 1, to: b}) : ""), "سورة",
       (data, out) => showSurah(data, out, b ? 0 : a));
   } else if (q) {
-    const mode = Object.keys(MODES).includes(p.get("m")) ? p.get("m") : "assistant", page = int(p.get("p")) || 1;
+    const mode = Object.keys(MODES).includes(p.get("m")) ? p.get("m") : "assistant", page = Math.min(int(p.get("p")) || 1, LAST);
     $("q").value = q;
     $("mode").value = mode;
     note();
@@ -246,6 +251,7 @@ function route() {
       (data, out) => showSearch(data, out, q, mode, page));
   } else {
     last++;
+    document.title = TITLE;
     for (const id of ["title", "status", "out"]) $(id).replaceChildren();
   }
 }
@@ -267,7 +273,8 @@ $("b").addEventListener("submit", (ev) => {
 });
 $("surah").addEventListener("change", () => { $("from").value = $("to").value = ""; });
 addEventListener("hashchange", route);
-(async () => {  // the surah list, once; then what the address asks for
+route();
+(async () => {  // the surah list, once; an address read before it came has not chosen its surah yet
   try {
     const r = await fetch("/surahs");
     for (const s of (await r.json()).surahs) {
@@ -277,7 +284,8 @@ addEventListener("hashchange", route);
     $("surah").append(new Option("تعذّر تحميل قائمة السور"));
     $("b").querySelector("button").disabled = true;
   }
-  route();
+  const s = int(new URLSearchParams(location.hash.slice(1)).get("s"));
+  if (s && s < 115) $("surah").value = s;
 })();
 </script>
 </body>
