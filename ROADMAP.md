@@ -65,6 +65,7 @@ independently computed values, and measured errors. The developer proposes; the 
 - [x] Ranked any-word search (`engine/rank.py`) and source evidence per ayah (`engine/provenance.py`): in the build round, heavy
       tests not run
 - [x] API routes for the surah list, ranges, counts and an OpenAPI description: in the build round, heavy tests not run
+- [x] Family search (`engine/family.py`): ranked search that also finds related forms of a word. Its rules await the same linguistic review
 - [x] Search by modern spelling (`engine/spelling.py`): in the build round, heavy tests not run. Its rules await the linguistic review below
 - [x] Modern-spelling and ranked modes in the API and the page (`mode=modern`, `mode=ranked`): in the build round, heavy tests not run
 - [x] Compare the modern-spelling mode with its reference set and record the differences: `test_modern_reference_set`, heavy tests not run
@@ -77,7 +78,7 @@ They can run beside the stages above. None has started, and no result may be cla
 
 | Review | Entry condition | Exit condition | Who decides |
 |---|---|---|---|
-| **Linguistic review of the search**: hand labels of the affix mode, rules and exceptions of the modern-spelling mode, evaluation questions, modern-spelling reference set (all written by AI agents) | The rules and lists are stable (after stage 1) | A named reviewer's record; corrections merged | External person who knows Arabic and the Uthmani rasm |
+| **Linguistic review of the search**: hand labels of the affix mode, rules, exceptions and lists of omitted endings of the modern-spelling mode, stems and word families of the family mode, evaluation questions, both modern-spelling reference sets (all written by AI agents) | The rules and lists are stable (after stage 1) | A named reviewer's record; corrections merged | External person who knows Arabic and the Uthmani rasm |
 | **Scholarly review of the aqeedah overview pages** | None | A review record as `QUALITY_POLICY.md` requires | External scholar |
 | **Legal review of the quarantined works** | The owner commissions it; the register can record a finished review (D2: today the builder always writes `not-done`) | A recorded conclusion per work. A work returns only with `legal_review: done` **and** the owner's decision | External lawyer, then the owner |
 | **Comparison with the printed editions** | A work is about to be republished | A review file per work | External person |
