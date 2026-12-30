@@ -33,7 +33,8 @@
   request, depending on the Python version, until Python's collector ran.
 - Documentation: Arabic [user guide](USER_GUIDE.ar.md), [developer guide](DEVELOPER_GUIDE.md), restore checklist and list of what is
   untested in [OPERATIONS.md](OPERATIONS.md), module and test tables completed.
-- Heavy tests of this round are postponed: [list](../audits/2026-12-23/build-round/deferred-tests.md).
+- Heavy tests of this round: [results](../audits/2026-12-30/local-ci/README.md) and
+  [what is still not run](../audits/2026-12-23/build-round/deferred-tests.md).
 
 ## Unreleased — completion review (2026-12-23)
 

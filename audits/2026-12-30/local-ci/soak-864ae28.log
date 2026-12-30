@@ -1,0 +1,16 @@
+baseline: rss 104.7 MiB, peak 104.7 MiB, threads 1, open files 4
+660 s: rss 107.0 MiB, peak 107.1 MiB, threads 1, open files 4; {'ok': 24932}
+1260 s: rss 107.3 MiB, peak 107.4 MiB, threads 1, open files 4; {'ok': 47304}
+1860 s: rss 107.4 MiB, peak 107.7 MiB, threads 1, open files 5; {'ok': 69743}
+2460 s: rss 107.6 MiB, peak 107.8 MiB, threads 1, open files 4; {'ok': 92182}
+3060 s: rss 107.6 MiB, peak 107.8 MiB, threads 1, open files 4; {'ok': 114537}
+3660 s: rss 107.7 MiB, peak 107.8 MiB, threads 1, open files 4; {'ok': 136811}
+4260 s: rss 107.7 MiB, peak 108.0 MiB, threads 1, open files 4; {'ok': 159394}
+4860 s: rss 107.7 MiB, peak 108.0 MiB, threads 1, open files 4; {'ok': 182259}
+5460 s: rss 107.7 MiB, peak 108.0 MiB, threads 1, open files 4; {'ok': 204829}
+6060 s: rss 110.1 MiB, peak 110.1 MiB, threads 1, open files 4; {'ok': 227224}
+6660 s: rss 110.1 MiB, peak 110.3 MiB, threads 1, open files 4; {'ok': 249742}
+7200 s: rss 110.1 MiB, peak 110.3 MiB, threads 1, open files 4; {'ok': 270190}
+idle at end: rss 110.1 MiB, peak 110.3 MiB, threads 1, open files 4
+health 200; SIGTERM: exit 0 after 0.66 s; grown: False; bad: {}; server errors: []
+RESULT PASS

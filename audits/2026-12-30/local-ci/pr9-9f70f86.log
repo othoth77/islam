@@ -1,0 +1,42 @@
+[20:07:33] output /var/tmp/lci-islam/20261230T200733Z-pr9build; harness a0ee86cc084559ca
+PR #2 head on GitHub: 22f2a3727fedbae9341862fc6cef79363fa85a6c = tested SHA
+PR #3 head on GitHub: d59dfb4f6e71883bae1e635ab76e6c63bd334e12 = tested SHA
+PR #5 head on GitHub: 663028a6d75675449b8d1b2c27fa877560ad8eb1 = tested SHA
+PR #4 head on GitHub: 5f02368c6c3b396c8ce47c3e10c4595a03cb1669 = tested SHA
+PR #6 head on GitHub: 91e73c9ce2211ae8fb5028f3062704799307538a = tested SHA
+PR #7 head on GitHub: 29f2227f1f72f69143381af93d629ff196747794 = tested SHA
+PR #8 head on GitHub: 851d9b6e8f3ed84691c10b22ecc8a40b7a36625b = tested SHA
+PR #9 head on GitHub: 9f70f8694897bbe6b94219b37c41d5dd6d5c2905 = tested SHA
+Auto-merging .github/workflows/validate.yml
+simulated main after all eight: 95ce284bafe4af226d7c9e24da863a01dcac2b0a; differs from #9 by: [end; empty = none]
+[20:10:05] 8 clones ready
+[20:10:05] waiting for low I/O pressure, then the shared lock
+[20:10:05] network ok
+[20:10:05] lock acquired, io avg60=1.69 mem=23450MiB
+[20:12:09] JOB 9-t2 exit=0 sha=same porcelain=''
+[20:12:22] JOB 9-x exit=0 sha=same porcelain=''
+[20:12:36] JOB m9-x exit=0 sha=same porcelain=''
+[20:13:20] JOB 9-t0 exit=0 sha=same porcelain=''
+[20:13:20] JOB 9-t1 exit=0 sha=same porcelain=''
+[20:30:15] JOB 9-g exit=1 sha=same porcelain=''
+[20:38:45] JOB 9-wf exit=0 sha=same porcelain=''
+[20:40:24] JOB m9-wf exit=0 sha=same porcelain=''
+[20:40:24] lock released
+[20:40:25] network ok
+PR #2 head on GitHub: 22f2a3727fedbae9341862fc6cef79363fa85a6c = tested SHA
+PR #3 head on GitHub: d59dfb4f6e71883bae1e635ab76e6c63bd334e12 = tested SHA
+PR #5 head on GitHub: 663028a6d75675449b8d1b2c27fa877560ad8eb1 = tested SHA
+PR #4 head on GitHub: 5f02368c6c3b396c8ce47c3e10c4595a03cb1669 = tested SHA
+PR #6 head on GitHub: 91e73c9ce2211ae8fb5028f3062704799307538a = tested SHA
+PR #7 head on GitHub: 29f2227f1f72f69143381af93d629ff196747794 = tested SHA
+PR #8 head on GitHub: 851d9b6e8f3ed84691c10b22ecc8a40b7a36625b = tested SHA
+PR #9 head on GitHub: 9f70f8694897bbe6b94219b37c41d5dd6d5c2905 = tested SHA
+== #9: workflow steps ok 10/10, failed: ; Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah ... ok Ran 406 tests in 394.605s OK 
+STEP c1_section_indexes 0;27 quarantined works; 166 fingerprints, 0 mismatch(es), 0 back in the tree; tanzil sha256 8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417;STEP c2_fingerprints 0;STEP engine_checks 0;
+gate: 7 PASS; FAIL  G8 GitHub CI 'validate' succeeded: othoth77/islam@9f70f8694897: no completed GitHub Actions check run (latest completed run decides)
+gate lines inside the workflow preview: PASS  G1 validators and tests: all pass;PASS  G2 required documentation: all present;PASS  G3 reproducible generated files: rebuild gives zero diff;PASS  G4 redistribution basis of published works: all 1 defended;PASS  G5 quarantine respected: no quarantined files in tree;PASS  G6 changelog entry: looked for a heading '## [1.0.0]';PASS  G7 scope limitations recorded: quran-qalun=not-imported, quran-warsh=not-imported;FAIL  G8 GitHub CI 'validate' succeeded: skipped (--skip-github): not evaluated;
+== #m9: workflow steps ok 10/10, failed: ; Random mixtures of references, names, digits, symbols and prompt-like text: never a 5xx, and every ayah ... ok Ran 406 tests in 391.525s OK 
+STEP c1_section_indexes 0;27 quarantined works; 166 fingerprints, 0 mismatch(es), 0 back in the tree; tanzil sha256 8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417;STEP c2_fingerprints 0;STEP engine_checks 0;
+gate lines inside the workflow preview: PASS  G1 validators and tests: all pass;PASS  G2 required documentation: all present;PASS  G3 reproducible generated files: rebuild gives zero diff;PASS  G4 redistribution basis of published works: all 1 defended;PASS  G5 quarantine respected: no quarantined files in tree;PASS  G6 changelog entry: looked for a heading '## [1.0.0]';PASS  G7 scope limitations recorded: quran-qalun=not-imported, quran-warsh=not-imported;FAIL  G8 GitHub CI 'validate' succeeded: skipped (--skip-github): not evaluated;
+tamper #9: caught 27, not caught 0, not run properly 0
+done

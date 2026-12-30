@@ -310,7 +310,9 @@ at `nice 10`, so these are pessimistic figures, not a best case. Client on loopb
   1.0 s, about 1.6 s of it for the word tables, and about 70 MiB RSS (peak 85 MiB) instead of 40 MiB. After that, a `modern` query took
   4-42 ms and a `ranked` one 1-58 ms with `limit=100`. The tables are never built during a request.
 - Memory (RSS) before that: 34 MiB after start-up, 45 MiB after about 2,700 requests, peak 48 MiB. Threads and file descriptors
-  returned to their start values (1 and 4). A long soak has **not** been run, so slow growth is not excluded.
+  returned to their start values (1 and 4). Two-hour soak on
+  2026-12-30, four clients, all routes: 270,190 answers, all as expected; memory 104.7 MiB after one minute, 110.1 MiB at the end;
+  threads and open files unchanged ([log](../audits/2026-12-30/local-ci/soak-864ae28.log)). Slower growth over days is not excluded.
 
 ## Running and stopping
 

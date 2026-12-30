@@ -1,0 +1,21 @@
+created /var/tmp/lci-islam/20261230T204039Z-pr9post/backup/islam-20261230T205037Z/islam.bundle
+  10 refs, 52876579 bytes, sha256 6c37a36c32475d90cce3e10ad1014a72f56bab2d5f17bb643951a4630b187ead
+  Quran source sha256 8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417
+6c37a36c32475d90cce3e10ad1014a72f56bab2d5f17bb643951a4630b187ead  /var/tmp/lci-islam/20261230T204039Z-pr9post/backup/islam-20261230T205037Z/islam.bundle
+verified: 10 refs, sha256 6c37a36c32475d90cce3e10ad1014a72f56bab2d5f17bb643951a4630b187ead
+verified: 10 refs, sha256 6c37a36c32475d90cce3e10ad1014a72f56bab2d5f17bb643951a4630b187ead
+restored: 10 refs equal the manifest, HEAD 9f70f8694897
+  validate_quran.py: exit 0: validate_quran: OK
+  check_sources.py: exit 0: check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+restore test passed; the temporary copy was removed
+restored head = 9f70f8694897bbe6b94219b37c41d5dd6d5c2905
+validate_quran: OK
+check_sources: 35 register entries (editorial=1, not-imported=6, published=1, quarantined=27), 132 files covered, 0 error(s)
+check_duplicates: 128 content files, 0 duplicate(s)
+build_index --check: content_sha256 be4a1176f7323a5b..., 114 surahs, 6236 ayat, 0 difference(s)
+built /var/tmp/lci-islam/20261230T204039Z-pr9post/restored/build/quran-index.sqlite: {'surahs': 114, 'ayat': 6236, 'tokens': 81812, 'words': 77433, 'marks': 4379}, content_sha256 be4a1176f7323a5b...
+VERIFIED: 6236 of 6236 ayat have equal copies in the XML, the index and the Markdown files; 0 failed
+8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417  quran/metadata/source/tanzil-quran-uthmani-v1.1.xml
+FAIL: the bundle differs from the size or sha256 in the manifest
+damaged copy refused
+backup, restore and checklist done

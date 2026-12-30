@@ -177,9 +177,8 @@ accepts only `othoth77/islam` on github.com, so a new address needs a reviewed c
 
 ### What is still untested
 
-- A restore with this checklist from start to end, by a person. It is postponed by the owner
-  ([D-03](../audits/2026-12-23/build-round/deferred-tests.md)).
-- A backup and restore of the present state. The figures above are from earlier the same day, before the build round.
+- A restore with this checklist from start to end, by a person ([D-03](../audits/2026-12-23/build-round/deferred-tests.md)). A script
+  ran the backup, the restore and the validators on `9f70f86` ([2026-12-30](../audits/2026-12-30/local-ci/README.md)); the figures above are older.
 - Restoring on another machine, or from an off-machine copy: no such copy exists.
 - Pushing to a new repository on GitHub. Only a local empty repository was used.
 - Any schedule or alert for backups: none is installed.
