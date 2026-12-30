@@ -1125,8 +1125,17 @@ class ApiServerTests(unittest.TestCase):
         for control in ("surah", "from", "to"):
             self.assertIn(f'<label for="{control}">', text)
             self.assertRegex(text, rf'<(?:input|select)[^>]*id="{control}"')
-        options = re.findall(r'<option value="(\w+)">', text)
-        self.assertEqual(sorted(options), sorted([*api.SEARCH_MODES, "assistant"]))
+        # the page builds its list of modes from one table: "mode: "name|explanation"", every mode of the API in it
+        table = re.search(r"\nconst MODES = \{\n(.*?)\n\};", text, re.S)[1].splitlines()
+        rows = [re.fullmatch(r'  (\w+): "([^"|]+)\|([^"|]{20,})",?', line) for line in table]
+        self.assertEqual(sorted(m[1] for m in rows), sorted([*api.SEARCH_MODES, "assistant"]))
+        self.assertEqual(len({m[2] for m in rows}), len(rows))
+        self.assertNotIn("<option", text)
+        errors = re.search(r"\nconst ERRORS = \{\n(.*?)\n\};", text, re.S)[1]
+        self.assertLessEqual(set(re.findall(r"^  (\w+): ", errors, re.M)), set(api.ERRORS))
+        # what the reader does stays in the URL fragment, and nothing is stored
+        self.assertIsNone(re.search(r"location\.(?!hash\b)|localStorage|sessionStorage|indexedDB|cookie", text))
+        self.assertIn('const link = (state) => "#" + new URLSearchParams(state);', text)
         for mode in ("modern", "ranked"):  # each optional mode says what it is not
             self.assertRegex(text, rf'\n  {mode}: "[^"]{{60,}}"')
         self.assertIn('aria-describedby="mode-note"', text)
