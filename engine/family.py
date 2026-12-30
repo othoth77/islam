@@ -198,6 +198,8 @@ class _Table:
                 for level, term in zip(LEVELS, (w, stem, skeleton(stem))):
                     self.forms_of[level, term].append(form)
         self.usual = {w: max(sorted(found), key=found.get) for w, found in seen.items()}
+        # The rasm of the text -> the modern word, for a query typed as the mushaf writes it (الصلوة, العلمين).
+        self.modern_of = {normalize(form, "loose"): ws[0][0] for form, ws in words.items() if len(ws) == 1 and not ws[0][1]}
         size = {form: sum(not stop for _, stop in ws) for form, ws in words.items()}
         for i, forms in ayat:
             n = 0
@@ -212,8 +214,9 @@ class _Table:
         """(level, query word, term to look up), closest level first."""
         if only_stop:
             return [(STOP, w, w) for w in words]
-        stems = {w: self.stem_of(w) for w in words}
-        return ([("word", w, w) for w in words] + [("stem", w, stems[w]) for w in words]
+        as_modern = {w: w if w in self.usual else self.modern_of.get(w, w) for w in words}
+        stems = {w: self.stem_of(m) for w, m in as_modern.items()}
+        return ([("word", w, as_modern[w]) for w in words] + [("stem", w, stems[w]) for w in words]
                 + [("skeleton", w, skeleton(stems[w])) for w in words])
 
     def stem_of(self, word: str) -> str:

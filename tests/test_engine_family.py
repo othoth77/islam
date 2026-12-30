@@ -69,6 +69,11 @@ class FamilySearchTests(unittest.TestCase):
         for query in ("الصلاة", "إبراهيم", "السماوات", "شيئا"):
             self.assertTrue(forms(query)["word"], query)
 
+    def test_the_spelling_of_the_mushaf_is_found_too(self):
+        for typed, modern in (("الصلوة", "الصلاة"), ("العلمين", "العالمين"), ("السموت", "السماوات"), ("رحمت", "رحمة")):
+            refs = [[(r["ref"], r["score"]) for r in family.family_search(CON, q, 100)["results"]] for q in (typed, modern)]
+            self.assertEqual(*refs)
+
     def test_a_hamza_keeps_its_letter(self):
         """Normalising twice, with and then without hamza, would turn أصحاب into صحاب."""
         self.assertEqual(family.normalize(family.modern_form("أَصْحَـٰبُ"), "loose"), "اصحاب")
