@@ -29,7 +29,8 @@
 - `verify_upstream.py` retries transient network errors only (3 attempts per file, 10 retries per run), https only, 64 MB per file;
   the importer refuses to delete folders it did not write; `backup.py` accepts relative folders on Python 3.10 and 3.11.
 - `stats --out` replaces a hard link instead of writing through it, keeps the file mode, and refuses devices, pipes and folders.
-- Fixed: a finished connection left a reference cycle, so the API server grew by about 20 KB per request until Python's collector ran.
+- Fixed: a finished connection left a reference cycle, so the API server kept 6 to 20 KB per
+  request, depending on the Python version, until Python's collector ran.
 - Documentation: Arabic [user guide](USER_GUIDE.ar.md), [developer guide](DEVELOPER_GUIDE.md), restore checklist and list of what is
   untested in [OPERATIONS.md](OPERATIONS.md), module and test tables completed.
 - Heavy tests of this round are postponed: [list](../audits/2026-12-23/build-round/deferred-tests.md).

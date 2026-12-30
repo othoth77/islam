@@ -1239,10 +1239,10 @@ class ApiServerTests(unittest.TestCase):
             self.assertEqual(self.req(p)[0], 400, p)
 
     def test_finished_connections_leave_no_objects_for_the_collector(self):
-        """A handler and its deadline timer referred to each other, so every request kept about 20 KB until a late
-        run of the garbage collector: a busy server grew by tens of MiB."""
+        """A handler and its deadline timer referred to each other, so every request kept 6 to 20 KB until a late
+        run of the garbage collector."""
         def handlers():
-            return sum(isinstance(o, api._Handler) for o in gc.get_objects())
+            return sum(issubclass(type(o), api._Handler) for o in gc.get_objects())
         gc.collect()
         gc.disable()
         self.addCleanup(gc.enable)
