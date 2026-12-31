@@ -71,6 +71,7 @@ SHORT = {"هاذا": "هذا", "هاذه": "هذه", "هاذان": "هذان", "
          "إلاهكم": "إلهكم", "إلاهنا": "إلهنا", "إلاهك": "إلهك", "إلاهه": "إلهه", "إلاهين": "إلهين", "إلاها": "إلها",
          "الرحمان": "الرحمن", "للرحمان": "للرحمن", "هاكذا": "هكذا", "أهاكذا": "أهكذا"}
 _ATTACHED = "وفبلكأ"
+_ASKING = "\u0623\u064E\u0621"      # the question hamza before another one
 
 
 _MARKS = re.compile("[\u064B-\u0652\u0656-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]")
@@ -128,6 +129,11 @@ def modern_form(form: str, seat: bool = True) -> str:
 
 
 _SHORT = {normalize(k, "strict"): v for k, v in SHORT.items()}
+
+
+def written(word: str) -> str:
+    """A word without vowels and hamza, but with its small alef kept as a sign: ٱلْقِيَـٰمَةِ is then not القيمة."""
+    return normalize(word.replace(_sp.DAGGER, "|"), "loose")
 
 
 STOP = "stop"      # where a table keeps function words; looked up only if the query has no other word
@@ -224,7 +230,8 @@ class _Table:
         self.usual = {w: max(sorted(found), key=found.get) for w, found in seen.items()}
         # The other spellings of one word that modern mode accepts (الرحمان), at the closest level only. Two are left out: an
         # ending the text omits (عَذَابِ for عذابي), if the form also stands where nothing is omitted, and the letters of the
-        # mushaf, if they spell another word of the text (ٱلْقِيَـٰمَة is not القيمة).
+        # mushaf, if they spell another word of the text (ٱلْقِيَـٰمَة is not القيمة), unless only a hamza differs (أَءِلَـٰهٌ).
+        single = {ws[0][0] for ws in words.values() if len(ws) == 1}      # not the ابن of يَبْنَؤُمَّ, which is ٱبْن otherwise
         others: dict[str, dict[str, int]] = defaultdict(dict)
         places: dict[str, int] = defaultdict(int)
         for _, forms in ayat:
@@ -238,7 +245,7 @@ class _Table:
                 readings.pop()
             rasm = normalize(form, "loose")
             for w in sorted({k for parts in readings if len(parts) == 1 for level, k in parts[0] if level == "loose"}):
-                if (w != rasm or w not in self.usual) and form not in self.forms_of.get(("word", w), ()):
+                if (w != rasm or w not in single or form.startswith(_ASKING)) and form not in self.forms_of.get(("word", w), ()):
                     self.forms_of["word", w].append(form)
                 if w not in self.usual:
                     stem = max(sorted(seen[ws[0][0]]), key=seen[ws[0][0]].get)
@@ -246,6 +253,9 @@ class _Table:
         self.stem_of_other = {w: max(sorted(found), key=found.get) for w, found in others.items()}
         # The rasm of the text -> the modern word, for a query typed as the mushaf writes it (الصلوة, العلمين).
         self.modern_of = {normalize(form, "loose"): ws[0][0] for form, ws in words.items() if len(ws) == 1 and not ws[0][1]}
+        # The same for a word pasted with its small alef, which says more than the letters alone (ٱلْقِيَـٰمَةِ), function words
+        # and joined words (يَـٰقَوْمِ) included.
+        self.pasted = {written(form): [w for w in ws if not w[1]] or ws for form, ws in words.items() if _sp.DAGGER in form}
         size = {form: sum(not stop for _, stop in ws) for form, ws in words.items()}
         for i, forms in ayat:
             n = 0
@@ -256,14 +266,20 @@ class _Table:
             self.length[i] = n
         self.average = sum(self.length.values()) / max(len(self.length), 1) or 1.0
 
-    def _terms(self, words: list[str], only_stop: bool) -> list[tuple[str, str, str]]:
-        """(level, query word, term to look up), closest level first."""
-        stops = {w for w in words if only_stop and (STOP, w) in self.forms_of}      # القرآن is a stop word by its
-        words, found = [w for w in words if w not in stops], [(STOP, w, w) for w in words if w in stops]    # strict form only
-        as_modern = {w: w if w in self.usual else self.modern_of.get(w, w) for w in words}
-        stems = {w: self.stem_of(m) for w, m in as_modern.items()}
-        return (found + [("word", w, as_modern[w]) for w in words] + [("stem", w, stems[w]) for w in words]
-                + [("skeleton", w, skeleton(stems[w])) for w in words])
+    def _terms(self, words: list[str], only_stop: bool, marked: dict[str, str]) -> list[tuple[str, str, str]]:
+        """(level, query word, term to look up), closest level first. ``marked`` has the words typed with a small alef."""
+        terms = []
+        for w in words:
+            if marked.get(w) in self.pasted:
+                read = self.pasted[marked[w]]
+            elif only_stop and (STOP, w) in self.forms_of:      # القرآن is a stop word by its strict form only
+                read = [(w, True)]
+            else:
+                read = [(w if w in self.usual else self.modern_of.get(w, w), False)]
+            for m, stop in read:
+                stem = self.stem_of(m)
+                terms += [(STOP, w, m)] if stop else [("word", w, m), ("stem", w, stem), ("skeleton", w, skeleton(stem))]
+        return sorted(terms, key=lambda t: (STOP, *LEVELS).index(t[0]))
 
     def stem_of(self, word: str) -> str:
         """The stem of a query word: the one it has in the text, if the word stands there. Otherwise, as it has no vowels to
@@ -277,10 +293,10 @@ class _Table:
         readings = [ending(word[len(p):]) for p in heads]
         return next((x for x in readings if x in self.stems), readings[0])
 
-    def order(self, words: list[str], only_stop: bool = False) -> list[tuple[float, int]]:
+    def order(self, words: list[str], only_stop: bool = False, marked: dict[str, str] = {}) -> list[tuple[float, int]]:
         """(minus score, ayah) of every ayah with a term of the query, closest first."""
         sums: dict[int, float] = defaultdict(float)
-        for level, term in dict.fromkeys((level, term) for level, _, term in self._terms(words, only_stop)):
+        for level, term in dict.fromkeys((level, term) for level, _, term in self._terms(words, only_stop, marked)):
             times: dict[int, int] = defaultdict(int)
             for form in self.forms_of.get((level, term), ()):
                 for i, n in self.ayat_of[form].items():
@@ -291,11 +307,12 @@ class _Table:
                     n + K1 * (1 - B + B * self.length[i] / self.average))
         return sorted((round(-v, SCORE_DIGITS), i) for i, v in sums.items())
 
-    def matched(self, words: list[str], only_stop: bool = False) -> dict[str, tuple[str, frozenset[str]]]:
+    def matched(self, words: list[str], only_stop: bool = False,
+                marked: dict[str, str] = {}) -> dict[str, tuple[str, frozenset[str]]]:
         """Verbatim form -> how it matches (the closest level) and the query words it matches."""
         how: dict[str, str] = {}
         by: dict[str, set[str]] = defaultdict(set)
-        for level, w, term in self._terms(words, only_stop):
+        for level, w, term in self._terms(words, only_stop, marked):
             for form in self.forms_of.get((level, term), ()):
                 how.setdefault(form, "word" if level == STOP else level)
                 by[form].add(w)
@@ -335,8 +352,9 @@ def text_table(src) -> _Table:
         return _tables[src]
 
 
-def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dict]:
-    """The words to look up and every response field that follows from the query alone; SearchError if refused."""
+def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dict, dict[str, str]]:
+    """The words to look up, every response field that follows from the query alone, and what ``written`` gives for the words
+    typed with a small alef; SearchError if refused."""
     _search.check_page(limit, offset)
     query = query.strip()
     if not query:
@@ -345,6 +363,7 @@ def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dic
         query.encode("utf-8")
     except UnicodeEncodeError as e:
         raise _search.SearchError("query is not valid Unicode text") from e
+    marked: dict[str, str] = {}
     asked: dict[str, bool] = {}      # word without hamza -> is it a question word wherever it stands
     for part in _search.query_parts(query):
         strict = query_words(unicodedata.normalize("NFD", part), "strict")
@@ -352,6 +371,8 @@ def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dic
         for k, w in enumerate(loose):
             stop = _is_stopword(strict[k] if len(strict) == len(loose) and level_of(part) == "strict" else w)
             asked[w] = asked.get(w, True) and stop
+            if len(loose) == 1 and _sp.DAGGER in part:
+                marked[w] = written(part)
     if not asked:
         raise _search.SearchError("query has no searchable letters after normalisation")
     if len(asked) > MAX_WORDS:
@@ -366,7 +387,7 @@ def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dic
                    "word_levels": [{"word": w, "level": level} for w in words],
                    "ignored_words": [] if only_stop else [w for w in usable if asked[w]], "only_stopwords": only_stop,
                    "unmatchable_words": [w for w in asked if w not in usable],
-                   "family_notice": FAMILY_NOTICE, "notice": _search.DERIVED_NOTICE}
+                   "family_notice": FAMILY_NOTICE, "notice": _search.DERIVED_NOTICE}, marked
 
 
 def _result(key: tuple[int, int], text: str, digest: str, spans, found: dict, words: list[str], n: int, minus: float) -> dict:
@@ -383,9 +404,9 @@ def _page(order: list, limit: int | None, offset: int) -> list:
 
 def family_search(con: sqlite3.Connection, query: str, limit: int | None = 20, offset: int = 0) -> dict:
     """Ayat with a word of the query or a related form, closest first (see module docstring). ``limit`` None = all."""
-    words, fields = _request(query, limit, offset)
+    words, fields, marked = _request(query, limit, offset)
     table = index_table(con)
-    order, found = table.order(words, fields["only_stopwords"]), table.matched(words, fields["only_stopwords"])
+    order, found = (find(words, fields["only_stopwords"], marked) for find in (table.order, table.matched))
     results = []
     for n, (minus, i) in _page(order, limit, offset):
         s, a, text, digest = con.execute("SELECT surah, ayah, text_original, text_sha256 FROM ayah WHERE id = ?", (i,)).fetchone()
@@ -405,12 +426,12 @@ def validate_family(src, payload: object, query: str, limit: int | None = 20, of
     if not isinstance(payload, dict) or set(payload) != RESPONSE_KEYS:
         return ["family: keys differ from the family-search schema"]
     try:
-        words, fields = _request(query, limit, offset)
+        words, fields, marked = _request(query, limit, offset)
     except _search.SearchError as e:
         return [f"family: family search refuses this request: {e}"]
     src = _source(src)
     table = text_table(src)
-    order, found = table.order(words, fields["only_stopwords"]), table.matched(words, fields["only_stopwords"])
+    order, found = (find(words, fields["only_stopwords"], marked) for find in (table.order, table.matched))
     want = {**fields, "total_ayat": len(order), "offset": offset}
     errors = [f"family: {k} is not the expected value" for k, v in want.items() if not _sp._same(payload[k], v)]
     results, page, refs = payload["results"], _page(order, limit, offset), sorted(src.ayat)

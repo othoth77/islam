@@ -19,6 +19,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from engine import assistant, build_index, family, search  # noqa: E402
+from engine.normalize import exact_form  # noqa: E402
 
 
 def setUpModule():
@@ -93,7 +94,29 @@ class FamilySearchTests(unittest.TestCase):
     def test_a_different_word_is_not_called_the_same(self):
         for query, form in (("القيمة", "ٱلْقِيَـٰمَةِ"), ("سلم", "سَلَـٰمٌ"), ("عذابي", "عَذَابِ"), ("ديني", "دِينِ"), ("يأتي", "يَأْتِ")):
             found = family.family_search(CON, query, None)["results"]
-            self.assertNotIn((form, "word"), {(m["form_original"], m["how"]) for r in found for m in r["matches"]}, query)
+            with self.subTest(query):
+                self.assertNotIn((form, "word"), {(m["form_original"], m["how"]) for r in found for m in r["matches"]})
+
+    def test_an_everyday_spelling_is_not_taken_for_another_word(self):
+        """«ابن» stands in the text as ٱبْنُ and inside يَبْنَؤُمَّ; the second must not hide the first."""
+        for query, least in (("ابن", 39), ("إله", 108)):
+            self.assertGreaterEqual(family.family_search(CON, query, 1)["total_ayat"], least, query)
+
+    def test_a_word_pasted_from_the_mushaf_finds_itself(self):
+        table = family.index_table(CON)
+        lost = set()
+        for form in table.ayat_of:
+            words, fields, marked = family._request(form, None, 0)
+            if form not in table.matched(words, fields["only_stopwords"], marked):
+                lost.add(exact_form(form)[0])
+        self.assertEqual(lost, set(exact_form("""ٱلْأُمِّيِّـۧنَ أَلَّن يَـُٔودُهُۥ ٱمْرُؤٌا۟ بَـِٔيسٍۭ فَإِلَّمْ أَسْـَٔلَكَ لَدَا لِيَسُـۥٓـُٔوا۟ يَبْنَؤُمَّ بِـَٔالِ ٱلَّذَيْنِ وَجَنَّتُ وَأَلَّوِ
+            ٱلْـَٔايَةَ ٱلْمَوْءُۥدَةُ""")[0].split()))
+        for pasted, modern in (("ٱلْقِيَـٰمَةِ", "القيامة"), ("ءَايَـٰتِنَا", "آياتنا"), ("القيٰمة", "القيامة"), ("يَـٰقَوْمِ", "يا قوم")):
+            refs = [[r["ref"] for r in family.family_search(CON, q, 100)["results"]] for q in (pasted, modern)]
+            self.assertEqual(*refs)
+        answer = family.family_search(CON, "يَوْمَ ٱلْقِيَـٰمَةِ", 5)
+        self.assertEqual(family.validate_family(SRC, answer, "يَوْمَ ٱلْقِيَـٰمَةِ", 5), [])
+        self.assertTrue(family.validate_family(SRC, answer, "يوم القيمة", 5))
 
     def test_a_hamza_keeps_its_letter(self):
         """Normalising twice, with and then without hamza, would turn أصحاب into صحاب."""
@@ -154,7 +177,7 @@ class FamilySearchTests(unittest.TestCase):
     def test_a_word_given_twice_counts_once(self):
         """«الصلاة صلاة» have one stem, whose score must not be added twice."""
         table = family.index_table(CON)
-        terms = {t[::2] for t in table._terms(["الصلاة", "صلاة"], False)}
+        terms = {t[::2] for t in table._terms(["الصلاة", "صلاة"], False, {})}
         self.assertEqual(sum(level == "stem" for level, _ in terms), 1)
         holding = {i for form, at in table.ayat_of.items() if family.normalize(form, "loose") == "بالصلوة" for i in at}
         one, two = (dict((i, s) for s, i in table.order(w)) for w in (["صلاة"], ["الصلاة", "صلاة"]))

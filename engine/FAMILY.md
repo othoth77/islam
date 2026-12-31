@@ -30,13 +30,13 @@ its first two because the article starts with alef wasla; لِبَاسٌ keeps i
 taken off only if the rest is a stem that the text also has without doubt. A query has no vowels, so its word gets the stem that
 it has in the text. A word typed as the mushaf writes it («الصلوة») is first read as its modern form. Most other
 spellings of a single word that `modern` mode accepts («يدعو», «الرحمان») are accepted at the `word` level. Not accepted: the letters of the
-mushaf where they spell another word of the text (القيمة for ٱلْقِيَـٰمَة), and an omitted ending if the same form also stands without one
-(«دعائي» misses دُعَآءِ in 14:40).
+mushaf where they spell another word of the text (القيمة for ٱلْقِيَـٰمَة, unless pasted with its small alef),
+and an omitted ending if the same form also stands without one («دعائي» misses دُعَآءِ in 14:40).
 
 `validate_family` recomputes the whole answer from the verified text, without the index, and compares every value. It shares the rules with
 the search, so it shows that an answer follows the rules, not that the rules are good.
 
-## Measured (2026-12-30)
+## Measured (2026-12-31)
 
 Share of queries with a relevant ayah among the first ten (Hit@10):
 
@@ -72,6 +72,9 @@ query takes about 7 ms with ten results, and 25-30 ms through the API with a hun
 - A vocative يا joined to its word is not understood: «ياقوم», «يابني» find other words. Write «يا قوم», «يا بني».
 - A hamza before a pronoun changes its letter with the case, and the forms are not joined: «نساءكم» misses «نساؤكم».
 - Without its sign a hamza can make two words equal: «أينا» also finds «أئنا».
+- At the `word` level a few words still match another word that the mushaf writes with the same letters, if the typed one stands in the
+  text only with an article or not at all: «قرون» finds قَـٰرُون, «عقبة» finds عَـٰقِبَة, «جملة» finds جِمَـٰلَتٌ. «امرؤ» also finds أُمِرُوٓا۟.
+- Of the 18,993 word forms of the text, 16 (in 18 ayat) do not find themselves when pasted, such as يَبْنَؤُمَّ and ٱلْمَوْءُۥدَةُ.
 - Some stems are plainly wrong: «كلمة» also finds «كلما», «فرعون» finds «فرعها», «مالك» finds «مال», «والديه» finds «لديه».
 
 ## Other tools looked at
