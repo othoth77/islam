@@ -13,7 +13,7 @@
    version, the same file bytes). The expected value is pinned in [`index-lock.json`](index-lock.json).
 4. **Local and dependency-free.** Python 3 standard library and the SQLite library it ships with
    (FTS5 required). No third-party packages. No outgoing network access; only the API opens a port, on loopback.
-5. **Optional layers stay optional.** The affix mode, modern spelling, ranked search, statistics, source evidence, the assistant and the API
+5. **Optional layers stay optional.** The affix mode, modern spelling, ranked search, family search, statistics, source evidence, the assistant and the API
    are separate modules that read the index, and so would be any later morphology or embeddings. The core build and lexical
    search never depend on them.
 
@@ -54,6 +54,7 @@ quran/metadata/source/tanzil-quran-data-v1.0.xml ────┤  (surah names, 
 | [`search.py`](search.py) | Open the index read-only and verify it (`verify_index`: source, versions, every ayah's sha256, the pinned digest of all references and texts; `full` adds `content_sha256` and the FTS5 integrity check), search, fetch an ayah |
 | [`spelling.py`](spelling.py) | Optional derived modern-spelling mode, separate from `search.MODES`, served as `mode=modern`; see [`SPELLING.md`](SPELLING.md). Its keys exist in memory only: index, schema, lock and normalisation are unchanged |
 | [`rank.py`](rank.py) | Ranked any-word search, separate from `search.MODES`, served as `mode=ranked`; a score is lexical closeness, not relevance. Has its own validator |
+| [`family.py`](family.py) | Optional derived ranked search over words, stems and consonant skeletons, served as `mode=family`; see [`FAMILY.md`](FAMILY.md). Its tables exist in memory only |
 | [`provenance.py`](provenance.py) | Source evidence for an ayah. Reads the XML, the index, the locks, the register and the Markdown files. Writes nothing in the repository; `--all` also builds a temporary index outside it and removes it |
 | [`assistant.py`](assistant.py) | P5: cite-only assistant, and the validators that check the answers of the API routes |
 | [`api.py`](api.py) | P5: read-only HTTP API on loopback. `App.handle` holds the request logic; `http.server` is a thin adapter around it |

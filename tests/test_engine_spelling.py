@@ -33,12 +33,19 @@ from engine import QURAN_XML, assistant, build_index, search, spelling  # noqa: 
 
 GOLDEN = REPO / "engine/golden/search-golden.json"
 MODERN = REPO / "engine/golden/modern-spelling.json"
+MODERN_2 = REPO / "engine/golden/modern-spelling-2.json"
 # Entries of the modern reference set where this mode returns more than the target: id -> ayat it returns only
 # because of (word mode, which returns them too; the vocative written joined; the interrogative of 10:51 and 10:91).
 EXTRA = {
     "M04": (0, 1, 0), "M30": (1, 0, 0), "M33": (0, 4, 0), "M35": (0, 1, 0), "M39": (0, 0, 2), "M61": (2, 1, 0),
     "M62": (0, 1, 0), "M63": (16, 0, 0), "M65": (43, 0, 0), "M67": (6, 0, 0), "M69": (1, 0, 0), "M71": (2, 0, 0),
     "M73": (3, 0, 0), "M75": (2, 0, 0), "M76": (21, 0, 0), "M77": (591, 0, 0),
+}
+# The same for set 2: id -> (expected ayat not found, ayat only because of word mode, other extra ayat). Reasons: SPELLING.md.
+DIFFERENT_2 = {
+    "N09": (0, 2, 1), "N10": (0, 2, 1), "N17": (0, 0, 1), "N25": (0, 0, 5), "N32": (9, 0, 0), "N52": (1, 0, 0),
+    "N53": (26, 0, 0), "N56": (2, 0, 0), "N57": (1, 0, 0), "N60": (0, 0, 1), "N61": (0, 15, 0), "N62": (8, 377, 0),
+    "N63": (0, 21, 0), "N64": (0, 4, 1), "N66": (0, 0, 19), "N67": (0, 4, 1), "N78": (0, 0, 2),
 }
 DAGGER = "\u0670"
 SIGNS = re.compile("[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u0621]")   # everything that is not a rasm letter
@@ -160,11 +167,91 @@ class SpellingTests(unittest.TestCase):
                 found[e["id"]] = (len(word), len(vocative), len(rest))
         self.assertEqual(found, EXTRA)
 
-    def test_omitted_endings_are_a_documented_limit(self):
+    def test_second_modern_reference_set(self):
+        """All 84 entries: exact, or different by the counted ayat above. Written before the rules of version 2."""
+        entries = json.loads(MODERN_2.read_text(encoding="utf-8"))["queries"]
+        self.assertEqual(len(entries), 84)
+        found = {}
+        for e in entries:
+            got = set(refs(self.modern(e["query"], phrase=e["mode"] == "phrase")))
+            want, word = set(e["expected_refs"]), set(refs(search.search(self.con, e["query"], e["mode"])))
+            self.assertLessEqual(word, got)
+            if got != want:
+                extra = got - want
+                found[e["id"]] = (len(want - got), len(extra & word), len(extra - word))
+        self.assertEqual(found, DIFFERENT_2)
+
+    def test_omitted_endings_match_at_the_listed_places_only(self):
+        """Each listed form stands at its places and ends in the bare vowel; typed with the letter it is found there,
+        and at no other place through this rule."""
+        seen = set()
+        for table, rule, letter, vowel in ((spelling.OMITTED_YEH, "omitted_yeh", "ي", "\u0650"),
+                                           (spelling.OMITTED_WAW, "omitted_waw", "و", "\u064F")):
+            for form, places in table:
+                with self.subTest(form=form):
+                    self.assertNotIn(form, seen)
+                    seen.add(form)
+                    self.assertTrue(form.endswith(vowel))
+                    for ref in places.split():
+                        self.assertIn(form, [w for w, _ in self.words[ref]])
+                    res = self.modern(rasm(form) + letter)
+                    self.assertEqual([r["ref"] for r in res["results"] if any(
+                        m["form_original"] == form and rule in m["rules"] for m in r["matches"])], places.split())
+        # the forms that are a complete word elsewhere, and so depend on their places
+        elsewhere = {form for form, places in spelling.OMITTED_YEH + spelling.OMITTED_WAW
+                     if {ref for ref, ws in self.words.items() if any(w == form for w, _ in ws)} - set(places.split())}
+        self.assertEqual({rasm(f) for f in elsewhere}, {"يات", "يوت", "دعا", "عذاب", "دين", "تغن", "يدع"})
+        self.assertNotIn("3:83", refs(self.modern("ديني")))                        # دِينِ ٱللَّهِ
+        self.assertEqual(refs(self.modern("ولي ديني", phrase=True)), ["109:6"])
+        self.assertEqual(self.modern("ديني الله", phrase=True)["total_ayat"], 0)   # bound in a phrase too
+        for query in ("العذابي", "الكتابي", "يومي", "نحنو"):
+            self.assertEqual(self.modern(query)["total_ayat"], 0, query)
         doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
         for query in ("المنادي", "أكرمني", "سندعو", "بمسيطر"):
-            self.assertEqual(self.modern(query)["total_ayat"], 0, query)
             self.assertIn(query, doc)
+
+    def test_the_final_letter_typed_is_told_apart_by_a_label(self):
+        """Final ى and ي stay one letter; the reader of the reference set says which matches are the typed word."""
+        sets = [e for f in (MODERN, MODERN_2) for e in json.loads(f.read_text(encoding="utf-8"))["queries"]]
+        entry = {e["query"]: e for e in sets}
+        label = spelling.FINAL_DIFFERS
+        for query, other in (("علي", "على"), ("على", "علي"), ("الهدى", "الهدي"), ("الهدي", "الهدى"), ("يحيي", "يحيى")):
+            with self.subTest(query=query):
+                res = self.modern(query)
+                plain = [r["ref"] for r in res["results"] if any(label not in m["rules"] for m in r["matches"])]
+                marked = [r["ref"] for r in res["results"] if any(label in m["rules"] for m in r["matches"])]
+                self.assertEqual(plain, entry[query]["expected_refs"])
+                self.assertLessEqual(set(entry[other]["expected_refs"]), set(marked))
+        self.assertFalse([r for r in self.modern("على علي")["results"] if label in r["rules"]])     # both were typed
+        self.assertFalse([r for r in self.modern("الصلاة")["results"] if label in r["rules"]])
+
+    def test_every_form_with_a_seatless_hamza_is_found_without_its_sign(self):
+        """A hamza on tatweel with a sukun before it: typed as the seat its own vowel gives, and without any sign."""
+        seat = {"\u064E": "ا", "\u064F": "و", "\u0650": "ي"}
+        n = 0
+        for form in sorted({w for ws in self.words.values() for w, _ in ws}):
+            nfd = unicodedata.normalize("NFD", form)
+            m = re.search("[^يى]\u0652\u0640([\u064E\u064F\u0650])\u0654(?!ا)", nfd)
+            if not m or nfd.count("\u0640") > 1:
+                continue
+            n += 1
+            typed = rasm(nfd[:m.start(1)] + seat[m.group(1)] + nfd[m.end():])
+            with self.subTest(form=form, typed=typed):
+                hits = self.modern(typed, limit=0)["matched_forms"][typed]
+                self.assertIn(form, [h["form_original"] for h in hits])
+        self.assertGreater(n, 40)
+
+    def test_word_mode_is_contained_for_every_word_of_the_text(self):
+        """The superset rule, on every distinct normalised word instead of a sample of queries."""
+        store = spelling._IndexWords(self.con, spelling.key_table(self.con))
+        forms = {}
+        for form, strict, loose in self.con.execute(
+                "SELECT DISTINCT form_original, form_strict, form_loose FROM token WHERE kind = 'word'"):
+            forms.setdefault(strict if "ء" in strict else loose, set()).add(form)
+        for key, want in forms.items():
+            (word, level, keys), = spelling._query_plan(key, store.table.max_key)
+            got = {form for form, _, _ in spelling._lookup(store, level, keys)[0]}
+            self.assertLessEqual(want, got, word)
 
     def test_dagger_alef_typed_as_alef(self):
         """Every 25th form with a dagger alef on a consonant: typed with a full alef, it is found."""
@@ -233,7 +320,8 @@ class SpellingTests(unittest.TestCase):
 
     def test_validator_accepts_real_answers(self):
         src = assistant.VerifiedText(self.con)
-        for query, phrase in [(q, False) for q in WORDS] + [(q, True) for q in PHRASES] + [("ما", False), ("xyz", False)] + \
+        second = json.loads(MODERN_2.read_text(encoding="utf-8"))["queries"]
+        for query, phrase in [(e["query"], e["mode"] == "phrase") for e in second] + [(q, False) for q in WORDS] + [(q, True) for q in PHRASES] + [("ما", False), ("xyz", False)] + \
                 [(e["query"], e["mode"] == "phrase") for e in self.golden if e["mode"] in ("word", "phrase")]:
             for limit, offset in ((20, 0), (3, 2)):
                 with self.subTest(query=query, limit=limit):
@@ -390,17 +478,27 @@ class SpellingTests(unittest.TestCase):
         for noun in spelling.OPEN_TEH:
             self.assertTrue(any(p + noun in used for p in ("", "و", "ف", "ب", "ل")), noun)
 
+    def test_a_hamza_typed_without_its_sign(self):
+        for typed, signed in (("يستهزيون", "يستهزئون"), ("اسراييل", "إسرائيل"), ("رووف", "رؤوف"), ("رووسهم", "رؤوسهم"),
+                              ("جاووا", "جاؤوا"), ("الرويا", "الرؤيا"), ("يياس", "ييأس"), ("استياسوا", "استيأسوا"),
+                              ("كهيية", "كهيئة"), ("يسالونك", "يسألونك")):
+            got = [[r["ref"] for r in spelling.spelling_search(self.con, w)["results"]] for w in (typed, signed)]
+            self.assertTrue(got[0], typed)
+            self.assertEqual(*got)
+        self.assertEqual(spelling.spelling_search(self.con, "أينا")["total_ayat"], 1)      # 20:71, not أَءِنَّا
+
     def test_documented_collision_counts(self):
         c = spelling.collisions(self.con)
         got = {"keys_added": c["keys_added"], "forms_with_added_key": c["forms_with_added_key"],
-               "merged": len(c["merged"]), "different_sound": len(c["different_sound"]), "split_forms": c["split_forms"]}
-        self.assertEqual(got, {"keys_added": 3212, "forms_with_added_key": 3519, "merged": 101,
-                               "different_sound": 41, "split_forms": 67})
+               "merged": len(c["merged"]), "different_sound": len(c["different_sound"]), "split_forms": c["split_forms"],
+               "omitted_endings": c["omitted_endings"]}
+        self.assertEqual(got, {"keys_added": 3582, "forms_with_added_key": 3766, "merged": 107,
+                               "different_sound": 45, "split_forms": 69, "omitted_endings": 93})
         doc = (REPO / "engine/SPELLING.md").read_text(encoding="utf-8")
         for name, n in got.items():
             self.assertIn(f"| `{name}` | {n:,} |", doc)
         rows = re.search(r"<!-- different words -->(.*?)<!-- end -->", doc, re.S).group(1).strip().split("\n")[2:]
-        self.assertEqual(len(rows), 7)
+        self.assertEqual(len(rows), 8)
         for row in rows:
             self.assertIn(row.split("|")[1].strip(), c["different_sound"])
         for key in spelling.RESPONSE_KEYS | spelling.RESULT_KEYS:

@@ -11,6 +11,7 @@ reimplemented here.
 Systems (each returns at most TOP references for a query text)
   word       engine.search word mode: all words required, mushaf order (its order is not a ranking)
   ranked     engine.rank.rank_search: any word, BM25, the hamza level per word, engine.assistant's stop words
+  family     engine.family.family_search: any word or a related form, BM25 over three levels
   lex_or     lexical.py: any word, BM25, hamza-insensitive, no stop words
   lex_or_sw  lexical.py: the same with that file's own stop-word list
 
@@ -36,7 +37,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from engine import rank, search as _search  # noqa: E402
+from engine import family, rank, search as _search  # noqa: E402
 from engine.eval import evaluate, lexical  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -61,6 +62,13 @@ def _ranked(con, text: str) -> list[str]:
         return []
 
 
+def _family(con, text: str) -> list[str]:
+    try:
+        return [r["ref"] for r in family.family_search(con, text, limit=TOP)["results"]]
+    except _search.SearchError:
+        return []
+
+
 def _baseline(split):
     def run(con, text: str) -> list[str]:
         rows = lexical.run_bm25(con, "ayah_fts", split(text), "text_loose")
@@ -68,7 +76,7 @@ def _baseline(split):
     return run
 
 
-SYSTEMS = {"word": _word, "ranked": _ranked, "lex_or": _baseline(lexical.query_words),
+SYSTEMS = {"word": _word, "ranked": _ranked, "family": _family, "lex_or": _baseline(lexical.query_words),
            "lex_or_sw": _baseline(lexical.content_words)}
 
 

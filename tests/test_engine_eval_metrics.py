@@ -124,6 +124,14 @@ class CompareToolTests(unittest.TestCase):
             for key, name in (("a", name_a), ("b", name_b)):
                 self.assertEqual(r[key], {m: recorded[name]["public"][m] for m in self.cmp.METRICS}, name)
 
+    def test_family_search_keeps_its_quality(self):
+        """A floor below the measured value (Hit@10 0.78; ranked mode 0.56), so that a change cannot lose it unnoticed."""
+        queries, qrels = self.cmp.load_public(CON)["public"]
+        s = self.cmp.SYSTEMS
+        r = self.cmp.compare(CON, s["ranked"], s["family"], queries, qrels, n=10)
+        self.assertGreaterEqual(r["b"]["hit@10"], 0.75)      # 0.72 without the stem and skeleton levels
+        self.assertGreater(r["b-a"]["hit@10"]["diff"], 0.1)
+
 
 class ScratchAreaGuardTests(unittest.TestCase):
     """The guard block of the shell scripts, run alone on temporary folders (the scripts are never run)."""

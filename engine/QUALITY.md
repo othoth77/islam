@@ -217,6 +217,13 @@ Limits: homographs stay together (سنة is year, practice and slumber); the two
 without its first alef (26:176, 38:13) are not covered by any rule, so the word was left out of the set;
 typing habits such as ه for ة are negatives by decision.
 
+**Second set.** [`golden/modern-spelling-2.json`](golden/modern-spelling-2.json) has 84 more queries (N01 to N84) with the same fields, matcher
+and definition; set 1 is unchanged. One field is new: `also` lists places the matcher cannot see because the text leaves letters
+out or joins words (المنادي for ٱلْمُنَادِ in 50:41). Expected = matcher + `also`. These places are **judgements of an AI agent**, not
+computed; `ModernSpellingSet2Tests` recomputes the rest and checks that each listed form stands verbatim at each place. The set was
+committed before the rules it tests, but its author had read [`spelling.py`](spelling.py), unlike the author of set 1. Results and doubtful
+entries: [SPELLING.md](SPELLING.md). The evaluation above uses set 1 only.
+
 **Doubtful entries, for a human linguist** (listed by the independent reviewer; the entries are unchanged):
 
 | Entry | Expected ayat | Question |
