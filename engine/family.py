@@ -222,13 +222,23 @@ class _Table:
                     if form not in on_line or form not in self.forms_of[level, term]:      # one word, two spellings
                         self.forms_of[level, term].append(form)
         self.usual = {w: max(sorted(found), key=found.get) for w, found in seen.items()}
-        # Every other spelling of one word that modern mode accepts (يدعو, الرحمان), at the closest level only.
+        # The other spellings of one word that modern mode accepts (الرحمان), at the closest level only. Two are left out: an
+        # ending the text omits (عَذَابِ for عذابي), if the form also stands where nothing is omitted, and the letters of the
+        # mushaf, if they spell another word of the text (ٱلْقِيَـٰمَة is not القيمة).
         others: dict[str, dict[str, int]] = defaultdict(dict)
+        places: dict[str, int] = defaultdict(int)
+        for _, forms in ayat:
+            for form in set(forms):
+                places[form] += form in _sp._ENDINGS
         for form, ws in words.items():
             if len(ws) > 1 or ws[0][1]:
                 continue
-            for w in sorted({k for parts in _sp.segmentations(form) if len(parts) == 1 for level, k in parts[0] if level == "loose"}):
-                if form not in self.forms_of.get(("word", w), ()):
+            readings = _sp.segmentations(form)
+            if form in _sp._ENDINGS and places[form] != len(_sp._ENDINGS[form][2]):
+                readings.pop()
+            rasm = normalize(form, "loose")
+            for w in sorted({k for parts in readings if len(parts) == 1 for level, k in parts[0] if level == "loose"}):
+                if (w != rasm or w not in self.usual) and form not in self.forms_of.get(("word", w), ()):
                     self.forms_of["word", w].append(form)
                 if w not in self.usual:
                     stem = max(sorted(seen[ws[0][0]]), key=seen[ws[0][0]].get)

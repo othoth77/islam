@@ -80,14 +80,20 @@ class FamilySearchTests(unittest.TestCase):
             self.assertGreaterEqual(family.family_search(CON, query, 1)["total_ayat"], least, query)
 
     def test_what_modern_mode_finds_for_a_word_is_found_here_too(self):
-        """Both spelling sets, whole expected answers. The gaps are gaps of modern mode too, or ties of its reader (يأتي, يؤتي)."""
-        known, short = {"يأتي", "يؤتي", "بمسيطر", "إذن", "وحيثما", "إلي"}, set()
+        """Both spelling sets, whole expected answers. The gaps are gaps of modern mode too, ties of its reader (يأتي, يؤتي), or
+        an ending that the text omits at some places of the form only (دعائي)."""
+        known, short = {"يأتي", "يؤتي", "دعائي", "بمسيطر", "إذن", "وحيثما", "إلي"}, set()
         for name in ("modern-spelling", "modern-spelling-2"):
             for entry in json.loads((REPO / f"engine/golden/{name}.json").read_text(encoding="utf-8"))["queries"]:
                 if " " not in entry["query"]:
                     found = {r["ref"] for r in family.family_search(CON, entry["query"], None)["results"]}
                     short |= {entry["query"]} if set(entry["expected_refs"]) - found else set()
         self.assertEqual(short, known)
+
+    def test_a_different_word_is_not_called_the_same(self):
+        for query, form in (("القيمة", "ٱلْقِيَـٰمَةِ"), ("سلم", "سَلَـٰمٌ"), ("عذابي", "عَذَابِ"), ("ديني", "دِينِ"), ("يأتي", "يَأْتِ")):
+            found = family.family_search(CON, query, None)["results"]
+            self.assertNotIn((form, "word"), {(m["form_original"], m["how"]) for r in found for m in r["matches"]}, query)
 
     def test_a_hamza_keeps_its_letter(self):
         """Normalising twice, with and then without hamza, would turn أصحاب into صحاب."""
