@@ -185,6 +185,7 @@ def _cuts(word: str, form: str) -> tuple[list[str], bool]:
 _MORE = ("الذين", "اللاتي", "اللذين", "المذكورة", "المذكور", "إن", "أن", "بعد", "بين", "قبل", "تعالى", "سبحانه", "سيدنا", "تلك",
          "ذلك", "هذا", "هذه", "حكم", "قصة", "قد", "كان", "كانت", "كل", "لا", "لم", "لن", "مع", "هم", "هما")
 _MORE_STOP = frozenset(normalize(w, "strict") for w in _MORE)
+_PASTED_STOP = frozenset(written(w) for w in ("سُبْحَـٰنَهُۥ", "تَعَـٰلَىٰ", "قَـٰلَ"))      # their letters alone are other words
 
 
 def _is_stopword(word: str) -> bool:
@@ -266,12 +267,13 @@ class _Table:
             self.length[i] = n
         self.average = sum(self.length.values()) / max(len(self.length), 1) or 1.0
 
-    def _terms(self, words: list[str], only_stop: bool, marked: dict[str, str]) -> list[tuple[str, str, str]]:
-        """(level, query word, term to look up), closest level first. ``marked`` has the words typed with a small alef."""
+    def _terms(self, words: list[str], only_stop: bool, marked: dict[str, list[str | None]]) -> list[tuple[str, str, str]]:
+        """(level, query word, term to look up), closest level first. ``marked`` has every way a word was typed: with a
+        small alef (``written``), or None. كُتِبَ and كِتَـٰبٌ are one word without vowels, but two questions."""
         terms = []
-        for w in words:
-            if marked.get(w) in self.pasted:
-                read = self.pasted[marked[w]]
+        for w, key in dict.fromkeys((w, key) for w in words for key in marked.get(w, [None])):
+            if key in self.pasted:
+                read = self.pasted[key]
             elif only_stop and (STOP, w) in self.forms_of:      # القرآن is a stop word by its strict form only
                 read = [(w, True)]
             else:
@@ -293,7 +295,7 @@ class _Table:
         readings = [ending(word[len(p):]) for p in heads]
         return next((x for x in readings if x in self.stems), readings[0])
 
-    def order(self, words: list[str], only_stop: bool = False, marked: dict[str, str] = {}) -> list[tuple[float, int]]:
+    def order(self, words: list[str], only_stop: bool = False, marked: dict[str, list[str | None]] = {}) -> list[tuple[float, int]]:
         """(minus score, ayah) of every ayah with a term of the query, closest first."""
         sums: dict[int, float] = defaultdict(float)
         for level, term in dict.fromkeys((level, term) for level, _, term in self._terms(words, only_stop, marked)):
@@ -308,7 +310,7 @@ class _Table:
         return sorted((round(-v, SCORE_DIGITS), i) for i, v in sums.items())
 
     def matched(self, words: list[str], only_stop: bool = False,
-                marked: dict[str, str] = {}) -> dict[str, tuple[str, frozenset[str]]]:
+                marked: dict[str, list[str | None]] = {}) -> dict[str, tuple[str, frozenset[str]]]:
         """Verbatim form -> how it matches (the closest level) and the query words it matches."""
         how: dict[str, str] = {}
         by: dict[str, set[str]] = defaultdict(set)
@@ -352,9 +354,9 @@ def text_table(src) -> _Table:
         return _tables[src]
 
 
-def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dict, dict[str, str]]:
-    """The words to look up, every response field that follows from the query alone, and what ``written`` gives for the words
-    typed with a small alef; SearchError if refused."""
+def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dict, dict[str, list[str | None]]]:
+    """The words to look up, every response field that follows from the query alone, and for each word the ways it was
+    typed (see ``_Table._terms``); SearchError if refused."""
     _search.check_page(limit, offset)
     query = query.strip()
     if not query:
@@ -363,16 +365,16 @@ def _request(query: str, limit: int | None, offset: int) -> tuple[list[str], dic
         query.encode("utf-8")
     except UnicodeEncodeError as e:
         raise _search.SearchError("query is not valid Unicode text") from e
-    marked: dict[str, str] = {}
+    marked: dict[str, list[str | None]] = {}
     asked: dict[str, bool] = {}      # word without hamza -> is it a question word wherever it stands
     for part in _search.query_parts(query):
         strict = query_words(unicodedata.normalize("NFD", part), "strict")
         loose = query_words(part, "loose")
         for k, w in enumerate(loose):
             stop = _is_stopword(strict[k] if len(strict) == len(loose) and level_of(part) == "strict" else w)
-            asked[w] = asked.get(w, True) and stop
-            if len(loose) == 1 and _sp.DAGGER in part:
-                marked[w] = written(part)
+            key = written(part) if len(loose) == 1 and _sp.DAGGER in part else None
+            asked[w] = asked.get(w, True) and (stop or key in _PASTED_STOP)
+            marked.setdefault(w, []).append(key)
     if not asked:
         raise _search.SearchError("query has no searchable letters after normalisation")
     if len(asked) > MAX_WORDS:

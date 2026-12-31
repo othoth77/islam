@@ -114,6 +114,11 @@ class FamilySearchTests(unittest.TestCase):
         for pasted, modern in (("ٱلْقِيَـٰمَةِ", "القيامة"), ("ءَايَـٰتِنَا", "آياتنا"), ("القيٰمة", "القيامة"), ("يَـٰقَوْمِ", "يا قوم")):
             refs = [[r["ref"] for r in family.family_search(CON, q, 100)["results"]] for q in (pasted, modern)]
             self.assertEqual(*refs)
+        for both, words in (("كُتِبَ كِتَـٰبٌ", ("كُتِبَ", "كِتَـٰبٌ")), ("القيمة ٱلْقِيَـٰمَةِ", ("ٱلْقَيِّمَةِ", "ٱلْقِيَـٰمَةِ"))):
+            found = family.family_search(CON, both, None)["results"]
+            same = {exact_form(m["form_original"])[0] for r in found for m in r["matches"] if m["how"] == "word"}
+            self.assertLessEqual({exact_form(w)[0] for w in words}, same)
+        self.assertEqual(family.family_search(CON, "سُبْحَـٰنَهُۥ صبر")["ignored_words"], ["سبحنه"])
         answer = family.family_search(CON, "يَوْمَ ٱلْقِيَـٰمَةِ", 5)
         self.assertEqual(family.validate_family(SRC, answer, "يَوْمَ ٱلْقِيَـٰمَةِ", 5), [])
         self.assertTrue(family.validate_family(SRC, answer, "يوم القيمة", 5))

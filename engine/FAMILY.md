@@ -72,8 +72,8 @@ query takes about 7 ms with ten results, and 25-30 ms through the API with a hun
 - A vocative يا joined to its word is not understood: «ياقوم», «يابني» find other words. Write «يا قوم», «يا بني».
 - A hamza before a pronoun changes its letter with the case, and the forms are not joined: «نساءكم» misses «نساؤكم».
 - Without its sign a hamza can make two words equal: «أينا» also finds «أئنا».
-- At the `word` level a few words still match another word that the mushaf writes with the same letters, if the typed one stands in the
-  text only with an article or not at all: «قرون» finds قَـٰرُون, «عقبة» finds عَـٰقِبَة, «جملة» finds جِمَـٰلَتٌ. «امرؤ» also finds أُمِرُوٓا۟.
+- At the `word` level a few words still match another word that the mushaf writes with the same letters or by a rule
+  of its spelling: «قرون» finds قَـٰرُون, «عقبة» finds عَـٰقِبَة, «جملة» finds جِمَـٰلَتٌ. «امرؤ» also finds أُمِرُوٓا۟.
 - Of the 18,993 word forms of the text, 16 (in 18 ayat) do not find themselves when pasted, such as يَبْنَؤُمَّ and ٱلْمَوْءُۥدَةُ.
 - Some stems are plainly wrong: «كلمة» also finds «كلما», «فرعون» finds «فرعها», «مالك» finds «مال», «والديه» finds «لديه».
 
