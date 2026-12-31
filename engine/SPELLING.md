@@ -148,6 +148,9 @@ written signs are read but in letters the text does not hint at, and in typing h
 
 Joining is mostly the purpose: 62 of the 107 keys join two writings that sound the same (سُبْحَانَ and سُبْحَـٰنَ),
 or two forms that word mode finds with neither spelling (فاووا: فَأْوُۥٓا۟ and فَآءُو, which are different words).
+
+A hamza on the line after أ gets no letter in this mode, because أَءِنَّا would then join أَيُّنَا. «أئذا» and «أئنا» are found by their
+hamza; typed without it («ايذا») they are not.
 Reading the other 45, the AI agent found **8 that join different words**; the rest are the same word or another
 inflection of it (نِعْمَةَ and نِعْمَتَ).
 

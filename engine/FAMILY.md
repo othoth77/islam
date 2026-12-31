@@ -28,7 +28,8 @@ no idea of meaning. The ayah itself is always verbatim.
 The verbatim text is vowelled, and that decides what is a particle: كِتَاب keeps its first letter because the particle is كَ; أَلْوَاح keeps
 its first two because the article starts with alef wasla; لِبَاسٌ keeps its lam because a preposition would not leave that ending. A particle is
 taken off only if the rest is a stem that the text also has without doubt. A query has no vowels, so its word gets the stem that
-it has in the text. A word typed as the mushaf writes it («الصلوة») is first read as its modern form.
+it has in the text. A word typed as the mushaf writes it («الصلوة») is first read as its modern form. Every other spelling of a single
+word that `modern` mode accepts («يدعو», «الرحمان») is accepted at the `word` level.
 
 `validate_family` recomputes the whole answer from the verified text, without the index, and compares every value. It shares the rules with
 the search, so it shows that an answer follows the rules, not that the rules are good.
@@ -39,12 +40,12 @@ Share of queries with a relevant ayah among the first ten (Hit@10):
 
 | Query set | n | `ranked` | `family` |
 |---|---:|---:|---:|
-| Qur'an QA 2023, train + dev (used for choices) | 169 | 0.34 | 0.63 |
+| Qur'an QA 2023, train + dev (used for choices) | 169 | 0.34 | 0.62 |
 | Qur'an QA 2023, test | 44 | 0.27 | 0.57 |
 | `public` questions | 36 | 0.56 | 0.78 |
 | Paragraphs in everyday language | 32 | 0.00 | 0.16 |
-| `golden` word lookups | 44 | 0.84 | 0.98 |
-| `modern` spelling lookups | 90 | 0.43 | 0.98 |
+| `golden` word lookups | 44 | 0.84 | 1.00 |
+| `modern` spelling lookups | 90 | 0.43 | 0.99 |
 
 - The numbers k1, b, the levels and the word list were chosen on the Qur'an QA 2023 train and dev questions. The test questions never
   decided a choice, but they were measured several times during the work, so they are not a fully unseen test.
@@ -66,6 +67,8 @@ query takes about 7 ms with ten results, and 25-30 ms through the API with a hun
 - A noun in ة does not find its forms with a pronoun: «رحمة» misses «رحمته», «صلاة» misses «صلاتهم». Endings for them were tried and
   lowered the result on the public questions.
 - Three letters must stay, so short words are nearly untouched: «رب» misses «ربك» and «ربهم», «جنة» misses «جنات», «أب» finds nothing.
+- A hamza before a pronoun changes its letter with the case, and the forms are not joined: «نساءكم» misses «نساؤكم».
+- Without its sign a hamza can make two words equal: «أينا» also finds «أئنا».
 - Some stems are plainly wrong: «كلمة» also finds «كلما», «فرعون» finds «فرعها», «مالك» finds «مال», «والديه» finds «لديه».
 
 ## Other tools looked at

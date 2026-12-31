@@ -88,6 +88,10 @@ def _seat_hamza(text: str) -> str:
 def _pick(units: list, i: int, seat: bool) -> str:
     """One spelling of a unit: the last rule that fits, but the alef of استيأس before the yeh of كهيئة (kept before teh and alef)."""
     base, options = units[i][0], _sp._options(units, i)
+    if seat and 0 < i < len(units) - 1 and base == _sp.HAMZA and _sp.HAMZA_ABOVE in units[i - 1][1]:
+        letter = _sp._hamza_seat(units, i)      # أَءِذَا: أئذا. engine.spelling leaves it out, because أينا is also another word
+        if letter != _sp.ALEF:
+            return letter + units[i][1]
     texts = [t for t, rule in options if rule != "silent_final_alef" and (seat or (base, rule) != (_sp.HAMZA, "hamza_seat"))]
     seats = [t for t, rule in options if rule == "hamza_seat"]
     if len(seats) == 2 and units[i + 1:] and units[i + 1][0] not in (_sp.MARBUTA, _sp.ALEF):
@@ -109,6 +113,10 @@ def modern_form(form: str, seat: bool = True) -> str:
             _sp.DAGGER in units[lead + 1][1]:
         head, units = (_sp.WAW if lead else "") + _sp.YEH + _sp.ALEF + " ", units[lead + 2:]
     text = "".join(_pick(units, i, seat) for i in range(len(units)))
+    if len(units) > 2 and units[-1] == (_sp.ALEF, "\u06DF") and units[-2][0] == _sp.WAW and _sp.HAMZA_ABOVE in units[-2][1] and \
+            _sp.DAMMA not in units[-3][1]:      # ٱلْمَلَؤُا۟, جَزَٰٓؤُا۟: only the hamza is said, today الملأ, جزاء (not ٱمْرُؤٌا۟)
+        long = _sp.DAGGER in units[-3][1] or units[-3][0] == _sp.ALEF
+        text = "".join(_pick(units, i, seat) for i in range(len(units) - 2)) + (_sp.HAMZA if long else _sp.ALEF + _sp.HAMZA_ABOVE)
     if _sp._WASL_ALEF.match(form):
         text = text[:2] + _sp.ALEF + text[2:]
     text = _seat_hamza(text)
@@ -214,6 +222,18 @@ class _Table:
                     if form not in on_line or form not in self.forms_of[level, term]:      # one word, two spellings
                         self.forms_of[level, term].append(form)
         self.usual = {w: max(sorted(found), key=found.get) for w, found in seen.items()}
+        # Every other spelling of one word that modern mode accepts (يدعو, الرحمان), at the closest level only.
+        others: dict[str, dict[str, int]] = defaultdict(dict)
+        for form, ws in words.items():
+            if len(ws) > 1 or ws[0][1]:
+                continue
+            for w in sorted({k for parts in _sp.segmentations(form) if len(parts) == 1 for level, k in parts[0] if level == "loose"}):
+                if form not in self.forms_of.get(("word", w), ()):
+                    self.forms_of["word", w].append(form)
+                if w not in self.usual:
+                    stem = max(sorted(seen[ws[0][0]]), key=seen[ws[0][0]].get)
+                    others[w][stem] = others[w].get(stem, 0) + 1
+        self.stem_of_other = {w: max(sorted(found), key=found.get) for w, found in others.items()}
         # The rasm of the text -> the modern word, for a query typed as the mushaf writes it (الصلوة, العلمين).
         self.modern_of = {normalize(form, "loose"): ws[0][0] for form, ws in words.items() if len(ws) == 1 and not ws[0][1]}
         size = {form: sum(not stop for _, stop in ws) for form, ws in words.items()}
@@ -240,6 +260,8 @@ class _Table:
         go by, the first reading that is a stem of the text, beginning with nothing taken off."""
         if word in self.usual:
             return self.usual[word]
+        if word in self.stem_of_other:
+            return self.stem_of_other[word]
         heads = [p for p in ("", *ARTICLES, *PARTICLES) if word.startswith(p) and
                  (not p or len(word) - len(p) >= (2 if p in ARTICLES else MIN_STEM))]
         readings = [ending(word[len(p):]) for p in heads]

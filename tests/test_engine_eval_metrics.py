@@ -129,7 +129,7 @@ class CompareToolTests(unittest.TestCase):
         queries, qrels = self.cmp.load_public(CON)["public"]
         s = self.cmp.SYSTEMS
         r = self.cmp.compare(CON, s["ranked"], s["family"], queries, qrels, n=10)
-        self.assertGreaterEqual(r["b"]["hit@10"], 0.70)
+        self.assertGreaterEqual(r["b"]["hit@10"], 0.75)      # 0.72 without the stem and skeleton levels
         self.assertGreater(r["b-a"]["hit@10"]["diff"], 0.1)
 
 

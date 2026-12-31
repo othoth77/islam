@@ -76,8 +76,18 @@ class FamilySearchTests(unittest.TestCase):
     def test_a_hamza_on_the_line_is_found_with_and_without_a_seat(self):
         """The text has يَسْتَهْزِءُونَ: its stem is that of يستهزئ, and the spelling of today is يستهزئون."""
         for query, least in (("يستهزئ", 16), ("يستهزئون", 14), ("يقرأ", 2), ("يشاء", 114), ("جاؤوا", 19), ("رؤوف", 11),
-                             ("إسرائيل", 40), ("استيأسوا", 1), ("كهيئة", 2)):
+                             ("إسرائيل", 40), ("استيأسوا", 1), ("كهيئة", 2), ("أئذا", 12), ("أئنا", 9)):
             self.assertGreaterEqual(family.family_search(CON, query, 1)["total_ayat"], least, query)
+
+    def test_what_modern_mode_finds_for_a_word_is_found_here_too(self):
+        """Both spelling sets, whole expected answers. The gaps are gaps of modern mode too, or ties of its reader (يأتي, يؤتي)."""
+        known, short = {"يأتي", "يؤتي", "بمسيطر", "إذن", "وحيثما", "إلي"}, set()
+        for name in ("modern-spelling", "modern-spelling-2"):
+            for entry in json.loads((REPO / f"engine/golden/{name}.json").read_text(encoding="utf-8"))["queries"]:
+                if " " not in entry["query"]:
+                    found = {r["ref"] for r in family.family_search(CON, entry["query"], None)["results"]}
+                    short |= {entry["query"]} if set(entry["expected_refs"]) - found else set()
+        self.assertEqual(short, known)
 
     def test_a_hamza_keeps_its_letter(self):
         """Normalising twice, with and then without hamza, would turn أصحاب into صحاب."""
